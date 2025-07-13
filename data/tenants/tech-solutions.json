@@ -1,0 +1,22 @@
+{
+  "id": "tech-solutions",
+  "name": "Tech Solutions Inc",
+  "domain": "tech-solutions.com",
+  "settings": {
+    "theme": {
+      "primaryColor": "#10b981",
+      "logo": "/logos/tech-solutions.png"
+    },
+    "features": {
+      "aiMatching": true,
+      "sentimentAnalysis": false,
+      "predictiveRetention": true,
+      "liveInterviews": false
+    }
+  },
+  "users": [],
+  "jobs": [],
+  "applications": [],
+  "candidates": [],
+  "employees": []
+}

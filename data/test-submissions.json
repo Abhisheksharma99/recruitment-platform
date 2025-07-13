@@ -1,0 +1,23 @@
+{
+  "submissions": [
+    {
+      "submissionId": "sub_001",
+      "testId": "test_001",
+      "candidateId": "cand_123",
+      "answers": [
+        {
+          "questionId": "q1",
+          "answer": 0
+        },
+        {
+          "questionId": "q2",
+          "answer": 1
+        }
+      ],
+      "submittedAt": "2025-01-16T16:00:00Z",
+      "score": 46,
+      "status": "reviewed",
+      "timeSpent": 25
+    }
+  ]
+}

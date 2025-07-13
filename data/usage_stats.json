@@ -1,0 +1,31 @@
+{
+  "platformStats": {
+    "totalTenants": 3,
+    "activeTenants": 2,
+    "suspendedTenants": 1,
+    "totalUsers": 67,
+    "totalJobs": 25,
+    "totalTests": 95,
+    "totalStorage": "11.5GB",
+    "monthlyRevenue": 1298,
+    "lastUpdated": "2024-01-16T10:30:00Z"
+  },
+  "planDistribution": {
+    "free": 1,
+    "pro": 1,
+    "enterprise": 1,
+    "trial": 1
+  },
+  "monthlyGrowth": {
+    "newTenants": 2,
+    "churnedTenants": 0,
+    "revenueGrowth": 15.5,
+    "userGrowth": 23.2
+  },
+  "featureUsage": {
+    "aiMatching": 85,
+    "videoInterviews": 42,
+    "advancedAnalytics": 67,
+    "customIntegrations": 12
+  }
+}

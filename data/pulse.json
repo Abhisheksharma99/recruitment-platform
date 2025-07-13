@@ -1,0 +1,41 @@
+{
+  "responses": [
+    {
+      "id": "pulse-1",
+      "employeeId": "emp-1",
+      "tenantId": "acme-corp",
+      "week": "2024-01-22",
+      "mood": 4,
+      "stress": 2,
+      "workload": 3,
+      "satisfaction": 4,
+      "burnoutRisk": "low",
+      "comments": "Great week, feeling productive and engaged",
+      "submittedAt": "2024-01-26T10:00:00Z"
+    },
+    {
+      "id": "pulse-2",
+      "employeeId": "emp-2",
+      "tenantId": "acme-corp",
+      "week": "2024-01-22",
+      "mood": 2,
+      "stress": 4,
+      "workload": 5,
+      "satisfaction": 2,
+      "burnoutRisk": "high",
+      "comments": "Feeling overwhelmed with current projects",
+      "submittedAt": "2024-01-26T14:30:00Z"
+    }
+  ],
+  "alerts": [
+    {
+      "id": "alert-1",
+      "employeeId": "emp-2",
+      "type": "burnout_risk",
+      "severity": "high",
+      "message": "Employee showing signs of burnout - immediate attention required",
+      "createdAt": "2024-01-26T15:00:00Z",
+      "resolved": false
+    }
+  ]
+}

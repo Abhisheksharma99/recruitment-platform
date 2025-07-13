@@ -1,0 +1,13 @@
+{
+  "results": [
+    {
+      "testId": "test_001",
+      "candidateId": "cand_123",
+      "submissionId": "sub_001",
+      "score": 46,
+      "remarks": "",
+      "reviewedBy": "admin_001",
+      "reviewedAt": "2025-06-16T16:33:26.349Z"
+    }
+  ]
+}

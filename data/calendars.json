@@ -1,0 +1,45 @@
+{
+  "calendars": [
+    {
+      "userId": "user-2",
+      "events": [
+        {
+          "id": "event-1",
+          "title": "Team Standup",
+          "start": "2024-01-29T09:00:00Z",
+          "end": "2024-01-29T09:30:00Z",
+          "type": "meeting",
+          "recurring": "daily"
+        },
+        {
+          "id": "event-2",
+          "title": "Interview - Jane Doe",
+          "start": "2024-01-29T14:00:00Z",
+          "end": "2024-01-29T15:00:00Z",
+          "type": "interview",
+          "candidateId": "candidate-1"
+        }
+      ],
+      "availability": [
+        {
+          "day": "monday",
+          "slots": [{ "start": "09:00", "end": "12:00" }, { "start": "14:00", "end": "17:00" }]
+        },
+        {
+          "day": "tuesday",
+          "slots": [{ "start": "10:00", "end": "12:00" }, { "start": "13:00", "end": "16:00" }]
+        }
+      ]
+    }
+  ],
+  "interviewRequests": [
+    {
+      "id": "req-1",
+      "candidateId": "candidate-1",
+      "recruiterId": "user-2",
+      "preferredTimes": ["2024-01-30T10:00:00Z", "2024-01-30T14:00:00Z", "2024-01-31T11:00:00Z"],
+      "duration": 60,
+      "status": "pending"
+    }
+  ]
+}

@@ -1,0 +1,419 @@
+"use client"
+
+import { useState, useEffect } from "react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Eye, Clock, User, FileText, CheckCircle } from "lucide-react"
+import { toast } from "sonner"
+
+interface Submission {
+  submissionId: string
+  testId: string
+  candidateId: string
+  candidateName: string
+  candidateEmail: string
+  testType: string
+  difficulty: string
+  role: string
+  answers: { questionId: string; answer: any }[]
+  submittedAt: string
+  score: number | null
+  status: string
+  timeSpent: number
+  totalQuestions: number
+}
+
+interface Question {
+  id: string
+  type: "mcq" | "coding"
+  question: string
+  options?: string[]
+  correctAnswer?: number
+}
+
+const formatDate = (dateString: string) => {
+  return new Date(dateString).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+}
+
+export function TestReviewPage() {
+  const [submissions, setSubmissions] = useState<Submission[]>([])
+  const [selectedSubmission, setSelectedSubmission] = useState<Submission | null>(null)
+  const [questions, setQuestions] = useState<Question[]>([])
+  const [score, setScore] = useState("")
+  const [remarks, setRemarks] = useState("")
+  const [isLoading, setIsLoading] = useState(true)
+  const [isReviewing, setIsReviewing] = useState(false)
+
+  useEffect(() => {
+    fetchSubmissions()
+  }, [])
+
+  const fetchSubmissions = async () => {
+    try {
+      const response = await fetch("/api/tests/review")
+      if (response.ok) {
+        const data = await response.json()
+        setSubmissions(data.submissions)
+      }
+    } catch (error) {
+      toast.error("Error loading submissions")
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const fetchTestDetails = async (testId: string) => {
+    try {
+      const response = await fetch(`/api/tests/${testId}`)
+      if (response.ok) {
+        const data = await response.json()
+        setQuestions(data.questions)
+      }
+    } catch (error) {
+      toast.error("Error loading test details")
+    }
+  }
+
+  const handleReview = async (submission: Submission) => {
+    setSelectedSubmission(submission)
+    await fetchTestDetails(submission.testId)
+    setScore(submission.score?.toString() || "")
+    setRemarks("")
+  }
+
+  const submitReview = async () => {
+    if (!selectedSubmission || !score) {
+      toast.error("Please enter a score")
+      return
+    }
+
+    setIsReviewing(true)
+    try {
+      const response = await fetch("/api/tests/review", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          testId: selectedSubmission.testId,
+          candidateId: selectedSubmission.candidateId,
+          submissionId: selectedSubmission.submissionId,
+          score: Number.parseInt(score),
+          remarks,
+        }),
+      })
+
+      if (response.ok) {
+        toast.success("Review submitted successfully!")
+        setSelectedSubmission(null)
+        fetchSubmissions() // Refresh the list
+      } else {
+        toast.error("Failed to submit review")
+      }
+    } catch (error) {
+      toast.error("Error submitting review")
+    } finally {
+      setIsReviewing(false)
+    }
+  }
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "submitted":
+        return "bg-yellow-100 text-yellow-800"
+      case "reviewed":
+        return "bg-green-100 text-green-800"
+      default:
+        return "bg-gray-100 text-gray-800"
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <div className="container mx-auto py-6">
+        <div className="flex items-center justify-center h-64">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="container mx-auto py-6 space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold">Test Reviews</h1>
+          <p className="text-muted-foreground">Review and score candidate test submissions</p>
+        </div>
+      </div>
+
+      <Tabs defaultValue="pending" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="pending">Pending Review</TabsTrigger>
+          <TabsTrigger value="completed">Completed</TabsTrigger>
+          <TabsTrigger value="all">All Submissions</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="pending" className="space-y-4">
+          <div className="grid gap-4">
+            {submissions
+              .filter((s) => s.status === "submitted")
+              .map((submission) => (
+                <SubmissionCard
+                  key={submission.submissionId}
+                  submission={submission}
+                  onReview={() => handleReview(submission)}
+                />
+              ))}
+            {submissions.filter((s) => s.status === "submitted").length === 0 && (
+              <Card>
+                <CardContent className="text-center py-8">
+                  <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
+                  <p className="text-muted-foreground">No pending reviews</p>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="completed" className="space-y-4">
+          <div className="grid gap-4">
+            {submissions
+              .filter((s) => s.status === "reviewed")
+              .map((submission) => (
+                <SubmissionCard
+                  key={submission.submissionId}
+                  submission={submission}
+                  onReview={() => handleReview(submission)}
+                />
+              ))}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="all" className="space-y-4">
+          <div className="grid gap-4">
+            {submissions.map((submission) => (
+              <SubmissionCard
+                key={submission.submissionId}
+                submission={submission}
+                onReview={() => handleReview(submission)}
+              />
+            ))}
+          </div>
+        </TabsContent>
+      </Tabs>
+
+      {/* Review Dialog */}
+      <Dialog open={!!selectedSubmission} onOpenChange={() => setSelectedSubmission(null)}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Review Submission</DialogTitle>
+            <DialogDescription>Review and score the candidate's test submission</DialogDescription>
+          </DialogHeader>
+
+          {selectedSubmission && (
+            <div className="space-y-6">
+              {/* Candidate Info */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Candidate Information</CardTitle>
+                </CardHeader>
+                <CardContent className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-sm font-medium">Name</Label>
+                    <p>{selectedSubmission.candidateName}</p>
+                  </div>
+                  <div>
+                    <Label className="text-sm font-medium">Email</Label>
+                    <p>{selectedSubmission.candidateEmail}</p>
+                  </div>
+                  <div>
+                    <Label className="text-sm font-medium">Role</Label>
+                    <p>{selectedSubmission.role}</p>
+                  </div>
+                  <div>
+                    <Label className="text-sm font-medium">Time Spent</Label>
+                    <p>{selectedSubmission.timeSpent} minutes</p>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Answers Review */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Answers</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {questions.map((question, index) => {
+                    const answer = selectedSubmission.answers.find((a) => a.questionId === question.id)
+                    return (
+                      <div key={question.id} className="border rounded-lg p-4">
+                        <div className="flex items-center gap-2 mb-2">
+                          <Badge variant={question.type === "mcq" ? "default" : "secondary"}>
+                            {question.type.toUpperCase()}
+                          </Badge>
+                          <span className="text-sm text-muted-foreground">Question {index + 1}</span>
+                        </div>
+
+                        <div className="mb-3">
+                          <Label className="text-sm font-medium">Question:</Label>
+                          <p className="mt-1">{question.question}</p>
+                        </div>
+
+                        {question.type === "mcq" && question.options && (
+                          <div className="space-y-2">
+                            <Label className="text-sm font-medium">Options & Answer:</Label>
+                            {question.options.map((option, optionIndex) => (
+                              <div
+                                key={optionIndex}
+                                className={`p-2 rounded border ${
+                                  answer?.answer === optionIndex
+                                    ? "bg-blue-50 border-blue-200"
+                                    : question.correctAnswer === optionIndex
+                                      ? "bg-green-50 border-green-200"
+                                      : ""
+                                }`}
+                              >
+                                <div className="flex items-center justify-between">
+                                  <span>{option}</span>
+                                  <div className="flex gap-2">
+                                    {answer?.answer === optionIndex && (
+                                      <Badge variant="outline" className="text-xs">
+                                        Selected
+                                      </Badge>
+                                    )}
+                                    {question.correctAnswer === optionIndex && (
+                                      <Badge variant="outline" className="text-xs bg-green-100">
+                                        Correct
+                                      </Badge>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {question.type === "coding" && (
+                          <div>
+                            <Label className="text-sm font-medium">Candidate's Code:</Label>
+                            <pre className="mt-2 p-3 bg-muted rounded-lg text-sm overflow-x-auto">
+                              {answer?.answer || "No answer provided"}
+                            </pre>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
+                </CardContent>
+              </Card>
+
+              {/* Scoring */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Score & Feedback</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="score">Score (out of 100)</Label>
+                      <Input
+                        id="score"
+                        type="number"
+                        min="0"
+                        max="100"
+                        value={score}
+                        onChange={(e) => setScore(e.target.value)}
+                        placeholder="Enter score"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="remarks">Remarks (Optional)</Label>
+                    <Textarea
+                      id="remarks"
+                      value={remarks}
+                      onChange={(e) => setRemarks(e.target.value)}
+                      placeholder="Add your feedback and remarks..."
+                      rows={3}
+                    />
+                  </div>
+
+                  <Button onClick={submitReview} disabled={isReviewing} className="w-full">
+                    {isReviewing ? "Submitting..." : "Submit Review"}
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}
+
+function SubmissionCard({ submission, onReview }: { submission: Submission; onReview: () => void }) {
+  return (
+    <Card>
+      <CardContent className="p-6">
+        <div className="flex items-center justify-between">
+          <div className="space-y-2">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
+                <User className="w-4 h-4" />
+                <span className="font-medium">{submission.candidateName}</span>
+              </div>
+              <Badge className={getStatusColor(submission.status)}>{submission.status}</Badge>
+            </div>
+
+            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+              <div className="flex items-center gap-1">
+                <FileText className="w-4 h-4" />
+                {submission.role} • {submission.difficulty} • {submission.testType.toUpperCase()}
+              </div>
+              <div className="flex items-center gap-1">
+                <Clock className="w-4 h-4" />
+                {submission.timeSpent} min
+              </div>
+            </div>
+
+            <p className="text-sm text-muted-foreground">Submitted on {formatDate(submission.submittedAt)}</p>
+
+            {submission.score !== null && (
+              <div className="flex items-center gap-2">
+                <Badge variant="outline">Score: {submission.score}/100</Badge>
+              </div>
+            )}
+          </div>
+
+          <Button onClick={onReview} variant="outline">
+            <Eye className="w-4 h-4 mr-2" />
+            {submission.status === "reviewed" ? "View Review" : "Review"}
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+function getStatusColor(status: string) {
+  switch (status) {
+    case "submitted":
+      return "bg-yellow-100 text-yellow-800"
+    case "reviewed":
+      return "bg-green-100 text-green-800"
+    default:
+      return "bg-gray-100 text-gray-800"
+  }
+}

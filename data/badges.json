@@ -1,0 +1,34 @@
+{
+  "credentials": [
+    {
+      "id": "badge-1",
+      "employeeId": "emp-1",
+      "tenantId": "acme-corp",
+      "title": "AWS Certified Solutions Architect",
+      "issuer": "Amazon Web Services",
+      "issuedDate": "2023-06-15",
+      "expiryDate": "2026-06-15",
+      "credentialId": "AWS-CSA-2023-001234",
+      "blockchainHash": "0x1a2b3c4d5e6f7890abcdef1234567890",
+      "verificationUrl": "https://verify.aws.com/badge-1",
+      "skills": ["AWS", "Cloud Architecture", "Solutions Design"],
+      "verified": true,
+      "shareableUrl": "https://platform.com/credentials/badge-1"
+    },
+    {
+      "id": "badge-2",
+      "employeeId": "emp-1",
+      "tenantId": "acme-corp",
+      "title": "React Developer Certification",
+      "issuer": "Meta",
+      "issuedDate": "2023-08-20",
+      "expiryDate": "2025-08-20",
+      "credentialId": "META-REACT-2023-005678",
+      "blockchainHash": "0x9876543210fedcba0987654321abcdef",
+      "verificationUrl": "https://verify.meta.com/badge-2",
+      "skills": ["React", "JavaScript", "Frontend Development"],
+      "verified": true,
+      "shareableUrl": "https://platform.com/credentials/badge-2"
+    }
+  ]
+}
