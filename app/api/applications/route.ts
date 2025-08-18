@@ -13,15 +13,42 @@ export async function GET(request: NextRequest) {
     const queryParams: any[] = []
     let paramIndex = 1
 
-    // Filter applications based on user role
-    if (user.role === "candidate") {
-      whereClause += ` AND candidate_id = $${paramIndex}`
+    // CRITICAL: Implement proper tenant isolation for applications
+    if (user.role === "super_admin") {
+      // Super admin can see all applications (no additional filter)
+      console.log('Super admin accessing all applications')
+    } else if (user.role === "admin") {
+      // Admin can only see applications from their tenant
+      if (user.tenantId) {
+        whereClause += ` AND a.tenant_id = $${paramIndex}`
+        queryParams.push(user.tenantId)
+        paramIndex++
+        console.log(`Admin accessing applications for tenant: ${user.tenantId}`)
+      } else {
+        // If admin has no tenant, return empty
+        whereClause += ` AND 1=0`
+        console.log('Admin has no tenant, returning empty results')
+      }
+    } else if (user.role === "recruiter") {
+      // Recruiter can only see applications from their tenant AND for jobs they posted
+      if (user.tenantId) {
+        whereClause += ` AND a.tenant_id = $${paramIndex} AND j.posted_by = $${paramIndex + 1}`
+        queryParams.push(user.tenantId, user.id)
+        paramIndex += 2
+        console.log(`Recruiter accessing applications for their jobs in tenant: ${user.tenantId}`)
+      } else {
+        whereClause += ` AND 1=0`
+      }
+    } else if (user.role === "candidate") {
+      // Candidate can only see their own applications
+      whereClause += ` AND a.candidate_id = $${paramIndex}`
       queryParams.push(user.id)
       paramIndex++
-    } else if (user.tenantId) {
-      whereClause += ` AND tenant_id = $${paramIndex}`
-      queryParams.push(user.tenantId)
-      paramIndex++
+      console.log(`Candidate accessing their own applications`)
+    } else {
+      // Other roles cannot access applications
+      whereClause += ` AND 1=0`
+      console.log('Non-authorized user cannot access applications')
     }
 
     const result = await executeQuery(`
@@ -31,15 +58,26 @@ export async function GET(request: NextRequest) {
         a.cover_letter as "coverLetter", a.ai_match_score as "aiMatchScore",
         a.culture_fit_score as "cultureFitScore", a.pipeline,
         a.applied_at as "appliedAt", a.updated_at as "updatedAt",
-        j.title as "jobTitle", c.name as "companyName"
+        j.title as "jobTitle", c.name as "companyName",
+        u.name as "candidateName", u.email as "candidateEmail"
       FROM applications a
       LEFT JOIN jobs j ON a.job_id = j.id
       LEFT JOIN companies c ON j.company_id = c.id
+      LEFT JOIN users u ON a.candidate_id = u.id
       ${whereClause}
       ORDER BY a.applied_at DESC
     `, queryParams)
 
-    return NextResponse.json(result.rows)
+    console.log(`Successfully fetched ${result.rows.length} applications for ${user.role}`)
+
+    return NextResponse.json({ 
+      applications: result.rows,
+      total: result.rows.length,
+      currentUser: {
+        role: user.role,
+        tenantId: user.tenantId
+      }
+    })
   } catch (error) {
     console.error('Applications fetch error:', error)
     return NextResponse.json({ error: "Failed to fetch applications" }, { status: 500 })

@@ -1,0 +1,160 @@
+// app/api/candidates/[id]/assign-job/route.ts
+import { type NextRequest, NextResponse } from "next/server"
+import { executeQuery } from "@/lib/db"
+import { getCurrentUser } from "@/lib/auth"
+
+export async function POST(
+  request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    console.log(`=== Assign Job API POST Started for candidate: ${params.id} ===`)
+    
+    const user = await getCurrentUser()
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
+    // Check permissions
+    if (!['admin', 'recruiter', 'super_admin', 'hiring_manager'].includes(user.role)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+    }
+
+    const { jobId, initialStatus = 'applied' } = await request.json()
+
+    if (!jobId) {
+      return NextResponse.json({ 
+        error: "jobId is required" 
+      }, { status: 400 })
+    }
+
+    const candidateId = params.id
+
+    console.log(`Assigning candidate ${candidateId} to job ${jobId} with status ${initialStatus}`)
+
+    // First, verify the candidate exists and user has access
+    let candidateCheckQuery = `
+      SELECT c.id, c.name, c.email, c.tenant_id
+      FROM candidates c 
+      WHERE c.id = $1
+    `
+    const candidateCheckParams = [candidateId]
+
+    // Role-based access control
+    if (user.role === "recruiter") {
+      candidateCheckQuery += ` AND (
+        c.tenant_id = $2 OR 
+        EXISTS (
+          SELECT 1 FROM applications a 
+          LEFT JOIN jobs j ON a.job_id = j.id 
+          WHERE a.candidate_id = c.id 
+          AND (j.posted_by = $3 OR j.recruiter_id = $3)
+        )
+      )`
+      candidateCheckParams.push(user.tenantId, user.id)
+    } else if (user.role === "admin" || user.role === "hiring_manager") {
+      candidateCheckQuery += ` AND c.tenant_id = $2`
+      candidateCheckParams.push(user.tenantId)
+    }
+
+    const candidateResult = await executeQuery(candidateCheckQuery, candidateCheckParams)
+    
+    if (candidateResult.rows.length === 0) {
+      return NextResponse.json({ 
+        error: "Candidate not found or access denied" 
+      }, { status: 404 })
+    }
+
+    const candidate = candidateResult.rows[0]
+
+    // Verify the job exists and user has access to it
+    let jobCheckQuery = `
+      SELECT id, title, description FROM jobs WHERE id = $1
+    `
+    const jobCheckParams = [jobId]
+
+    if (user.role === "recruiter") {
+      jobCheckQuery += ` AND (posted_by = $2 OR recruiter_id = $2)`
+      jobCheckParams.push(user.id)
+    } else if (user.role === "admin" || user.role === "hiring_manager") {
+      jobCheckQuery += ` AND tenant_id = $2`
+      jobCheckParams.push(user.tenantId)
+    }
+
+    const jobResult = await executeQuery(jobCheckQuery, jobCheckParams)
+    
+    if (jobResult.rows.length === 0) {
+      return NextResponse.json({ 
+        error: "Job not found or access denied" 
+      }, { status: 404 })
+    }
+
+    const job = jobResult.rows[0]
+
+    // Check if candidate already has an application for this job
+    const existingApplicationQuery = `
+      SELECT id FROM applications 
+      WHERE candidate_id = $1 AND job_id = $2
+    `
+    
+    const existingAppResult = await executeQuery(existingApplicationQuery, [candidateId, jobId])
+    
+    if (existingAppResult.rows.length > 0) {
+      return NextResponse.json({ 
+        error: "Candidate is already assigned to this job" 
+      }, { status: 409 })
+    }
+
+    // Create new application
+    const createApplicationQuery = `
+      INSERT INTO applications (candidate_id, job_id, status, applied_at, updated_at)
+      VALUES ($1, $2, $3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+      RETURNING id, status, applied_at, updated_at
+    `
+    
+    const newAppResult = await executeQuery(createApplicationQuery, [candidateId, jobId, initialStatus])
+    const newApplication = newAppResult.rows[0]
+
+    // Log the assignment for audit trail
+    const logQuery = `
+      INSERT INTO application_status_logs (application_id, previous_status, new_status, changed_by, changed_at, notes)
+      VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP, $5)
+    `
+    
+    const logNotes = `Candidate assigned to job "${job.title}" by ${user.name || user.email}`
+    
+    try {
+      await executeQuery(logQuery, [newApplication.id, null, initialStatus, user.id, logNotes])
+    } catch (logError) {
+      // Log error but don't fail the main operation
+      console.warn('Failed to log job assignment:', logError)
+    }
+
+    console.log(`Successfully assigned candidate ${candidateId} to job ${jobId}`)
+
+    return NextResponse.json({
+      success: true,
+      message: `Candidate assigned to "${job.title}" successfully`,
+      assignment: {
+        applicationId: newApplication.id,
+        candidateId,
+        jobId,
+        jobTitle: job.title,
+        status: newApplication.status,
+        assignedAt: newApplication.applied_at
+      }
+    })
+
+  } catch (error) {
+    console.error('=== Assign Job API Error ===')
+    const dbError = error as Error
+    console.error('Error message:', dbError.message)
+    console.error('Stack trace:', dbError.stack)
+    
+    return NextResponse.json({ 
+      error: "Failed to assign candidate to job",
+      code: "INTERNAL_ERROR", 
+      details: process.env.NODE_ENV === 'development' ? dbError.message : undefined
+    }, { status: 500 })
+  }
+}

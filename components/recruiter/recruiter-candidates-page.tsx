@@ -1,14 +1,18 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
+import { useAuth } from "../providers/auth-provider"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CandidateDetailsModal } from "../candidate/candidate-details-modal";
+import { MessagingComponent } from "./recruiter-messages-page"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Progress } from "@/components/ui/progress"
 import {
   Users,
   Search,
@@ -22,8 +26,22 @@ import {
   MapPin,
   Briefcase,
   Calendar,
+  RefreshCw,
+  AlertCircle,
+  Upload,
+  FileText,
+  CheckCircle,
+  XCircle,
+  Clock,
+  Plus,
+  X,
 } from "lucide-react"
-import { toast } from "sonner"
+
+// Simple toast implementation
+const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+  console.log(`${type.toUpperCase()}: ${message}`)
+  // You can replace this with your preferred notification system
+}
 
 interface Candidate {
   id: string
@@ -37,7 +55,7 @@ interface Candidate {
   education: string
   appliedJobs: string[]
   status: string
-  rating: number
+  // Removed rating field
   lastActive: string
   resumeUrl?: string
   profilePicture?: string
@@ -47,9 +65,57 @@ interface Candidate {
   starred: boolean
 }
 
+interface ApiResponse {
+  candidates: Candidate[]
+  stats: {
+    total: number
+    starred: number
+    interviewing: number
+    offered: number
+  }
+  filters: {
+    skills: string[]
+    locations: string[]
+  }
+}
+
+interface UploadJob {
+  jobId: string
+  status: string
+  progress: {
+    total: number
+    processed: number
+    successful: number
+    failed: number
+    percentage: number
+  }
+  message: string
+  error?: string
+}
+
+interface ResumeUploadResponse {
+  success: boolean
+  url?: string
+  filename?: string
+  originalName?: string
+  fileId?: string
+  error?: string
+}
+
 export function RecruiterCandidatesPage() {
+  // Use your existing auth system
+  const { user: currentUser, loading: authLoading, isAuthenticated } = useAuth()
   const [candidates, setCandidates] = useState<Candidate[]>([])
+  const [stats, setStats] = useState({
+    total: 0,
+    starred: 0,
+    interviewing: 0,
+    offered: 0
+  })
+  const [availableSkills, setAvailableSkills] = useState<string[]>([])
+  const [availableLocations, setAvailableLocations] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [skillFilter, setSkillFilter] = useState("all")
   const [locationFilter, setLocationFilter] = useState("all")
@@ -58,117 +124,513 @@ export function RecruiterCandidatesPage() {
   const [isProfileDialogOpen, setIsProfileDialogOpen] = useState(false)
   const [activeTab, setActiveTab] = useState("all")
 
+  // CSV Upload states
+  const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false)
+  const [uploadFile, setUploadFile] = useState<File | null>(null)
+  const [useAI, setUseAI] = useState(false)
+  const [isUploading, setIsUploading] = useState(false)
+  const [currentUploadJob, setCurrentUploadJob] = useState<UploadJob | null>(null)
+  const [resumeFile, setResumeFile] = useState<File | null>(null)
+  const [isUploadingResume, setIsUploadingResume] = useState<boolean>(false)
+  const [resumeUploadProgress, setResumeUploadProgress] = useState<number>(0);
+  const [selectedCandidateForDetails, setSelectedCandidateForDetails] = useState<Candidate | null>(null)
+  const [selectedCandidateForMessaging, setSelectedCandidateForMessaging] = useState<Candidate | null>(null)
+  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false)
+  const [isMessagingOpen, setIsMessagingOpen] = useState(false)
+  const [isLoadingCandidateDetails, setIsLoadingCandidateDetails] = useState(false)
+
+
+  // Add Candidate states
+  const [isAddCandidateOpen, setIsAddCandidateOpen] = useState(false)
+  const [isCreatingCandidate, setIsCreatingCandidate] = useState(false)
+  const [candidateForm, setCandidateForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    location: '',
+    experience: 0,
+    skills: [] as string[],
+    resumeUrl: '',
+    linkedinUrl: '',
+    githubUrl: '',
+    portfolioUrl: ''
+  })
+  const [currentSkill, setCurrentSkill] = useState('')
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({})
+
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const eventSourceRef = useRef<EventSource | null>(null)
+
   useEffect(() => {
-    fetchCandidates()
+    if (isAuthenticated) {
+      fetchCandidates()
+    }
+  }, [searchTerm, skillFilter, locationFilter, statusFilter, activeTab, isAuthenticated])
+
+  // Debounce search to avoid too many API calls
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (searchTerm !== "") {
+        fetchCandidates()
+      }
+    }, 500)
+
+    return () => clearTimeout(timer)
+  }, [searchTerm])
+
+  // Cleanup event sources on unmount
+  useEffect(() => {
+    return () => {
+      if (eventSourceRef.current) {
+        eventSourceRef.current.close()
+      }
+    }
   }, [])
 
   const fetchCandidates = async () => {
     try {
-      // In a real app, this would be an API call
-      const mockCandidates: Candidate[] = [
-        {
-          id: "1",
-          name: "John Doe",
-          email: "john.doe@example.com",
-          phone: "+1 (555) 123-4567",
-          location: "San Francisco, CA",
-          title: "Senior Frontend Developer",
-          experience: "7+ years",
-          skills: ["React", "TypeScript", "JavaScript", "Node.js", "GraphQL"],
-          education: "M.S. Computer Science - Stanford University",
-          appliedJobs: ["Senior Frontend Developer", "Lead React Developer"],
-          status: "active",
-          rating: 4.8,
-          lastActive: "2024-01-16T10:30:00Z",
-          resumeUrl: "/resumes/john-doe.pdf",
-          summary: "Experienced frontend developer with expertise in React and modern web technologies.",
-          availability: "2 weeks notice",
-          salaryExpectation: "$120,000 - $150,000",
-          starred: true,
+      setLoading(true)
+      setError(null)
+
+      // Build query parameters
+      const params = new URLSearchParams()
+      if (searchTerm) params.append('search', searchTerm)
+      if (skillFilter !== 'all') params.append('skill', skillFilter)
+      if (locationFilter !== 'all') params.append('location', locationFilter)
+      if (statusFilter !== 'all') params.append('status', statusFilter)
+      if (activeTab === 'starred') params.append('starred', 'true')
+
+      const response = await fetch(`/api/candidates?${params.toString()}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
         },
-        {
-          id: "2",
-          name: "Sarah Wilson",
-          email: "sarah.wilson@example.com",
-          phone: "+1 (555) 234-5678",
-          location: "New York, NY",
-          title: "UX Designer",
-          experience: "5+ years",
-          skills: ["Figma", "Sketch", "Adobe XD", "User Research", "Prototyping"],
-          education: "B.A. Design - Parsons School of Design",
-          appliedJobs: ["Senior UX Designer", "Product Designer"],
-          status: "interviewing",
-          rating: 4.6,
-          lastActive: "2024-01-15T14:20:00Z",
-          summary: "Creative UX designer with a passion for user-centered design and accessibility.",
-          availability: "Immediate",
-          salaryExpectation: "$90,000 - $120,000",
-          starred: false,
-        },
-        {
-          id: "3",
-          name: "Michael Chen",
-          email: "michael.chen@example.com",
-          phone: "+1 (555) 345-6789",
-          location: "Seattle, WA",
-          title: "Backend Developer",
-          experience: "6+ years",
-          skills: ["Python", "Django", "PostgreSQL", "AWS", "Docker"],
-          education: "B.S. Computer Science - University of Washington",
-          appliedJobs: ["Senior Backend Developer", "Full Stack Developer"],
-          status: "offered",
-          rating: 4.9,
-          lastActive: "2024-01-14T16:45:00Z",
-          summary: "Backend specialist with expertise in Python and cloud infrastructure.",
-          availability: "1 month notice",
-          salaryExpectation: "$110,000 - $140,000",
-          starred: true,
-        },
-        {
-          id: "4",
-          name: "Emily Rodriguez",
-          email: "emily.rodriguez@example.com",
-          phone: "+1 (555) 456-7890",
-          location: "Austin, TX",
-          title: "Product Manager",
-          experience: "4+ years",
-          skills: ["Product Strategy", "Agile", "Analytics", "User Research", "Roadmapping"],
-          education: "MBA - University of Texas at Austin",
-          appliedJobs: ["Senior Product Manager"],
-          status: "new",
-          rating: 4.4,
-          lastActive: "2024-01-16T09:15:00Z",
-          summary: "Strategic product manager with experience in B2B SaaS products.",
-          availability: "3 weeks notice",
-          salaryExpectation: "$130,000 - $160,000",
-          starred: false,
-        },
-        {
-          id: "5",
-          name: "David Kim",
-          email: "david.kim@example.com",
-          phone: "+1 (555) 567-8901",
-          location: "Remote",
-          title: "DevOps Engineer",
-          experience: "8+ years",
-          skills: ["Kubernetes", "Terraform", "AWS", "CI/CD", "Monitoring"],
-          education: "B.S. Computer Engineering - UC Berkeley",
-          appliedJobs: ["Senior DevOps Engineer", "Platform Engineer"],
-          status: "rejected",
-          rating: 4.7,
-          lastActive: "2024-01-10T11:30:00Z",
-          summary: "DevOps expert with extensive experience in cloud infrastructure and automation.",
-          availability: "Immediate",
-          salaryExpectation: "$140,000 - $170,000",
-          starred: false,
-        },
-      ]
-      setCandidates(mockCandidates)
+      })
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('You are not authorized to view candidates')
+        } else if (response.status === 403) {
+          throw new Error('You do not have permission to access this resource')
+        } else {
+          throw new Error(`Failed to fetch candidates: ${response.status}`)
+        }
+      }
+
+      const data: ApiResponse = await response.json()
+
+      setCandidates(data.candidates)
+      setStats(data.stats)
+      setAvailableSkills(data.filters.skills)
+      setAvailableLocations(data.filters.locations)
+
     } catch (error) {
       console.error("Failed to fetch candidates:", error)
-      toast.error("Failed to load candidates")
+      const errorMessage = error instanceof Error ? error.message : "Failed to load candidates"
+      setError(errorMessage)
+      showToast(errorMessage, 'error')
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (file) {
+      setUploadFile(file)
+    }
+  }
+
+  const handleUploadCancel = () => {
+    setIsUploadDialogOpen(false)
+    setUploadFile(null)
+    setUseAI(false)
+    setCurrentUploadJob(null)
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ''
+    }
+  }
+
+  const handleUploadSubmit = async () => {
+    if (!uploadFile) {
+      showToast('Please select a file', 'error')
+      return
+    }
+
+    try {
+      setIsUploading(true)
+
+      const formData = new FormData()
+      formData.append('file', uploadFile)
+      formData.append('useAI', useAI.toString())
+
+      const response = await fetch('/api/candidates/upload', {
+        method: 'POST',
+        body: formData,
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || 'Upload failed')
+      }
+
+      const result = await response.json()
+      showToast(`Upload started successfully! Job ID: ${result.jobId}`)
+
+      // Start monitoring the job
+      monitorUploadJob(result.jobId)
+
+    } catch (error) {
+      console.error("Upload failed:", error)
+      showToast(error instanceof Error ? error.message : 'Upload failed', 'error')
+      setIsUploading(false)
+    }
+  }
+
+  const handleResumeFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (file) {
+      // Validate file type
+      const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
+      if (!allowedTypes.includes(file.type)) {
+        showToast('Please select a PDF, DOC, or DOCX file', 'error')
+        return
+      }
+
+      // Validate file size (5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('File size must be less than 5MB', 'error')
+        return
+      }
+
+      setResumeFile(file)
+      setFormErrors(prev => ({ ...prev, resumeUrl: '' }))
+    }
+  }
+
+  const uploadResumeFile = async (): Promise<string | null> => {
+    if (!resumeFile) return null
+
+    setIsUploadingResume(true)
+    setResumeUploadProgress(0)
+
+    try {
+      const formData = new FormData()
+      formData.append('resume', resumeFile)
+
+      const response = await fetch('/api/candidates/upload-resume', {
+        method: 'POST',
+        body: formData,
+      })
+
+      if (!response.ok) {
+        const errorData: ResumeUploadResponse = await response.json()
+        throw new Error(errorData.error || 'Upload failed')
+      }
+
+      const result: ResumeUploadResponse = await response.json()
+
+      if (result.success && result.url) {
+        showToast('Resume uploaded successfully!')
+        return result.url
+      } else {
+        throw new Error(result.error || 'Upload failed')
+      }
+
+    } catch (error) {
+      console.error('Resume upload failed:', error)
+      showToast(error instanceof Error ? error.message : 'Failed to upload resume', 'error')
+      return null
+    } finally {
+      setIsUploadingResume(false)
+      setResumeUploadProgress(0)
+    }
+  }
+
+  const handleDownloadResume = async (candidate: Candidate) => {
+    if (!candidate.resumeUrl) {
+      showToast('No resume available for download', 'error')
+      return
+    }
+
+    try {
+      // For MEGA links, open in new tab
+      if (candidate.resumeUrl.includes('mega.nz')) {
+        window.open(candidate.resumeUrl, '_blank')
+      } else {
+        // For other URLs, try to download directly
+        const response = await fetch(candidate.resumeUrl)
+        if (!response.ok) throw new Error('Download failed')
+
+        const blob = await response.blob()
+        const url = window.URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = `${candidate.name.replace(/\s+/g, '_')}_resume.pdf`
+        document.body.appendChild(a)
+        a.click()
+        document.body.removeChild(a)
+        window.URL.revokeObjectURL(url)
+      }
+
+      showToast('Resume download started!')
+    } catch (error) {
+      console.error('Download failed:', error)
+      showToast('Failed to download resume', 'error')
+    }
+  }
+
+  const monitorUploadJob = (jobId: string) => {
+    // Close existing event source
+    if (eventSourceRef.current) {
+      eventSourceRef.current.close()
+    }
+
+    // Create new event source for real-time progress
+    const eventSource = new EventSource(`/api/candidates/upload/progress/${jobId}?stream=true`)
+    eventSourceRef.current = eventSource
+
+    eventSource.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data)
+
+        switch (data.type) {
+          case 'progress':
+            setCurrentUploadJob({
+              jobId: data.jobId,
+              status: data.status,
+              progress: data.progress,
+              message: data.message || `Processing ${data.progress.processed}/${data.progress.total}...`
+            })
+            break
+          case 'complete':
+            showToast(data.message)
+            setCurrentUploadJob(prev => prev ? {
+              ...prev,
+              status: data.status,
+              message: data.message
+            } : null)
+            fetchCandidates() // Refresh candidates list
+            eventSource.close()
+            setIsUploading(false)
+            setTimeout(() => {
+              handleUploadCancel() // Close dialog after showing final status
+            }, 2000)
+            break
+          case 'error':
+            showToast(data.message, 'error')
+            setCurrentUploadJob(prev => prev ? {
+              ...prev,
+              status: 'failed',
+              message: data.message,
+              error: data.message
+            } : null)
+            eventSource.close()
+            setIsUploading(false)
+            break
+        }
+      } catch (error) {
+        console.error('Error parsing SSE data:', error)
+      }
+    }
+
+    eventSource.onerror = (error) => {
+      console.error('SSE error:', error)
+      eventSource.close()
+      setIsUploading(false)
+    }
+  }
+
+  const handleUpdateCandidate = (updatedCandidate: Candidate) => {
+    setCandidates(prev => prev.map(c =>
+      c.id === updatedCandidate.id ? updatedCandidate : c
+    ))
+    showToast('Candidate updated successfully!')
+  }
+  const handleDeleteCandidate = (candidateId: string) => {
+    // This function is now just for UI updates - the API call is handled by the modal
+    setCandidates(prev => prev.filter(c => c.id !== candidateId))
+    setStats(prev => ({ ...prev, total: prev.total - 1 }))
+    
+    // Close the modal
+    setIsDetailsModalOpen(false)
+    setSelectedCandidateForDetails(null)
+  }
+
+  // Individual candidate creation functions
+  const validateCandidateForm = () => {
+    const errors: Record<string, string> = {}
+
+    if (!candidateForm.name.trim()) {
+      errors.name = 'Name is required'
+    }
+
+    if (!candidateForm.email.trim()) {
+      errors.email = 'Email is required'
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(candidateForm.email)) {
+      errors.email = 'Please enter a valid email address'
+    }
+
+    if (candidateForm.phone && !/^[\+]?[\d\s\-\(\)]+$/.test(candidateForm.phone)) {
+      errors.phone = 'Please enter a valid phone number'
+    }
+
+    if (candidateForm.experience < 0 || candidateForm.experience > 50) {
+      errors.experience = 'Experience must be between 0 and 50 years'
+    }
+
+    // URL validations
+    const urlFields = ['resumeUrl', 'linkedinUrl', 'githubUrl', 'portfolioUrl'] as const
+    urlFields.forEach(field => {
+      if (candidateForm[field] && !isValidUrl(candidateForm[field])) {
+        errors[field] = 'Please enter a valid URL'
+      }
+    })
+
+    setFormErrors(errors)
+    return Object.keys(errors).length === 0
+  }
+
+  const isValidUrl = (url: string): boolean => {
+    try {
+      new URL(url)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  const handleCandidateFormChange = (field: keyof typeof candidateForm, value: string | number) => {
+    setCandidateForm(prev => ({ ...prev, [field]: value }))
+
+    // Clear error when user starts typing
+    if (formErrors[field]) {
+      setFormErrors(prev => ({ ...prev, [field]: '' }))
+    }
+  }
+
+  const handleAddSkills = () => {
+    if (currentSkill.trim()) {
+      // Split by comma, trim each skill, filter out empty strings, and remove duplicates
+      const newSkills = currentSkill
+        .split(',')
+        .map(skill => skill.trim())
+        .filter(skill => skill.length > 0)
+        .filter(skill => !candidateForm.skills.includes(skill))
+      
+      if (newSkills.length > 0) {
+        setCandidateForm(prev => ({
+          ...prev,
+          skills: [...prev.skills, ...newSkills]
+        }))
+        setCurrentSkill('')
+      }
+    }
+  }
+
+  const handleRemoveSkill = (skillToRemove: string) => {
+    setCandidateForm(prev => ({
+      ...prev,
+      skills: prev.skills.filter(skill => skill !== skillToRemove)
+    }))
+  }
+
+  const resetCandidateForm = () => {
+    setCandidateForm({
+      name: '',
+      email: '',
+      phone: '',
+      location: '',
+      experience: 0,
+      skills: [],
+      resumeUrl: '',
+      linkedinUrl: '',
+      githubUrl: '',
+      portfolioUrl: ''
+    })
+    setCurrentSkill('')
+    setFormErrors({})
+    setResumeFile(null)
+    setIsUploadingResume(false)
+    setResumeUploadProgress(0)
+  }
+
+  const handleCreateCandidate = async () => {
+    if (!validateCandidateForm()) {
+      showToast('Please fix the errors before submitting', 'error')
+      return
+    }
+
+    setIsCreatingCandidate(true)
+
+    try {
+      let finalResumeUrl = candidateForm.resumeUrl
+
+      // Upload resume file if provided
+      if (resumeFile) {
+        const uploadedResumeUrl = await uploadResumeFile()
+        if (!uploadedResumeUrl) {
+          // Upload failed, stop the process
+          setIsCreatingCandidate(false)
+          return
+        }
+        finalResumeUrl = uploadedResumeUrl || ""
+      }
+
+      const response = await fetch('/api/candidates/create', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...candidateForm,
+          resumeUrl: finalResumeUrl,
+          skills: candidateForm.skills.length > 0 ? candidateForm.skills : null
+        })
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || 'Failed to create candidate')
+      }
+
+      const result = await response.json()
+      showToast('Candidate created successfully!')
+
+      // Add to local state for immediate UI update
+      const newCandidate: Candidate = {
+        id: result.candidate.id,
+        name: result.candidate.name,
+        email: result.candidate.email,
+        phone: result.candidate.phone || '',
+        location: result.candidate.location || 'Not specified',
+        title: `${result.candidate.experience || 0} years experience`,
+        experience: `${result.candidate.experience || 0} years`,
+        skills: result.candidate.skills || [],
+        education: 'Not specified',
+        appliedJobs: [],
+        status: 'new',
+        // Removed rating field
+        lastActive: result.candidate.createdAt,
+        starred: false,
+        summary: `Professional with ${result.candidate.experience || 0} years of experience${result.candidate.location ? ` based in ${result.candidate.location}` : ''}.`,
+        availability: 'Available',
+        salaryExpectation: 'Negotiable',
+        resumeUrl: finalResumeUrl,
+        profilePicture: `/api/candidates/${result.candidate.id}/avatar`
+      }
+
+      setCandidates(prev => [newCandidate, ...prev])
+      setStats(prev => ({ ...prev, total: prev.total + 1 }))
+
+      resetCandidateForm()
+      setIsAddCandidateOpen(false)
+
+    } catch (error) {
+      console.error('Failed to create candidate:', error)
+      showToast(error instanceof Error ? error.message : 'Failed to create candidate', 'error')
+    } finally {
+      setIsCreatingCandidate(false)
     }
   }
 
@@ -177,8 +639,10 @@ export function RecruiterCandidatesPage() {
       case "new":
         return "bg-blue-100 text-blue-800"
       case "active":
+      case "applied":
         return "bg-green-100 text-green-800"
       case "interviewing":
+      case "interview_scheduled":
         return "bg-yellow-100 text-yellow-800"
       case "offered":
         return "bg-purple-100 text-purple-800"
@@ -186,58 +650,259 @@ export function RecruiterCandidatesPage() {
         return "bg-emerald-100 text-emerald-800"
       case "rejected":
         return "bg-red-100 text-red-800"
+      case "shortlisted":
+        return "bg-indigo-100 text-indigo-800"
       default:
         return "bg-gray-100 text-gray-800"
     }
   }
 
-  const handleStarCandidate = (candidateId: string) => {
-    setCandidates(
-      candidates.map((candidate) =>
-        candidate.id === candidateId ? { ...candidate, starred: !candidate.starred } : candidate,
-      ),
-    )
-    toast.success("Candidate updated")
+  const getJobStatusIcon = (status: string) => {
+    switch (status) {
+      case 'completed':
+        return <CheckCircle className="h-4 w-4 text-green-600" />
+      case 'failed':
+        return <XCircle className="h-4 w-4 text-red-600" />
+      case 'processing':
+        return <RefreshCw className="h-4 w-4 text-blue-600 animate-spin" />
+      case 'queued':
+        return <Clock className="h-4 w-4 text-gray-600" />
+      default:
+        return <Clock className="h-4 w-4 text-gray-600" />
+    }
   }
 
-  const handleViewProfile = (candidate: Candidate) => {
-    setSelectedCandidate(candidate)
-    setIsProfileDialogOpen(true)
+  const getStatusDisplayName = (status: string) => {
+    switch (status) {
+      case "interview_scheduled":
+        return "interviewing"
+      case "applied":
+        return "active"
+      default:
+        return status
+    }
   }
 
+  const canViewDetails = currentUser && ['admin', 'recruiter', 'super_admin'].includes(currentUser.role)
+  const canMessage = currentUser && ['admin', 'recruiter', 'super_admin'].includes(currentUser.role)
+  const canEdit = currentUser && ['admin', 'super_admin'].includes(currentUser.role)
+
+  const handleStarCandidate = async (candidateId: string) => {
+    try {
+      const candidate = candidates.find(c => c.id === candidateId)
+      if (!candidate) return
+
+      const action = candidate.starred ? 'unstar' : 'star'
+
+      const response = await fetch('/api/candidates', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ candidateId, action }),
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to update candidate')
+      }
+
+      // Update local state immediately for better UX
+      setCandidates(prev =>
+        prev.map(c =>
+          c.id === candidateId ? { ...c, starred: !c.starred } : c
+        )
+      )
+
+      // Update stats
+      setStats(prev => ({
+        ...prev,
+        starred: candidate.starred ? prev.starred - 1 : prev.starred + 1
+      }))
+
+      showToast(`Candidate ${action}red successfully`)
+    } catch (error) {
+      console.error("Failed to star/unstar candidate:", error)
+      showToast("Failed to update candidate", 'error')
+    }
+  }
+
+  const handleViewProfile = async (candidate: Candidate) => {
+    setIsLoadingCandidateDetails(true)
+    try {
+      // Fetch detailed candidate information from the API
+      const response = await fetch(`/api/candidates/${candidate.id}`, {
+        credentials: 'include'
+      })
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch candidate details')
+      }
+      
+      const detailedCandidate = await response.json()
+      
+      // Ensure the detailed candidate has all required fields for the modal
+      const modalCandidate = {
+        ...detailedCandidate,
+        // Map any missing fields from the list data
+        phone: detailedCandidate.phone || candidate.phone || '',
+        education: detailedCandidate.education || 'Not specified',
+        availability: detailedCandidate.availability || 'Available',
+        salaryExpectation: detailedCandidate.salaryExpectation || 'Negotiable',
+        notes: detailedCandidate.notes || '',
+        appliedJobs: detailedCandidate.appliedJobs || candidate.appliedJobs || [],
+        interviewHistory: detailedCandidate.interviews || [],
+        applicationHistory: detailedCandidate.applications || []
+      }
+      
+      setSelectedCandidateForDetails(modalCandidate)
+      setIsDetailsModalOpen(true)
+    } catch (error) {
+      console.error("Failed to fetch candidate details:", error)
+      showToast("Failed to load candidate details", 'error')
+      
+      // Fallback to using list data if API call fails
+      setSelectedCandidateForDetails({
+        ...candidate,
+        education: 'Not specified',
+        availability: 'Available', 
+        salaryExpectation: 'Negotiable',
+        notes: '',
+        // Removed rating field
+        interviewHistory: [],
+        applicationHistory: []
+      })
+      setIsDetailsModalOpen(true)
+    } finally {
+      setIsLoadingCandidateDetails(false)
+    }
+  }
+
+  // New messaging function
+  const handleOpenMessaging = (candidate: Candidate) => {
+    setSelectedCandidateForMessaging(candidate)
+    setIsMessagingOpen(true)
+  }
+  const handleSendEmail = (candidate: Candidate) => {
+    const subject = encodeURIComponent(`Regarding your application`)
+    const body = encodeURIComponent(`Dear ${candidate.name},\n\nI hope this email finds you well. I am reaching out regarding your application for the position.\n\nBest regards,\n${currentUser?.name || 'Recruiting Team'}`)
+    window.open(`mailto:${candidate.email}?subject=${subject}&body=${body}`, '_blank')
+  }
+
+  const handleRefresh = () => {
+    fetchCandidates()
+  }
+
+  // Filter candidates based on active tab (client-side filtering for tabs)
   const filteredCandidates = candidates.filter((candidate) => {
-    const matchesSearch =
-      candidate.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      candidate.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      candidate.title.toLowerCase().includes(searchTerm.toLowerCase())
-
-    const matchesSkill =
-      skillFilter === "all" || candidate.skills.some((skill) => skill.toLowerCase().includes(skillFilter.toLowerCase()))
-    const matchesLocation =
-      locationFilter === "all" || candidate.location.toLowerCase().includes(locationFilter.toLowerCase())
-    const matchesStatus = statusFilter === "all" || candidate.status === statusFilter
-    const matchesTab =
-      activeTab === "all" || (activeTab === "starred" && candidate.starred) || candidate.status === activeTab
-
-    return matchesSearch && matchesSkill && matchesLocation && matchesStatus && matchesTab
+    if (activeTab === "all") return true
+    if (activeTab === "starred") return candidate.starred
+    if (activeTab === "new") return candidate.status === "new" || !candidate.appliedJobs.length
+    return candidate.status === activeTab || getStatusDisplayName(candidate.status) === activeTab
   })
 
-  const allSkills = [...new Set(candidates.flatMap((candidate) => candidate.skills))]
-  const allLocations = [...new Set(candidates.map((candidate) => candidate.location))]
+  // Check permissions for bulk upload and individual candidate creation
+  const canUpload = currentUser && ['admin', 'recruiter', 'super_admin'].includes(currentUser.role)
+  const canAddCandidate = currentUser && ['admin', 'super_admin'].includes(currentUser.role)
 
-  if (loading) {
+  if (authLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        <div className="text-center space-y-4">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!isAuthenticated || !currentUser) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="text-center space-y-4">
+          <AlertCircle className="h-12 w-12 text-red-500 mx-auto" />
+          <div>
+            <h3 className="text-lg font-medium text-gray-900">Authentication Required</h3>
+            <p className="text-gray-600 mt-1">Please log in to access this page</p>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (!['admin', 'recruiter', 'super_admin'].includes(currentUser.role)) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="text-center space-y-4">
+          <AlertCircle className="h-12 w-12 text-red-500 mx-auto" />
+          <div>
+            <h3 className="text-lg font-medium text-gray-900">Access Denied</h3>
+            <p className="text-gray-600 mt-1">You don't have permission to view candidates</p>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (loading && candidates.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="text-center space-y-4">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+          <p className="text-gray-600">Loading candidates...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="text-center space-y-4">
+          <AlertCircle className="h-12 w-12 text-red-500 mx-auto" />
+          <div>
+            <h3 className="text-lg font-medium text-gray-900">Failed to load candidates</h3>
+            <p className="text-gray-600 mt-1">{error}</p>
+            <Button onClick={handleRefresh} className="mt-4">
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Try Again
+            </Button>
+          </div>
+        </div>
       </div>
     )
   }
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Candidates</h1>
-        <p className="text-gray-600 dark:text-gray-400">Manage and review candidate profiles</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Candidates</h1>
+          <p className="text-gray-600 dark:text-gray-400">Manage and review candidate profiles</p>
+        </div>
+        <div className="flex gap-2">
+          {canAddCandidate && (
+            <Button
+              onClick={() => setIsAddCandidateOpen(true)}
+              variant="default"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Add Candidate
+            </Button>
+          )}
+          {canUpload && (
+            <Button
+              onClick={() => setIsUploadDialogOpen(true)}
+              variant="outline"
+            >
+              <Upload className="h-4 w-4 mr-2" />
+              Bulk Upload
+            </Button>
+          )}
+          <Button onClick={handleRefresh} variant="outline" disabled={loading}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -247,7 +912,7 @@ export function RecruiterCandidatesPage() {
               <Users className="h-8 w-8 text-blue-600" />
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Total Candidates</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{candidates.length}</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.total}</p>
               </div>
             </div>
           </CardContent>
@@ -258,9 +923,7 @@ export function RecruiterCandidatesPage() {
               <Star className="h-8 w-8 text-yellow-600" />
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Starred</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                  {candidates.filter((c) => c.starred).length}
-                </p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.starred}</p>
               </div>
             </div>
           </CardContent>
@@ -271,9 +934,7 @@ export function RecruiterCandidatesPage() {
               <Calendar className="h-8 w-8 text-green-600" />
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Interviewing</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                  {candidates.filter((c) => c.status === "interviewing").length}
-                </p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.interviewing}</p>
               </div>
             </div>
           </CardContent>
@@ -284,9 +945,7 @@ export function RecruiterCandidatesPage() {
               <Briefcase className="h-8 w-8 text-purple-600" />
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Offers Made</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                  {candidates.filter((c) => c.status === "offered").length}
-                </p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.offered}</p>
               </div>
             </div>
           </CardContent>
@@ -301,14 +960,14 @@ export function RecruiterCandidatesPage() {
         <CardContent>
           <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
             <TabsList>
-              <TabsTrigger value="all">All ({candidates.length})</TabsTrigger>
-              <TabsTrigger value="starred">Starred ({candidates.filter((c) => c.starred).length})</TabsTrigger>
-              <TabsTrigger value="new">New ({candidates.filter((c) => c.status === "new").length})</TabsTrigger>
+              <TabsTrigger value="all">All ({stats.total})</TabsTrigger>
+              <TabsTrigger value="starred">Starred ({stats.starred})</TabsTrigger>
+              <TabsTrigger value="new">New ({candidates.filter(c => c.status === "new" || !c.appliedJobs.length).length})</TabsTrigger>
               <TabsTrigger value="interviewing">
-                Interviewing ({candidates.filter((c) => c.status === "interviewing").length})
+                Interviewing ({stats.interviewing})
               </TabsTrigger>
               <TabsTrigger value="offered">
-                Offered ({candidates.filter((c) => c.status === "offered").length})
+                Offered ({stats.offered})
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -329,7 +988,7 @@ export function RecruiterCandidatesPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Skills</SelectItem>
-                {allSkills.map((skill) => (
+                {availableSkills.map((skill) => (
                   <SelectItem key={skill} value={skill}>
                     {skill}
                   </SelectItem>
@@ -342,7 +1001,7 @@ export function RecruiterCandidatesPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Locations</SelectItem>
-                {allLocations.map((location) => (
+                {availableLocations.map((location) => (
                   <SelectItem key={location} value={location}>
                     {location}
                   </SelectItem>
@@ -368,6 +1027,15 @@ export function RecruiterCandidatesPage() {
               More Filters
             </Button>
           </div>
+
+          {loading && candidates.length > 0 && (
+            <div className="flex items-center justify-center py-4">
+              <div className="flex items-center space-x-2 text-gray-600">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
+                <span>Updating candidates...</span>
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredCandidates.map((candidate) => (
@@ -395,7 +1063,9 @@ export function RecruiterCandidatesPage() {
                           className={`h-4 w-4 ${candidate.starred ? "text-yellow-500 fill-current" : "text-gray-400"}`}
                         />
                       </Button>
-                      <Badge className={getStatusBadgeColor(candidate.status)}>{candidate.status}</Badge>
+                      <Badge className={getStatusBadgeColor(candidate.status)}>
+                        {getStatusDisplayName(candidate.status)}
+                      </Badge>
                     </div>
                   </div>
 
@@ -438,18 +1108,47 @@ export function RecruiterCandidatesPage() {
                       <Star className="h-3 w-3 mr-1 text-yellow-500 fill-current" />
                       <span>{candidate.rating}</span>
                     </div>
-                    <div className="flex space-x-2">
-                      <Button variant="ghost" size="icon" onClick={() => handleViewProfile(candidate)}>
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon">
-                        <MessageSquare className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon">
+                    <div className="flex space-x-1">
+                      {canViewDetails && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleViewProfile(candidate)}
+                          title="View Details"
+                          disabled={isLoadingCandidateDetails}
+                        >
+                          {isLoadingCandidateDetails ? (
+                            <RefreshCw className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Eye className="h-4 w-4" />
+                          )}
+                        </Button>
+                      )}
+                      {canMessage && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleOpenMessaging(candidate)}
+                          title="Send Message"
+                        >
+                          <MessageSquare className="h-4 w-4" />
+                        </Button>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleSendEmail(candidate)}
+                        title="Send Email"
+                      >
                         <Mail className="h-4 w-4" />
                       </Button>
                       {candidate.resumeUrl && (
-                        <Button variant="ghost" size="icon">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleDownloadResume(candidate)}
+                          title="Download Resume"
+                        >
                           <Download className="h-4 w-4" />
                         </Button>
                       )}
@@ -460,15 +1159,372 @@ export function RecruiterCandidatesPage() {
             ))}
           </div>
 
-          {filteredCandidates.length === 0 && (
+          {filteredCandidates.length === 0 && !loading && (
             <div className="text-center py-10">
               <Users className="h-12 w-12 mx-auto text-gray-400" />
               <h3 className="mt-4 text-lg font-medium text-gray-900 dark:text-white">No candidates found</h3>
-              <p className="mt-1 text-gray-600">Try adjusting your search criteria or filters.</p>
+              <p className="mt-1 text-gray-600">
+                {searchTerm || skillFilter !== 'all' || locationFilter !== 'all' || statusFilter !== 'all'
+                  ? "Try adjusting your search criteria or filters."
+                  : "No candidates have been added yet."}
+              </p>
+              {(searchTerm || skillFilter !== 'all' || locationFilter !== 'all' || statusFilter !== 'all') && (
+                <Button
+                  variant="outline"
+                  className="mt-4"
+                  onClick={() => {
+                    setSearchTerm("")
+                    setSkillFilter("all")
+                    setLocationFilter("all")
+                    setStatusFilter("all")
+                    setActiveTab("all")
+                  }}
+                >
+                  Clear Filters
+                </Button>
+              )}
             </div>
           )}
         </CardContent>
       </Card>
+
+      {/* Add Individual Candidate Dialog */}
+      <Dialog open={isAddCandidateOpen} onOpenChange={setIsAddCandidateOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Add New Candidate</DialogTitle>
+            <DialogDescription>
+              Create a new candidate profile with their information and skills
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-6">
+            {/* Basic Information */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">
+                  Full Name <span className="text-red-500">*</span>
+                </label>
+                <Input
+                  value={candidateForm.name}
+                  onChange={(e) => handleCandidateFormChange('name', e.target.value)}
+                  placeholder="John Doe"
+                  className={formErrors.name ? 'border-red-500' : ''}
+                />
+                {formErrors.name && <p className="text-red-500 text-xs mt-1">{formErrors.name}</p>}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1">
+                  Email Address <span className="text-red-500">*</span>
+                </label>
+                <Input
+                  type="email"
+                  value={candidateForm.email}
+                  onChange={(e) => handleCandidateFormChange('email', e.target.value)}
+                  placeholder="john@example.com"
+                  className={formErrors.email ? 'border-red-500' : ''}
+                />
+                {formErrors.email && <p className="text-red-500 text-xs mt-1">{formErrors.email}</p>}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1">Phone Number</label>
+                <Input
+                  value={candidateForm.phone}
+                  onChange={(e) => handleCandidateFormChange('phone', e.target.value)}
+                  placeholder="+1 (555) 123-4567"
+                  className={formErrors.phone ? 'border-red-500' : ''}
+                />
+                {formErrors.phone && <p className="text-red-500 text-xs mt-1">{formErrors.phone}</p>}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1">Location</label>
+                <Input
+                  value={candidateForm.location}
+                  onChange={(e) => handleCandidateFormChange('location', e.target.value)}
+                  placeholder="San Francisco, CA"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1">Years of Experience</label>
+                <Input
+                  type="number"
+                  min="0"
+                  max="50"
+                  value={candidateForm.experience}
+                  onChange={(e) => handleCandidateFormChange('experience', parseInt(e.target.value) || 0)}
+                  placeholder="5"
+                  className={formErrors.experience ? 'border-red-500' : ''}
+                />
+                {formErrors.experience && <p className="text-red-500 text-xs mt-1">{formErrors.experience}</p>}
+              </div>
+            </div>
+
+            {/* Skills */}
+            <div>
+              <label className="block text-sm font-medium mb-2">Skills & Technologies</label>
+              <div className="flex gap-2 mb-2">
+                <Input
+                  value={currentSkill}
+                  onChange={(e) => setCurrentSkill(e.target.value)}
+                  onKeyPress={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      handleAddSkills()
+                    }
+                  }}
+                  placeholder="Add skills separated by commas (e.g., React, Python, AWS)"
+                  className="flex-1"
+                />
+                <Button
+                  onClick={handleAddSkills}
+                  disabled={!currentSkill.trim()}
+                  variant="outline"
+                >
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </div>
+              <p className="text-xs text-gray-500 mb-2">
+                Tip: You can enter multiple skills separated by commas
+              </p>
+
+              {candidateForm.skills.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {candidateForm.skills.map((skill, index) => (
+                    <Badge key={index} variant="secondary" className="flex items-center gap-1">
+                      {skill}
+                      <button
+                        onClick={() => handleRemoveSkill(skill)}
+                        className="ml-1 hover:text-red-500"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* URLs */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">Resume</label>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="file"
+                      accept=".pdf,.doc,.docx"
+                      onChange={handleResumeFileChange}
+                      className="flex-1 text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                      disabled={isUploadingResume || isCreatingCandidate}
+                    />
+                    {resumeFile && !isUploadingResume && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setResumeFile(null)}
+                        disabled={isCreatingCandidate}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+
+                  {resumeFile && (
+                    <div className="text-sm text-gray-600">
+                      <p>Selected: {resumeFile.name}</p>
+                      <p>Size: {(resumeFile.size / 1024 / 1024).toFixed(2)} MB</p>
+                    </div>
+                  )}
+
+                  {isUploadingResume && (
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2 text-sm text-gray-600">
+                        <RefreshCw className="h-4 w-4 animate-spin" />
+                        <span>Uploading resume to secure storage...</span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div className="bg-blue-600 h-2 rounded-full transition-all duration-300" style={{ width: '100%' }}></div>
+                      </div>
+                    </div>
+                  )}
+
+                  <p className="text-xs text-gray-500">
+                    Supported formats: PDF, DOC, DOCX (max 5MB)
+                  </p>
+                </div>
+                {formErrors.resumeUrl && <p className="text-red-500 text-xs mt-1">{formErrors.resumeUrl}</p>}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1">LinkedIn Profile</label>
+                <Input
+                  value={candidateForm.linkedinUrl}
+                  onChange={(e) => handleCandidateFormChange('linkedinUrl', e.target.value)}
+                  placeholder="https://linkedin.com/in/username"
+                  className={formErrors.linkedinUrl ? 'border-red-500' : ''}
+                />
+                {formErrors.linkedinUrl && <p className="text-red-500 text-xs mt-1">{formErrors.linkedinUrl}</p>}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1">GitHub Profile</label>
+                <Input
+                  value={candidateForm.githubUrl}
+                  onChange={(e) => handleCandidateFormChange('githubUrl', e.target.value)}
+                  placeholder="https://github.com/username"
+                  className={formErrors.githubUrl ? 'border-red-500' : ''}
+                />
+                {formErrors.githubUrl && <p className="text-red-500 text-xs mt-1">{formErrors.githubUrl}</p>}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1">Portfolio URL</label>
+                <Input
+                  value={candidateForm.portfolioUrl}
+                  onChange={(e) => handleCandidateFormChange('portfolioUrl', e.target.value)}
+                  placeholder="https://portfolio.com"
+                  className={formErrors.portfolioUrl ? 'border-red-500' : ''}
+                />
+                {formErrors.portfolioUrl && <p className="text-red-500 text-xs mt-1">{formErrors.portfolioUrl}</p>}
+              </div>
+            </div>
+
+            {/* Form Actions */}
+            <div className="flex justify-end space-x-3 pt-4 border-t">
+              <Button variant="outline" onClick={() => {
+                resetCandidateForm()
+                setIsAddCandidateOpen(false)
+              }}>
+                Cancel
+              </Button>
+              <Button onClick={handleCreateCandidate} disabled={isCreatingCandidate}>
+                {isCreatingCandidate ? (
+                  <>
+                    <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                    Creating...
+                  </>
+                ) : (
+                  <>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Create Candidate
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* CSV Upload Dialog */}
+      <Dialog open={isUploadDialogOpen} onOpenChange={setIsUploadDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Bulk Upload Candidates</DialogTitle>
+            <DialogDescription>
+              Upload a CSV or Excel file to add multiple candidates at once
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".csv,.xls,.xlsx"
+                onChange={handleFileSelect}
+                className="hidden"
+                id="file-upload"
+              />
+              <label
+                htmlFor="file-upload"
+                className="flex items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-gray-400"
+              >
+                <div className="text-center">
+                  <FileText className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+                  <p className="text-sm text-gray-600">
+                    {uploadFile ? uploadFile.name : "Click to select CSV or Excel file"}
+                  </p>
+                  <p className="text-xs text-gray-500 mt-1">Max file size: 10MB</p>
+                </div>
+              </label>
+            </div>
+
+            {process.env.NEXT_PUBLIC_GEMINI_API_KEY && (
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="use-ai"
+                  checked={useAI}
+                  onChange={(e) => setUseAI(e.target.checked)}
+                  className="rounded"
+                />
+                <label htmlFor="use-ai" className="text-sm">
+                  Use AI for intelligent data mapping (costs apply)
+                </label>
+              </div>
+            )}
+
+            {currentUploadJob && (
+              <div className="border rounded-lg p-4 bg-gray-50">
+                <div className="flex items-center gap-2 mb-2">
+                  {getJobStatusIcon(currentUploadJob.status)}
+                  <span className="font-medium">Upload Progress</span>
+                </div>
+                {currentUploadJob.progress.total > 0 && (
+                  <div className="space-y-2">
+                    <Progress value={currentUploadJob.progress.percentage} className="w-full" />
+                    <div className="flex justify-between text-xs text-gray-600">
+                      <span>{currentUploadJob.progress.processed}/{currentUploadJob.progress.total} processed</span>
+                      <span>{currentUploadJob.progress.percentage}%</span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-green-600">✓ {currentUploadJob.progress.successful} successful</span>
+                      {currentUploadJob.progress.failed > 0 && (
+                        <span className="text-red-600">✗ {currentUploadJob.progress.failed} failed</span>
+                      )}
+                    </div>
+                  </div>
+                )}
+                <p className="text-sm text-gray-600 mt-2">{currentUploadJob.message}</p>
+                {currentUploadJob.error && (
+                  <p className="text-sm text-red-600 mt-1">{currentUploadJob.error}</p>
+                )}
+              </div>
+            )}
+
+            <div className="text-xs text-gray-500 space-y-1">
+              <p><strong>Expected columns:</strong> name, email, phone, location, experience, skills</p>
+              <p><strong>Optional columns:</strong> resume_url, linkedin_url, github_url, portfolio_url</p>
+            </div>
+
+            <div className="flex justify-end space-x-2">
+              <Button variant="outline" onClick={handleUploadCancel}>
+                Cancel
+              </Button>
+              <Button
+                onClick={handleUploadSubmit}
+                disabled={!uploadFile || isUploading}
+              >
+                {isUploading ? (
+                  <>
+                    <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                    Uploading...
+                  </>
+                ) : (
+                  <>
+                    <Upload className="h-4 w-4 mr-2" />
+                    Start Upload
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Candidate Profile Dialog */}
       <Dialog open={isProfileDialogOpen} onOpenChange={setIsProfileDialogOpen}>
@@ -495,7 +1551,9 @@ export function RecruiterCandidatesPage() {
                       <h2 className="text-2xl font-bold">{selectedCandidate.name}</h2>
                       <p className="text-lg text-gray-600">{selectedCandidate.title}</p>
                     </div>
-                    <Badge className={getStatusBadgeColor(selectedCandidate.status)}>{selectedCandidate.status}</Badge>
+                    <Badge className={getStatusBadgeColor(selectedCandidate.status)}>
+                      {getStatusDisplayName(selectedCandidate.status)}
+                    </Badge>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                     <div className="flex items-center text-sm">
@@ -553,11 +1611,15 @@ export function RecruiterCandidatesPage() {
               <div>
                 <h3 className="text-lg font-medium mb-2">Applied Jobs</h3>
                 <div className="space-y-2">
-                  {selectedCandidate.appliedJobs.map((job, index) => (
-                    <div key={index} className="p-2 bg-gray-50 dark:bg-gray-800 rounded">
-                      {job}
-                    </div>
-                  ))}
+                  {selectedCandidate.appliedJobs.length > 0 ? (
+                    selectedCandidate.appliedJobs.map((job, index) => (
+                      <div key={index} className="p-2 bg-gray-50 dark:bg-gray-800 rounded">
+                        {job}
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-gray-500 italic">No applications yet</p>
+                  )}
                 </div>
               </div>
 
@@ -582,6 +1644,31 @@ export function RecruiterCandidatesPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      <CandidateDetailsModal
+        candidate={selectedCandidateForDetails}
+        isOpen={isDetailsModalOpen}
+        onClose={() => {
+          setIsDetailsModalOpen(false)
+          setSelectedCandidateForDetails(null)
+        }}
+        onUpdate={handleUpdateCandidate}
+        onDelete={handleDeleteCandidate}
+        onMessage={(candidate) => {
+          setIsDetailsModalOpen(false)
+          handleOpenMessaging(candidate)
+        }}
+      />
+
+      {/* Messaging Component */}
+      <MessagingComponent
+        candidate={selectedCandidateForMessaging}
+        isOpen={isMessagingOpen}
+        onClose={() => {
+          setIsMessagingOpen(false)
+          setSelectedCandidateForMessaging(null)
+        }}
+      />
     </div>
   )
 }

@@ -1,6 +1,23 @@
 {
   "logs": [
     {
+      "id": "log_1752431525996",
+      "timestamp": "2025-07-13T18:32:05.996Z",
+      "action": "subscription_updated",
+      "byUser": "super_admin_001",
+      "userName": "Platform Administrator",
+      "tenantId": "tenant_1751132825416",
+      "companyName": "Test",
+      "details": {
+        "description": "Subscription plan updated to free",
+        "oldValue": "free",
+        "newValue": "free"
+      },
+      "ipAddress": "10.0.0.1",
+      "userAgent": "Super Admin Panel",
+      "severity": "medium"
+    },
+    {
       "id": "log_1751133222312",
       "timestamp": "2025-06-28T17:53:42.312Z",
       "action": "tenant_activated",

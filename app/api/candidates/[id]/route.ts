@@ -1,0 +1,565 @@
+// app/api/candidates/[id]/route.ts
+import { type NextRequest, NextResponse } from "next/server"
+import { executeQuery } from "@/lib/db"
+import { getCurrentUser } from "@/lib/auth"
+
+export async function GET(
+  request: NextRequest, 
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params
+    console.log(`=== Candidate Detail API GET Started for ID: ${id} ===`)
+    
+    const user = await getCurrentUser()
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
+    if (user.role !== "recruiter" && user.role !== "admin" && user.role !== "super_admin") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+    }
+
+    console.log(`Fetching candidate ${id} for user: ${user.email} with role: ${user.role}`)
+
+    // Get candidate detailed information from candidates table
+    let candidateQuery = `
+      SELECT 
+        c.id,
+        c.user_id as "userId",
+        c.email,
+        c.name,
+        c.phone,
+        c.location,
+        c.experience,
+        c.skills,
+        c.resume_url as "resumeUrl",
+        c.linkedin_url as "linkedinUrl",
+        c.github_url as "githubUrl", 
+        c.portfolio_url as "portfolioUrl",
+        c.created_at as "createdAt",
+        c.updated_at as "updatedAt",
+        -- Get user info
+        u.status as "userStatus",
+        u.last_login as "lastActive",
+        -- Starred status (simplified)
+        false as "starred",
+        -- Simple status indicator instead of rating
+        'active' as "status_indicator"
+      FROM candidates c
+      LEFT JOIN users u ON c.user_id = u.id
+      WHERE c.id = $1
+    `
+
+    const queryParams = [id]
+
+    // Role-based access control - same as candidates list
+    if (user.role === "recruiter") {
+      candidateQuery += ` AND c.tenant_id = $2`
+      queryParams.push(user.tenantId)
+    } else if (user.role === "admin") {
+      candidateQuery += ` AND c.tenant_id = $2`
+      queryParams.push(user.tenantId)
+    }
+
+    const candidateResult = await executeQuery(candidateQuery, queryParams)
+
+    if (candidateResult.rows.length === 0) {
+      return NextResponse.json({ error: "Candidate not found or access denied" }, { status: 404 })
+    }
+
+    const candidate = candidateResult.rows[0]
+
+    // Get applications with detailed job information
+    const applicationsResult = await executeQuery(`
+      SELECT 
+        a.id,
+        a.job_id as "jobId",
+        a.status,
+        a.applied_at as "appliedDate",
+        a.updated_at as "lastUpdate",
+        j.title as "jobTitle",
+        j.description as "jobDescription",
+        j.location as "jobLocation",
+        c.name as "companyName"
+      FROM applications a
+      LEFT JOIN jobs j ON a.job_id = j.id
+      LEFT JOIN companies c ON j.company_id = c.id
+      WHERE a.candidate_id = $1
+      ORDER BY a.applied_at DESC
+    `, [id])
+
+    // Get assigned tests (if table exists)
+    let testsResult
+    try {
+      testsResult = await executeQuery(`
+        SELECT 
+          id,
+          type as "testType",
+          difficulty,
+          role,
+          status,
+          score,
+          created_at as "assignedDate",
+          expires_at as "dueDate",
+          completed_at as "completedDate",
+          duration
+        FROM test_assignments
+        WHERE candidate_id = $1
+        ORDER BY created_at DESC
+      `, [id])
+    } catch (error) {
+      console.log('test_assignments table does not exist, skipping')
+      testsResult = { rows: [] }
+    }
+
+    // Get interview history (if table exists)
+    let interviewsResult
+    try {
+      interviewsResult = await executeQuery(`
+        SELECT 
+          i.id,
+          i.type as "interviewType",
+          i.scheduled_at as "scheduledDate",
+          i.status,
+          i.feedback,
+          j.title as "jobTitle",
+          u.name as "interviewerName"
+        FROM interviews i
+        LEFT JOIN jobs j ON i.job_id = j.id
+        LEFT JOIN users u ON i.interviewer_id = u.id
+        WHERE i.candidate_id = $1
+        ORDER BY i.scheduled_at DESC
+      `, [id])
+    } catch (error) {
+      console.log('interviews table does not exist, skipping')
+      interviewsResult = { rows: [] }
+    }
+
+    // Get notes about this candidate (if table exists)
+    let notesResult
+    try {
+      notesResult = await executeQuery(`
+        SELECT 
+          n.id,
+          n.content,
+          n.created_at as "createdDate",
+          u.name as "authorName",
+          n.is_private as "isPrivate"
+        FROM candidate_notes n
+        LEFT JOIN users u ON n.author_id = u.id
+        WHERE n.candidate_id = $1
+        ORDER BY n.created_at DESC
+      `, [id])
+    } catch (error) {
+      console.log('candidate_notes table does not exist, skipping')
+      notesResult = { rows: [] }
+    }
+
+    // Helper function to safely parse JSON
+    const safeJsonParse = (value: any) => {
+      if (!value) return []
+      if (Array.isArray(value)) return value
+      if (typeof value === 'string') {
+        try {
+          return JSON.parse(value)
+        } catch (e) {
+          console.error('JSON parse error for value:', value, e)
+          return []
+        }
+      }
+      return []
+    }
+
+    // Get latest application status
+    const latestApplication = applicationsResult.rows[0]
+    const applicationStatus = latestApplication?.status || 'new'
+
+    const candidateProfile = {
+      id: candidate.id,
+      userId: candidate.userId,
+      name: candidate.name || 'Unknown',
+      email: candidate.email || '',
+      phone: candidate.phone || '',
+      location: candidate.location || 'Not specified',
+      title: candidate.experience ? `${candidate.experience} years experience` : 'Entry Level',
+      experience: candidate.experience ? `${candidate.experience} years` : '0 years',
+      skills: safeJsonParse(candidate.skills),
+      education: 'Not specified', // Could be enhanced with a dedicated field
+      status: applicationStatus,
+      // Removed rating field completely
+      lastActive: candidate.lastActive || candidate.createdAt,
+      starred: false, // Simplified - no longer query database for this
+      summary: `Professional with ${candidate.experience || 0} years of experience${candidate.location ? ` based in ${candidate.location}` : ''}.`,
+      availability: 'Available', // Could be enhanced with a dedicated field
+      salaryExpectation: 'Negotiable', // Could be enhanced with a dedicated field
+      resumeUrl: candidate.resumeUrl || null,
+      linkedinUrl: candidate.linkedinUrl || null,
+      githubUrl: candidate.githubUrl || null,
+      portfolioUrl: candidate.portfolioUrl || null,
+      profilePicture: candidate.profilePicture || `/api/candidates/${candidate.id}/avatar`,
+      notes: notesResult.rows.length > 0 ? notesResult.rows[0].content : '',
+      
+      // Detailed information arrays
+      applications: applicationsResult.rows.map(app => ({
+        id: app.id,
+        jobId: app.jobId,
+        jobTitle: app.jobTitle || 'Unknown Job',
+        companyName: app.companyName || 'Unknown Company',
+        companyLogo: app.companyLogo,
+        status: app.status,
+        appliedDate: app.appliedDate,
+        lastUpdate: app.lastUpdate,
+        jobDescription: app.jobDescription,
+        jobLocation: app.jobLocation,
+        stage: app.status // For compatibility
+      })),
+      
+      appliedJobs: applicationsResult.rows.map(app => app.jobTitle).filter(Boolean),
+      
+      // Interview history for the modal
+      interviewHistory: interviewsResult.rows.map(interview => ({
+        id: interview.id,
+        date: interview.scheduledDate,
+        type: interview.interviewType,
+        interviewer: interview.interviewerName || 'Unknown',
+        feedback: interview.feedback || '',
+        rating: interview.rating || 0,
+        status: interview.status,
+        jobTitle: interview.jobTitle
+      })),
+      
+      // Application history for the modal  
+      applicationHistory: applicationsResult.rows.map(app => ({
+        id: app.id,
+        jobTitle: app.jobTitle || 'Unknown Job',
+        appliedDate: app.appliedDate,
+        status: app.status,
+        stage: app.status
+      })),
+      
+      assignedTests: testsResult.rows.map(test => ({
+        id: test.id,
+        testType: test.testType,
+        difficulty: test.difficulty,
+        role: test.role,
+        status: test.status,
+        score: test.score,
+        assignedDate: test.assignedDate,
+        dueDate: test.dueDate,
+        completedDate: test.completedDate,
+        duration: test.duration
+      })),
+      
+      // Original interviews array for backward compatibility
+      interviews: interviewsResult.rows.map(interview => ({
+        id: interview.id,
+        interviewType: interview.interviewType,
+        scheduledDate: interview.scheduledDate,
+        status: interview.status,
+        feedback: interview.feedback,
+        rating: interview.rating,
+        jobTitle: interview.jobTitle,
+        interviewerName: interview.interviewerName
+      })),
+      
+      // Notes array (keeping both formats for compatibility)
+      notesArray: notesResult.rows.map(note => ({
+        id: note.id,
+        content: note.content,
+        createdDate: note.createdDate,
+        authorName: note.authorName,
+        isPrivate: note.isPrivate
+      }))
+    }
+
+    console.log(`Successfully fetched detailed profile for candidate: ${id}`)
+
+    return NextResponse.json(candidateProfile)
+
+  } catch (error) {
+    console.error('=== Candidate Detail API Error ===')
+    const dbError = error as Error
+    console.error('Error message:', dbError.message)
+    console.error('Stack trace:', dbError.stack)
+    
+    return NextResponse.json({ 
+      error: "Failed to fetch candidate profile",
+      code: "INTERNAL_ERROR",
+      details: process.env.NODE_ENV === 'development' ? dbError.message : undefined
+    }, { status: 500 })
+  }
+}
+
+// PUT endpoint to update candidate information
+export async function PUT(
+  request: NextRequest, 
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const user = await getCurrentUser()
+    if (!user || (user.role !== "recruiter" && user.role !== "admin" && user.role !== "super_admin")) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
+    const updateData = await request.json()
+    const { id: candidateId } = await params
+
+    // Check if candidate exists and user has access
+    let checkQuery = `
+      SELECT c.id FROM candidates c 
+      WHERE c.id = $1
+    `
+    const checkParams = [candidateId]
+
+    if (user.role === "recruiter") {
+      checkQuery += ` AND c.tenant_id = $2`
+      checkParams.push(user.tenantId)
+    } else if (user.role === "admin") {
+      checkQuery += ` AND c.tenant_id = $2`
+      checkParams.push(user.tenantId)
+    }
+
+    const checkResult = await executeQuery(checkQuery, checkParams)
+    
+    if (checkResult.rows.length === 0) {
+      return NextResponse.json({ error: "Candidate not found or access denied" }, { status: 404 })
+    }
+
+    // Build update query dynamically
+    const updateFields: string[] = []
+    const updateValues: any[] = []
+    let paramIndex = 1
+
+    const allowedFields = [
+      'name', 'email', 'phone', 'location', 'experience', 'skills', 
+      'resume_url', 'linkedin_url', 'github_url', 'portfolio_url'
+    ]
+    
+    for (const [key, value] of Object.entries(updateData)) {
+      // Convert camelCase to snake_case for database fields
+      const dbKey = key === 'resumeUrl' ? 'resume_url' :
+                   key === 'linkedinUrl' ? 'linkedin_url' :
+                   key === 'githubUrl' ? 'github_url' :
+                   key === 'portfolioUrl' ? 'portfolio_url' : key
+
+      if (allowedFields.includes(dbKey) && value !== undefined) {
+        updateFields.push(`${dbKey} = $${paramIndex}`)
+        
+        if (dbKey === 'skills') {
+          updateValues.push(value ? JSON.stringify(value) : null)
+        } else if (dbKey === 'experience') {
+          // Ensure experience is stored as integer
+          updateValues.push(parseInt(value) || 0)
+        } else {
+          updateValues.push(value)
+        }
+        paramIndex++
+      }
+    }
+
+    if (updateFields.length === 0) {
+      return NextResponse.json({ 
+        error: "No valid fields to update" 
+      }, { status: 400 })
+    }
+
+    updateFields.push(`updated_at = $${paramIndex}`)
+    updateValues.push(new Date().toISOString())
+    updateValues.push(candidateId)
+
+    const query = `
+      UPDATE candidates 
+      SET ${updateFields.join(', ')} 
+      WHERE id = $${paramIndex + 1}
+      RETURNING id, name, email, phone, location, experience, skills,
+                resume_url as "resumeUrl", linkedin_url as "linkedinUrl", 
+                github_url as "githubUrl", portfolio_url as "portfolioUrl", updated_at
+    `
+
+    const result = await executeQuery(query, updateValues)
+    
+    console.log(`Successfully updated candidate: ${candidateId}`)
+    return NextResponse.json({
+      success: true,
+      message: "Candidate updated successfully",
+      candidate: result.rows[0]
+    })
+
+  } catch (error) {
+    console.error('Update candidate error:', error)
+    return NextResponse.json({ 
+      error: "Failed to update candidate",
+      details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined
+    }, { status: 500 })
+  }
+}
+
+// DELETE endpoint to delete candidate with selective deletion options
+export async function DELETE(
+  request: NextRequest, 
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const user = await getCurrentUser()
+    if (!user || !['admin', 'super_admin'].includes(user.role)) {
+      return NextResponse.json({ error: "Unauthorized - Only admins can delete candidates" }, { status: 401 })
+    }
+
+    const { id: candidateId } = await params
+    
+    // Parse deletion options from request body
+    const body = await request.json().catch(() => ({}))
+    const options = body.options || {
+      candidateProfile: true,
+      applications: true,
+      interviewHistory: true,
+      notes: true,
+      documents: true
+    }
+
+    // Check if candidate exists and user has access
+    let checkQuery = `
+      SELECT c.id, c.name, c.email, c.resume_url FROM candidates c 
+      WHERE c.id = $1
+    `
+    const checkParams = [candidateId]
+
+    if (user.role === "admin") {
+      checkQuery += ` AND c.tenant_id = $2`
+      checkParams.push(user.tenantId)
+    }
+
+    const checkResult = await executeQuery(checkQuery, checkParams)
+    
+    if (checkResult.rows.length === 0) {
+      return NextResponse.json({ error: "Candidate not found or access denied" }, { status: 404 })
+    }
+
+    const candidate = checkResult.rows[0]
+    const deletionResults = []
+
+    try {
+      console.log(`Starting selective deletion for candidate: ${candidateId}`, options)
+
+      // Delete applications if requested
+      if (options.applications) {
+        try {
+          const applicationResult = await executeQuery(`
+            DELETE FROM applications WHERE candidate_id = $1
+          `, [candidateId])
+          deletionResults.push(`Deleted ${applicationResult.rowCount || 0} application records`)
+        } catch (error) {
+          console.log('Applications table deletion skipped:', (error as Error).message)
+        }
+      }
+
+      // Delete interview history if requested  
+      if (options.interviewHistory) {
+        try {
+          const interviewResult = await executeQuery(`
+            DELETE FROM interviews WHERE candidate_id = $1
+          `, [candidateId])
+          deletionResults.push(`Deleted ${interviewResult.rowCount || 0} interview records`)
+        } catch (error) {
+          console.log('Interview history deletion skipped:', (error as Error).message)
+        }
+      }
+
+      // Delete notes if requested
+      if (options.notes) {
+        try {
+          const notesResult = await executeQuery(`
+            DELETE FROM candidate_notes WHERE candidate_id = $1
+          `, [candidateId])
+          deletionResults.push(`Deleted ${notesResult.rowCount || 0} note records`)
+        } catch (error) {
+          console.log('Notes deletion skipped:', (error as Error).message)
+        }
+      }
+
+      // Delete documents/files if requested (this would need file system cleanup)
+      if (options.documents && candidate.resume_url) {
+        // Note: In a real implementation, you'd want to delete files from storage
+        // For now, we'll just clear the URL references
+        try {
+          await executeQuery(`
+            UPDATE candidates 
+            SET resume_url = NULL, updated_at = $2 
+            WHERE id = $1
+          `, [candidateId, new Date().toISOString()])
+          deletionResults.push('Cleared document references')
+        } catch (error) {
+          console.log('Document reference clearing failed:', (error as Error).message)
+        }
+      }
+
+      // Delete test assignments if requested (may not exist)
+      if (options.candidateProfile) {
+        try {
+          const testResult = await executeQuery(`
+            DELETE FROM test_assignments WHERE candidate_id = $1
+          `, [candidateId])
+          deletionResults.push(`Deleted ${testResult.rowCount || 0} test assignment records`)
+        } catch (error) {
+          console.log('Test assignments deletion skipped:', (error as Error).message)
+        }
+      }
+
+      // Finally, delete candidate profile if requested
+      if (options.candidateProfile) {
+        const deleteResult = await executeQuery(`
+          DELETE FROM candidates WHERE id = $1
+          RETURNING id, name
+        `, [candidateId])
+
+        if (deleteResult.rows.length === 0) {
+          return NextResponse.json({ error: "Candidate profile not found" }, { status: 404 })
+        }
+
+        const deletedCandidate = deleteResult.rows[0]
+        deletionResults.push(`Deleted candidate profile: ${deletedCandidate.name}`)
+        
+        console.log(`Successfully completed selective deletion for: ${candidateId}`)
+
+        return NextResponse.json({
+          success: true,
+          message: `Candidate deletion completed successfully`,
+          deletedId: candidateId,
+          deletionSummary: deletionResults
+        })
+      } else {
+        // If profile wasn't deleted, just return success for other operations
+        console.log(`Completed selective data deletion (profile preserved) for: ${candidateId}`)
+        
+        return NextResponse.json({
+          success: true,
+          message: `Selected candidate data deleted successfully`,
+          candidateId: candidateId,
+          deletionSummary: deletionResults
+        })
+      }
+
+    } catch (dbError: any) {
+      console.error('Database deletion error:', dbError)
+      
+      // If it's a foreign key constraint error, provide helpful message
+      if (dbError.code === '23503') {
+        return NextResponse.json({ 
+          error: "Cannot delete some data because of related records. Try deselecting some options.",
+          code: "FOREIGN_KEY_CONSTRAINT",
+          details: process.env.NODE_ENV === 'development' ? dbError.message : undefined
+        }, { status: 409 })
+      }
+      
+      throw dbError
+    }
+
+  } catch (error) {
+    console.error('Delete candidate error:', error)
+    return NextResponse.json({ 
+      error: "Failed to delete candidate data",
+      details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined
+    }, { status: 500 })
+  }
+}

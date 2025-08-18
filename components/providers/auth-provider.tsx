@@ -18,7 +18,7 @@ interface User {
 
 interface AuthContextType {
   user: User | null
-  login: (email: string, password: string) => Promise<boolean>
+  login: (email: string, password: string) => Promise<any>
   logout: () => Promise<void>
   loading: boolean
   isAuthenticated: boolean
@@ -92,40 +92,61 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  const login = async (email: string, password: string): Promise<boolean> => {
-    try {
-      const endpoint = email.includes("@superadmin.") ? "/api/super-admin/auth/login" : "/api/auth/login"
+const login = async (email: string, password: string): Promise<any> => {
+  try {
+    const endpoint = email.includes("@superadmin.") ? "/api/super-admin/auth/login" : "/api/auth/login"
 
-      console.log("🔐 Attempting login to:", endpoint)
+    console.log("🔐 Attempting login to:", endpoint)
 
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({ email, password }),
-      })
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({ email, password }),
+    })
 
-      if (response.ok) {
-        const data = await response.json()
-        setUser(data.user)
-        console.log("✅ Login successful for user:", data.user.role)
+    const data = await response.json()
 
-        // ✅ SIMPLIFIED: Let middleware handle role-based routing
-        // Just redirect to /dashboard and middleware will route appropriately
-        router.push("/dashboard")
-
-        return true
-      } else {
-        console.log("❌ Login failed:", response.status)
-        return false
+    if (response.ok) {
+      console.log("🔍 Full API response:", data) // Debug log
+      
+      // 🔧 FIX: Check for password change BEFORE setting user and redirecting
+      const mustChangePassword = data.user?.mustChangePassword || data.mustChangePassword
+      const isDefaultPassword = data.user?.isDefaultPassword || data.isDefaultPassword
+      
+      console.log("🔍 Must change password:", mustChangePassword)
+      console.log("🔍 Is default password:", isDefaultPassword)
+      
+      if (mustChangePassword) {
+        console.log("🔄 Password change required - NOT setting user or redirecting yet")
+        // Don't set user or redirect if password change is needed
+        // Return the full data so the login form can handle it
+        return data
       }
-    } catch (error) {
-      console.error("Login failed:", error)
-      return false
+      
+      // Only set user and redirect if no password change is needed
+      setUser(data.user)
+      console.log("✅ Login successful for user:", data.user.role)
+
+      // Redirect to dashboard
+      router.push("/dashboard")
+
+      return data // 🔧 FIX: Return full data instead of just true
+    } else {
+      // Handle error responses from API
+      console.log("❌ Login failed:", response.status, data.error)
+      
+      // Throw error with the API error message so login form can catch it
+      throw new Error(data.error || "Login failed")
     }
+  } catch (error) {
+    console.error("Login failed:", error)
+    // Re-throw the error so the login form can handle it
+    throw error
   }
+}
 
   const logout = async () => {
     try {

@@ -28,33 +28,75 @@ interface DashboardStats {
   avgTimeToHire: number
 }
 
+interface RecentApplication {
+  id: string
+  name: string
+  job: string
+  status: string
+  time: string
+}
+
+interface ActiveJob {
+  id: string
+  title: string
+  applications: number
+  progress: number
+}
+
+interface NewUser {
+  id: string
+  name: string
+  role: string
+  company: string
+  time: string
+}
+
+interface DashboardData {
+  stats: DashboardStats
+  recentData: {
+    applications: RecentApplication[]
+    activeJobs: ActiveJob[]
+    newUsers: NewUser[]
+  }
+}
+
 export function AdminDashboard() {
-  const [stats, setStats] = useState<DashboardStats>({
-    totalUsers: 0,
-    activeJobs: 0,
-    totalApplications: 0,
-    hiredThisMonth: 0,
-    revenue: 0,
-    avgTimeToHire: 0,
-  })
+  const [dashboardData, setDashboardData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    // Simulate API call
-    setTimeout(() => {
-      setStats({
-        totalUsers: 1247,
-        activeJobs: 89,
-        totalApplications: 3456,
-        hiredThisMonth: 23,
-        revenue: 125000,
-        avgTimeToHire: 18,
-      })
-      setLoading(false)
-    }, 1000)
+    const fetchDashboardData = async () => {
+      try {
+        setLoading(true)
+        setError(null)
+        
+        const response = await fetch('/api/dashboard/stats', {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        })
+
+        if (!response.ok) {
+          throw new Error(`Failed to fetch dashboard data: ${response.statusText}`)
+        }
+
+        const data = await response.json()
+        setDashboardData(data)
+      } catch (err) {
+        console.error('Dashboard data fetch error:', err)
+        setError(err instanceof Error ? err.message : 'Failed to load dashboard data')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchDashboardData()
   }, [])
 
-  const statCards = [
+  // Calculate percentage changes (mock data for now since we don't have historical data)
+  const getStatCards = (stats: DashboardStats) => [
     {
       title: "Total Users",
       value: stats.totalUsers.toLocaleString(),
@@ -92,9 +134,9 @@ export function AdminDashboard() {
     },
     {
       title: "Avg. Time to Hire",
-      value: `${stats.avgTimeToHire} days`,
+      value: stats.avgTimeToHire > 0 ? `${stats.avgTimeToHire} days` : "No data",
       icon: Clock,
-      change: "-3 days",
+      change: stats.avgTimeToHire > 0 ? "-3 days" : "N/A",
       changeType: "positive" as const,
     },
   ]
@@ -150,6 +192,38 @@ export function AdminDashboard() {
       </div>
     )
   }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Admin Dashboard</h1>
+          <p className="text-gray-600 dark:text-gray-400">
+            Welcome back! Here's what's happening with your recruitment platform.
+          </p>
+        </div>
+        <Card>
+          <CardContent className="p-6">
+            <div className="text-center">
+              <p className="text-red-600 dark:text-red-400 mb-4">{error}</p>
+              <button 
+                onClick={() => window.location.reload()} 
+                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+              >
+                Retry
+              </button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  if (!dashboardData) {
+    return null
+  }
+
+  const statCards = getStatCards(dashboardData.stats)
 
   return (
     <div className="space-y-6">
@@ -227,25 +301,24 @@ export function AdminDashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {[
-                  { name: "Sarah Johnson", job: "Senior Developer", status: "Under Review", time: "2 hours ago" },
-                  { name: "Mike Chen", job: "Product Manager", status: "Interview Scheduled", time: "4 hours ago" },
-                  { name: "Emily Davis", job: "UX Designer", status: "Shortlisted", time: "6 hours ago" },
-                  { name: "David Wilson", job: "Data Scientist", status: "Under Review", time: "8 hours ago" },
-                ].map((application, index) => (
-                  <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                    <div>
-                      <p className="font-medium">{application.name}</p>
-                      <p className="text-sm text-gray-500">{application.job}</p>
+                {dashboardData.recentData.applications.length > 0 ? (
+                  dashboardData.recentData.applications.map((application, index) => (
+                    <div key={application.id || index} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div>
+                        <p className="font-medium">{application.name}</p>
+                        <p className="text-sm text-gray-500">{application.job}</p>
+                      </div>
+                      <div className="text-right">
+                        <Badge variant={application.status === "Interview Scheduled" ? "default" : "secondary"}>
+                          {application.status}
+                        </Badge>
+                        <p className="text-xs text-gray-500 mt-1">{application.time}</p>
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <Badge variant={application.status === "Interview Scheduled" ? "default" : "secondary"}>
-                        {application.status}
-                      </Badge>
-                      <p className="text-xs text-gray-500 mt-1">{application.time}</p>
-                    </div>
-                  </div>
-                ))}
+                  ))
+                ) : (
+                  <p className="text-gray-500 text-center py-4">No recent applications</p>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -259,21 +332,20 @@ export function AdminDashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {[
-                  { title: "Senior Full Stack Developer", applications: 45, progress: 75 },
-                  { title: "Product Manager", applications: 32, progress: 60 },
-                  { title: "UX/UI Designer", applications: 28, progress: 85 },
-                  { title: "Data Scientist", applications: 19, progress: 40 },
-                ].map((job, index) => (
-                  <div key={index} className="p-3 border rounded-lg">
-                    <div className="flex justify-between items-center mb-2">
-                      <h3 className="font-medium">{job.title}</h3>
-                      <span className="text-sm text-gray-500">{job.applications} applications</span>
+                {dashboardData.recentData.activeJobs.length > 0 ? (
+                  dashboardData.recentData.activeJobs.map((job, index) => (
+                    <div key={job.id || index} className="p-3 border rounded-lg">
+                      <div className="flex justify-between items-center mb-2">
+                        <h3 className="font-medium">{job.title}</h3>
+                        <span className="text-sm text-gray-500">{job.applications} applications</span>
+                      </div>
+                      <Progress value={job.progress} className="h-2" />
+                      <p className="text-xs text-gray-500 mt-1">{job.progress}% of target reached</p>
                     </div>
-                    <Progress value={job.progress} className="h-2" />
-                    <p className="text-xs text-gray-500 mt-1">{job.progress}% of target reached</p>
-                  </div>
-                ))}
+                  ))
+                ) : (
+                  <p className="text-gray-500 text-center py-4">No active jobs</p>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -287,23 +359,22 @@ export function AdminDashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {[
-                  { name: "Alex Thompson", role: "Recruiter", company: "TechCorp", time: "1 hour ago" },
-                  { name: "Lisa Rodriguez", role: "Candidate", company: "Freelancer", time: "3 hours ago" },
-                  { name: "James Park", role: "Admin", company: "StartupXYZ", time: "5 hours ago" },
-                  { name: "Maria Garcia", role: "Recruiter", company: "BigTech Inc", time: "7 hours ago" },
-                ].map((user, index) => (
-                  <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                    <div>
-                      <p className="font-medium">{user.name}</p>
-                      <p className="text-sm text-gray-500">{user.company}</p>
+                {dashboardData.recentData.newUsers.length > 0 ? (
+                  dashboardData.recentData.newUsers.map((user, index) => (
+                    <div key={user.id || index} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div>
+                        <p className="font-medium">{user.name}</p>
+                        <p className="text-sm text-gray-500">{user.company}</p>
+                      </div>
+                      <div className="text-right">
+                        <Badge variant="outline" className="capitalize">{user.role}</Badge>
+                        <p className="text-xs text-gray-500 mt-1">{user.time}</p>
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <Badge variant="outline">{user.role}</Badge>
-                      <p className="text-xs text-gray-500 mt-1">{user.time}</p>
-                    </div>
-                  </div>
-                ))}
+                  ))
+                ) : (
+                  <p className="text-gray-500 text-center py-4">No new users</p>
+                )}
               </div>
             </CardContent>
           </Card>

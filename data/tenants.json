@@ -126,7 +126,7 @@
       "companyId": "comp_1751132825416",
       "companyName": "Test",
       "subscriptionStatus": "active",
-      "plan": "enterprise",
+      "plan": "free",
       "createdAt": "2025-06-28T17:47:05.416Z",
       "lastActive": "2025-06-28T17:47:05.416Z",
       "admins": [
@@ -135,18 +135,15 @@
       "recruiters": [],
       "candidates": [],
       "settings": {
-        "maxUsers": 500,
-        "maxJobs": 200,
+        "maxUsers": 10,
+        "maxJobs": 5,
         "featuresEnabled": [
-          "ai-matching",
-          "video-interviews",
-          "advanced-analytics",
-          "custom-integrations"
+          "basic-matching"
         ],
         "customBranding": true
       },
       "billing": {
-        "monthlyPrice": 999,
+        "monthlyPrice": 0,
         "nextBillingDate": "2025-07-28T17:47:05.416Z",
         "paymentStatus": "trial",
         "trialEndsAt": "2025-07-12T17:47:05.416Z"

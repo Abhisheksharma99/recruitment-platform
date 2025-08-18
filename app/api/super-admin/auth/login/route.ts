@@ -48,13 +48,23 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     // Try database first
     try {
       const result = await executeQuery(`
-        SELECT id, email, name, role, password_hash
+        SELECT id, email, name, role, password_hash, is_active as "isActive"
         FROM users 
         WHERE email = $1 AND role = 'super_admin'
       `, [email])
 
       if (result.rows.length > 0) {
-        superAdmin = result.rows[0]
+        const foundAdmin = result.rows[0]
+        
+        // Check if super admin is active
+        if (!foundAdmin.isActive) {
+          console.log('❌ FAIL: Super admin account is suspended')
+          return NextResponse.json({ 
+            error: "Your account has been suspended. Please reach out to administrator." 
+          }, { status: 403 })
+        }
+        
+        superAdmin = foundAdmin
       }
     } catch (dbError) {
       console.log("Database query failed, trying JSON fallback:", dbError)

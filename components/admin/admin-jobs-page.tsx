@@ -15,7 +15,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Briefcase, Search, Users, Calendar, Edit, Trash2, Eye, BarChart3, Clock } from "lucide-react"
+import { Briefcase, Search, Users, Calendar, Edit, Trash2, Eye, BarChart3, Clock, Plus, Sparkles, Loader2, AlertTriangle, Zap, TrendingDown } from "lucide-react"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { toast } from "sonner"
 
 interface Job {
@@ -25,13 +28,15 @@ interface Job {
   location: string
   type: string
   status: string
-  postedDate: string
-  applications: number
-  views: number
+  createdAt: string
+  application_count: number
+  view_count: number
   salary: string
   description: string
   requirements: string[]
   tenantId: string
+  companyId: string
+  companyName?: string
 }
 
 export function AdminJobsPage() {
@@ -43,95 +48,73 @@ export function AdminJobsPage() {
   const [selectedJob, setSelectedJob] = useState<Job | null>(null)
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+  const [isAddJobOpen, setIsAddJobOpen] = useState(false)
+  const [newJob, setNewJob] = useState({
+    title: "",
+    department: "",
+    location: "",
+    type: "full-time",
+    status: "draft",
+    salary: "",
+    description: "",
+    requirements: [""],
+    requiredSkills: [""]
+  })
+  const [isGeneratingAI, setIsGeneratingAI] = useState(false)
+  const [tokenInfo, setTokenInfo] = useState<{
+    remainingTokens: number
+    usedThisMonth: number
+    monthlyLimit: number
+    resetDate: string
+  } | null>(null)
+  const [showTokenWarning, setShowTokenWarning] = useState(false)
 
   useEffect(() => {
     fetchJobs()
+    fetchTokenInfo()
   }, [])
+  
+  const fetchTokenInfo = async () => {
+    try {
+      const response = await fetch('/api/ai/job-description')
+      if (response.ok) {
+        const data = await response.json()
+        setTokenInfo(data.tokenInfo)
+        setShowTokenWarning(data.tokenInfo.remainingTokens < 5000)
+      }
+    } catch (error) {
+      console.error('Failed to fetch token info:', error)
+    }
+  }
 
   const fetchJobs = async () => {
     try {
-      // In a real app, this would be an API call
-      const mockJobs: Job[] = [
-        {
-          id: "1",
-          title: "Senior Frontend Developer",
-          department: "Engineering",
-          location: "Remote",
-          type: "Full-time",
-          status: "active",
-          postedDate: "2024-01-05T10:00:00Z",
-          applications: 24,
-          views: 342,
-          salary: "$120,000 - $150,000",
-          description: "We're looking for a Senior Frontend Developer to join our team...",
-          requirements: ["5+ years of React experience", "TypeScript proficiency", "UI/UX sensibility"],
-          tenantId: "tech-solutions",
-        },
-        {
-          id: "2",
-          title: "Product Manager",
-          department: "Product",
-          location: "New York, NY",
-          type: "Full-time",
-          status: "active",
-          postedDate: "2024-01-10T14:30:00Z",
-          applications: 18,
-          views: 256,
-          salary: "$130,000 - $160,000",
-          description: "We're seeking an experienced Product Manager to drive our product vision...",
-          requirements: [
-            "3+ years in product management",
-            "Experience with agile methodologies",
-            "Data-driven approach",
-          ],
-          tenantId: "tech-solutions",
-        },
-        {
-          id: "3",
-          title: "DevOps Engineer",
-          department: "Engineering",
-          location: "Remote",
-          type: "Contract",
-          status: "draft",
-          postedDate: "2024-01-12T09:15:00Z",
-          applications: 0,
-          views: 0,
-          salary: "$100,000 - $130,000",
-          description: "We're looking for a DevOps Engineer to help us build and maintain our infrastructure...",
-          requirements: ["AWS expertise", "Terraform experience", "CI/CD pipeline knowledge"],
-          tenantId: "acme-corp",
-        },
-        {
-          id: "4",
-          title: "UX Designer",
-          department: "Design",
-          location: "San Francisco, CA",
-          type: "Full-time",
-          status: "closed",
-          postedDate: "2023-12-15T11:00:00Z",
-          applications: 32,
-          views: 520,
-          salary: "$110,000 - $140,000",
-          description: "We're looking for a talented UX Designer to create amazing user experiences...",
-          requirements: ["Portfolio showcasing UX work", "Figma proficiency", "User research experience"],
-          tenantId: "tech-solutions",
-        },
-      ]
-      setJobs(mockJobs)
+      const response = await fetch("/api/jobs")
+      const data = await response.json()
+      
+      if (response.ok) {
+        // API returns { jobs: [...], total: number, currentUser: {...} }
+        setJobs(data.jobs || [])
+      } else {
+        console.error("API Error:", data.error)
+        toast.error(data.error || "Failed to load jobs")
+        setJobs([])
+      }
     } catch (error) {
       console.error("Failed to fetch jobs:", error)
       toast.error("Failed to load jobs")
+      setJobs([])
     } finally {
       setLoading(false)
     }
   }
 
-  const filteredJobs = jobs.filter((job) => {
+  const filteredJobs = Array.isArray(jobs) ? jobs.filter((job) => {
     const matchesSearch = job.title.toLowerCase().includes(searchTerm.toLowerCase())
     const matchesStatus = statusFilter === "all" || job.status === statusFilter
     const matchesDepartment = departmentFilter === "all" || job.department === departmentFilter
     return matchesSearch && matchesStatus && matchesDepartment
-  })
+  }) : []
 
   const getStatusBadgeColor = (status: string) => {
     switch (status) {
@@ -156,15 +139,153 @@ export function AdminJobsPage() {
     setIsDeleteDialogOpen(true)
   }
 
-  const handleDeleteJob = () => {
-    if (selectedJob) {
-      setJobs(jobs.filter((job) => job.id !== selectedJob.id))
-      toast.success("Job deleted successfully")
-      setIsDeleteDialogOpen(false)
+  const handleDeleteJob = async () => {
+    if (!selectedJob) return
+    
+    try {
+      const response = await fetch(`/api/jobs/${selectedJob.id}`, {
+        method: "DELETE"
+      })
+      
+      if (response.ok) {
+        setJobs(Array.isArray(jobs) ? jobs.filter((job) => job.id !== selectedJob.id) : [])
+        toast.success("Job deleted successfully")
+        setIsDeleteDialogOpen(false)
+        setSelectedJob(null)
+      } else {
+        const data = await response.json()
+        toast.error(data.error || "Failed to delete job")
+      }
+    } catch (error) {
+      console.error("Failed to delete job:", error)
+      toast.error("Failed to delete job")
+    }
+  }
+  
+  const handleGenerateJobDescription = async () => {
+    if (!newJob.title.trim() || !newJob.department.trim()) {
+      toast.error("Please provide job title and department first")
+      return
+    }
+    
+    if (tokenInfo && tokenInfo.remainingTokens < 100) {
+      toast.error("Insufficient tokens to generate job description")
+      return
+    }
+    
+    setIsGeneratingAI(true)
+    
+    try {
+      const response = await fetch('/api/ai/job-description', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: newJob.title,
+          department: newJob.department,
+          location: newJob.location,
+          type: newJob.type,
+          salary: newJob.salary,
+          companyInfo: "Dynamic growing company",
+          additionalRequirements: ""
+        })
+      })
+      
+      const data = await response.json()
+      
+      if (response.ok) {
+        setNewJob(prev => ({
+          ...prev,
+          description: data.data.jobDescription,
+          requirements: data.data.requirements
+        }))
+        
+        // Update token info
+        setTokenInfo(data.tokenInfo)
+        setShowTokenWarning(data.tokenInfo.remainingTokens < 5000)
+        
+        toast.success(`Job description generated! Used ${data.tokensUsed.toLocaleString()} tokens in ${(data.processingTime / 1000).toFixed(1)}s`)
+      } else {
+        toast.error(data.error || "Failed to generate job description")
+      }
+    } catch (error) {
+      console.error('Failed to generate job description:', error)
+      toast.error('Failed to generate job description')
+    } finally {
+      setIsGeneratingAI(false)
     }
   }
 
-  const departments = [...new Set(jobs.map((job) => job.department))]
+  const handleCreateJob = async () => {
+    try {
+      // Validate required fields
+      if (!newJob.title.trim() || !newJob.description.trim() || !newJob.department.trim()) {
+        toast.error("Please fill in all required fields")
+        return
+      }
+      
+      const jobData = {
+        ...newJob,
+        requirements: newJob.requirements.filter(req => req.trim() !== ""),
+        requiredSkills: newJob.requiredSkills.filter(skill => skill.trim() !== "")
+      }
+      
+      const response = await fetch("/api/jobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(jobData)
+      })
+      
+      const data = await response.json()
+      
+      if (response.ok) {
+        // Add new job to the list
+        const newJobData = data.job
+        setJobs([newJobData, ...(Array.isArray(jobs) ? jobs : [])])
+        setIsAddJobOpen(false)
+        setNewJob({
+          title: "",
+          department: "",
+          location: "",
+          type: "full-time",
+          status: "draft",
+          salary: "",
+          description: "",
+          requirements: [""]
+        })
+        toast.success(data.message || "Job created successfully")
+      } else {
+        toast.error(data.error || "Failed to create job")
+      }
+    } catch (error) {
+      console.error("Failed to create job:", error)
+      toast.error("Failed to create job")
+    }
+  }
+  
+  const addRequirement = () => {
+    setNewJob(prev => ({
+      ...prev,
+      requirements: [...prev.requirements, ""]
+    }))
+  }
+  
+  const updateRequirement = (index: number, value: string) => {
+    setNewJob(prev => ({
+      ...prev,
+      requirements: prev.requirements.map((req, i) => i === index ? value : req)
+    }))
+  }
+  
+  const removeRequirement = (index: number) => {
+    if (newJob.requirements.length > 1) {
+      setNewJob(prev => ({
+        ...prev,
+        requirements: prev.requirements.filter((_, i) => i !== index)
+      }))
+    }
+  }
+
+  const departments = Array.isArray(jobs) ? [...new Set(jobs.map((job) => job.department))] : []
 
   if (loading) {
     return (
@@ -176,9 +297,36 @@ export function AdminJobsPage() {
 
   return (
     <div className="space-y-6">
+      {/* Token Warning Banner */}
+      {showTokenWarning && tokenInfo && (
+        <Alert className="border-amber-200 bg-amber-50 dark:bg-amber-900/20">
+          <AlertTriangle className="h-4 w-4 text-amber-600" />
+          <AlertDescription className="text-amber-800 dark:text-amber-200">
+            <div className="flex items-center justify-between">
+              <div>
+                <strong>Low AI Token Warning:</strong> Only {tokenInfo.remainingTokens.toLocaleString()} tokens remaining out of {tokenInfo.monthlyLimit.toLocaleString()}.
+                AI features may be limited.
+              </div>
+              <div className="flex items-center gap-2 text-sm">
+                <TrendingDown className="h-4 w-4" />
+                {tokenInfo.usedThisMonth.toLocaleString()} used this month
+              </div>
+            </div>
+          </AlertDescription>
+        </Alert>
+      )}
+
       <div>
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Jobs Management</h1>
-        <p className="text-gray-600 dark:text-gray-400">Manage all job postings across tenants</p>
+        <div className="flex items-center justify-between">
+          <p className="text-gray-600 dark:text-gray-400">Manage job postings for your organization</p>
+          {tokenInfo && (
+            <div className="flex items-center gap-2 text-sm text-gray-500">
+              <Zap className="h-4 w-4" />
+              <span>{tokenInfo.remainingTokens.toLocaleString()} tokens remaining</span>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -188,7 +336,7 @@ export function AdminJobsPage() {
               <Briefcase className="h-8 w-8 text-blue-600" />
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Total Jobs</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{jobs.length}</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{Array.isArray(jobs) ? jobs.length : 0}</p>
               </div>
             </div>
           </CardContent>
@@ -200,7 +348,7 @@ export function AdminJobsPage() {
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Total Applications</p>
                 <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                  {jobs.reduce((sum, job) => sum + job.applications, 0)}
+                  {Array.isArray(jobs) ? jobs.reduce((sum, job) => sum + (job.application_count || 0), 0) : 0}
                 </p>
               </div>
             </div>
@@ -213,7 +361,7 @@ export function AdminJobsPage() {
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Total Views</p>
                 <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                  {jobs.reduce((sum, job) => sum + job.views, 0)}
+                  {Array.isArray(jobs) ? jobs.reduce((sum, job) => sum + (job.view_count || 0), 0) : 0}
                 </p>
               </div>
             </div>
@@ -226,13 +374,12 @@ export function AdminJobsPage() {
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Conversion Rate</p>
                 <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                  {jobs.reduce((sum, job) => sum + job.views, 0) > 0
-                    ? (
-                        (jobs.reduce((sum, job) => sum + job.applications, 0) /
-                          jobs.reduce((sum, job) => sum + job.views, 0)) *
-                        100
-                      ).toFixed(1) + "%"
-                    : "0%"}
+                  {(() => {
+                    if (!Array.isArray(jobs)) return "0%"
+                    const totalViews = jobs.reduce((sum, job) => sum + (job.view_count || 0), 0)
+                    const totalApplications = jobs.reduce((sum, job) => sum + (job.application_count || 0), 0)
+                    return totalViews > 0 ? ((totalApplications / totalViews) * 100).toFixed(1) + "%" : "0%"
+                  })()}
                 </p>
               </div>
             </div>
@@ -280,8 +427,8 @@ export function AdminJobsPage() {
                 ))}
               </SelectContent>
             </Select>
-            <Button>
-              <Briefcase className="h-4 w-4 mr-2" />
+            <Button onClick={() => setIsAddJobOpen(true)}>
+              <Plus className="h-4 w-4 mr-2" />
               Add New Job
             </Button>
           </div>
@@ -297,7 +444,6 @@ export function AdminJobsPage() {
                   <th className="text-left py-3 px-4 font-medium text-gray-600">Status</th>
                   <th className="text-left py-3 px-4 font-medium text-gray-600">Posted</th>
                   <th className="text-left py-3 px-4 font-medium text-gray-600">Applications</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-600">Tenant</th>
                   <th className="text-right py-3 px-4 font-medium text-gray-600">Actions</th>
                 </tr>
               </thead>
@@ -316,17 +462,14 @@ export function AdminJobsPage() {
                     <td className="py-3 px-4">
                       <div className="flex items-center">
                         <Calendar className="h-3 w-3 mr-1 text-gray-500" />
-                        {new Date(job.postedDate).toLocaleDateString()}
+                        {new Date(job.createdAt).toLocaleDateString()}
                       </div>
                     </td>
                     <td className="py-3 px-4">
                       <div className="flex items-center">
                         <Users className="h-3 w-3 mr-1 text-gray-500" />
-                        {job.applications}
+                        {job.application_count || 0}
                       </div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <Badge variant="outline">{job.tenantId}</Badge>
                     </td>
                     <td className="py-3 px-4 text-right">
                       <div className="flex justify-end space-x-2">
@@ -400,7 +543,7 @@ export function AdminJobsPage() {
             </TabsContent>
             <TabsContent value="applications">
               <div className="py-4">
-                <p className="text-gray-600">{selectedJob?.applications} applications received for this position.</p>
+                <p className="text-gray-600">{selectedJob?.application_count || 0} applications received for this position.</p>
                 {/* In a real app, you would display a list of applications here */}
               </div>
             </TabsContent>
@@ -410,21 +553,21 @@ export function AdminJobsPage() {
                   <Card>
                     <CardContent className="p-4">
                       <div className="text-sm font-medium text-gray-500">Views</div>
-                      <div className="text-2xl font-bold">{selectedJob?.views}</div>
+                      <div className="text-2xl font-bold">{selectedJob?.view_count || 0}</div>
                     </CardContent>
                   </Card>
                   <Card>
                     <CardContent className="p-4">
                       <div className="text-sm font-medium text-gray-500">Applications</div>
-                      <div className="text-2xl font-bold">{selectedJob?.applications}</div>
+                      <div className="text-2xl font-bold">{selectedJob?.application_count || 0}</div>
                     </CardContent>
                   </Card>
                   <Card>
                     <CardContent className="p-4">
                       <div className="text-sm font-medium text-gray-500">Conversion Rate</div>
                       <div className="text-2xl font-bold">
-                        {selectedJob && selectedJob.views > 0
-                          ? ((selectedJob.applications / selectedJob.views) * 100).toFixed(1) + "%"
+                        {selectedJob && (selectedJob.view_count || 0) > 0
+                          ? (((selectedJob.application_count || 0) / (selectedJob.view_count || 0)) * 100).toFixed(1) + "%"
                           : "0%"}
                       </div>
                     </CardContent>
@@ -451,6 +594,175 @@ export function AdminJobsPage() {
             </Button>
             <Button variant="destructive" onClick={handleDeleteJob}>
               Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Job Dialog */}
+      <Dialog open={isAddJobOpen} onOpenChange={setIsAddJobOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Add New Job</DialogTitle>
+            <DialogDescription>
+              Create a new job posting for your organization
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="title">Job Title *</Label>
+                <Input
+                  id="title"
+                  value={newJob.title}
+                  onChange={(e) => setNewJob(prev => ({ ...prev, title: e.target.value }))}
+                  placeholder="e.g. Senior Frontend Developer"
+                />
+              </div>
+              <div>
+                <Label htmlFor="department">Department *</Label>
+                <Input
+                  id="department"
+                  value={newJob.department}
+                  onChange={(e) => setNewJob(prev => ({ ...prev, department: e.target.value }))}
+                  placeholder="e.g. Engineering"
+                />
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="location">Location</Label>
+                <Input
+                  id="location"
+                  value={newJob.location}
+                  onChange={(e) => setNewJob(prev => ({ ...prev, location: e.target.value }))}
+                  placeholder="e.g. Remote, New York, NY"
+                />
+              </div>
+              <div>
+                <Label htmlFor="type">Job Type</Label>
+                <Select value={newJob.type} onValueChange={(value) => setNewJob(prev => ({ ...prev, type: value }))}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="full-time">Full-time</SelectItem>
+                    <SelectItem value="part-time">Part-time</SelectItem>
+                    <SelectItem value="contract">Contract</SelectItem>
+                    <SelectItem value="internship">Internship</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="salary">Salary Range</Label>
+                <Input
+                  id="salary"
+                  value={newJob.salary}
+                  onChange={(e) => setNewJob(prev => ({ ...prev, salary: e.target.value }))}
+                  placeholder="e.g. $80,000 - $120,000"
+                />
+              </div>
+              <div>
+                <Label htmlFor="status">Status</Label>
+                <Select value={newJob.status} onValueChange={(value) => setNewJob(prev => ({ ...prev, status: value }))}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="draft">Draft</SelectItem>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="closed">Closed</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <Label htmlFor="description">Job Description *</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleGenerateJobDescription}
+                  disabled={isGeneratingAI || !newJob.title.trim() || !newJob.department.trim()}
+                  className="bg-gradient-to-r from-purple-50 to-blue-50 hover:from-purple-100 hover:to-blue-100 border-purple-200 text-purple-700 hover:text-purple-800"
+                >
+                  {isGeneratingAI ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="h-4 w-4 mr-2" />
+                      Generate with AI
+                    </>
+                  )}
+                </Button>
+              </div>
+              <Textarea
+                id="description"
+                value={newJob.description}
+                onChange={(e) => setNewJob(prev => ({ ...prev, description: e.target.value }))}
+                placeholder="Describe the role, responsibilities, and what you're looking for... or click 'Generate with AI' to create automatically"
+                rows={6}
+                disabled={isGeneratingAI}
+              />
+              {tokenInfo && (
+                <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
+                  <div className="flex items-center gap-1">
+                    <Zap className="h-3 w-3" />
+                    <span>{tokenInfo.remainingTokens.toLocaleString()} tokens available</span>
+                  </div>
+                  <div className="text-gray-400">•</div>
+                  <div>AI generation uses ~100-300 tokens</div>
+                </div>
+              )}
+            </div>
+            
+            <div>
+              <Label>Requirements</Label>
+              {newJob.requirements.map((req, index) => (
+                <div key={index} className="flex gap-2 mt-2">
+                  <Input
+                    value={req}
+                    onChange={(e) => updateRequirement(index, e.target.value)}
+                    placeholder="e.g. 5+ years of React experience"
+                  />
+                  {newJob.requirements.length > 1 && (
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => removeRequirement(index)}
+                    >
+                      Remove
+                    </Button>
+                  )}
+                </div>
+              ))}
+              <Button 
+                type="button" 
+                variant="outline" 
+                size="sm" 
+                onClick={addRequirement}
+                className="mt-2"
+              >
+                Add Requirement
+              </Button>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsAddJobOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleCreateJob}>
+              Create Job
             </Button>
           </DialogFooter>
         </DialogContent>

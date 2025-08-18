@@ -1,862 +1,611 @@
 "use client"
 
-import { useState, useEffect, JSX } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
-import { 
-  Users, UserPlus, Search, MoreHorizontal, Edit, Trash2, Shield, Mail, Phone, 
-  MapPin, Building, GraduationCap, Briefcase, Star, Filter
+import { useState, useEffect } from "react"
+import { UserModal } from "../super-admin/modals/AddUserModal"
+import {
+  Plus,
+  Users,
+  Search,
+  Edit,
+  Trash2,
+  Mail,
+  Phone,
+  MapPin,
+  Building,
+  Crown,
+  Settings,
+  Loader2,
+  AlertCircle,
+  CheckCircle,
+  Filter,
+  UserPlus,
+  Shield,
+  Eye
 } from "lucide-react"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
-// Enhanced types matching your JSON structure
 interface User {
   id: string
-  name: string
   email: string
-  role: "admin" | "recruiter" | "candidate"
-  status: string
-  tenantId?: string | null
-  companyId?: string | null
-  subscription?: {
-    tier: string
-    features: string[]
-  } | null
-  phone?: string | null
-  location?: string | null
-  department?: string | null
-  title?: string | null
-  experience?: string | null
-  skills?: string[] | null
-  education?: string | null
-  assignedTestId?: string | null
-  appliedJobs?: string[] | null
-  applicationStatus?: Record<string, string> | null
-  isActive?: boolean
-  createdAt: string
-  lastLogin?: string | null
-  updatedAt?: string | null
-}
-
-interface NewUser {
   name: string
-  email: string
-  role: "admin" | "recruiter" | "candidate" | ""
-  status?: string
+  role: 'admin' | 'recruiter' | 'candidate'
+  status: 'active' | 'inactive' | 'pending'
+  isActive: boolean
+  emailVerified: boolean
+  mustChangePassword: boolean
   tenantId?: string
   companyId?: string
   phone?: string
   location?: string
   department?: string
   title?: string
-  experience?: string
-  skills?: string[]
-  education?: string
+  subscription?: {
+    tier: string
+    features: string[]
+  }
+  createdAt: string
+  updatedAt: string
 }
 
-export function AdminUsersPage(): JSX.Element {
+interface CurrentUser {
+  id: string
+  email: string
+  name: string
+  role: 'admin' | 'super_admin'
+  tenantId?: string
+  companyId?: string
+}
+
+export default function AdminUsersPage() {
+  // State management
   const [users, setUsers] = useState<User[]>([])
   const [filteredUsers, setFilteredUsers] = useState<User[]>([])
-  const [loading, setLoading] = useState<boolean>(true)
-  const [searchTerm, setSearchTerm] = useState<string>("")
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
+  const [searchQuery, setSearchQuery] = useState("")
   const [roleFilter, setRoleFilter] = useState<string>("all")
   const [statusFilter, setStatusFilter] = useState<string>("all")
-  const [tenantFilter, setTenantFilter] = useState<string>("all")
-  const [isAddUserOpen, setIsAddUserOpen] = useState<boolean>(false)
-  const [selectedUser, setSelectedUser] = useState<User | null>(null)
-  const [isViewUserOpen, setIsViewUserOpen] = useState<boolean>(false)
-  const [newUser, setNewUser] = useState<NewUser>({
-    name: "",
-    email: "",
-    role: "",
-    status: "active",
-    tenantId: "",
-    companyId: "",
-    phone: "",
-    location: "",
-    department: "",
-    title: "",
-    experience: "",
-    skills: [],
-    education: ""
-  })
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
-  const [error, setError] = useState<string | null>(null)
 
+  // Modal state
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [editingUser, setEditingUser] = useState<User | null>(null)
+  const [showEditModal, setShowEditModal] = useState(false)
+
+  // Success/error state
+  const [successMessage, setSuccessMessage] = useState("")
+
+  // Current user state - will be set from API response
+  const [currentUser, setCurrentUser] = useState<CurrentUser>({
+    id: "admin",
+    email: "admin@company.com", 
+    name: "Admin User",
+    role: "admin", // Default, will be updated from API
+    tenantId: "default_tenant",
+    companyId: "default_company"
+  })
+
+  // Fetch data on component mount
   useEffect(() => {
     fetchUsers()
   }, [])
 
+  // Filter users when search or filters change
   useEffect(() => {
     filterUsers()
-  }, [users, searchTerm, roleFilter, statusFilter, tenantFilter])
+  }, [users, searchQuery, roleFilter, statusFilter])
 
-  const fetchUsers = async (): Promise<void> => {
+  const fetchUsers = async () => {
+    setLoading(true)
+    setError("")
     try {
-      setLoading(true)
-      setError(null)
-      
-      const response = await fetch("/api/users", {
+      const response = await fetch('/api/users', {
         credentials: 'include'
       })
-      
-      if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.error || `HTTP ${response.status}`)
-      }
-      
-      const data = await response.json()
-      
-      if (Array.isArray(data)) {
-        setUsers(data)
+      if (response.ok) {
+        const data = await response.json()
+        console.log('Fetched users data:', data)
+        
+        // Handle both old and new response formats
+        const usersArray = data.users || data || []
+        setUsers(usersArray)
+        
+        // Update current user info if provided
+        if (data.currentUser) {
+          console.log('Current user info:', data.currentUser)
+          setCurrentUser(prev => ({
+            ...prev,
+            role: data.currentUser.role,
+            tenantId: data.currentUser.tenantId,
+            companyId: data.currentUser.companyId
+          }))
+        }
       } else {
-        console.error('Expected array of users, got:', typeof data)
-        setUsers([])
-        setError('Invalid response format from server')
+        const errorData = await response.json()
+        setError(errorData.error || "Failed to fetch users")
       }
-    } catch (err) {
-      console.error("Failed to fetch users:", err)
-      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch users'
-      setError(errorMessage)
-      setUsers([])
+    } catch (error) {
+      console.error('Failed to fetch users:', error)
+      setError("Failed to fetch users")
     } finally {
       setLoading(false)
     }
   }
 
   const filterUsers = () => {
-    let filtered = users.filter((user) => {
-      const matchesSearch = 
-        user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (user.title && user.title.toLowerCase().includes(searchTerm.toLowerCase())) ||
-        (user.location && user.location.toLowerCase().includes(searchTerm.toLowerCase()))
-      
-      const matchesRole = roleFilter === "all" || user.role === roleFilter
-      const matchesStatus = statusFilter === "all" || user.status === statusFilter
-      const matchesTenant = tenantFilter === "all" || user.tenantId === tenantFilter
-      
-      return matchesSearch && matchesRole && matchesStatus && matchesTenant
-    })
-    
+    let filtered = users
+
+    // Search filter
+    if (searchQuery) {
+      filtered = filtered.filter(user => 
+        user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        user.department?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        user.title?.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    }
+
+    // Role filter
+    if (roleFilter !== "all") {
+      filtered = filtered.filter(user => user.role === roleFilter)
+    }
+
+    // Status filter
+    if (statusFilter !== "all") {
+      filtered = filtered.filter(user => user.status === statusFilter)
+    }
+
     setFilteredUsers(filtered)
   }
 
-  const handleAddUser = async (): Promise<void> => {
-    if (!newUser.name || !newUser.email || !newUser.role) {
-      setError("Please fill in all required fields: name, email, and role")
-      return
-    }
-
-    setIsSubmitting(true)
-    setError(null)
-
-    try {
-      const response = await fetch("/api/users", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: 'include',
-        body: JSON.stringify(newUser),
-      })
-
-      const responseData = await response.json()
-
-      if (!response.ok) {
-        throw new Error(responseData.error || `HTTP ${response.status}`)
-      }
-
-      setUsers(prev => [responseData, ...prev])
-      setIsAddUserOpen(false)
-      setNewUser({
-        name: "",
-        email: "",
-        role: "",
-        status: "active",
-        tenantId: "",
-        companyId: "",
-        phone: "",
-        location: "",
-        department: "",
-        title: "",
-        experience: "",
-        skills: [],
-        education: ""
-      })
-      
-    } catch (err) {
-      console.error("Failed to create user:", err)
-      const errorMessage = err instanceof Error ? err.message : 'Failed to create user'
-      setError(errorMessage)
-    } finally {
-      setIsSubmitting(false)
-    }
+  const handleCreateUser = () => {
+    setEditingUser(null)
+    setShowEditModal(false)
+    setShowCreateModal(true)
+    setSuccessMessage("")
   }
 
-  const handleDeleteUser = async (userId: string): Promise<void> => {
-    if (!confirm('Are you sure you want to delete this user?')) {
+  const handleEditUser = (user: User) => {
+    setEditingUser(user)
+    setShowCreateModal(false)
+    setShowEditModal(true)
+    setSuccessMessage("")
+  }
+
+  const handleModalSuccess = (user: any) => {
+    // Show success message
+    setSuccessMessage(`User ${editingUser ? 'updated' : 'created'} successfully!`)
+    
+    // Refresh the users list
+    fetchUsers()
+    
+    // For edits, close modal immediately
+    if (editingUser) {
+      setShowEditModal(false)
+      setEditingUser(null)
+    }
+    // For creates, the modal handles its own state
+    
+    // Clear success message after 5 seconds
+    setTimeout(() => setSuccessMessage(""), 5000)
+  }
+
+  const handleModalClose = () => {
+    setShowCreateModal(false)
+    setShowEditModal(false)
+    setEditingUser(null)
+  }
+
+  const handleDeleteUser = async (userId: string) => {
+    if (!confirm("Are you sure you want to delete this user? This action cannot be undone.")) {
       return
     }
 
     try {
-      const response = await fetch(`/api/users?id=${encodeURIComponent(userId)}`, {
-        method: "DELETE",
+      console.log('Deleting user:', userId)
+      const response = await fetch(`/api/users/${userId}`, {
+        method: 'DELETE',
         credentials: 'include'
       })
 
-      if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.error || `HTTP ${response.status}`)
+      const data = await response.json()
+      console.log('Delete response:', data)
+
+      if (response.ok) {
+        setSuccessMessage("User deleted successfully!")
+        fetchUsers() // Refresh the list
+        setTimeout(() => setSuccessMessage(""), 5000)
+      } else {
+        setError(data.error || "Failed to delete user")
+        setTimeout(() => setError(""), 5000)
       }
-
-      setUsers(prev => prev.filter(user => user.id !== userId))
-    } catch (err) {
-      console.error("Failed to delete user:", err)
-      const errorMessage = err instanceof Error ? err.message : 'Failed to delete user'
-      setError(errorMessage)
+    } catch (error) {
+      console.error('Failed to delete user:', error)
+      setError("Failed to delete user")
+      setTimeout(() => setError(""), 5000)
     }
   }
 
-  const viewUser = (user: User) => {
-    setSelectedUser(user)
-    setIsViewUserOpen(true)
+  const getStatusBadge = (status: string, isActive: boolean) => {
+    if (!isActive) {
+      return (
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400">
+          Inactive
+        </span>
+      )
+    }
+    
+    switch (status) {
+      case 'active':
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+            Active
+          </span>
+        )
+      case 'pending':
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400">
+            Pending
+          </span>
+        )
+      case 'inactive':
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400">
+            Inactive
+          </span>
+        )
+      default:
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300">
+            {status}
+          </span>
+        )
+    }
   }
 
-  const getRoleBadgeColor = (role: string): string => {
+  const getRoleBadge = (role: string) => {
     switch (role) {
-      case "admin":
-        return "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-100"
-      case "recruiter":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100"
-      case "candidate":
-        return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100"
+      case 'admin':
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
+            <Shield className="w-3 h-3 mr-1" />
+            Admin
+          </span>
+        )
+      case 'recruiter':
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-400">
+            <Users className="w-3 h-3 mr-1" />
+            Recruiter
+          </span>
+        )
+      case 'candidate':
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300">
+            <Eye className="w-3 h-3 mr-1" />
+            Candidate
+          </span>
+        )
       default:
-        return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100"
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300">
+            {role}
+          </span>
+        )
     }
   }
 
-  const getStatusBadgeColor = (status: string): string => {
-    switch (status.toLowerCase()) {
-      case "active":
-        return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100"
-      case "applied":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100"
-      case "interviewed":
-        return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-100"
-      case "hired":
-        return "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-100"
-      case "inactive":
-        return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100"
-      default:
-        return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100"
-    }
-  }
-
-  const getSubscriptionBadgeColor = (tier?: string): string => {
-    switch (tier?.toLowerCase()) {
-      case "enterprise":
-        return "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-100"
-      case "pro":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100"
-      case "basic":
-        return "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-100"
-      case "free":
-        return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100"
-      default:
-        return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100"
-    }
-  }
-
-  const uniqueTenants = Array.from(new Set(users.map(u => u.tenantId).filter(Boolean)))
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-        <span className="ml-2">Loading users...</span>
+  // Cool loading component
+  const LoadingSpinner = () => (
+    <div className="flex items-center justify-center py-12">
+      <div className="relative">
+        <div className="w-12 h-12 rounded-full border-4 border-gray-200 dark:border-gray-700"></div>
+        <div className="absolute top-0 left-0 w-12 h-12 rounded-full border-4 border-blue-500 border-t-transparent animate-spin"></div>
       </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className="p-4 bg-red-50 border border-red-200 rounded-md">
-        <p className="text-red-800">Error: {error}</p>
-        <button 
-          onClick={fetchUsers}
-          className="mt-2 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
-        >
-          Retry
-        </button>
+      <div className="ml-4">
+        <div className="flex space-x-1">
+          <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+          <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+          <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+        </div>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">Loading users...</p>
       </div>
-    )
-  }
+    </div>
+  )
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">User Management</h1>
-          <p className="text-gray-600 dark:text-gray-400">Manage users, roles, and permissions across your platform</p>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Header */}
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="space-y-2">
+            <div className="flex items-center gap-3">
+              {currentUser.role === 'super_admin' ? (
+                <div className="p-2 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-lg">
+                  <Crown className="h-6 w-6 text-white" />
+                </div>
+              ) : (
+                <div className="p-2 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg">
+                  <Settings className="h-6 w-6 text-white" />
+                </div>
+              )}
+              <div>
+                <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+                  Users Management
+                </h1>
+                <p className="text-gray-600 dark:text-gray-400">
+                  {currentUser.role === 'super_admin' 
+                    ? 'Manage users across all tenants'
+                    : 'Manage users in your organization'
+                  }
+                </p>
+              </div>
+            </div>
+            
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400 border dark:border-blue-800/50">
+                {currentUser.role === 'super_admin' ? 'Super Admin' : 'Admin'}
+              </span>
+              {/* {currentUser.tenantId && (
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300 border dark:border-gray-700">
+                  <Building className="h-3 w-3 mr-1" />
+                  Tenant: {currentUser.tenantId}
+                </span>
+              )} */}
+            </div>
+          </div>
+          
+          <button 
+            onClick={handleCreateUser}
+            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
+          >
+            <UserPlus className="h-5 w-5" />
+            Add User
+          </button>
         </div>
-        <Dialog open={isAddUserOpen} onOpenChange={setIsAddUserOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <UserPlus className="h-4 w-4 mr-2" />
-              Add User
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Add New User</DialogTitle>
-            </DialogHeader>
-            <Tabs defaultValue="basic" className="w-full">
-              <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="basic">Basic Info</TabsTrigger>
-                <TabsTrigger value="contact">Contact</TabsTrigger>
-                <TabsTrigger value="details">Additional Details</TabsTrigger>
-              </TabsList>
-              
-              <TabsContent value="basic" className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="name">Name *</Label>
-                    <Input 
-                      id="name" 
-                      placeholder="Enter user name"
-                      value={newUser.name}
-                      onChange={(e) => setNewUser(prev => ({ ...prev, name: e.target.value }))}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="email">Email *</Label>
-                    <Input 
-                      id="email" 
-                      type="email" 
-                      placeholder="Enter email address"
-                      value={newUser.email}
-                      onChange={(e) => setNewUser(prev => ({ ...prev, email: e.target.value }))}
-                    />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="role">Role *</Label>
-                    <Select value={newUser.role} onValueChange={(value) => setNewUser(prev => ({ ...prev, role: value as any }))}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select role" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="admin">Admin</SelectItem>
-                        <SelectItem value="recruiter">Recruiter</SelectItem>
-                        <SelectItem value="candidate">Candidate</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label htmlFor="status">Status</Label>
-                    <Select value={newUser.status} onValueChange={(value) => setNewUser(prev => ({ ...prev, status: value }))}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="active">Active</SelectItem>
-                        <SelectItem value="inactive">Inactive</SelectItem>
-                        <SelectItem value="applied">Applied</SelectItem>
-                        <SelectItem value="interviewed">Interviewed</SelectItem>
-                        <SelectItem value="hired">Hired</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-              </TabsContent>
-              
-              <TabsContent value="contact" className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="phone">Phone</Label>
-                    <Input 
-                      id="phone" 
-                      placeholder="Enter phone number"
-                      value={newUser.phone}
-                      onChange={(e) => setNewUser(prev => ({ ...prev, phone: e.target.value }))}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="location">Location</Label>
-                    <Input 
-                      id="location" 
-                      placeholder="Enter location"
-                      value={newUser.location}
-                      onChange={(e) => setNewUser(prev => ({ ...prev, location: e.target.value }))}
-                    />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="department">Department</Label>
-                    <Input 
-                      id="department" 
-                      placeholder="Enter department"
-                      value={newUser.department}
-                      onChange={(e) => setNewUser(prev => ({ ...prev, department: e.target.value }))}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="title">Job Title</Label>
-                    <Input 
-                      id="title" 
-                      placeholder="Enter job title"
-                      value={newUser.title}
-                      onChange={(e) => setNewUser(prev => ({ ...prev, title: e.target.value }))}
-                    />
-                  </div>
-                </div>
-              </TabsContent>
-              
-              <TabsContent value="details" className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="tenantId">Tenant ID</Label>
-                    <Input 
-                      id="tenantId" 
-                      placeholder="Enter tenant ID"
-                      value={newUser.tenantId}
-                      onChange={(e) => setNewUser(prev => ({ ...prev, tenantId: e.target.value }))}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="experience">Experience</Label>
-                    <Input 
-                      id="experience" 
-                      placeholder="e.g., 3 years"
-                      value={newUser.experience}
-                      onChange={(e) => setNewUser(prev => ({ ...prev, experience: e.target.value }))}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <Label htmlFor="education">Education</Label>
-                  <Textarea 
-                    id="education" 
-                    placeholder="Enter education details"
-                    value={newUser.education}
-                    onChange={(e) => setNewUser(prev => ({ ...prev, education: e.target.value }))}
-                  />
-                </div>
-              </TabsContent>
-            </Tabs>
-            
-            {error && (
-              <div className="text-red-600 text-sm mt-2">
-                {error}
-              </div>
-            )}
-            
-            <div className="flex justify-end space-x-2 mt-6">
-              <Button 
-                variant="outline" 
-                onClick={() => setIsAddUserOpen(false)} 
-                disabled={isSubmitting}
-              >
-                Cancel
-              </Button>
-              <Button onClick={handleAddUser} disabled={isSubmitting}>
-                {isSubmitting ? "Adding..." : "Add User"}
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
-      </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card>
-          <CardContent className="p-6">
+        {/* Success/Error Messages */}
+        {successMessage && (
+          <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
             <div className="flex items-center">
-              <Users className="h-8 w-8 text-blue-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Total Users</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{users.length}</p>
-              </div>
+              <CheckCircle className="h-5 w-5 text-green-500 dark:text-green-400 mr-3" />
+              <span className="text-green-800 dark:text-green-300">{successMessage}</span>
             </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Shield className="h-8 w-8 text-red-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Admins</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                  {users.filter((u) => u.role === "admin").length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Briefcase className="h-8 w-8 text-blue-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Recruiters</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                  {users.filter((u) => u.role === "recruiter").length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Users className="h-8 w-8 text-green-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Candidates</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                  {users.filter((u) => u.role === "candidate").length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        )}
 
-      {/* Users Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Users</CardTitle>
-          <CardDescription>Manage all users in your platform</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {/* Filters */}
-          <div className="flex items-center space-x-4 mb-6 flex-wrap gap-2">
-            <div className="relative flex-1 min-w-[200px]">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-              <Input
-                placeholder="Search users..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
+        {error && (
+          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+            <div className="flex items-center">
+              <AlertCircle className="h-5 w-5 text-red-500 dark:text-red-400 mr-3" />
+              <span className="text-red-800 dark:text-red-300">{error}</span>
             </div>
-            <Select value={roleFilter} onValueChange={setRoleFilter}>
-              <SelectTrigger className="w-32">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Roles</SelectItem>
-                <SelectItem value="admin">Admin</SelectItem>
-                <SelectItem value="recruiter">Recruiter</SelectItem>
-                <SelectItem value="candidate">Candidate</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-32">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="applied">Applied</SelectItem>
-                <SelectItem value="interviewed">Interviewed</SelectItem>
-                <SelectItem value="hired">Hired</SelectItem>
-                <SelectItem value="inactive">Inactive</SelectItem>
-              </SelectContent>
-            </Select>
-            {uniqueTenants.length > 0 && (
-              <Select value={tenantFilter} onValueChange={setTenantFilter}>
-                <SelectTrigger className="w-40">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Tenants</SelectItem>
-                  {uniqueTenants.map(tenant => (
-                    <SelectItem key={tenant} value={tenant!}>{tenant}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
+          </div>
+        )}
+
+        {/* Filters and Search */}
+        <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm p-6">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Search & Filter</h3>
+          <div className="flex flex-col lg:flex-row gap-4">
+            <div className="flex-1">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-500" />
+                <input
+                  type="text"
+                  placeholder="Search by name, email, department, or title..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-10 pr-3 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
+                />
+              </div>
+            </div>
+            
+            <select
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value)}
+              className="px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 dark:text-white"
+            >
+              <option value="all">All Roles</option>
+              <option value="admin">Admin</option>
+              <option value="recruiter">Recruiter</option>
+              <option value="candidate">Candidate</option>
+            </select>
+
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 dark:text-white"
+            >
+              <option value="all">All Status</option>
+              <option value="active">Active</option>
+              <option value="pending">Pending</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Users Table */}
+        <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm overflow-hidden">
+          <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Users className="h-5 w-5 text-gray-600 dark:text-gray-400" />
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">All Users</h2>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
+                  {filteredUsers.length} of {users.length}
+                </span>
+              </div>
+            </div>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              {searchQuery || roleFilter !== 'all' || statusFilter !== 'all' 
+                ? 'Filtered results' 
+                : 'Complete list of users in your organization'
+              }
+            </p>
           </div>
 
-          {/* Users List */}
-          <div className="space-y-4">
-            {filteredUsers.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
-                {users.length === 0 ? "No users found." : "No users match your search criteria."}
+          <div className="overflow-x-auto">
+            {loading ? (
+              <LoadingSpinner />
+            ) : filteredUsers.length === 0 ? (
+              <div className="text-center py-12">
+                <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Users className="h-8 w-8 text-gray-400 dark:text-gray-500" />
+                </div>
+                <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                  {users.length === 0 ? 'No users found' : 'No users match your filters'}
+                </h3>
+                <p className="text-gray-500 dark:text-gray-400 mb-6">
+                  {users.length === 0 
+                    ? 'Get started by creating your first user.'
+                    : 'Try adjusting your search or filter criteria.'
+                  }
+                </p>
+                {users.length === 0 && (
+                  <button 
+                    onClick={handleCreateUser}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
+                  >
+                    <Plus className="h-4 w-4" />
+                    Add User
+                  </button>
+                )}
               </div>
             ) : (
-              filteredUsers.map((user) => (
-                <div key={user.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800">
-                  <div className="flex items-center space-x-4 flex-1">
-                    <Avatar className="h-12 w-12">
-                      <AvatarImage src={`/avatars/${user.id}.png`} />
-                      <AvatarFallback className="text-lg">{user.name.charAt(0).toUpperCase()}</AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1">
-                      <div className="flex items-center space-x-2">
-                        <h3 className="font-medium text-lg">{user.name}</h3>
-                        <Badge className={getRoleBadgeColor(user.role)}>{user.role}</Badge>
-                        <Badge className={getStatusBadgeColor(user.status)}>{user.status}</Badge>
-                        {user.subscription && (
-                          <Badge className={getSubscriptionBadgeColor(user.subscription.tier)}>
-                            {user.subscription.tier}
-                          </Badge>
-                        )}
-                      </div>
-                      <div className="flex items-center space-x-4 text-sm text-gray-600 mt-1">
-                        <div className="flex items-center space-x-1">
-                          <Mail className="h-3 w-3" />
-                          <span>{user.email}</span>
-                        </div>
-                        {user.phone && (
-                          <div className="flex items-center space-x-1">
-                            <Phone className="h-3 w-3" />
-                            <span>{user.phone}</span>
+              <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                <thead className="bg-gray-50 dark:bg-gray-800/50">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">User</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Role</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Details</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Created</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                  {filteredUsers.map((user) => {
+                    console.log('Rendering user:', user) // Debug log
+                    return (
+                    <tr key={user.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="space-y-1">
+                          <div className="font-medium text-gray-900 dark:text-white">{user.name}</div>
+                          <div className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                            <Mail className="h-3 w-3" />
+                            {user.email}
                           </div>
-                        )}
-                        {user.location && (
-                          <div className="flex items-center space-x-1">
-                            <MapPin className="h-3 w-3" />
-                            <span>{user.location}</span>
-                          </div>
-                        )}
-                        {user.department && (
-                          <div className="flex items-center space-x-1">
-                            <Building className="h-3 w-3" />
-                            <span>{user.department}</span>
-                          </div>
-                        )}
-                      </div>
-                      {user.title && (
-                        <div className="flex items-center space-x-1 text-sm text-gray-500 mt-1">
-                          <Briefcase className="h-3 w-3" />
-                          <span>{user.title}</span>
-                          {user.experience && <span>• {user.experience}</span>}
-                        </div>
-                      )}
-                      {user.skills && user.skills.length > 0 && (
-                        <div className="flex flex-wrap gap-1 mt-2">
-                          {user.skills.slice(0, 3).map((skill, index) => (
-                            <Badge key={index} variant="outline" className="text-xs">
-                              {skill}
-                            </Badge>
-                          ))}
-                          {user.skills.length > 3 && (
-                            <Badge variant="outline" className="text-xs">
-                              +{user.skills.length - 3} more
-                            </Badge>
+                          {user.mustChangePassword && (
+                            <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400">
+                              Must change password
+                            </span>
                           )}
                         </div>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={() => viewUser(user)}
-                    >
-                      View Details
-                    </Button>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent>
-                        <DropdownMenuItem onClick={() => viewUser(user)}>
-                          <Edit className="h-4 w-4 mr-2" />
-                          View/Edit
-                        </DropdownMenuItem>
-                        <DropdownMenuItem 
-                          className="text-red-600"
-                          onClick={() => handleDeleteUser(user.id)}
-                        >
-                          <Trash2 className="h-4 w-4 mr-2" />
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                </div>
-              ))
+                      </td>
+                      
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="space-y-1">
+                          {getRoleBadge(user.role)}
+                          {user.subscription && (
+                            <div className="text-xs text-gray-500 dark:text-gray-400">
+                              {user.subscription.tier}
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                      
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="space-y-1">
+                          {getStatusBadge(user.status, user.isActive)}
+                          {!user.emailVerified && (
+                            <div className="text-xs text-amber-600 dark:text-amber-400">
+                              Email not verified
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                      
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="space-y-1 text-sm text-gray-500 dark:text-gray-400">
+                          {user.title && (
+                            <div className="flex items-center gap-1">
+                              <Building className="h-3 w-3" />
+                              {user.title}
+                            </div>
+                          )}
+                          {user.department && (
+                            <div className="text-xs text-gray-400 dark:text-gray-500">
+                              {user.department}
+                            </div>
+                          )}
+                          {user.location && (
+                            <div className="flex items-center gap-1">
+                              <MapPin className="h-3 w-3" />
+                              {user.location}
+                            </div>
+                          )}
+                          {user.phone && (
+                            <div className="flex items-center gap-1">
+                              <Phone className="h-3 w-3" />
+                              {user.phone}
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                      
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                        {new Date(user.createdAt).toLocaleDateString()}
+                      </td>
+                      
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => handleEditUser(user)}
+                            className="p-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors"
+                            title="Edit user"
+                          >
+                            <Edit className="h-4 w-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteUser(user.id)}
+                            className="p-2 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                            title="Delete user"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )})}
+                </tbody>
+              </table>
             )}
           </div>
-        </CardContent>
-      </Card>
+        </div>
 
-      {/* User Details Dialog */}
-      <Dialog open={isViewUserOpen} onOpenChange={setIsViewUserOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>User Details</DialogTitle>
-          </DialogHeader>
-          {selectedUser && (
-            <div className="space-y-6">
-              <div className="flex items-center space-x-4">
-                <Avatar className="h-16 w-16">
-                  <AvatarImage src={`/avatars/${selectedUser.id}.png`} />
-                  <AvatarFallback className="text-2xl">{selectedUser.name.charAt(0).toUpperCase()}</AvatarFallback>
-                </Avatar>
-                <div>
-                  <h2 className="text-2xl font-bold">{selectedUser.name}</h2>
-                  <div className="flex items-center space-x-2 mt-1">
-                    <Badge className={getRoleBadgeColor(selectedUser.role)}>{selectedUser.role}</Badge>
-                    <Badge className={getStatusBadgeColor(selectedUser.status)}>{selectedUser.status}</Badge>
-                    {selectedUser.subscription && (
-                      <Badge className={getSubscriptionBadgeColor(selectedUser.subscription.tier)}>
-                        {selectedUser.subscription.tier}
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              </div>
+        {/* Create User Modal */}
+        <UserModal
+          isOpen={showCreateModal}
+          onClose={handleModalClose}
+          onSuccess={handleModalSuccess}
+          isEdit={false}
+          mode="standalone"
+          currentUserRole={currentUser.role}
+          currentUserTenant={currentUser.tenantId}
+          currentUserCompany={currentUser.companyId}
+        />
 
-              <Tabs defaultValue="basic" className="w-full">
-                <TabsList className="grid w-full grid-cols-4">
-                  <TabsTrigger value="basic">Basic Info</TabsTrigger>
-                  <TabsTrigger value="subscription">Subscription</TabsTrigger>
-                  <TabsTrigger value="profile">Profile</TabsTrigger>
-                  <TabsTrigger value="activity">Activity</TabsTrigger>
-                </TabsList>
-                
-                <TabsContent value="basic" className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label className="text-sm font-medium text-gray-500">Email</Label>
-                      <p>{selectedUser.email}</p>
-                    </div>
-                    <div>
-                      <Label className="text-sm font-medium text-gray-500">Phone</Label>
-                      <p>{selectedUser.phone || 'Not provided'}</p>
-                    </div>
-                    <div>
-                      <Label className="text-sm font-medium text-gray-500">Location</Label>
-                      <p>{selectedUser.location || 'Not provided'}</p>
-                    </div>
-                    <div>
-                      <Label className="text-sm font-medium text-gray-500">Department</Label>
-                      <p>{selectedUser.department || 'Not provided'}</p>
-                    </div>
-                    <div>
-                      <Label className="text-sm font-medium text-gray-500">Tenant ID</Label>
-                      <p>{selectedUser.tenantId || 'None'}</p>
-                    </div>
-                    <div>
-                      <Label className="text-sm font-medium text-gray-500">Company ID</Label>
-                      <p>{selectedUser.companyId || 'None'}</p>
-                    </div>
-                  </div>
-                </TabsContent>
-                
-                <TabsContent value="subscription" className="space-y-4">
-                  {selectedUser.subscription ? (
-                    <div>
-                      <div className="flex items-center space-x-2 mb-4">
-                        <Star className="h-5 w-5 text-yellow-500" />
-                        <span className="font-medium">
-                          {selectedUser.subscription.tier.charAt(0).toUpperCase() + selectedUser.subscription.tier.slice(1)} Plan
-                        </span>
-                      </div>
-                      <div>
-                        <Label className="text-sm font-medium text-gray-500">Features</Label>
-                        <div className="flex flex-wrap gap-2 mt-2">
-                          {selectedUser.subscription.features.map((feature, index) => (
-                            <Badge key={index} variant="outline">
-                              {feature}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <p className="text-gray-500">No subscription information available</p>
-                  )}
-                </TabsContent>
-                
-                <TabsContent value="profile" className="space-y-4">
-                  <div className="grid grid-cols-1 gap-4">
-                    <div>
-                      <Label className="text-sm font-medium text-gray-500">Job Title</Label>
-                      <p>{selectedUser.title || 'Not provided'}</p>
-                    </div>
-                    <div>
-                      <Label className="text-sm font-medium text-gray-500">Experience</Label>
-                      <p>{selectedUser.experience || 'Not provided'}</p>
-                    </div>
-                    <div>
-                      <Label className="text-sm font-medium text-gray-500">Education</Label>
-                      <p>{selectedUser.education || 'Not provided'}</p>
-                    </div>
-                    {selectedUser.skills && selectedUser.skills.length > 0 && (
-                      <div>
-                        <Label className="text-sm font-medium text-gray-500">Skills</Label>
-                        <div className="flex flex-wrap gap-2 mt-2">
-                          {selectedUser.skills.map((skill, index) => (
-                            <Badge key={index} variant="outline">
-                              {skill}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    {selectedUser.appliedJobs && selectedUser.appliedJobs.length > 0 && (
-                      <div>
-                        <Label className="text-sm font-medium text-gray-500">Applied Jobs</Label>
-                        <div className="space-y-2 mt-2">
-                          {selectedUser.appliedJobs.map((jobId, index) => (
-                            <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
-                              <span>{jobId}</span>
-                              {selectedUser.applicationStatus && selectedUser.applicationStatus[jobId] && (
-                                <Badge className={getStatusBadgeColor(selectedUser.applicationStatus[jobId])}>
-                                  {selectedUser.applicationStatus[jobId]}
-                                </Badge>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </TabsContent>
-                
-                <TabsContent value="activity" className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label className="text-sm font-medium text-gray-500">Created At</Label>
-                      <p>{new Date(selectedUser.createdAt).toLocaleDateString()}</p>
-                    </div>
-                    <div>
-                      <Label className="text-sm font-medium text-gray-500">Last Login</Label>
-                      <p>{selectedUser.lastLogin ? new Date(selectedUser.lastLogin).toLocaleDateString() : 'Never'}</p>
-                    </div>
-                    <div>
-                      <Label className="text-sm font-medium text-gray-500">Last Updated</Label>
-                      <p>{selectedUser.updatedAt ? new Date(selectedUser.updatedAt).toLocaleDateString() : 'Not updated'}</p>
-                    </div>
-                    <div>
-                      <Label className="text-sm font-medium text-gray-500">Status</Label>
-                      <p>{selectedUser.isActive ? 'Active' : 'Inactive'}</p>
-                    </div>
-                  </div>
-                </TabsContent>
-              </Tabs>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+        {/* Edit User Modal */}
+        <UserModal
+          isOpen={showEditModal}
+          onClose={handleModalClose}
+          onSuccess={handleModalSuccess}
+          isEdit={true}
+          existingUser={editingUser}
+          mode="standalone"
+          currentUserRole={currentUser.role}
+          currentUserTenant={currentUser.tenantId}
+          currentUserCompany={currentUser.companyId}
+        />
+      </div>
     </div>
   )
 }

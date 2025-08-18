@@ -1,8 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: {
-    serverComponentsExternalPackages: ['fs']
-  },
+  serverExternalPackages: ['fs'],
   eslint: {
     ignoreDuringBuilds: true,
   },

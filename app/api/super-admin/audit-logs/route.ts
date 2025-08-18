@@ -1,8 +1,18 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
+import { getCurrentUser } from "@/lib/auth"
 
 export async function GET(request: NextRequest) {
   try {
+    // CRITICAL SECURITY: Only super_admin can access audit logs
+    const user = await getCurrentUser()
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
+    if (user.role !== "super_admin") {
+      return NextResponse.json({ error: "Forbidden - Super admin access required" }, { status: 403 })
+    }
     const { searchParams } = new URL(request.url)
     const search = searchParams.get("search")
     const action = searchParams.get("action")

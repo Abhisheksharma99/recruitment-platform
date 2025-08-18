@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/sonner"
 import { TenantProvider } from "@/components/providers/tenant-provider"
 import { AuthProvider } from "@/components/providers/auth-provider"
 import { SubscriptionProvider } from "@/components/providers/subscription-provider"
+import { QueryProvider } from "@/components/providers/query-provider"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -25,14 +26,16 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <TenantProvider>
-            <AuthProvider>
-              <SubscriptionProvider>
-                {children}
-                <Toaster />
-              </SubscriptionProvider>
-            </AuthProvider>
-          </TenantProvider>
+          <QueryProvider>
+            <TenantProvider>
+              <AuthProvider>
+                <SubscriptionProvider>
+                  {children}
+                  <Toaster />
+                </SubscriptionProvider>
+              </AuthProvider>
+            </TenantProvider>
+          </QueryProvider>
         </ThemeProvider>
       </body>
     </html>

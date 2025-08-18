@@ -14,9 +14,10 @@ import { Switch } from "@/components/ui/switch"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
-import { Building2, ArrowLeft, Users, UserPlus, X, Settings, CreditCard, BarChart3, Zap } from "lucide-react"
+import { Building2, ArrowLeft, Users, UserPlus, X, Settings, CreditCard, BarChart3, Zap, ChevronRight, ChevronLeft } from "lucide-react"
 import { toast } from "sonner"
 import Link from "next/link"
+import { UserModal } from "./modals/AddUserModal"
 
 interface TenantFormData {
   companyName: string
@@ -58,13 +59,24 @@ const availableFeatures = [
   { id: "bulk-import", label: "Bulk Import/Export", description: "Import/export candidates and jobs in bulk" },
 ]
 
+const tabs = [
+  { id: "company", label: "Company", icon: Building2 },
+  { id: "users", label: "Users", icon: Users },
+  { id: "settings", label: "Settings", icon: Settings },
+  { id: "billing", label: "Billing", icon: CreditCard },
+  { id: "usage", label: "Usage", icon: BarChart3 }, // Only visible in edit mode
+]
+
 export function SuperAdminCreateTenantPage() {
   const router = useRouter()
   const params = useParams()
   const [loading, setLoading] = useState(false)
   const [fetchingData, setFetchingData] = useState(false)
-  const [newRecruiter, setNewRecruiter] = useState("")
-  const [newCandidate, setNewCandidate] = useState("")
+  const [currentTab, setCurrentTab] = useState("company")
+  const [showUserModal, setShowUserModal] = useState(false)
+  const [currentlyCreatedTenantId, setCurrentlyCreatedTenantId] = useState<string | null>(null)
+  const [currentlyCreatedCompanyId, setCurrentlyCreatedCompanyId] = useState<string | null>(null)
+  const [createdUsers, setCreatedUsers] = useState<any[]>([]) // Track users created during tenant creation
   const [usageData, setUsageData] = useState<UsageData>({
     activeUsers: 0,
     jobsPosted: 0,
@@ -96,6 +108,11 @@ export function SuperAdminCreateTenantPage() {
   // Determine if we're in edit mode
   const isEditMode = !!params?.id
   const tenantId = params?.id as string
+
+  // Get available tabs based on mode
+  const availableTabs = isEditMode ? tabs : tabs.filter(tab => tab.id !== "usage")
+  const currentTabIndex = availableTabs.findIndex(tab => tab.id === currentTab)
+  const isLastTab = currentTabIndex === availableTabs.length - 1
 
   // Fetch tenant data if in edit mode
   useEffect(() => {
@@ -163,7 +180,7 @@ export function SuperAdminCreateTenantPage() {
           location: tenant.location || "",
           website: tenant.website || "",
           description: tenant.description || "",
-          customBranding: tenant.customBranding || false,
+          customBranding: tenant.settings?.customBranding || false,
           recruiters: tenant.recruiters || [],
           candidates: tenant.candidates || [],
           featuresEnabled: tenant.settings?.featuresEnabled || ["basic-matching"],
@@ -200,62 +217,227 @@ export function SuperAdminCreateTenantPage() {
     }
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-
+  // Validation functions for each tab
+const validateCompanyTab = () => {
+  if (!formData.companyName.trim()) {
+    toast.error("Company name is required")
+    setCurrentTab("company")
+    return false
+  }
+  if (!formData.adminName.trim()) {
+    toast.error("Admin name is required")
+    setCurrentTab("company")
+    return false
+  }
+  if (!formData.adminEmail.trim()) {
+    toast.error("Admin email is required")
+    setCurrentTab("company")
+    return false
+  }
+  
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  if (!emailRegex.test(formData.adminEmail.trim())) {
+    toast.error("Please enter a valid admin email address")
+    setCurrentTab("company")
+    return false
+  }
+  
+  // Check for valid website URL if provided
+  if (formData.website && formData.website.trim()) {
     try {
-      const url = isEditMode 
-        ? `/api/super-admin/tenants/edit/${tenantId}`
-        : "/api/super-admin/tenants"
-      
-      const method = isEditMode ? "PUT" : "POST"
-
-      const response = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      })
-
-      if (response.ok) {
-        toast.success(isEditMode ? "Tenant updated successfully" : "Tenant created successfully")
-        router.push("/super-admin/tenants")
-      } else {
-        const error = await response.json()
-        toast.error(error.message || `Failed to ${isEditMode ? "update" : "create"} tenant`)
-      }
-    } catch (error) {
-      console.error(`Failed to ${isEditMode ? "update" : "create"} tenant:`, error)
-      toast.error(`Failed to ${isEditMode ? "update" : "create"} tenant`)
-    } finally {
-      setLoading(false)
+      new URL(formData.website.trim())
+    } catch {
+      toast.error("Please enter a valid website URL (include https://)")
+      setCurrentTab("company")
+      return false
     }
   }
+  
+  return true
+}
+
+  const validateUsersTab = () => {
+    // At least admin is required (which we already validated in company tab)
+    // Recruiters are not strictly required, but at least one user should exist
+    const totalUsers = 1 + formData.recruiters.length // 1 for admin + recruiters
+    if (totalUsers < 1) {
+      toast.error("At least one user (admin) is required")
+      return false
+    }
+    return true
+  }
+
+  const validateSettingsTab = () => {
+    if (formData.maxUsers < 1) {
+      toast.error("Max users must be at least 1")
+      return false
+    }
+    if (formData.maxJobs < 1) {
+      toast.error("Max jobs must be at least 1")
+      return false
+    }
+    if (formData.featuresEnabled.length === 0) {
+      toast.error("At least one feature must be enabled")
+      return false
+    }
+    return true
+  }
+
+  const validateBillingTab = () => {
+    if (formData.monthlyPrice < 0) {
+      toast.error("Monthly price cannot be negative")
+      return false
+    }
+    return true
+  }
+
+  const validateCurrentTab = () => {
+    switch (currentTab) {
+      case "company":
+        return validateCompanyTab()
+      case "users":
+        return validateUsersTab()
+      case "settings":
+        return validateSettingsTab()
+      case "billing":
+        return validateBillingTab()
+      default:
+        return true
+    }
+  }
+
+  const handleNext = () => {
+    if (validateCurrentTab()) {
+      const nextTabIndex = currentTabIndex + 1
+      if (nextTabIndex < availableTabs.length) {
+        setCurrentTab(availableTabs[nextTabIndex].id)
+      }
+    }
+  }
+
+  const handlePrevious = () => {
+    const prevTabIndex = currentTabIndex - 1
+    if (prevTabIndex >= 0) {
+      setCurrentTab(availableTabs[prevTabIndex].id)
+    }
+  }
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault()
+  
+  // Validate all tabs before submission
+  if (!validateCompanyTab() || !validateUsersTab() || !validateSettingsTab() || !validateBillingTab()) {
+    return
+  }
+
+  setLoading(true)
+
+  try {
+    const url = isEditMode 
+      ? `/api/super-admin/tenants/${tenantId}/edit`
+      : "/api/super-admin/tenants"
+    
+    const method = isEditMode ? "PUT" : "POST"
+
+    // Format the payload to exactly match what the API expects
+    const payload = {
+      // Basic company information
+      companyName: formData.companyName.trim(),
+      adminName: formData.adminName.trim(),
+      adminEmail: formData.adminEmail.trim().toLowerCase(),
+      
+      // Company details
+      industry: formData.industry || null,
+      location: formData.location || null,
+      website: formData.website || null,
+      description: formData.description || null,
+      
+      // Plan and subscription settings
+      plan: formData.plan,
+      subscriptionStatus: formData.subscriptionStatus,
+      paymentStatus: formData.paymentStatus,
+      monthlyPrice: formData.monthlyPrice,
+      nextBillingDate: formData.nextBillingDate,
+      trialEndsAt: formData.trialEndsAt,
+      
+      // Feature and limit settings
+      featuresEnabled: formData.featuresEnabled,
+      maxUsers: formData.maxUsers,
+      maxJobs: formData.maxJobs,
+      customBranding: formData.customBranding,
+      
+      // Users (for edit mode or if any were added during creation)
+      recruiters: formData.recruiters || [],
+      candidates: formData.candidates || [],
+      
+      // Additional admin details to ensure proper user creation
+      adminDetails: {
+        name: formData.adminName.trim(),
+        email: formData.adminEmail.trim().toLowerCase(),
+        role: 'admin',
+        location: formData.location || null,
+        department: 'Administration',
+        title: 'Administrator',
+        phone: null // Can be added later via user management
+      }
+    }
+
+    // Debug logging
+    console.log('📋 Submitting tenant payload:', JSON.stringify(payload, null, 2))
+
+    const response = await fetch(url, {
+      method,
+      headers: { 
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      credentials: 'include', // Ensure authentication cookies are sent
+      body: JSON.stringify(payload),
+    })
+
+    const responseData = await response.json()
+    console.log('📋 API Response:', responseData)
+
+    if (response.ok) {
+      if (!isEditMode) {
+        // Store the created tenant and company IDs for potential user creation
+        setCurrentlyCreatedTenantId(responseData.tenant?.id)
+        setCurrentlyCreatedCompanyId(responseData.tenant?.companyId)
+        
+        // Show admin user details if available
+        if (responseData.adminUser) {
+          console.log('📋 Admin user created:', responseData.adminUser)
+          toast.success(`Tenant created! Admin password: ${responseData.adminUser.defaultPassword}`)
+        } else {
+          toast.success("Tenant created successfully")
+        }
+      } else {
+        toast.success("Tenant updated successfully")
+      }
+      
+      // Small delay to ensure user sees the success message
+      setTimeout(() => {
+        router.push("/super-admin/tenants")
+      }, 1500)
+    } else {
+      console.error('❌ API Error:', responseData)
+      toast.error(responseData.error || `Failed to ${isEditMode ? "update" : "create"} tenant`)
+    }
+  } catch (error) {
+    console.error(`❌ Failed to ${isEditMode ? "update" : "create"} tenant:`, error)
+    toast.error(`Network error: Failed to ${isEditMode ? "update" : "create"} tenant`)
+  } finally {
+    setLoading(false)
+  }
+}
 
   const handleInputChange = (field: string, value: string | boolean | number | string[]) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
   }
 
-  const addRecruiter = () => {
-    if (newRecruiter.trim() && !formData.recruiters.includes(newRecruiter.trim())) {
-      handleInputChange("recruiters", [...formData.recruiters, newRecruiter.trim()])
-      setNewRecruiter("")
-    }
-  }
-
-  const removeRecruiter = (recruiter: string) => {
-    handleInputChange("recruiters", formData.recruiters.filter(r => r !== recruiter))
-  }
-
-  const addCandidate = () => {
-    if (newCandidate.trim() && !formData.candidates.includes(newCandidate.trim())) {
-      handleInputChange("candidates", [...formData.candidates, newCandidate.trim()])
-      setNewCandidate("")
-    }
-  }
-
-  const removeCandidate = (candidate: string) => {
-    handleInputChange("candidates", formData.candidates.filter(c => c !== candidate))
+  const handleUserCreated = (user: any) => {
+    setCreatedUsers(prev => [...prev, user])
+    setShowUserModal(false)
+    toast.success(`User ${user.name} added successfully!`)
   }
 
   const toggleFeature = (featureId: string) => {
@@ -296,28 +478,14 @@ export function SuperAdminCreateTenantPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <Tabs defaultValue="company" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="company" className="flex items-center gap-2">
-              <Building2 className="h-4 w-4" />
-              Company
-            </TabsTrigger>
-            <TabsTrigger value="users" className="flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              Users
-            </TabsTrigger>
-            <TabsTrigger value="settings" className="flex items-center gap-2">
-              <Settings className="h-4 w-4" />
-              Settings
-            </TabsTrigger>
-            <TabsTrigger value="billing" className="flex items-center gap-2">
-              <CreditCard className="h-4 w-4" />
-              Billing
-            </TabsTrigger>
-            <TabsTrigger value="usage" className="flex items-center gap-2">
-              <BarChart3 className="h-4 w-4" />
-              Usage
-            </TabsTrigger>
+        <Tabs value={currentTab} onValueChange={setCurrentTab} className="space-y-6">
+          <TabsList className="grid w-full" style={{ gridTemplateColumns: `repeat(${availableTabs.length}, minmax(0, 1fr))` }}>
+            {availableTabs.map((tab) => (
+              <TabsTrigger key={tab.id} value={tab.id} className="flex items-center gap-2">
+                <tab.icon className="h-4 w-4" />
+                {tab.label}
+              </TabsTrigger>
+            ))}
           </TabsList>
 
           {/* Company Information Tab */}
@@ -432,82 +600,130 @@ export function SuperAdminCreateTenantPage() {
 
           {/* Users Tab */}
           <TabsContent value="users">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Recruiters</CardTitle>
-                  <CardDescription>Manage recruiter users for this tenant</CardDescription>
+                  <CardTitle>User Management</CardTitle>
+                  <CardDescription>
+                    {isEditMode 
+                      ? "Manage users for this tenant" 
+                      : "Add users to this tenant (optional - can be done after tenant creation)"
+                    }
+                  </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex space-x-2">
-                    <Input
-                      value={newRecruiter}
-                      onChange={(e) => setNewRecruiter(e.target.value)}
-                      placeholder="Enter recruiter ID or email"
-                      onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addRecruiter())}
-                    />
-                    <Button type="button" onClick={addRecruiter} size="sm">
-                      <UserPlus className="h-4 w-4" />
+                <CardContent className="space-y-6">
+                  {/* Add User Button */}
+                  <div className="flex items-center justify-between p-4 border rounded-lg bg-gray-50 dark:bg-gray-800">
+                    <div>
+                      <h3 className="font-medium">Add Team Members</h3>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        Create user accounts for this tenant with proper permissions
+                      </p>
+                    </div>
+                    <Button 
+                      type="button" 
+                      onClick={() => setShowUserModal(true)}
+                      disabled={!isEditMode && !currentlyCreatedTenantId}
+                    >
+                      <UserPlus className="h-4 w-4 mr-2" />
+                      Add User
                     </Button>
                   </div>
-                  
-                  <div className="space-y-2 max-h-48 overflow-y-auto">
-                    {formData.recruiters.map((recruiter, index) => (
-                      <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
-                        <span className="text-sm">{recruiter}</span>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => removeRecruiter(recruiter)}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    ))}
-                    {formData.recruiters.length === 0 && (
-                      <p className="text-sm text-gray-500">No recruiters added yet</p>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Candidates</CardTitle>
-                  <CardDescription>Manage candidate users for this tenant</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex space-x-2">
-                    <Input
-                      value={newCandidate}
-                      onChange={(e) => setNewCandidate(e.target.value)}
-                      placeholder="Enter candidate ID or email"
-                      onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addCandidate())}
-                    />
-                    <Button type="button" onClick={addCandidate} size="sm">
-                      <UserPlus className="h-4 w-4" />
-                    </Button>
-                  </div>
-                  
-                  <div className="space-y-2 max-h-48 overflow-y-auto">
-                    {formData.candidates.map((candidate, index) => (
-                      <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
-                        <span className="text-sm">{candidate}</span>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => removeCandidate(candidate)}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
+                  {/* Display created users during tenant creation */}
+                  {!isEditMode && createdUsers.length > 0 && (
+                    <div className="space-y-4">
+                      <h3 className="font-medium">Users Added to This Tenant</h3>
+                      <div className="space-y-2">
+                        {createdUsers.map((user, index) => (
+                          <div key={index} className="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+                            <div>
+                              <p className="font-medium text-green-800 dark:text-green-200">{user.name}</p>
+                              <p className="text-sm text-green-600 dark:text-green-400">{user.email} • {user.role}</p>
+                            </div>
+                            <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                              Added
+                            </Badge>
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                    {formData.candidates.length === 0 && (
-                      <p className="text-sm text-gray-500">No candidates added yet</p>
-                    )}
-                  </div>
+                    </div>
+                  )}
+
+                  {/* Display existing users in edit mode */}
+                  {isEditMode && (
+                    <div className="space-y-4">
+                      <h3 className="font-medium">Current Users</h3>
+                      
+                      {/* Admin */}
+                      <div className="p-4 border rounded-lg">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="font-medium">{formData.adminName}</p>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">{formData.adminEmail} • Admin</p>
+                          </div>
+                          <Badge className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
+                            Admin
+                          </Badge>
+                        </div>
+                      </div>
+
+                      {/* Recruiters */}
+                      {formData.recruiters.length > 0 && (
+                        <div className="space-y-2">
+                          <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">Recruiters</h4>
+                          {formData.recruiters.map((recruiter, index) => (
+                            <div key={index} className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                              <div>
+                                <p className="font-medium">{recruiter}</p>
+                                <p className="text-sm text-blue-600 dark:text-blue-400">Recruiter</p>
+                              </div>
+                              <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                                Recruiter
+                              </Badge>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Candidates */}
+                      {formData.candidates.length > 0 && (
+                        <div className="space-y-2">
+                          <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">Candidates</h4>
+                          {formData.candidates.map((candidate, index) => (
+                            <div key={index} className="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+                              <div>
+                                <p className="font-medium">{candidate}</p>
+                                <p className="text-sm text-green-600 dark:text-green-400">Candidate</p>
+                              </div>
+                              <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                                Candidate
+                              </Badge>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {formData.recruiters.length === 0 && formData.candidates.length === 0 && (
+                        <p className="text-sm text-gray-500 text-center py-4">
+                          Only admin user currently exists. Add more team members using the button above.
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Info for create mode */}
+                  {!isEditMode && (
+                    <div className="p-4 bg-blue-50 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800">
+                      <h3 className="font-medium text-blue-800 dark:text-blue-200 mb-2">
+                        User Management Info
+                      </h3>
+                      <p className="text-sm text-blue-700 dark:text-blue-300">
+                        You can add users during tenant creation or later from the tenant management page. 
+                        An admin user will be automatically created with the details from the Company tab.
+                      </p>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </div>
@@ -721,74 +937,107 @@ export function SuperAdminCreateTenantPage() {
             </div>
           </TabsContent>
 
-          {/* Usage Tab */}
-          <TabsContent value="usage">
-            <Card>
-              <CardHeader>
-                <CardTitle>Usage Statistics</CardTitle>
-                <CardDescription>Current usage metrics for this tenant (read-only)</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-blue-600">{usageData.activeUsers}</div>
-                    <div className="text-sm text-gray-600">Active Users</div>
-                    <div className="text-xs text-gray-500">of {formData.maxUsers} allowed</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-green-600">{usageData.jobsPosted}</div>
-                    <div className="text-sm text-gray-600">Jobs Posted</div>
-                    <div className="text-xs text-gray-500">of {formData.maxJobs} allowed</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-purple-600">{usageData.testsAssigned}</div>
-                    <div className="text-sm text-gray-600">Tests Assigned</div>
-                    <div className="text-xs text-gray-500">total assessments</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-orange-600">{usageData.storageUsed}</div>
-                    <div className="text-sm text-gray-600">Storage Used</div>
-                    <div className="text-xs text-gray-500">files and data</div>
-                  </div>
-                </div>
-
-                <div className="mt-6 space-y-3">
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-600">User Capacity</span>
-                    <span className="text-sm font-medium">{usageData.activeUsers}/{formData.maxUsers}</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div 
-                      className="bg-blue-600 h-2 rounded-full" 
-                      style={{ width: `${Math.min((usageData.activeUsers / formData.maxUsers) * 100, 100)}%` }}
-                    ></div>
+          {/* Usage Tab - Only visible in edit mode */}
+          {isEditMode && (
+            <TabsContent value="usage">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Usage Statistics</CardTitle>
+                  <CardDescription>Current usage metrics for this tenant (read-only)</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                    <div className="text-center">
+                      <div className="text-3xl font-bold text-blue-600">{usageData.activeUsers}</div>
+                      <div className="text-sm text-gray-600">Active Users</div>
+                      <div className="text-xs text-gray-500">of {formData.maxUsers} allowed</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-3xl font-bold text-green-600">{usageData.jobsPosted}</div>
+                      <div className="text-sm text-gray-600">Jobs Posted</div>
+                      <div className="text-xs text-gray-500">of {formData.maxJobs} allowed</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-3xl font-bold text-purple-600">{usageData.testsAssigned}</div>
+                      <div className="text-sm text-gray-600">Tests Assigned</div>
+                      <div className="text-xs text-gray-500">total assessments</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-3xl font-bold text-orange-600">{usageData.storageUsed}</div>
+                      <div className="text-sm text-gray-600">Storage Used</div>
+                      <div className="text-xs text-gray-500">files and data</div>
+                    </div>
                   </div>
 
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-600">Job Capacity</span>
-                    <span className="text-sm font-medium">{usageData.jobsPosted}/{formData.maxJobs}</span>
+                  <div className="mt-6 space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-gray-600">User Capacity</span>
+                      <span className="text-sm font-medium">{usageData.activeUsers}/{formData.maxUsers}</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div 
+                        className="bg-blue-600 h-2 rounded-full" 
+                        style={{ width: `${Math.min((usageData.activeUsers / formData.maxUsers) * 100, 100)}%` }}
+                      ></div>
+                    </div>
+
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-gray-600">Job Capacity</span>
+                      <span className="text-sm font-medium">{usageData.jobsPosted}/{formData.maxJobs}</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div 
+                        className="bg-green-600 h-2 rounded-full" 
+                        style={{ width: `${Math.min((usageData.jobsPosted / formData.maxJobs) * 100, 100)}%` }}
+                      ></div>
+                    </div>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div 
-                      className="bg-green-600 h-2 rounded-full" 
-                      style={{ width: `${Math.min((usageData.jobsPosted / formData.maxJobs) * 100, 100)}%` }}
-                    ></div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          )}
         </Tabs>
 
-        <div className="flex justify-end space-x-4">
-          <Button type="button" variant="outline" asChild>
-            <Link href="/super-admin/tenants">Cancel</Link>
+        {/* Navigation Buttons */}
+        <div className="flex justify-between">
+          <Button 
+            type="button" 
+            variant="outline" 
+            onClick={handlePrevious}
+            disabled={currentTabIndex === 0}
+          >
+            <ChevronLeft className="h-4 w-4 mr-2" />
+            Previous
           </Button>
-          <Button type="submit" disabled={loading}>
-            {loading ? (isEditMode ? "Updating..." : "Creating...") : (isEditMode ? "Update Tenant" : "Create Tenant")}
-          </Button>
+
+          <div className="flex space-x-4">
+            <Button type="button" variant="outline" asChild>
+              <Link href="/super-admin/tenants">Cancel</Link>
+            </Button>
+            
+            {isLastTab ? (
+              <Button type="submit" disabled={loading}>
+                {loading ? (isEditMode ? "Updating..." : "Creating...") : (isEditMode ? "Update Tenant" : "Create Tenant")}
+              </Button>
+            ) : (
+              <Button type="button" onClick={handleNext}>
+                Next
+                <ChevronRight className="h-4 w-4 ml-2" />
+              </Button>
+            )}
+          </div>
         </div>
       </form>
+
+      {/* User Creation Modal */}
+      <UserModal
+        isOpen={showUserModal}
+        onClose={() => setShowUserModal(false)}
+        onSuccess={handleUserCreated}
+        tenantId={currentlyCreatedTenantId || (isEditMode ? tenantId : undefined)}
+        companyId={currentlyCreatedCompanyId || formData.companyId}
+        mode={isEditMode ? 'standalone' : 'tenant-creation'}
+      />
     </div>
   )
 }

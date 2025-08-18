@@ -1,0 +1,316 @@
+// app/api/candidates/route.ts
+import { type NextRequest, NextResponse } from "next/server"
+import { executeQuery } from "@/lib/db"
+import { getCurrentUser } from "@/lib/auth"
+
+export async function GET(request: NextRequest) {
+  try {
+    console.log('=== Candidates API GET Started ===')
+    
+    const user = await getCurrentUser()
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
+    console.log(`Fetching candidates for user: ${user.email} with role: ${user.role}`)
+
+    // Get query parameters for filtering
+    const { searchParams } = new URL(request.url)
+    const search = searchParams.get('search') || ''
+    const skillFilter = searchParams.get('skill') || 'all'
+    const locationFilter = searchParams.get('location') || 'all'
+    const statusFilter = searchParams.get('status') || 'all'
+    const starred = searchParams.get('starred') === 'true'
+
+    // Build base query for candidates using the candidates table
+    let baseQuery = `
+      SELECT DISTINCT
+        c.id,
+        c.user_id as "userId",
+        c.email,
+        c.name,
+        c.phone,
+        c.location,
+        c.experience,
+        c.skills,
+        c.resume_url as "resumeUrl",
+        c.linkedin_url as "linkedinUrl", 
+        c.github_url as "githubUrl",
+        c.portfolio_url as "portfolioUrl",
+        c.created_at as "createdAt",
+        c.updated_at as "updatedAt",
+        -- Get user status and last login from users table
+        u.status as "userStatus",
+        u.last_login as "lastActive",
+        -- Get latest application status for this candidate
+        (
+          SELECT a.status 
+          FROM applications a 
+          WHERE a.candidate_id = c.id 
+          ORDER BY a.updated_at DESC 
+          LIMIT 1
+        ) as "applicationStatus",
+        -- Get applied jobs count
+        (
+          SELECT COUNT(*) 
+          FROM applications a 
+          WHERE a.candidate_id = c.id
+        ) as "appliedJobsCount",
+        -- Get applied job titles
+        (
+          SELECT COALESCE(
+            array_agg(j.title ORDER BY a.applied_at DESC), 
+            ARRAY[]::text[]
+          )
+          FROM applications a 
+          LEFT JOIN jobs j ON a.job_id = j.id 
+          WHERE a.candidate_id = c.id
+        ) as "appliedJobs",
+        -- Check if candidate is starred by current user
+        (
+          SELECT EXISTS(
+            SELECT 1 FROM candidate_stars cs 
+            WHERE cs.candidate_id = c.id AND cs.recruiter_id = $1
+          )
+        ) as "starred",
+        -- Simple status indicator instead of rating
+        'active' as "status_indicator"
+      FROM candidates c
+      LEFT JOIN users u ON c.user_id = u.id
+      WHERE 1=1
+    `
+
+    const queryParams: any[] = [user.id]
+    let paramIndex = 2
+
+    // Role-based access control
+    if (user.role === "recruiter") {
+      // Recruiters can see candidates who have applied to their jobs or are in their tenant
+      baseQuery += ` AND (
+        c.tenant_id = $${paramIndex} OR 
+        EXISTS (
+          SELECT 1 FROM applications a 
+          LEFT JOIN jobs j ON a.job_id = j.id 
+          WHERE a.candidate_id = c.id 
+          AND (j.posted_by = $1 OR j.recruiter_id = $1)
+        )
+      )`
+      queryParams.push(user.tenantId)
+      paramIndex++
+    } else if (user.role === "admin") {
+      // Admins can see all candidates in their tenant
+      baseQuery += ` AND c.tenant_id = $${paramIndex}`
+      queryParams.push(user.tenantId)
+      paramIndex++
+    } else if (user.role !== "super_admin") {
+      // Other roles can't access candidates list
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+    }
+
+    // Apply search filter
+    if (search) {
+      baseQuery += ` AND (
+        LOWER(c.name) LIKE LOWER($${paramIndex}) OR
+        LOWER(c.email) LIKE LOWER($${paramIndex}) OR
+        LOWER(c.location) LIKE LOWER($${paramIndex})
+      )`
+      queryParams.push(`%${search}%`)
+      paramIndex++
+    }
+
+    // Apply skill filter
+    if (skillFilter !== 'all') {
+      baseQuery += ` AND c.skills @> $${paramIndex}::jsonb`
+      queryParams.push(JSON.stringify([skillFilter]))
+      paramIndex++
+    }
+
+    // Apply location filter
+    if (locationFilter !== 'all') {
+      baseQuery += ` AND LOWER(c.location) LIKE LOWER($${paramIndex})`
+      queryParams.push(`%${locationFilter}%`)
+      paramIndex++
+    }
+
+    // Apply status filter (based on latest application status)
+    if (statusFilter !== 'all') {
+      if (statusFilter === 'new') {
+        baseQuery += ` AND NOT EXISTS (SELECT 1 FROM applications a WHERE a.candidate_id = c.id)`
+      } else {
+        baseQuery += ` AND EXISTS (
+          SELECT 1 FROM applications a 
+          WHERE a.candidate_id = c.id AND a.status = $${paramIndex}
+        )`
+        queryParams.push(statusFilter)
+        paramIndex++
+      }
+    }
+
+    // Apply starred filter
+    if (starred) {
+      baseQuery += ` AND EXISTS (
+        SELECT 1 FROM candidate_stars cs 
+        WHERE cs.candidate_id = c.id AND cs.recruiter_id = $1
+      )`
+    }
+
+    baseQuery += ` ORDER BY c.created_at DESC`
+
+    console.log('Executing query with params:', queryParams)
+    const result = await executeQuery(baseQuery, queryParams)
+
+    // Helper function to safely parse JSON
+    const safeJsonParse = (value: any) => {
+      if (!value) return []
+      if (Array.isArray(value)) return value
+      if (typeof value === 'string') {
+        try {
+          return JSON.parse(value)
+        } catch (e) {
+          console.error('JSON parse error for value:', value, e)
+          return []
+        }
+      }
+      return []
+    }
+
+    // Transform the data to match the component's expected format
+    const candidates = result.rows.map(candidate => ({
+      id: candidate.id,
+      userId: candidate.userId,
+      name: candidate.name || 'Unknown',
+      email: candidate.email,
+      phone: candidate.phone || '',
+      location: candidate.location || 'Not specified',
+      title: `${candidate.experience || 0} years experience`, // Since we don't have a title field
+      experience: `${candidate.experience || 0} years`,
+      skills: safeJsonParse(candidate.skills),
+      education: 'Not specified', // Not available in candidates table
+      appliedJobs: candidate.appliedJobs || [],
+      status: candidate.applicationStatus || 'new',
+      // Removed rating field completely
+      lastActive: candidate.lastActive || candidate.createdAt,
+      starred: candidate.starred || false,
+      summary: `Professional with ${candidate.experience || 0} years of experience${candidate.location ? ` based in ${candidate.location}` : ''}.`,
+      availability: 'Available', // Could be enhanced with a dedicated field
+      salaryExpectation: 'Negotiable', // Could be enhanced with a dedicated field
+      resumeUrl: candidate.resumeUrl,
+      linkedinUrl: candidate.linkedinUrl,
+      githubUrl: candidate.githubUrl,
+      portfolioUrl: candidate.portfolioUrl,
+      profilePicture: `/api/candidates/${candidate.id}/avatar` // Placeholder URL
+    }))
+
+    // Get summary statistics
+    const totalCandidates = candidates.length
+    const starredCount = candidates.filter(c => c.starred).length
+    const interviewingCount = candidates.filter(c => c.status === 'interviewing' || c.status === 'interview_scheduled').length
+    const offeredCount = candidates.filter(c => c.status === 'offered').length
+
+    // Get unique skills and locations for filters
+    const allSkills = [...new Set(candidates.flatMap(c => c.skills))].filter(Boolean)
+    const allLocations = [...new Set(candidates.map(c => c.location))].filter(Boolean)
+
+    console.log(`Successfully fetched ${candidates.length} candidates`)
+
+    return NextResponse.json({
+      candidates,
+      stats: {
+        total: totalCandidates,
+        starred: starredCount,
+        interviewing: interviewingCount,
+        offered: offeredCount
+      },
+      filters: {
+        skills: allSkills,
+        locations: allLocations
+      }
+    })
+
+  } catch (error) {
+    console.error('=== Candidates API Error ===')
+    const dbError = error as Error
+    console.error('Error message:', dbError.message)
+    console.error('Stack trace:', dbError.stack)
+    
+    return NextResponse.json({ 
+      error: "Failed to fetch candidates",
+      code: "INTERNAL_ERROR",
+      details: process.env.NODE_ENV === 'development' ? dbError.message : undefined
+    }, { status: 500 })
+  }
+}
+
+// POST endpoint to star/unstar candidates
+export async function POST(request: NextRequest) {
+  try {
+    const user = await getCurrentUser()
+    if (!user || (user.role !== "recruiter" && user.role !== "admin" && user.role !== "super_admin")) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
+    const { candidateId, action } = await request.json()
+
+    if (!candidateId || !action || !['star', 'unstar'].includes(action)) {
+      return NextResponse.json({ 
+        error: "Invalid request. candidateId and action (star/unstar) are required" 
+      }, { status: 400 })
+    }
+
+    // Verify candidate exists and user has access
+    let checkQuery = `
+      SELECT c.id FROM candidates c 
+      WHERE c.id = $1
+    `
+    const checkParams = [candidateId]
+
+    if (user.role === "recruiter") {
+      checkQuery += ` AND (
+        c.tenant_id = $2 OR 
+        EXISTS (
+          SELECT 1 FROM applications a 
+          LEFT JOIN jobs j ON a.job_id = j.id 
+          WHERE a.candidate_id = c.id 
+          AND (j.posted_by = $3 OR j.recruiter_id = $3)
+        )
+      )`
+      checkParams.push(user.tenantId, user.id)
+    } else if (user.role === "admin") {
+      checkQuery += ` AND c.tenant_id = $2`
+      checkParams.push(user.tenantId)
+    }
+
+    const checkResult = await executeQuery(checkQuery, checkParams)
+    
+    if (checkResult.rows.length === 0) {
+      return NextResponse.json({ error: "Candidate not found or access denied" }, { status: 404 })
+    }
+
+    if (action === 'star') {
+      // Insert or ignore if already exists
+      await executeQuery(`
+        INSERT INTO candidate_stars (candidate_id, recruiter_id, created_at)
+        VALUES ($1, $2, CURRENT_TIMESTAMP)
+        ON CONFLICT (candidate_id, recruiter_id) DO NOTHING
+      `, [candidateId, user.id])
+    } else {
+      // Remove star
+      await executeQuery(`
+        DELETE FROM candidate_stars 
+        WHERE candidate_id = $1 AND recruiter_id = $2
+      `, [candidateId, user.id])
+    }
+
+    return NextResponse.json({ 
+      success: true,
+      message: `Candidate ${action}red successfully`
+    })
+
+  } catch (error) {
+    console.error('Candidate star/unstar error:', error)
+    return NextResponse.json({ 
+      error: "Failed to update candidate status",
+      details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined
+    }, { status: 500 })
+  }
+}

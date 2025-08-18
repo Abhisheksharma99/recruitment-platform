@@ -1,6 +1,7 @@
 // app/api/test-pool/route.ts - Properly Typed Test Pool
 import { NextResponse } from "next/server"
 import { testConnection, executeQuery, getDbPool } from "@/lib/db"
+import { getCurrentUser } from "@/lib/auth"
 import type { Pool } from 'pg'
 
 // Response interfaces
@@ -74,6 +75,30 @@ interface TransactionResult {
 
 export async function GET(): Promise<NextResponse<SuccessResponse | ErrorResponse>> {
   try {
+    // CRITICAL SECURITY: Only super_admin can access database diagnostics
+    const user = await getCurrentUser()
+    if (!user) {
+      return NextResponse.json<ErrorResponse>({
+        success: false,
+        error: "Unauthorized",
+        errorType: "Authentication Required",
+        troubleshooting: ["User must be authenticated to access database diagnostics"],
+        databaseUrl: "Hidden",
+        suggestions: ["Please log in with super admin credentials"]
+      }, { status: 401 })
+    }
+
+    if (user.role !== "super_admin") {
+      return NextResponse.json<ErrorResponse>({
+        success: false,
+        error: "Forbidden - Super admin access required",
+        errorType: "Insufficient Permissions",
+        troubleshooting: ["Only super administrators can access database diagnostics"],
+        databaseUrl: "Hidden",
+        suggestions: ["Contact your system administrator"]
+      }, { status: 403 })
+    }
+    
     console.log('=== Testing Database Pool ===')
     
     // Test 1: Basic connection test

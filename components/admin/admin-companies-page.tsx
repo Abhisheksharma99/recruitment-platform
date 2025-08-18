@@ -51,10 +51,19 @@ export function AdminCompaniesPage() {
     try {
       const response = await fetch("/api/companies")
       const data = await response.json()
-      setCompanies(data)
+      
+      if (response.ok) {
+        // API returns { companies: [...], total: number, currentUser: {...} }
+        setCompanies(data.companies || [])
+      } else {
+        console.error("API Error:", data.error)
+        toast.error(data.error || "Failed to load companies")
+        setCompanies([])
+      }
     } catch (error) {
       console.error("Failed to fetch companies:", error)
       toast.error("Failed to load companies")
+      setCompanies([])
     } finally {
       setLoading(false)
     }
@@ -68,9 +77,12 @@ export function AdminCompaniesPage() {
         body: JSON.stringify(newCompany),
       })
 
+      const data = await response.json()
+
       if (response.ok) {
-        const company = await response.json()
-        setCompanies([company, ...companies])
+        // API returns { success: true, message: string, company: {...} }
+        const newCompanyData = data.company
+        setCompanies([newCompanyData, ...companies])
         setNewCompany({
           name: "",
           location: "",
@@ -81,9 +93,10 @@ export function AdminCompaniesPage() {
           founded: "",
         })
         setIsCreateCompanyOpen(false)
-        toast.success("Company created successfully!")
+        toast.success(data.message || "Company created successfully!")
       } else {
-        toast.error("Failed to create company")
+        console.error("API Error:", data.error)
+        toast.error(data.error || "Failed to create company")
       }
     } catch (error) {
       console.error("Failed to create company:", error)
@@ -103,12 +116,14 @@ export function AdminCompaniesPage() {
 
       if (response.ok) {
         const updatedCompany = await response.json()
-        setCompanies(companies.map((c) => (c.id === updatedCompany.id ? updatedCompany : c)))
+        setCompanies(Array.isArray(companies) ? companies.map((c) => (c.id === updatedCompany.id ? updatedCompany : c)) : [])
         setIsEditCompanyOpen(false)
         setSelectedCompany(null)
         toast.success("Company updated successfully!")
       } else {
-        toast.error("Failed to update company")
+        const data = await response.json()
+        console.error("API Error:", data.error)
+        toast.error(data.error || "Failed to update company")
       }
     } catch (error) {
       console.error("Failed to update company:", error)
@@ -125,10 +140,12 @@ export function AdminCompaniesPage() {
       })
 
       if (response.ok) {
-        setCompanies(companies.filter((c) => c.id !== companyId))
+        setCompanies(Array.isArray(companies) ? companies.filter((c) => c.id !== companyId) : [])
         toast.success("Company deleted successfully!")
       } else {
-        toast.error("Failed to delete company")
+        const data = await response.json()
+        console.error("API Error:", data.error)
+        toast.error(data.error || "Failed to delete company")
       }
     } catch (error) {
       console.error("Failed to delete company:", error)
@@ -136,15 +153,15 @@ export function AdminCompaniesPage() {
     }
   }
 
-  const filteredCompanies = companies.filter((company) => {
+  const filteredCompanies = Array.isArray(companies) ? companies.filter((company) => {
     const matchesSearch =
       company.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       company.location.toLowerCase().includes(searchTerm.toLowerCase())
     const matchesIndustry = industryFilter === "all" || company.industry === industryFilter
     return matchesSearch && matchesIndustry
-  })
+  }) : []
 
-  const industries = [...new Set(companies.map((c) => c.industry))]
+  const industries = Array.isArray(companies) ? [...new Set(companies.map((c) => c.industry))] : []
 
   if (loading) {
     return (

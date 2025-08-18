@@ -28,7 +28,12 @@ import {
   Calendar,
   CheckCircle2,
   AlertCircle,
-  MoreHorizontal
+  MoreHorizontal,
+  X,
+  Trash2,
+  UserCheck,
+  UserX,
+  Ban
 } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
@@ -49,13 +54,22 @@ interface User {
   createdAt: string
   tenantId: string | null
   companyId: string | null
+  companyName: string | null
+}
+
+interface Company {
+  id: string
+  name: string
 }
 
 export function SuperAdminUserManagement() {
   const [users, setUsers] = useState<User[]>([])
+  const [companies, setCompanies] = useState<Company[]>([])
   const [loading, setLoading] = useState(true)
+  const [companiesLoading, setCompaniesLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedRole, setSelectedRole] = useState("all")
+  const [selectedCompany, setSelectedCompany] = useState("all")
   
   // Password change modal state
   const [passwordChangeModalOpen, setPasswordChangeModalOpen] = useState(false)
@@ -67,6 +81,13 @@ export function SuperAdminUserManagement() {
   const [passwordChangeLoading, setPasswordChangeLoading] = useState(false)
   const [passwordError, setPasswordError] = useState("")
 
+  // Delete confirmation modal state
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false)
+  const [deleteLoading, setDeleteLoading] = useState(false)
+
+  // Status change loading
+  const [statusChangeLoading, setStatusChangeLoading] = useState(false)
+
   // Password strength indicators
   const [passwordStrength, setPasswordStrength] = useState({
     length: false,
@@ -76,58 +97,43 @@ export function SuperAdminUserManagement() {
     special: false
   })
 
-  // Load users
+  // Load users and companies
   useEffect(() => {
     loadUsers()
+    loadCompanies()
   }, [])
 
   const loadUsers = async () => {
     try {
       setLoading(true)
-      // Mock data for now - replace with actual API call
-      const mockUsers: User[] = [
-        {
-          id: "admin-1",
-          email: "admin@platform.com",
-          name: "Platform Admin",
-          role: "admin",
-          status: "active",
-          isActive: true,
-          lastLogin: "2024-01-15T10:30:00Z",
-          createdAt: "2024-01-01T05:30:00Z",
-          tenantId: "platform",
-          companyId: null
-        },
-        {
-          id: "recruiter-1",
-          email: "alice@techsolutions.com",
-          name: "Alice Johnson",
-          role: "recruiter",
-          status: "active",
-          isActive: true,
-          lastLogin: "2024-01-14T15:45:00Z",
-          createdAt: "2024-01-01T05:30:00Z",
-          tenantId: "tech-solutions",
-          companyId: "comp_001"
-        },
-        {
-          id: "candidate-1",
-          email: "jane.doe@email.com",
-          name: "Jane Doe",
-          role: "candidate",
-          status: "Applied",
-          isActive: true,
-          lastLogin: "2024-01-13T09:20:00Z",
-          createdAt: "2024-01-01T05:30:00Z",
-          tenantId: null,
-          companyId: null
-        }
-      ]
-      setUsers(mockUsers)
+      const response = await fetch('/api/users')
+      if (response.ok) {
+        const data = await response.json()
+        setUsers(data.users || [])
+      } else {
+        toast.error("Failed to load users")
+      }
     } catch (error) {
       toast.error("Failed to load users")
     } finally {
       setLoading(false)
+    }
+  }
+
+  const loadCompanies = async () => {
+    try {
+      setCompaniesLoading(true)
+      const response = await fetch('/api/companies')
+      if (response.ok) {
+        const data = await response.json()
+        setCompanies(data.companies || data || [])
+      } else {
+        console.error("Failed to load companies")
+      }
+    } catch (error) {
+      console.error("Failed to load companies")
+    } finally {
+      setCompaniesLoading(false)
     }
   }
 
@@ -136,7 +142,8 @@ export function SuperAdminUserManagement() {
     const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          user.email.toLowerCase().includes(searchTerm.toLowerCase())
     const matchesRole = selectedRole === "all" || user.role === selectedRole
-    return matchesSearch && matchesRole
+    const matchesCompany = selectedCompany === "all" || user.companyId === selectedCompany
+    return matchesSearch && matchesRole && matchesCompany
   })
 
   // Update password strength
@@ -232,6 +239,75 @@ export function SuperAdminUserManagement() {
     }
   }
 
+  // Handle delete user
+  const handleDeleteUser = async () => {
+    if (!selectedUser) return
+
+    setDeleteLoading(true)
+
+    try {
+      const response = await fetch(`/api/users/${selectedUser.id}`, {
+        method: 'DELETE',
+        credentials: 'include'
+      })
+
+      const data = await response.json()
+
+      if (response.ok) {
+        toast.success(`User ${selectedUser.name} deleted successfully`)
+        setDeleteModalOpen(false)
+        setSelectedUser(null)
+        await loadUsers() // Refresh the user list
+      } else {
+        toast.error(data.error || "Failed to delete user")
+      }
+    } catch (error) {
+      console.error('Delete user error:', error)
+      toast.error("Failed to delete user. Please try again.")
+    } finally {
+      setDeleteLoading(false)
+    }
+  }
+
+  // Handle status change (activate/deactivate/suspend)
+  const handleStatusChange = async (user: User, newStatus: string, isActive: boolean) => {
+    setStatusChangeLoading(true)
+
+    try {
+      const response = await fetch(`/api/users/${user.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          status: newStatus,
+          isActive: isActive
+        })
+      })
+
+      const data = await response.json()
+
+      if (response.ok) {
+        toast.success(`User ${user.name} ${newStatus.toLowerCase()} successfully`)
+        await loadUsers() // Refresh the user list
+      } else {
+        toast.error(data.error || "Failed to update user status")
+      }
+    } catch (error) {
+      console.error('Status change error:', error)
+      toast.error("Failed to update user status. Please try again.")
+    } finally {
+      setStatusChangeLoading(false)
+    }
+  }
+
+  // Open delete confirmation modal
+  const openDeleteModal = (user: User) => {
+    setSelectedUser(user)
+    setDeleteModalOpen(true)
+  }
+
   // Get role badge
   const getRoleBadge = (role: string) => {
     const colors = {
@@ -256,6 +332,8 @@ export function SuperAdminUserManagement() {
     switch (status.toLowerCase()) {
       case "active":
         return <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">Active</Badge>
+      case "suspended":
+        return <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">Suspended</Badge>
       case "applied":
         return <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">Applied</Badge>
       case "interviewed":
@@ -265,6 +343,19 @@ export function SuperAdminUserManagement() {
       default:
         return <Badge variant="secondary">{status}</Badge>
     }
+  }
+
+  // Get company badge
+  const getCompanyBadge = (companyName: string | null) => {
+    if (!companyName) {
+      return <Badge variant="outline" className="text-gray-600">No Company</Badge>
+    }
+    return (
+      <Badge className="bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
+        <Building className="h-3 w-3 mr-1" />
+        {companyName}
+      </Badge>
+    )
   }
 
   return (
@@ -315,7 +406,56 @@ export function SuperAdminUserManagement() {
                   <option value="super_admin">Super Admin</option>
                 </select>
               </div>
+              <div className="sm:w-48">
+                <select
+                  value={selectedCompany}
+                  onChange={(e) => setSelectedCompany(e.target.value)}
+                  className="w-full h-10 px-3 rounded-md border border-input bg-background"
+                  disabled={companiesLoading}
+                >
+                  <option value="all">All Companies</option>
+                  {companies.map((company) => (
+                    <option key={company.id} value={company.id}>
+                      {company.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
+            
+            {/* Filter Summary */}
+            {(selectedRole !== "all" || selectedCompany !== "all" || searchTerm) && (
+              <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+                <span>Active filters:</span>
+                {searchTerm && (
+                  <Badge variant="secondary" className="text-xs">
+                    Search: "{searchTerm}"
+                  </Badge>
+                )}
+                {selectedRole !== "all" && (
+                  <Badge variant="secondary" className="text-xs">
+                    Role: {selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1)}
+                  </Badge>
+                )}
+                {selectedCompany !== "all" && (
+                  <Badge variant="secondary" className="text-xs">
+                    Company: {companies.find(c => c.id === selectedCompany)?.name || "Unknown"}
+                  </Badge>
+                )}
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="h-6 px-2 text-xs"
+                  onClick={() => {
+                    setSearchTerm("")
+                    setSelectedRole("all")
+                    setSelectedCompany("all")
+                  }}
+                >
+                  Clear all
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -351,9 +491,10 @@ export function SuperAdminUserManagement() {
                       <div>
                         <h3 className="font-medium text-foreground">{user.name}</h3>
                         <p className="text-sm text-muted-foreground">{user.email}</p>
-                        <div className="flex items-center space-x-2 mt-1">
+                        <div className="flex items-center space-x-2 mt-1 flex-wrap gap-1">
                           {getRoleBadge(user.role)}
                           {getStatusBadge(user.status, user.isActive)}
+                          {getCompanyBadge(user.companyName)}
                         </div>
                       </div>
                     </div>
@@ -373,11 +514,11 @@ export function SuperAdminUserManagement() {
                       
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="outline" size="sm">
+                          <Button variant="outline" size="sm" disabled={statusChangeLoading}>
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
+                        <DropdownMenuContent align="end" className="w-48">
                           <DropdownMenuItem 
                             onClick={() => openPasswordChangeModal(user)}
                             className="flex items-center space-x-2"
@@ -392,6 +533,47 @@ export function SuperAdminUserManagement() {
                           <DropdownMenuItem className="flex items-center space-x-2">
                             <Calendar className="h-4 w-4" />
                             <span>View Activity</span>
+                          </DropdownMenuItem>
+                          
+                          {/* Status Actions */}
+                          {user.isActive ? (
+                            <>
+                              <DropdownMenuItem 
+                                onClick={() => handleStatusChange(user, 'suspended', false)}
+                                className="flex items-center space-x-2 text-orange-600"
+                                disabled={statusChangeLoading}
+                              >
+                                <Ban className="h-4 w-4" />
+                                <span>Suspend User</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem 
+                                onClick={() => handleStatusChange(user, 'inactive', false)}
+                                className="flex items-center space-x-2 text-yellow-600"
+                                disabled={statusChangeLoading}
+                              >
+                                <UserX className="h-4 w-4" />
+                                <span>Deactivate User</span>
+                              </DropdownMenuItem>
+                            </>
+                          ) : (
+                            <DropdownMenuItem 
+                              onClick={() => handleStatusChange(user, 'active', true)}
+                              className="flex items-center space-x-2 text-green-600"
+                              disabled={statusChangeLoading}
+                            >
+                              <UserCheck className="h-4 w-4" />
+                              <span>Activate User</span>
+                            </DropdownMenuItem>
+                          )}
+                          
+                          {/* Delete Action */}
+                          <DropdownMenuItem 
+                            onClick={() => openDeleteModal(user)}
+                            className="flex items-center space-x-2 text-red-600 focus:text-red-600"
+                            disabled={statusChangeLoading}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                            <span>Delete User</span>
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -551,6 +733,56 @@ export function SuperAdminUserManagement() {
                 <p className="text-xs text-yellow-800 dark:text-yellow-200">
                   <strong>Note:</strong> The user will be logged out of all sessions and must log in with the new password.
                 </p>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+        {/* Delete Confirmation Modal */}
+        <Dialog open={deleteModalOpen} onOpenChange={setDeleteModalOpen}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center space-x-2 text-red-600">
+                <Trash2 className="h-5 w-5" />
+                <span>Delete User</span>
+              </DialogTitle>
+              <DialogDescription>
+                Are you sure you want to delete {selectedUser?.name} ({selectedUser?.email})?
+                This action cannot be undone.
+              </DialogDescription>
+            </DialogHeader>
+            
+            <div className="space-y-4">
+              <div className="p-4 bg-red-50 dark:bg-red-950 rounded-lg border border-red-200 dark:border-red-800">
+                <div className="flex items-start space-x-2">
+                  <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <h4 className="font-medium text-red-800 dark:text-red-200">Warning</h4>
+                    <p className="text-sm text-red-700 dark:text-red-300 mt-1">
+                      This will permanently delete the user account and all associated data. 
+                      The user will lose access to the platform immediately.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex space-x-2">
+                <Button 
+                  variant="destructive"
+                  onClick={handleDeleteUser}
+                  disabled={deleteLoading}
+                  className="flex-1"
+                >
+                  {deleteLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {deleteLoading ? "Deleting..." : "Delete User"}
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setDeleteModalOpen(false)}
+                  disabled={deleteLoading}
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
               </div>
             </div>
           </DialogContent>

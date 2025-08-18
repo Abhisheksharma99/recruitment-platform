@@ -1,7 +1,18 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { getCurrentUser } from "@/lib/auth"
 
 export async function POST(request: NextRequest) {
   try {
+    // CRITICAL SECURITY: Only authenticated users with proper roles can generate tests
+    const user = await getCurrentUser()
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
+    // Only admins, recruiters, and super_admins can generate test questions
+    if (!["admin", "recruiter", "super_admin"].includes(user.role)) {
+      return NextResponse.json({ error: "Forbidden - Insufficient permissions" }, { status: 403 })
+    }
     const body = await request.json()
     const { role, difficulty, type, count = 5 } = body
 

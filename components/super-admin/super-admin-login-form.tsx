@@ -57,7 +57,12 @@ export function SuperAdminLoginForm() {
         router.push("/super-admin")
       } else {
         console.log('❌ Super admin login failed:', data.error)
-        setError(data.error || "Invalid super admin credentials")
+        // Handle specific error messages for super admin
+        if (data.error?.includes("suspended")) {
+          setError("Your account has been suspended. Please reach out to administrator.")
+        } else {
+          setError(data.error || "Invalid super admin credentials")
+        }
       }
     } catch (error: any) {
       console.error('💥 Super admin login error:', error)

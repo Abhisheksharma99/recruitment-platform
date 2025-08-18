@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -11,6 +10,25 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { UserNav } from "@/components/user-nav"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { useAuth } from "@/components/providers/auth-provider"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+  useSidebar,
+} from "@/components/ui/sidebar"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
 import {
   Menu,
   Home,
@@ -29,6 +47,11 @@ import {
   Heart,
   Award,
   Clock,
+  ChevronDown,
+  Activity,
+  Database,
+  Workflow,
+  Target,
 } from "lucide-react"
 
 interface NavItem {
@@ -38,131 +61,276 @@ interface NavItem {
   roles: string[]
 }
 
-const navigationItems: NavItem[] = [
-  // Admin Navigation
+interface NavGroup {
+  title: string
+  icon: any
+  items: NavItem[]
+  roles: string[]
+}
+
+// Core navigation items (always visible at top level)
+const coreNavItems: NavItem[] = [
   { title: "Admin Dashboard", href: "/dashboard/admin", icon: Home, roles: ["admin"] },
-  { title: "Users", href: "/admin/users", icon: Users, roles: ["admin"] },
-  { title: "Companies", href: "/admin/companies", icon: Building, roles: ["admin"] },
-  { title: "Jobs", href: "/admin/jobs", icon: Briefcase, roles: ["admin"] },
-  { title: "Applications", href: "/admin/applications", icon: FileText, roles: ["admin"] },
-  { title: "Analytics", href: "/admin/analytics", icon: BarChart3, roles: ["admin"] },
-  { title: "Settings", href: "/admin/settings", icon: Settings, roles: ["admin"] },
-
-  // Recruiter Navigation
   { title: "Recruiter Dashboard", href: "/dashboard/recruiter", icon: Home, roles: ["recruiter"] },
-  { title: "Jobs", href: "/recruiter/jobs", icon: Briefcase, roles: ["recruiter"] },
-  { title: "Candidates", href: "/recruiter/candidates", icon: Users, roles: ["recruiter"] },
-  { title: "Applications", href: "/recruiter/applications", icon: FileText, roles: ["recruiter"] },
-  { title: "Pipeline", href: "/recruiter/pipeline", icon: BarChart3, roles: ["recruiter"] },
-  { title: "Messages", href: "/recruiter/messages", icon: MessageSquare, roles: ["recruiter"] },
-
-  // Candidate Navigation
   { title: "Candidate Dashboard", href: "/dashboard/candidate", icon: Home, roles: ["candidate"] },
-  { title: "Jobs", href: "/candidate/jobs", icon: Briefcase, roles: ["candidate"] },
-  { title: "Applications", href: "/candidate/applications", icon: FileText, roles: ["candidate"] },
-  { title: "Profile", href: "/candidate/profile", icon: UserCheck, roles: ["candidate"] },
-  { title: "Messages", href: "/candidate/messages", icon: MessageSquare, roles: ["candidate"] },
-
-  // Super Admin Navigation
   { title: "Super Admin Dashboard", href: "/super-admin", icon: Shield, roles: ["super_admin"] },
-  { title: "Tenants", href: "/super-admin/tenants", icon: Building, roles: ["super_admin"] },
-  { title: "Subscriptions", href: "/super-admin/subscriptions", icon: Zap, roles: ["super_admin"] },
-  { title: "Analytics", href: "/super-admin/analytics", icon: BarChart3, roles: ["super_admin"] },
-  { title: "Audit Logs", href: "/super-admin/audit-logs", icon: FileText, roles: ["super_admin"] },
-
-  // Shared Navigation
-  { title: "Test Assignment", href: "/tests/assign", icon: TestTube, roles: ["admin", "recruiter"] },
-  { title: "Test Review", href: "/tests/review", icon: FileText, roles: ["admin", "recruiter"] },
-  { title: "AI Resume Matching", href: "/ai/resume-matching", icon: Brain, roles: ["admin", "recruiter"] },
-  { title: "AI Sentiment Analysis", href: "/ai/sentiment-analysis", icon: Brain, roles: ["admin", "recruiter"] },
-  { title: "Next Best Action", href: "/ai/next-best-action", icon: Zap, roles: ["admin", "recruiter"] },
-  { title: "Culture Fit Scoring", href: "/ai/culture-fit-scoring", icon: Heart, roles: ["admin", "recruiter"] },
-  { title: "Org Chart Builder", href: "/ai/org-chart-builder", icon: Users, roles: ["admin", "recruiter"] },
-  { title: "Bias Detector", href: "/ai/bias-detector", icon: Shield, roles: ["admin", "recruiter"] },
-  { title: "Skill Gap Analysis", href: "/hrm/skill-gap-analysis", icon: BarChart3, roles: ["admin", "recruiter"] },
-  { title: "Onboarding Workflows", href: "/hrm/onboarding-workflows", icon: UserCheck, roles: ["admin", "recruiter"] },
-  { title: "Compensation Modeling", href: "/hrm/compensation-modeling", icon: Award, roles: ["admin", "recruiter"] },
-  { title: "VR Onboarding", href: "/vr-onboarding", icon: Zap, roles: ["admin", "recruiter"] },
-  { title: "Wellbeing Pulse", href: "/wellbeing/pulse", icon: Heart, roles: ["admin", "recruiter"] },
-  { title: "Credential Vault", href: "/credentials", icon: Shield, roles: ["candidate"] },
-  { title: "Smart Scheduler", href: "/scheduling/smart-scheduler", icon: Clock, roles: ["admin", "recruiter"] },
 ]
 
-export function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+// Grouped navigation items
+const navigationGroups: NavGroup[] = [
+  {
+    title: "Management",
+    icon: Database,
+    roles: ["admin", "recruiter", "super_admin"],
+    items: [
+      { title: "Users", href: "/admin/users", icon: Users, roles: ["admin"] },
+      { title: "Companies", href: "/admin/companies", icon: Building, roles: ["admin"] },
+      { title: "Tenants", href: "/super-admin/tenants", icon: Building, roles: ["super_admin"] },
+      { title: "Jobs", href: "/admin/jobs", icon: Briefcase, roles: ["admin"] },
+      { title: "Jobs", href: "/recruiter/jobs", icon: Briefcase, roles: ["recruiter"] },
+      { title: "Jobs", href: "/candidate/jobs", icon: Briefcase, roles: ["candidate"] },
+    ]
+  },
+  {
+    title: "Applications & Pipeline",
+    icon: Workflow,
+    roles: ["admin", "recruiter", "candidate"],
+    items: [
+      { title: "Applications", href: "/admin/applications", icon: FileText, roles: ["admin"] },
+      { title: "Applications", href: "/recruiter/applications", icon: FileText, roles: ["recruiter"] },
+      { title: "Applications", href: "/candidate/applications", icon: FileText, roles: ["candidate"] },
+      { title: "Candidates", href: "/admin/candidates", icon: Users, roles: ["admin"] },
+      { title: "Candidates", href: "/recruiter/candidates", icon: Users, roles: ["recruiter"] },
+      { title: "Pipeline", href: "/admin/pipeline", icon: BarChart3, roles: ["admin"] },
+      { title: "Pipeline", href: "/recruiter/pipeline", icon: BarChart3, roles: ["recruiter"] },
+    ]
+  },
+  {
+    title: "AI & Analytics",
+    icon: Brain,
+    roles: ["admin", "recruiter", "super_admin"],
+    items: [
+      { title: "AI Resume Matching", href: "/ai/resume-matching", icon: Brain, roles: ["admin", "recruiter"] },
+      { title: "AI Sentiment Analysis", href: "/ai/sentiment-analysis", icon: Brain, roles: ["admin", "recruiter"] },
+      { title: "Next Best Action", href: "/ai/next-best-action", icon: Zap, roles: ["admin", "recruiter"] },
+      { title: "Culture Fit Scoring", href: "/ai/culture-fit-scoring", icon: Heart, roles: ["admin", "recruiter"] },
+      { title: "Bias Detector", href: "/ai/bias-detector", icon: Shield, roles: ["admin", "recruiter"] },
+      { title: "Analytics", href: "/admin/analytics", icon: BarChart3, roles: ["admin"] },
+      { title: "Analytics", href: "/super-admin/analytics", icon: BarChart3, roles: ["super_admin"] },
+    ]
+  },
+  {
+    title: "HR Management",
+    icon: UserCheck,
+    roles: ["admin", "recruiter"],
+    items: [
+      { title: "Skill Gap Analysis", href: "/hrm/skill-gap-analysis", icon: BarChart3, roles: ["admin", "recruiter"] },
+      { title: "Onboarding Workflows", href: "/hrm/onboarding-workflows", icon: UserCheck, roles: ["admin", "recruiter"] },
+      { title: "Compensation Modeling", href: "/hrm/compensation-modeling", icon: Award, roles: ["admin", "recruiter"] },
+      { title: "Org Chart Builder", href: "/ai/org-chart-builder", icon: Users, roles: ["admin", "recruiter"] },
+      { title: "VR Onboarding", href: "/vr-onboarding", icon: Zap, roles: ["admin", "recruiter"] },
+      { title: "Wellbeing Pulse", href: "/wellbeing/pulse", icon: Heart, roles: ["admin", "recruiter"] },
+    ]
+  },
+  {
+    title: "Testing & Assessment",
+    icon: TestTube,
+    roles: ["admin", "recruiter"],
+    items: [
+      { title: "Test Assignment", href: "/tests/assign", icon: TestTube, roles: ["admin", "recruiter"] },
+      { title: "Test Review", href: "/tests/review", icon: FileText, roles: ["admin", "recruiter"] },
+    ]
+  },
+  {
+    title: "Communication",
+    icon: MessageSquare,
+    roles: ["admin", "recruiter", "candidate"],
+    items: [
+      { title: "Messages", href: "/admin/messages", icon: MessageSquare, roles: ["admin"] },
+      { title: "Messages", href: "/recruiter/messages", icon: MessageSquare, roles: ["recruiter"] },
+      { title: "Messages", href: "/candidate/messages", icon: MessageSquare, roles: ["candidate"] },
+      { title: "Smart Scheduler", href: "/scheduling/smart-scheduler", icon: Clock, roles: ["admin", "recruiter"] },
+    ]
+  },
+  {
+    title: "Settings & Tools",
+    icon: Settings,
+    roles: ["admin", "super_admin", "candidate"],
+    items: [
+      { title: "Profile", href: "/candidate/profile", icon: UserCheck, roles: ["candidate"] },
+      { title: "Credential Vault", href: "/credentials", icon: Shield, roles: ["candidate"] },
+      { title: "Settings", href: "/admin/settings", icon: Settings, roles: ["admin"] },
+      { title: "Subscriptions", href: "/super-admin/subscriptions", icon: Zap, roles: ["super_admin"] },
+      { title: "Audit Logs", href: "/super-admin/audit-logs", icon: FileText, roles: ["super_admin"] },
+    ]
+  },
+]
+
+function AppSidebar() {
   const pathname = usePathname()
   const { user } = useAuth()
+  const [manuallyOpenedGroups, setManuallyOpenedGroups] = useState<string[]>([])
 
-  const filteredNavItems = navigationItems.filter((item) => (user?.role ? item.roles.includes(user.role) : false))
+  const toggleGroup = (groupTitle: string) => {
+    setManuallyOpenedGroups(prev => 
+      prev.includes(groupTitle) 
+        ? prev.filter(title => title !== groupTitle)
+        : [...prev, groupTitle]
+    )
+  }
 
-  const NavItems = ({ mobile = false }: { mobile?: boolean }) => (
-    <nav className={cn("space-y-2", mobile && "px-4")}>
-      {filteredNavItems.map((item) => {
-        const Icon = item.icon
-        const isActive = pathname === item.href
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={() => mobile && setSidebarOpen(false)}
-            className={cn(
-              "flex items-center space-x-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              isActive
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-            )}
-          >
-            <Icon className="h-4 w-4" />
-            <span>{item.title}</span>
-          </Link>
-        )
-      })}
-    </nav>
+  // Determine which groups should be open
+  const getOpenGroups = () => {
+    const activeGroups = navigationGroups
+      .filter(group => group.items.some(item => pathname === item.href))
+      .map(group => group.title)
+    
+    // Combine manually opened groups with groups containing active items
+    return [...new Set([...manuallyOpenedGroups, ...activeGroups])]
+  }
+
+  const openGroups = getOpenGroups()
+
+  const filteredCoreItems = coreNavItems.filter((item) => 
+    user?.role ? item.roles.includes(user.role) : false
   )
 
+  const filteredGroups = navigationGroups
+    .map(group => ({
+      ...group,
+      items: group.items.filter(item => user?.role ? item.roles.includes(user.role) : false)
+    }))
+    .filter(group => 
+      group.items.length > 0 && (user?.role ? group.roles.includes(user.role) : false)
+    )
+
   return (
-    <div className="flex h-screen bg-background">
-      {/* Desktop Sidebar */}
-      <div className="hidden w-64 flex-col border-r bg-card lg:flex">
-        <div className="flex h-16 items-center border-b px-6">
-          <h1 className="text-lg font-semibold">Recruitment Platform</h1>
+    <Sidebar>
+      <SidebarHeader className="border-b border-sidebar-border">
+        <div className="flex items-center gap-2 px-2 py-2">
+          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
+            <Activity className="h-4 w-4" />
+          </div>
+          <span className="text-lg font-semibold truncate">Recruitment Platform</span>
         </div>
-        <div className="flex-1 overflow-auto p-4">
-          <NavItems />
+      </SidebarHeader>
+      
+      <SidebarContent>
+        {/* Core Navigation */}
+        {filteredCoreItems.length > 0 && (
+          <SidebarGroup>
+            <SidebarMenu>
+              {filteredCoreItems.map((item) => {
+                const Icon = item.icon
+                const isActive = pathname === item.href
+                return (
+                  <SidebarMenuItem key={item.href}>
+                    <SidebarMenuButton asChild isActive={isActive}>
+                      <Link href={item.href}>
+                        <Icon className="h-4 w-4" />
+                        <span>{item.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )
+              })}
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
+
+        {/* Grouped Navigation */}
+        {filteredGroups.map((group) => {
+          const GroupIcon = group.icon
+          const isOpen = openGroups.includes(group.title)
+          const hasActiveItem = group.items.some(item => pathname === item.href)
+          
+          return (
+            <SidebarGroup key={group.title}>
+              <Collapsible 
+                open={isOpen} 
+                onOpenChange={(open) => {
+                  if (open) {
+                    // Add to manually opened groups
+                    setManuallyOpenedGroups(prev => 
+                      prev.includes(group.title) ? prev : [...prev, group.title]
+                    )
+                  } else {
+                    // Only close if it doesn't contain active item
+                    if (!hasActiveItem) {
+                      setManuallyOpenedGroups(prev => 
+                        prev.filter(title => title !== group.title)
+                      )
+                    }
+                  }
+                }}
+              >
+                <CollapsibleTrigger asChild>
+                  <SidebarGroupLabel 
+                    className={cn(
+                      "group/label cursor-pointer hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                      hasActiveItem && "text-sidebar-accent-foreground bg-sidebar-accent"
+                    )}
+                  >
+                    <GroupIcon className="h-4 w-4" />
+                    <span className="flex-1">{group.title}</span>
+                    <ChevronDown className={cn(
+                      "h-4 w-4 transition-transform",
+                      isOpen && "rotate-180"
+                    )} />
+                  </SidebarGroupLabel>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                  <SidebarGroupContent>
+                    <SidebarMenu>
+                      {group.items.map((item) => {
+                        const Icon = item.icon
+                        const isActive = pathname === item.href
+                        return (
+                          <SidebarMenuItem key={`${group.title}-${item.href}`}>
+                            <SidebarMenuButton asChild isActive={isActive} size="sm">
+                              <Link href={item.href}>
+                                <Icon className="h-4 w-4" />
+                                <span>{item.title}</span>
+                              </Link>
+                            </SidebarMenuButton>
+                          </SidebarMenuItem>
+                        )
+                      })}
+                    </SidebarMenu>
+                  </SidebarGroupContent>
+                </CollapsibleContent>
+              </Collapsible>
+            </SidebarGroup>
+          )
+        })}
+      </SidebarContent>
+    </Sidebar>
+  )
+}
+
+export function DashboardLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <SidebarProvider>
+      <div className="flex h-screen w-full">
+        <AppSidebar />
+        
+        <div className="flex flex-1 flex-col overflow-hidden">
+          {/* Header */}
+          <header className="flex h-16 items-center justify-between border-b bg-card px-6">
+            <div className="flex items-center space-x-4">
+              <SidebarTrigger />
+              <h2 className="text-lg font-semibold lg:hidden">Recruitment Platform</h2>
+            </div>
+            <div className="flex items-center space-x-4">
+              <ThemeToggle />
+              <UserNav />
+            </div>
+          </header>
+
+          {/* Page Content */}
+          <main className="flex-1 overflow-auto p-6">{children}</main>
         </div>
       </div>
-
-      {/* Main Content */}
-      <div className="flex flex-1 flex-col overflow-hidden">
-        {/* Header */}
-        <header className="flex h-16 items-center justify-between border-b bg-card px-6">
-          <div className="flex items-center space-x-4">
-            <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="lg:hidden">
-                  <Menu className="h-5 w-5" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="w-64 p-0">
-                <div className="flex h-16 items-center border-b px-6">
-                  <h1 className="text-lg font-semibold">Recruitment Platform</h1>
-                </div>
-                <div className="flex-1 overflow-auto py-4">
-                  <NavItems mobile />
-                </div>
-              </SheetContent>
-            </Sheet>
-            <h2 className="text-lg font-semibold lg:hidden">Recruitment Platform</h2>
-          </div>
-          <div className="flex items-center space-x-4">
-            <ThemeToggle />
-            <UserNav />
-          </div>
-        </header>
-
-        {/* Page Content */}
-        <main className="flex-1 overflow-auto p-6">{children}</main>
-      </div>
-    </div>
+    </SidebarProvider>
   )
 }

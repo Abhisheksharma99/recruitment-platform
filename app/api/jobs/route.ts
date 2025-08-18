@@ -13,11 +13,36 @@ export async function GET(request: NextRequest) {
     const queryParams: any[] = []
     let paramIndex = 1
 
-    // Filter jobs based on user role
-    if (user.role === "recruiter") {
-      whereClause += ` AND j.posted_by = $${paramIndex}`
-      queryParams.push(user.id)
-      paramIndex++
+    // CRITICAL: Implement proper tenant isolation
+    if (user.role === "super_admin") {
+      // Super admin can see all jobs (no additional filter)
+      console.log('Super admin accessing all jobs')
+    } else if (user.role === "admin") {
+      // Admin can only see jobs from their tenant
+      if (user.tenantId) {
+        whereClause += ` AND j.tenant_id = $${paramIndex}`
+        queryParams.push(user.tenantId)
+        paramIndex++
+        console.log(`Admin accessing jobs for tenant: ${user.tenantId}`)
+      } else {
+        // If admin has no tenant, return empty
+        whereClause += ` AND 1=0`
+        console.log('Admin has no tenant, returning empty results')
+      }
+    } else if (user.role === "recruiter") {
+      // Recruiter can only see jobs from their tenant AND that they posted
+      if (user.tenantId) {
+        whereClause += ` AND j.tenant_id = $${paramIndex} AND j.posted_by = $${paramIndex + 1}`
+        queryParams.push(user.tenantId, user.id)
+        paramIndex += 2
+        console.log(`Recruiter accessing their jobs for tenant: ${user.tenantId}`)
+      } else {
+        whereClause += ` AND 1=0`
+      }
+    } else {
+      // Other roles cannot access jobs
+      whereClause += ` AND 1=0`
+      console.log('Non-authorized user cannot access jobs')
     }
 
     const result = await executeQuery(`
@@ -27,14 +52,26 @@ export async function GET(request: NextRequest) {
         j.location, j.type, j.salary, j.posted_by as "postedBy",
         j.recruiter_id as "recruiterId", j.status, j.department,
         j.applicants, j.created_at as "createdAt", j.updated_at as "updatedAt",
-        c.name as "companyName", c.location as "companyLocation"
+        c.name as "companyName", c.location as "companyLocation",
+        0 as application_count,
+        0 as view_count
       FROM jobs j
       LEFT JOIN companies c ON j.company_id = c.id
       ${whereClause}
       ORDER BY j.created_at DESC
     `, queryParams)
 
-    return NextResponse.json(result.rows)
+    console.log(`Successfully fetched ${result.rows.length} jobs for ${user.role}`)
+
+    return NextResponse.json({ 
+      jobs: result.rows,
+      total: result.rows.length,
+      currentUser: {
+        role: user.role,
+        tenantId: user.tenantId,
+        companyId: user.companyId
+      }
+    })
   } catch (error) {
     console.error('Jobs fetch error:', error)
     return NextResponse.json({ error: "Failed to fetch jobs" }, { status: 500 })
@@ -44,12 +81,47 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const user = await getCurrentUser()
-    if (!user || (user.role !== "admin" && user.role !== "recruiter")) {
+    if (!user || (user.role !== "admin" && user.role !== "recruiter" && user.role !== "super_admin")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
     const jobData = await request.json()
-    const jobId = `job_${Date.now()}`
+    
+    // Validation
+    if (!jobData.title || !jobData.description || !jobData.department) {
+      return NextResponse.json({ 
+        error: "Title, description, and department are required" 
+      }, { status: 400 })
+    }
+
+    // CRITICAL: Enforce tenant isolation for job creation
+    let finalTenantId = user.tenantId
+    let finalCompanyId = user.companyId
+
+    if (user.role === "super_admin") {
+      // Super admin can specify tenant and company
+      if (!jobData.tenantId) {
+        return NextResponse.json({ 
+          error: "Tenant ID is required for super admin job creation" 
+        }, { status: 400 })
+      }
+      finalTenantId = jobData.tenantId
+      finalCompanyId = jobData.companyId
+    } else {
+      // Admin and recruiters can only create jobs in their own tenant/company
+      if (!finalTenantId) {
+        return NextResponse.json({ 
+          error: "User must be associated with a tenant to create jobs" 
+        }, { status: 400 })
+      }
+      
+      // Override any provided tenant/company with user's own
+      if (jobData.tenantId && jobData.tenantId !== finalTenantId) {
+        console.log(`User tried to create job in different tenant, overriding to their own: ${finalTenantId}`)
+      }
+    }
+
+    const jobId = `job_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`
     const currentTimestamp = new Date().toISOString()
 
     const result = await executeQuery(`
@@ -66,24 +138,30 @@ export async function POST(request: NextRequest) {
     `, [
       jobId,
       jobData.title,
-      jobData.companyId,
-      user.tenantId,
+      finalCompanyId || null,
+      finalTenantId,
       jobData.description,
       JSON.stringify(jobData.requirements || []),
       JSON.stringify(jobData.requiredSkills || []),
-      jobData.location,
-      jobData.type,
-      JSON.stringify(jobData.salary || {}),
+      jobData.location || null,
+      jobData.type || "full-time",
+      jobData.salary || null,
       user.id,
       user.id,
-      "active",
+      jobData.status || "draft",
       jobData.department,
       JSON.stringify([]),
       currentTimestamp,
       currentTimestamp
     ])
 
-    return NextResponse.json(result.rows[0], { status: 201 })
+    console.log(`Job created successfully: ${jobId} for tenant: ${finalTenantId}`)
+
+    return NextResponse.json({
+      success: true,
+      message: "Job created successfully",
+      job: result.rows[0]
+    }, { status: 201 })
   } catch (error) {
     console.error('Job creation error:', error)
     return NextResponse.json({ error: "Failed to create job" }, { status: 500 })

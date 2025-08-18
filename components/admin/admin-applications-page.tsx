@@ -10,14 +10,21 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 interface Application {
   id: string
+  candidateId: string
   candidateName: string
   candidateEmail: string
+  jobId: string
   jobTitle: string
+  tenantId: string
   status: string
-  appliedDate: string
-  recruiterName: string
-  stage: string
-  score?: number
+  resumeUrl?: string
+  coverLetter?: string
+  aiMatchScore?: number
+  cultureFitScore?: number
+  pipeline: any
+  appliedAt: string
+  updatedAt: string
+  companyName?: string
 }
 
 export function AdminApplicationsPage() {
@@ -32,56 +39,19 @@ export function AdminApplicationsPage() {
 
   const fetchApplications = async () => {
     try {
-      // Mock data - replace with actual API call
-      const mockApplications: Application[] = [
-        {
-          id: "1",
-          candidateName: "Jane Doe",
-          candidateEmail: "jane.doe@email.com",
-          jobTitle: "Senior Frontend Developer",
-          status: "interview",
-          appliedDate: "2024-01-10T10:00:00Z",
-          recruiterName: "Sarah Recruiter",
-          stage: "technical_interview",
-          score: 85,
-        },
-        {
-          id: "2",
-          candidateName: "John Smith",
-          candidateEmail: "john.smith@email.com",
-          jobTitle: "Backend Developer",
-          status: "screening",
-          appliedDate: "2024-01-12T14:30:00Z",
-          recruiterName: "Sarah Recruiter",
-          stage: "phone_screening",
-          score: 78,
-        },
-        {
-          id: "3",
-          candidateName: "Alice Johnson",
-          candidateEmail: "alice.johnson@email.com",
-          jobTitle: "UX Designer",
-          status: "offer",
-          appliedDate: "2024-01-08T09:15:00Z",
-          recruiterName: "Mike Johnson",
-          stage: "offer_extended",
-          score: 92,
-        },
-        {
-          id: "4",
-          candidateName: "Bob Wilson",
-          candidateEmail: "bob.wilson@email.com",
-          jobTitle: "Data Scientist",
-          status: "rejected",
-          appliedDate: "2024-01-05T16:45:00Z",
-          recruiterName: "Sarah Recruiter",
-          stage: "final_interview",
-          score: 65,
-        },
-      ]
-      setApplications(mockApplications)
+      const response = await fetch("/api/applications")
+      const data = await response.json()
+      
+      if (response.ok) {
+        // API returns { applications: [...], total: number, currentUser: {...} }
+        setApplications(data.applications || [])
+      } else {
+        console.error("API Error:", data.error)
+        setApplications([])
+      }
     } catch (error) {
       console.error("Failed to fetch applications:", error)
+      setApplications([])
     } finally {
       setLoading(false)
     }
@@ -89,14 +59,15 @@ export function AdminApplicationsPage() {
 
   const filteredApplications = applications.filter((app) => {
     const matchesSearch =
-      app.candidateName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      app.jobTitle.toLowerCase().includes(searchTerm.toLowerCase())
+      (app.candidateName || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (app.jobTitle || "").toLowerCase().includes(searchTerm.toLowerCase())
     const matchesStatus = statusFilter === "all" || app.status === statusFilter
     return matchesSearch && matchesStatus
   })
 
   const getStatusBadgeColor = (status: string) => {
     switch (status) {
+      case "applied":
       case "screening":
         return "bg-yellow-100 text-yellow-800"
       case "interview":
@@ -112,12 +83,16 @@ export function AdminApplicationsPage() {
     }
   }
 
-  const getStageDisplay = (stage: string) => {
-    return stage.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())
+  const getStageDisplay = (pipeline: any) => {
+    if (pipeline && typeof pipeline === 'object' && pipeline.stage) {
+      return pipeline.stage.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())
+    }
+    return "Initial"
   }
 
   const stats = {
     total: applications.length,
+    applied: applications.filter((a) => a.status === "applied").length,
     screening: applications.filter((a) => a.status === "screening").length,
     interview: applications.filter((a) => a.status === "interview").length,
     offer: applications.filter((a) => a.status === "offer").length,
@@ -156,8 +131,8 @@ export function AdminApplicationsPage() {
             <div className="flex items-center">
               <Search className="h-8 w-8 text-yellow-600" />
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Screening</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.screening}</p>
+                <p className="text-sm font-medium text-gray-600">Applied</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.applied + stats.screening}</p>
               </div>
             </div>
           </CardContent>
@@ -219,6 +194,7 @@ export function AdminApplicationsPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="applied">Applied</SelectItem>
                 <SelectItem value="screening">Screening</SelectItem>
                 <SelectItem value="interview">Interview</SelectItem>
                 <SelectItem value="offer">Offer</SelectItem>
@@ -236,26 +212,28 @@ export function AdminApplicationsPage() {
               >
                 <div className="flex items-center space-x-4">
                   <Avatar>
-                    <AvatarFallback>{application.candidateName.charAt(0)}</AvatarFallback>
+                    <AvatarFallback>{(application.candidateName || "U").charAt(0)}</AvatarFallback>
                   </Avatar>
                   <div>
-                    <h3 className="font-medium">{application.candidateName}</h3>
-                    <p className="text-sm text-gray-600">{application.candidateEmail}</p>
-                    <p className="text-sm font-medium text-blue-600">{application.jobTitle}</p>
+                    <h3 className="font-medium">{application.candidateName || "Unknown Candidate"}</h3>
+                    <p className="text-sm text-gray-600">{application.candidateEmail || "No email"}</p>
+                    <p className="text-sm font-medium text-blue-600">{application.jobTitle || "No job title"}</p>
                   </div>
                 </div>
                 <div className="flex items-center space-x-4">
                   <div className="text-right">
-                    <p className="text-sm font-medium">{getStageDisplay(application.stage)}</p>
+                    <p className="text-sm font-medium">{getStageDisplay(application.pipeline)}</p>
                     <p className="text-xs text-gray-500">
-                      Applied {new Date(application.appliedDate).toLocaleDateString()}
+                      Applied {new Date(application.appliedAt).toLocaleDateString()}
                     </p>
-                    <p className="text-xs text-gray-500">Recruiter: {application.recruiterName}</p>
+                    {application.companyName && (
+                      <p className="text-xs text-gray-500">Company: {application.companyName}</p>
+                    )}
                   </div>
-                  {application.score && (
+                  {application.aiMatchScore && (
                     <div className="text-center">
-                      <p className="text-sm font-medium">Score</p>
-                      <p className="text-lg font-bold text-blue-600">{application.score}%</p>
+                      <p className="text-sm font-medium">AI Score</p>
+                      <p className="text-lg font-bold text-blue-600">{Math.round(application.aiMatchScore)}%</p>
                     </div>
                   )}
                   <Badge className={getStatusBadgeColor(application.status)}>{application.status}</Badge>

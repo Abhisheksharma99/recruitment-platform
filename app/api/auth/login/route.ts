@@ -1,11 +1,12 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { signJWT } from "@/lib/jwt"
+import { withSecurityLogging } from "@/lib/audit-middleware"
 import bcrypt from 'bcryptjs'
 
-const DEFAULT_PASSWORD = "Welcome2024!"
+const DEFAULT_PASSWORD = "Welcome2025!"
 
-export async function POST(request: NextRequest): Promise<NextResponse> {
+async function loginHandler(request: NextRequest): Promise<NextResponse> {
   try {
     const { email, password } = await request.json()
     const ip = request.ip || request.headers.get('x-forwarded-for') || 'unknown'
@@ -22,26 +23,39 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       }, { status: 400 })
     }
 
-    // Get user from database - SIMPLE QUERY
+    // Get user from database - Check for user existence first, then active status
     let user = null
+    let userExists = false
     
     try {
-      const result = await executeQuery(`
+      // First check if user exists at all
+      const existsResult = await executeQuery(`
         SELECT 
           id, email, name, role, status, 
           tenant_id as "tenantId", company_id as "companyId", subscription,
           password_hash, email_verified as "emailVerified", 
-          must_change_password as "mustChangePassword"
+          must_change_password as "mustChangePassword", is_active as "isActive"
         FROM users 
-        WHERE LOWER(email) = LOWER($1) 
-        AND is_active = true
+        WHERE LOWER(email) = LOWER($1)
       `, [email])
 
-      console.log('📊 Database returned:', result.rows.length, 'users')
+      console.log('📊 Database returned:', existsResult.rows.length, 'users')
 
-      if (result.rows.length > 0) {
-        user = result.rows[0]
-        console.log('✅ User found:', user.email, user.role)
+      if (existsResult.rows.length > 0) {
+        userExists = true
+        const foundUser = existsResult.rows[0]
+        console.log('✅ User found:', foundUser.email, foundUser.role, 'isActive:', foundUser.isActive)
+        
+        // Check if user is active
+        if (!foundUser.isActive) {
+          console.log('❌ FAIL: User account is suspended')
+          // This will be logged by the middleware as a security event
+          return NextResponse.json({ 
+            error: "Your account has been suspended. Please reach out to administrator." 
+          }, { status: 403 })
+        }
+        
+        user = foundUser
       } else {
         console.log('❌ No user found for:', email)
       }
@@ -53,7 +67,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     if (!user) {
-      console.log('❌ FAIL: User not found')
+      console.log('❌ FAIL: User not found or inactive')
+      // This will be logged by the middleware as a failed authentication
       return NextResponse.json({ 
         error: "Invalid email or password" 
       }, { status: 401 })
@@ -79,6 +94,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     if (!passwordValid) {
       console.log('❌ FAIL: Invalid password')
+      // This will be logged by the middleware as a failed authentication
       return NextResponse.json({ 
         error: "Invalid email or password" 
       }, { status: 401 })
@@ -164,3 +180,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }, { status: 500 })
   }
 }
+
+export const POST = withSecurityLogging(
+  loginHandler,
+  "user_login_attempt",
+  (request) => ({
+    resourceType: "authentication",
+    action: "login_attempt",
+    loginMethod: "password",
+    severity: "medium"
+  })
+)

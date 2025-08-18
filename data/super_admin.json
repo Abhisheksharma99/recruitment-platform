@@ -6,7 +6,7 @@
     "role": "super_admin",
     "passwordHash": "hashed_password_here",
     "createdAt": "2023-01-01T00:00:00Z",
-    "lastLogin": "2025-07-13T17:20:07.041Z",
+    "lastLogin": "2025-08-16T07:09:50.598Z",
     "permissions": [
       "manage_tenants",
       "manage_subscriptions",

@@ -1,13 +1,19 @@
-// /api/super-admin/create-user/route.ts
+// /api/super-admin/create-user/route.ts - Updated to support both admin and super-admin
 import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { verifyJWT } from "@/lib/jwt"
+import { withUserActionLogging } from "@/lib/audit-middleware"
 import bcrypt from 'bcryptjs'
 
-const DEFAULT_PASSWORD = "Welcome2024!"
+const DEFAULT_PASSWORD = "Welcome2025!"
 
-export async function POST(request: NextRequest): Promise<NextResponse> {
+async function createUserHandler(request: NextRequest): Promise<NextResponse> {
   try {
+    const requestData = await request.json()
+    
+    console.log('👑 User creation via dashboard')
+    console.log('👑 Received user data:', JSON.stringify(requestData, null, 2))
+    
     const { 
       email, 
       name, 
@@ -18,7 +24,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       location,
       department,
       title
-    } = await request.json()
+    } = requestData
     
     // Get token from cookie
     let token = request.cookies.get("auth-token")?.value
@@ -26,20 +32,23 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 })
     }
 
-    // Verify JWT token and check super admin role
+    // Verify JWT token and check admin or super admin role
     let decoded
     try {
       decoded = verifyJWT(token)
-      if (decoded.role !== 'super_admin') {
+      if (decoded.role !== 'super_admin' && decoded.role !== 'admin') {
         return NextResponse.json({ 
-          error: "Super admin access required" 
+          error: "Admin or Super admin access required" 
         }, { status: 403 })
       }
     } catch (jwtError) {
       return NextResponse.json({ error: "Invalid token" }, { status: 401 })
     }
 
-    console.log('👑 Super admin creating user:', email, 'Role:', role)
+    const isSuperAdmin = decoded.role === 'super_admin'
+    const isAdmin = decoded.role === 'admin'
+
+    console.log(`👑 ${isSuperAdmin ? 'Super admin' : 'Admin'} creating user:`, email, 'Role:', role, 'By:', decoded.email)
 
     // Input validation
     if (!email || !name || !role) {
@@ -64,6 +73,41 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       }, { status: 400 })
     }
 
+    // ========================================
+    // CRITICAL: Handle tenant assignment based on user role
+    // ========================================
+    let finalTenantId = tenantId
+    let finalCompanyId = companyId
+
+    if (isAdmin) {
+      // Regular admins can only create users in their own tenant
+      if (!decoded.tenantId) {
+        return NextResponse.json({ 
+          error: "Admin user must be associated with a tenant to create users" 
+        }, { status: 400 })
+      }
+      
+      // Override any provided tenant/company with admin's own tenant/company
+      finalTenantId = decoded.tenantId
+      finalCompanyId = decoded.companyId || companyId
+      
+      console.log('🔧 Admin restricted to their tenant:', finalTenantId)
+      
+      // Warn if admin tried to specify a different tenant
+      if (tenantId && tenantId !== decoded.tenantId) {
+        console.log('⚠️ Admin attempted to create user in different tenant, overriding to their own')
+      }
+    } else if (isSuperAdmin) {
+      // Super admins can specify any tenant, but it's required
+      if (!tenantId) {
+        return NextResponse.json({ 
+          error: "Tenant ID is required" 
+        }, { status: 400 })
+      }
+      
+      console.log('👑 Super admin creating user in specified tenant:', tenantId)
+    }
+
     // Check if user already exists
     const existingUser = await executeQuery(`
       SELECT id FROM users WHERE LOWER(email) = LOWER($1)
@@ -75,34 +119,121 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       }, { status: 409 })
     }
 
-    // Hash the default password
+    // ========================================
+    // CRITICAL: Hash the default password properly
+    // ========================================
+    console.log('🔐 Hashing password with DEFAULT_PASSWORD:', DEFAULT_PASSWORD)
+    if (!DEFAULT_PASSWORD) {
+      return NextResponse.json({ 
+        error: "DEFAULT_PASSWORD is not configured" 
+      }, { status: 500 })
+    }
+    
     const hashedPassword = await bcrypt.hash(DEFAULT_PASSWORD, 12)
+    console.log('🔐 Password hashed successfully, length:', hashedPassword.length)
+    
+    // Verify the hash was created properly
+    if (!hashedPassword || hashedPassword.length < 50) {
+      return NextResponse.json({ 
+        error: "Failed to hash password properly" 
+      }, { status: 500 })
+    }
 
     // Generate user ID
     const userId = `${role}_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`
 
-    // Set default subscription based on role
+    // ========================================
+    // CRITICAL: Inherit subscription from current admin
+    // ========================================
     let subscription = {}
-    switch (role) {
-      case 'admin':
-        subscription = {
-          tier: "enterprise",
-          features: ["ai-matching", "analytics", "user-management", "advanced-reporting"]
+    
+    // Safer JSON parsing helper function
+    const safeJsonParse = (value: any) => {
+      if (!value) return null
+      if (typeof value === 'object') return value
+      if (typeof value === 'string') {
+        try {
+          return JSON.parse(value)
+        } catch (e) {
+          console.error('JSON parse error for subscription:', value, e)
+          return null
         }
-        break
-      case 'recruiter':
-        subscription = {
-          tier: "pro", 
-          features: ["ai-matching", "candidate-tracking", "job-posting"]
-        }
-        break
-      case 'candidate':
-        subscription = {
-          tier: "free",
-          features: ["job-search", "application-tracking", "profile-management"]
-        }
-        break
+      }
+      return null
     }
+    
+    // Get current admin's subscription to inherit
+    const currentUserQuery = await executeQuery(`
+      SELECT subscription FROM users WHERE id = $1
+    `, [decoded.userId])
+    
+    if (currentUserQuery.rows.length > 0 && currentUserQuery.rows[0].subscription) {
+      // Inherit from current admin's subscription
+      const adminSubscription = safeJsonParse(currentUserQuery.rows[0].subscription)
+      if (adminSubscription) {
+        subscription = adminSubscription
+        console.log('💎 Inheriting subscription from current admin:', subscription.tier)
+      } else {
+        console.log('⚠️ Could not parse admin subscription, using fallback')
+        subscription = getFallbackSubscription(role)
+      }
+    } else {
+      // Fallback to role-based subscription if admin has no subscription
+      console.log('💎 Admin has no subscription, using role-based fallback')
+      subscription = getFallbackSubscription(role)
+    }
+
+    function getFallbackSubscription(role: string) {
+      switch (role) {
+        case 'admin':
+          return {
+            tier: "enterprise",
+            features: ["ai-matching", "analytics", "user-management", "advanced-reporting", "bulk-import", "custom-integrations"],
+            maxUsers: 500,
+            maxJobs: 200,
+            priority: "high"
+          }
+        case 'recruiter':
+          return {
+            tier: "pro", 
+            features: ["ai-matching", "candidate-tracking", "job-posting", "advanced-analytics"],
+            maxUsers: 100,
+            maxJobs: 50,
+            priority: "medium"
+          }
+        case 'candidate':
+          return {
+            tier: "free",
+            features: ["job-search", "application-tracking", "profile-management"],
+            maxUsers: 1,
+            maxJobs: 5,
+            priority: "low"
+          }
+        default:
+          return {
+            tier: "free",
+            features: ["basic-access"],
+            maxUsers: 1,
+            maxJobs: 1,
+            priority: "low"
+          }
+      }
+    }
+
+    console.log('💎 Setting subscription for role', role, ':', JSON.stringify(subscription, null, 2))
+
+    // ========================================
+    // CRITICAL: Create user with all required fields
+    // ========================================
+    console.log('📝 Inserting user into database with following critical fields:')
+    console.log('   - Password Hash Length:', hashedPassword.length)
+    console.log('   - Must Change Password: true')
+    console.log('   - Email Verified: true') 
+    console.log('   - Is Active: true')
+    console.log('   - Status: active')
+    console.log('   - Final Tenant ID:', finalTenantId)
+    console.log('   - Final Company ID:', finalCompanyId)
+    console.log('   - Subscription:', JSON.stringify(subscription))
 
     // Create the user
     const createResult = await executeQuery(`
@@ -115,59 +246,77 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 
         $11, $12, $13, $14, $15, $16, 
         CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
-      ) RETURNING id, email, name, role
+      ) RETURNING id, email, name, role, status, is_active, email_verified, must_change_password, subscription, created_at
     `, [
-      userId,
-      email.toLowerCase(),
-      name,
-      role,
-      'active',
-      true,
-      true,
-      hashedPassword,
-      true, // Force password change on first login
-      tenantId || null,
-      companyId || null,
-      phone || null,
-      location || null,
-      department || null,
-      title || null,
-      JSON.stringify(subscription)
+      userId,                                    // $1: id
+      email.toLowerCase().trim(),                // $2: email
+      name.trim(),                              // $3: name
+      role,                                     // $4: role
+      'active',                                 // $5: status - EXPLICITLY SET TO ACTIVE
+      true,                                     // $6: is_active - EXPLICITLY TRUE
+      true,                                     // $7: email_verified - EXPLICITLY TRUE
+      hashedPassword,                           // $8: password_hash - PROPERLY HASHED
+      true,                                     // $9: must_change_password - EXPLICITLY TRUE
+      finalTenantId || null,                    // $10: tenant_id
+      finalCompanyId || null,                   // $11: company_id
+      phone || null,                            // $12: phone
+      location || null,                         // $13: location
+      department || null,                       // $14: department
+      title || null,                            // $15: title
+      JSON.stringify(subscription)              // $16: subscription - PROPERLY SERIALIZED
     ])
 
     if (createResult.rows.length === 0) {
       return NextResponse.json({ 
-        error: "Failed to create user" 
+        error: "Failed to create user - no rows returned" 
       }, { status: 500 })
     }
 
     const newUser = createResult.rows[0]
+    console.log('✅ User created in database with critical fields:')
+    console.log('   - ID:', newUser.id)
+    console.log('   - Email:', newUser.email)
+    console.log('   - Role:', newUser.role)
+    console.log('   - Status:', newUser.status)
+    console.log('   - Is Active:', newUser.is_active)
+    console.log('   - Email Verified:', newUser.email_verified)
+    console.log('   - Must Change Password:', newUser.must_change_password)
+    console.log('   - Subscription:', typeof newUser.subscription === 'string' ? 'SET (JSON)' : 'MISSING')
 
-    // Log the creation
-    try {
-      await executeQuery(`
-        INSERT INTO user_creation_log (
-          created_user_id, created_by_user_id, created_at, 
-          ip_address, user_agent, metadata
-        ) VALUES ($1, $2, CURRENT_TIMESTAMP, $3, $4, $5)
-      `, [
-        newUser.id,
-        decoded.userId,
-        request.ip || request.headers.get('x-forwarded-for') || 'unknown',
-        request.headers.get('user-agent') || 'unknown',
-        JSON.stringify({
-          createdUserEmail: newUser.email,
-          createdUserRole: newUser.role,
-          createdByEmail: decoded.email,
-          defaultPassword: DEFAULT_PASSWORD,
-          additionalInfo: { tenantId, companyId, department, title }
-        })
-      ])
-    } catch (logError) {
-      console.error("Failed to log user creation:", logError)
+    // ========================================
+    // CRITICAL: Verify password was stored correctly
+    // ========================================
+    const verifyPasswordQuery = await executeQuery(
+      'SELECT password_hash, must_change_password FROM users WHERE id = $1',
+      [newUser.id]
+    )
+    
+    if (verifyPasswordQuery.rows.length > 0) {
+      const storedData = verifyPasswordQuery.rows[0]
+      console.log('🔐 Password verification:')
+      console.log('   - Stored hash length:', storedData.password_hash?.length || 'NULL')
+      console.log('   - Must change password:', storedData.must_change_password)
+      
+      if (!storedData.password_hash || storedData.password_hash.length < 50) {
+        return NextResponse.json({ 
+          error: "Password was not stored correctly in database" 
+        }, { status: 500 })
+      }
+      
+      if (storedData.must_change_password !== true) {
+        return NextResponse.json({ 
+          error: "must_change_password was not set correctly" 
+        }, { status: 500 })
+      }
     }
 
-    console.log(`✅ User created successfully: ${newUser.email} by ${decoded.email}`)
+    // Manual logging removed - now handled by audit middleware
+
+    console.log(`✅ User created successfully: ${newUser.email} by ${decoded.email} (${decoded.role})`)
+    console.log(`🔐 Default password set: ${DEFAULT_PASSWORD}`)
+    console.log(`🔄 Must change password: true`)
+    console.log(`💎 Subscription tier: ${subscription.tier}`)
+    console.log(`🏢 Final Tenant: ${finalTenantId}, Company: ${finalCompanyId}`)
 
     return NextResponse.json({
       success: true,
@@ -177,14 +326,40 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         email: newUser.email,
         name: newUser.name,
         role: newUser.role,
-        defaultPassword: DEFAULT_PASSWORD
+        status: newUser.status,
+        isActive: newUser.is_active,
+        emailVerified: newUser.email_verified,
+        mustChangePassword: newUser.must_change_password,
+        tenantId: finalTenantId,
+        companyId: finalCompanyId,
+        createdAt: newUser.created_at,
+        defaultPassword: DEFAULT_PASSWORD,
+        subscription: subscription,
+        passwordHashed: true,
+        createdBy: {
+          role: decoded.role,
+          email: decoded.email
+        }
       }
-    })
+    }, { status: 201 })
 
   } catch (error) {
-    console.error("Create user error:", error)
+    console.error("❌ Create user error:", error)
     return NextResponse.json({ 
-      error: "Internal server error" 
+      error: "Internal server error",
+      details: process.env.NODE_ENV === 'development' ? error.message : undefined
     }, { status: 500 })
   }
 }
+
+export const POST = withUserActionLogging(
+  createUserHandler,
+  "user_created",
+  (request) => ({
+    resourceType: "user",
+    action: "user_account_created",
+    defaultPasswordProvided: true,
+    mustChangePassword: true,
+    createdVia: "super-admin-dashboard"
+  })
+)

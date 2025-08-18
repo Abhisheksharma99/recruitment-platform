@@ -76,7 +76,9 @@ export function LoginForm() {
       console.error('💥 Login error:', error)
       
       // Handle specific error messages
-      if (error?.message?.includes("rate limit")) {
+      if (error?.message?.includes("suspended")) {
+        setError("Your account has been suspended. Please reach out to administrator.")
+      } else if (error?.message?.includes("rate limit")) {
         setError("Too many login attempts. Please try again later.")
       } else if (error?.message?.includes("not set up")) {
         setError("Account not set up. Please contact your administrator.")
@@ -85,7 +87,7 @@ export function LoginForm() {
       } else if (error?.message?.includes("verify")) {
         setError("Please verify your email address before logging in.")
       } else {
-        setError("Login failed. Please check your credentials and try again.")
+        setError(error?.message || "Login failed. Please check your credentials and try again.")
       }
     } finally {
       if (!userNeedsPasswordChange) {

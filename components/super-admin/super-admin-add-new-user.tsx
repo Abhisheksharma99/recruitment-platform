@@ -226,7 +226,7 @@ export function SuperAdminAddUser() {
                   <div>
                     <Label className="text-sm text-blue-700 dark:text-blue-300">Default Password</Label>
                     <p className="font-mono bg-white dark:bg-gray-900 p-2 rounded border">
-                      Welcome2024!
+                      Welcome2025!
                     </p>
                   </div>
                 </div>
@@ -490,7 +490,7 @@ export function SuperAdminAddUser() {
                   <span>Default Password</span>
                 </h3>
                 <p className="text-sm text-blue-700 dark:text-blue-300 mb-2">
-                  The user will be created with the default password: <code className="bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">Welcome2024!</code>
+                  The user will be created with the default password: <code className="bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">Welcome2025!</code>
                 </p>
                 <p className="text-xs text-blue-600 dark:text-blue-400">
                   They will be required to change this password on their first login.
