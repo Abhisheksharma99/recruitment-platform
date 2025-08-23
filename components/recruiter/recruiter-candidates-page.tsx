@@ -11,6 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CandidateDetailsModal } from "../candidate/candidate-details-modal";
 import { MessagingComponent } from "./recruiter-messages-page"
+import { ResumeParsingModal } from "../candidate/resume-parsing-modal"
+import { ResumePreviewModal } from "../candidate/resume-preview-modal"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Progress } from "@/components/ui/progress"
 import {
@@ -35,12 +37,24 @@ import {
   Clock,
   Plus,
   X,
+  ArrowLeft,
+  User,
+  Brain,
 } from "lucide-react"
 
 // Simple toast implementation
 const showToast = (message: string, type: 'success' | 'error' = 'success') => {
   console.log(`${type.toUpperCase()}: ${message}`)
   // You can replace this with your preferred notification system
+}
+
+// Helper function to format file sizes
+const formatFileSize = (bytes: number): string => {
+  if (bytes === 0) return '0 Bytes'
+  const k = 1024
+  const sizes = ['Bytes', 'KB', 'MB', 'GB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
 }
 
 interface Candidate {
@@ -124,12 +138,15 @@ export function RecruiterCandidatesPage() {
   const [isProfileDialogOpen, setIsProfileDialogOpen] = useState(false)
   const [activeTab, setActiveTab] = useState("all")
 
-  // CSV Upload states
+  // Bulk Upload states
   const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false)
   const [uploadFile, setUploadFile] = useState<File | null>(null)
   const [useAI, setUseAI] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
   const [currentUploadJob, setCurrentUploadJob] = useState<UploadJob | null>(null)
+  const [bulkUploadMode, setBulkUploadMode] = useState<'select' | 'csv' | 'resumes'>('select')
+  const [resumeFiles, setResumeFiles] = useState<File[]>([])
+  const [bulkResumeProgress, setBulkResumeProgress] = useState<any>(null)
   const [resumeFile, setResumeFile] = useState<File | null>(null)
   const [isUploadingResume, setIsUploadingResume] = useState<boolean>(false)
   const [resumeUploadProgress, setResumeUploadProgress] = useState<number>(0);
@@ -138,11 +155,15 @@ export function RecruiterCandidatesPage() {
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false)
   const [isMessagingOpen, setIsMessagingOpen] = useState(false)
   const [isLoadingCandidateDetails, setIsLoadingCandidateDetails] = useState(false)
+  const [isResumePreviewOpen, setIsResumePreviewOpen] = useState(false)
+  const [selectedResumeCandidate, setSelectedResumeCandidate] = useState<Candidate | null>(null)
 
 
   // Add Candidate states
   const [isAddCandidateOpen, setIsAddCandidateOpen] = useState(false)
   const [isCreatingCandidate, setIsCreatingCandidate] = useState(false)
+  const [addCandidateMode, setAddCandidateMode] = useState<'select' | 'manual' | 'parse'>('select')
+  const [isResumeParsingOpen, setIsResumeParsingOpen] = useState(false)
   const [candidateForm, setCandidateForm] = useState({
     name: '',
     email: '',
@@ -244,10 +265,124 @@ export function RecruiterCandidatesPage() {
   const handleUploadCancel = () => {
     setIsUploadDialogOpen(false)
     setUploadFile(null)
+    setResumeFiles([])
     setUseAI(false)
     setCurrentUploadJob(null)
+    setBulkUploadMode('select')
+    setBulkResumeProgress(null)
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
+    }
+  }
+
+  const handleResumeFilesSelect = (files: FileList) => {
+    const fileArray = Array.from(files).slice(0, 20) // Limit to 20 files
+    
+    // Validate file types
+    const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain']
+    const validFiles = fileArray.filter(file => {
+      if (!allowedTypes.includes(file.type)) {
+        showToast(`${file.name} is not a supported file type`, 'error')
+        return false
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        showToast(`${file.name} is too large (max 10MB)`, 'error')
+        return false
+      }
+      return true
+    })
+
+    setResumeFiles(validFiles)
+    if (validFiles.length > 0) {
+      showToast(`${validFiles.length} resume(s) selected for bulk upload`)
+    }
+  }
+
+  const handleBulkResumeUpload = async () => {
+    if (resumeFiles.length === 0) {
+      showToast('Please select resume files first', 'error')
+      return
+    }
+
+    setIsUploading(true)
+    setBulkResumeProgress({
+      currentFile: 'Initializing...',
+      currentFileIndex: 0,
+      totalFiles: resumeFiles.length,
+      processed: 0,
+      successful: 0,
+      failed: 0,
+      stage: 'Starting',
+      progress: 0
+    })
+
+    try {
+      const formData = new FormData()
+      
+      resumeFiles.forEach((file, index) => {
+        formData.append(`resume_${index}`, file)
+      })
+
+      const response = await fetch('/api/candidates/bulk-resume-upload', {
+        method: 'POST',
+        body: formData,
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || 'Bulk upload failed')
+      }
+
+      // Handle streaming response
+      const reader = response.body?.getReader()
+      const decoder = new TextDecoder()
+
+      if (!reader) {
+        throw new Error('Failed to start streaming upload')
+      }
+
+      while (true) {
+        const { done, value } = await reader.read()
+        
+        if (done) break
+
+        const chunk = decoder.decode(value)
+        const lines = chunk.split('\n')
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            try {
+              const data = JSON.parse(line.substring(6))
+              
+              if (data.type === 'progress') {
+                setBulkResumeProgress(data.data)
+              } else if (data.type === 'complete') {
+                setBulkResumeProgress(prev => ({
+                  ...prev,
+                  stage: 'Completed',
+                  progress: 100
+                }))
+                showToast(`Bulk upload completed! ${data.data.successfulCount} successful, ${data.data.failedCount} failed`)
+                fetchCandidates() // Refresh the candidates list
+                setTimeout(() => {
+                  handleUploadCancel()
+                }, 2000)
+              } else if (data.type === 'error') {
+                throw new Error(data.message)
+              }
+            } catch (parseError) {
+              console.warn('Failed to parse SSE data:', parseError)
+            }
+          }
+        }
+      }
+
+    } catch (error) {
+      console.error('Bulk resume upload failed:', error)
+      showToast(error instanceof Error ? error.message : 'Bulk upload failed', 'error')
+      setBulkResumeProgress(null)
+    } finally {
+      setIsUploading(false)
     }
   }
 
@@ -354,30 +489,32 @@ export function RecruiterCandidatesPage() {
     }
 
     try {
-      // For MEGA links, open in new tab
-      if (candidate.resumeUrl.includes('mega.nz')) {
-        window.open(candidate.resumeUrl, '_blank')
-      } else {
-        // For other URLs, try to download directly
-        const response = await fetch(candidate.resumeUrl)
-        if (!response.ok) throw new Error('Download failed')
-
-        const blob = await response.blob()
-        const url = window.URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = `${candidate.name.replace(/\s+/g, '_')}_resume.pdf`
-        document.body.appendChild(a)
-        a.click()
-        document.body.removeChild(a)
-        window.URL.revokeObjectURL(url)
-      }
+      // Use the new download API that handles direct downloads
+      const filename = `${candidate.name.replace(/\s+/g, '_')}_resume.pdf`
+      const downloadUrl = `/api/candidates/download-resume?url=${encodeURIComponent(candidate.resumeUrl)}&filename=${encodeURIComponent(filename)}`
+      
+      // Create a temporary link and click it to trigger download
+      const a = document.createElement('a')
+      a.href = downloadUrl
+      a.download = filename
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
 
       showToast('Resume download started!')
     } catch (error) {
       console.error('Download failed:', error)
       showToast('Failed to download resume', 'error')
     }
+  }
+
+  const handleViewResume = (candidate: Candidate) => {
+    if (!candidate.resumeUrl) {
+      showToast('No resume available for preview', 'error')
+      return
+    }
+    setSelectedResumeCandidate(candidate)
+    setIsResumePreviewOpen(true)
   }
 
   const monitorUploadJob = (jobId: string) => {
@@ -553,6 +690,24 @@ export function RecruiterCandidatesPage() {
     setResumeFile(null)
     setIsUploadingResume(false)
     setResumeUploadProgress(0)
+    setAddCandidateMode('select')
+  }
+
+  const handleParsedResumeData = (data: any) => {
+    setCandidateForm({
+      name: data.name || '',
+      email: data.email || '',
+      phone: data.phone || '',
+      location: data.location || '',
+      experience: data.experience || 0,
+      skills: data.skills || [],
+      resumeUrl: data.resumeUrl || '',
+      linkedinUrl: data.linkedinUrl || '',
+      githubUrl: data.githubUrl || '',
+      portfolioUrl: data.portfolioUrl || ''
+    })
+    setAddCandidateMode('manual')
+    showToast('Resume parsed successfully! Please review and save the candidate.')
   }
 
   const handleCreateCandidate = async () => {
@@ -566,8 +721,8 @@ export function RecruiterCandidatesPage() {
     try {
       let finalResumeUrl = candidateForm.resumeUrl
 
-      // Upload resume file if provided
-      if (resumeFile) {
+      // Upload resume file if provided and no existing resume URL (for manual uploads)
+      if (resumeFile && !candidateForm.resumeUrl) {
         const uploadedResumeUrl = await uploadResumeFile()
         if (!uploadedResumeUrl) {
           // Upload failed, stop the process
@@ -1105,8 +1260,9 @@ export function RecruiterCandidatesPage() {
 
                   <div className="flex items-center justify-between">
                     <div className="flex items-center text-sm text-gray-600">
-                      <Star className="h-3 w-3 mr-1 text-yellow-500 fill-current" />
-                      <span>{candidate.rating}</span>
+                      <span className="text-xs text-gray-500">
+                        Applied: {candidate.appliedJobs.length} jobs
+                      </span>
                     </div>
                     <div className="flex space-x-1">
                       {canViewDetails && (
@@ -1143,14 +1299,24 @@ export function RecruiterCandidatesPage() {
                         <Mail className="h-4 w-4" />
                       </Button>
                       {candidate.resumeUrl && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleDownloadResume(candidate)}
-                          title="Download Resume"
-                        >
-                          <Download className="h-4 w-4" />
-                        </Button>
+                        <>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleViewResume(candidate)}
+                            title="View Resume"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleDownloadResume(candidate)}
+                            title="Download Resume"
+                          >
+                            <Download className="h-4 w-4" />
+                          </Button>
+                        </>
                       )}
                     </div>
                   </div>
@@ -1194,11 +1360,61 @@ export function RecruiterCandidatesPage() {
           <DialogHeader>
             <DialogTitle>Add New Candidate</DialogTitle>
             <DialogDescription>
-              Create a new candidate profile with their information and skills
+              {addCandidateMode === 'select' 
+                ? "Choose how you'd like to add the candidate"
+                : addCandidateMode === 'parse'
+                ? "AI will extract information from the resume"
+                : "Create a new candidate profile with their information and skills"
+              }
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-6">
+            {/* Mode Selection */}
+            {addCandidateMode === 'select' && (
+              <div className="space-y-4">
+                <h3 className="text-lg font-medium text-gray-900">How would you like to add the candidate?</h3>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Button
+                    variant="outline"
+                    className="h-24 p-6 flex flex-col items-center justify-center space-y-2 hover:bg-blue-50 hover:border-blue-300"
+                    onClick={() => setAddCandidateMode('manual')}
+                  >
+                    <User className="h-8 w-8 text-blue-600" />
+                    <div className="text-center">
+                      <p className="font-medium">Add Manually</p>
+                      <p className="text-xs text-gray-500">Enter information manually</p>
+                    </div>
+                  </Button>
+
+                  <Button
+                    variant="outline"
+                    className="h-24 p-6 flex flex-col items-center justify-center space-y-2 hover:bg-green-50 hover:border-green-300"
+                    onClick={() => {
+                      setIsResumeParsingOpen(true)
+                      setIsAddCandidateOpen(false)
+                    }}
+                  >
+                    <Brain className="h-8 w-8 text-green-600" />
+                    <div className="text-center">
+                      <p className="font-medium">Parse Resume</p>
+                      <p className="text-xs text-gray-500">AI extracts info from resume</p>
+                    </div>
+                  </Button>
+                </div>
+
+                <div className="flex justify-end">
+                  <Button variant="outline" onClick={() => setIsAddCandidateOpen(false)}>
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* Manual Form Mode */}
+            {addCandidateMode === 'manual' && (
+              <>
             {/* Basic Information */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -1395,133 +1611,309 @@ export function RecruiterCandidatesPage() {
             </div>
 
             {/* Form Actions */}
-            <div className="flex justify-end space-x-3 pt-4 border-t">
-              <Button variant="outline" onClick={() => {
-                resetCandidateForm()
-                setIsAddCandidateOpen(false)
-              }}>
-                Cancel
+            <div className="flex justify-between space-x-3 pt-4 border-t">
+              <Button variant="outline" onClick={() => setAddCandidateMode('select')}>
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Back
               </Button>
-              <Button onClick={handleCreateCandidate} disabled={isCreatingCandidate}>
-                {isCreatingCandidate ? (
-                  <>
-                    <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                    Creating...
-                  </>
-                ) : (
-                  <>
-                    <Plus className="h-4 w-4 mr-2" />
-                    Create Candidate
-                  </>
-                )}
-              </Button>
+              <div className="flex space-x-3">
+                <Button variant="outline" onClick={() => {
+                  resetCandidateForm()
+                  setIsAddCandidateOpen(false)
+                }}>
+                  Cancel
+                </Button>
+                <Button onClick={handleCreateCandidate} disabled={isCreatingCandidate}>
+                  {isCreatingCandidate ? (
+                    <>
+                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                      Creating...
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="h-4 w-4 mr-2" />
+                      Create Candidate
+                    </>
+                  )}
+                </Button>
+              </div>
             </div>
+              </>
+            )}
           </div>
         </DialogContent>
       </Dialog>
 
-      {/* CSV Upload Dialog */}
+      {/* Bulk Upload Dialog */}
       <Dialog open={isUploadDialogOpen} onOpenChange={setIsUploadDialogOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Bulk Upload Candidates</DialogTitle>
             <DialogDescription>
-              Upload a CSV or Excel file to add multiple candidates at once
+              {bulkUploadMode === 'select' 
+                ? "Choose your bulk upload method"
+                : bulkUploadMode === 'csv'
+                ? "Upload a CSV or Excel file to add multiple candidates"
+                : "Upload multiple resumes and AI will extract candidate information"
+              }
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".csv,.xls,.xlsx"
-                onChange={handleFileSelect}
-                className="hidden"
-                id="file-upload"
-              />
-              <label
-                htmlFor="file-upload"
-                className="flex items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-gray-400"
-              >
-                <div className="text-center">
-                  <FileText className="h-8 w-8 mx-auto mb-2 text-gray-400" />
-                  <p className="text-sm text-gray-600">
-                    {uploadFile ? uploadFile.name : "Click to select CSV or Excel file"}
-                  </p>
-                  <p className="text-xs text-gray-500 mt-1">Max file size: 10MB</p>
-                </div>
-              </label>
-            </div>
+          <div className="space-y-6">
+            {/* Mode Selection */}
+            {bulkUploadMode === 'select' && (
+              <div className="space-y-4">
+                <h3 className="text-lg font-medium text-gray-900">Choose Upload Method</h3>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Button
+                    variant="outline"
+                    className="h-32 p-6 flex flex-col items-center justify-center space-y-3 hover:bg-blue-50 hover:border-blue-300"
+                    onClick={() => setBulkUploadMode('csv')}
+                  >
+                    <FileText className="h-10 w-10 text-blue-600" />
+                    <div className="text-center">
+                      <p className="font-medium">CSV Upload</p>
+                      <p className="text-xs text-gray-500">Upload structured data file</p>
+                      <p className="text-xs text-gray-400 mt-1">Fast • Batch import</p>
+                    </div>
+                  </Button>
 
-            {process.env.NEXT_PUBLIC_GEMINI_API_KEY && (
-              <div className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
-                  id="use-ai"
-                  checked={useAI}
-                  onChange={(e) => setUseAI(e.target.checked)}
-                  className="rounded"
-                />
-                <label htmlFor="use-ai" className="text-sm">
-                  Use AI for intelligent data mapping (costs apply)
-                </label>
+                  <Button
+                    variant="outline"
+                    className="h-32 p-6 flex flex-col items-center justify-center space-y-3 hover:bg-green-50 hover:border-green-300"
+                    onClick={() => setBulkUploadMode('resumes')}
+                  >
+                    <Brain className="h-10 w-10 text-green-600" />
+                    <div className="text-center">
+                      <p className="font-medium">Resume Upload</p>
+                      <p className="text-xs text-gray-500">AI extracts candidate data</p>
+                      <p className="text-xs text-gray-400 mt-1">Up to 20 resumes • AI powered</p>
+                    </div>
+                  </Button>
+                </div>
+
+                <div className="flex justify-end">
+                  <Button variant="outline" onClick={handleUploadCancel}>
+                    Cancel
+                  </Button>
+                </div>
               </div>
             )}
 
-            {currentUploadJob && (
-              <div className="border rounded-lg p-4 bg-gray-50">
-                <div className="flex items-center gap-2 mb-2">
-                  {getJobStatusIcon(currentUploadJob.status)}
-                  <span className="font-medium">Upload Progress</span>
+            {/* CSV Upload Mode */}
+            {bulkUploadMode === 'csv' && (
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 mb-4">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setBulkUploadMode('select')}
+                  >
+                    <ArrowLeft className="h-4 w-4 mr-1" />
+                    Back
+                  </Button>
                 </div>
-                {currentUploadJob.progress.total > 0 && (
-                  <div className="space-y-2">
-                    <Progress value={currentUploadJob.progress.percentage} className="w-full" />
-                    <div className="flex justify-between text-xs text-gray-600">
-                      <span>{currentUploadJob.progress.processed}/{currentUploadJob.progress.total} processed</span>
-                      <span>{currentUploadJob.progress.percentage}%</span>
+
+                <div>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".csv,.xls,.xlsx"
+                    onChange={handleFileSelect}
+                    className="hidden"
+                    id="csv-file-upload"
+                  />
+                  <label
+                    htmlFor="csv-file-upload"
+                    className="flex items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-gray-400"
+                  >
+                    <div className="text-center">
+                      <FileText className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+                      <p className="text-sm text-gray-600">
+                        {uploadFile ? uploadFile.name : "Click to select CSV or Excel file"}
+                      </p>
+                      <p className="text-xs text-gray-500 mt-1">Max file size: 10MB</p>
                     </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-green-600">✓ {currentUploadJob.progress.successful} successful</span>
-                      {currentUploadJob.progress.failed > 0 && (
-                        <span className="text-red-600">✗ {currentUploadJob.progress.failed} failed</span>
+                  </label>
+                </div>
+
+                {process.env.NEXT_PUBLIC_GEMINI_API_KEY && (
+                  <div className="flex items-center space-x-2">
+                    <input
+                      type="checkbox"
+                      id="use-ai"
+                      checked={useAI}
+                      onChange={(e) => setUseAI(e.target.checked)}
+                      className="rounded"
+                    />
+                    <label htmlFor="use-ai" className="text-sm">
+                      Use AI for intelligent data mapping (costs apply)
+                    </label>
+                  </div>
+                )}
+
+                {currentUploadJob && (
+                  <div className="border rounded-lg p-4 bg-gray-50">
+                    <div className="flex items-center gap-2 mb-2">
+                      {getJobStatusIcon(currentUploadJob.status)}
+                      <span className="font-medium">Upload Progress</span>
+                    </div>
+                    {currentUploadJob.progress.total > 0 && (
+                      <div className="space-y-2">
+                        <Progress value={currentUploadJob.progress.percentage} className="w-full" />
+                        <div className="flex justify-between text-xs text-gray-600">
+                          <span>{currentUploadJob.progress.processed}/{currentUploadJob.progress.total} processed</span>
+                          <span>{currentUploadJob.progress.percentage}%</span>
+                        </div>
+                        <div className="flex justify-between text-xs">
+                          <span className="text-green-600">✓ {currentUploadJob.progress.successful} successful</span>
+                          {currentUploadJob.progress.failed > 0 && (
+                            <span className="text-red-600">✗ {currentUploadJob.progress.failed} failed</span>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                    <p className="text-sm text-gray-600 mt-2">{currentUploadJob.message}</p>
+                    {currentUploadJob.error && (
+                      <p className="text-sm text-red-600 mt-1">{currentUploadJob.error}</p>
+                    )}
+                  </div>
+                )}
+
+                <div className="text-xs text-gray-500 space-y-1 bg-gray-50 p-3 rounded">
+                  <p><strong>Expected columns:</strong> name, email, phone, location, experience, skills</p>
+                  <p><strong>Optional columns:</strong> resume_url, linkedin_url, github_url, portfolio_url</p>
+                </div>
+
+                <div className="flex justify-end space-x-2">
+                  <Button variant="outline" onClick={handleUploadCancel}>
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={handleUploadSubmit}
+                    disabled={!uploadFile || isUploading}
+                  >
+                    {isUploading ? (
+                      <>
+                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                        Uploading...
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="h-4 w-4 mr-2" />
+                        Start Upload
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* Resume Upload Mode */}
+            {bulkUploadMode === 'resumes' && (
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 mb-4">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setBulkUploadMode('select')}
+                  >
+                    <ArrowLeft className="h-4 w-4 mr-1" />
+                    Back
+                  </Button>
+                </div>
+
+                <div>
+                  <input
+                    type="file"
+                    multiple
+                    accept=".pdf,.doc,.docx,.txt"
+                    onChange={(e) => e.target.files && handleResumeFilesSelect(e.target.files)}
+                    className="hidden"
+                    id="resume-files-upload"
+                  />
+                  <label
+                    htmlFor="resume-files-upload"
+                    className="flex items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-gray-400"
+                  >
+                    <div className="text-center">
+                      <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+                      <p className="text-sm text-gray-600">
+                        {resumeFiles.length > 0 
+                          ? `${resumeFiles.length} resume(s) selected`
+                          : "Click to select multiple resume files"
+                        }
+                      </p>
+                      <p className="text-xs text-gray-500 mt-1">PDF, DOC, DOCX, TXT • Max 20 files • 10MB each</p>
+                    </div>
+                  </label>
+                </div>
+
+                {resumeFiles.length > 0 && (
+                  <div className="max-h-32 overflow-y-auto border rounded p-3 bg-gray-50">
+                    <p className="text-sm font-medium text-gray-700 mb-2">Selected Files:</p>
+                    {resumeFiles.map((file, index) => (
+                      <div key={index} className="text-xs text-gray-600 flex items-center justify-between py-1">
+                        <span>{file.name}</span>
+                        <span>{formatFileSize(file.size)}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {bulkResumeProgress && (
+                  <div className="border rounded-lg p-4 bg-blue-50">
+                    <div className="flex items-center gap-2 mb-2">
+                      <RefreshCw className={`h-4 w-4 ${bulkResumeProgress.progress < 100 ? 'animate-spin' : ''} text-blue-600`} />
+                      <span className="font-medium">Processing Resumes</span>
+                    </div>
+                    <div className="space-y-2">
+                      <Progress value={bulkResumeProgress.progress} className="w-full" />
+                      <div className="flex justify-between text-xs text-gray-600">
+                        <span>{bulkResumeProgress.processed}/{bulkResumeProgress.totalFiles} processed</span>
+                        <span>{bulkResumeProgress.progress}%</span>
+                      </div>
+                      <div className="flex justify-between text-xs">
+                        <span className="text-green-600">✓ {bulkResumeProgress.successful} successful</span>
+                        <span className="text-red-600">✗ {bulkResumeProgress.failed} failed</span>
+                      </div>
+                      <p className="text-sm text-gray-700 mt-2">{bulkResumeProgress.stage}</p>
+                      {bulkResumeProgress.currentFile && (
+                        <p className="text-xs text-gray-500">Current: {bulkResumeProgress.currentFile}</p>
                       )}
                     </div>
                   </div>
                 )}
-                <p className="text-sm text-gray-600 mt-2">{currentUploadJob.message}</p>
-                {currentUploadJob.error && (
-                  <p className="text-sm text-red-600 mt-1">{currentUploadJob.error}</p>
-                )}
+
+                <div className="text-xs text-gray-500 bg-amber-50 p-3 rounded border border-amber-200">
+                  <p className="text-amber-800"><strong>AI Processing:</strong> Each resume will be analyzed to extract candidate information automatically.</p>
+                  <p className="text-amber-700 mt-1">This process uses AI tokens and may take a few minutes for multiple files.</p>
+                </div>
+
+                <div className="flex justify-end space-x-2">
+                  <Button variant="outline" onClick={handleUploadCancel} disabled={isUploading}>
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={handleBulkResumeUpload}
+                    disabled={resumeFiles.length === 0 || isUploading}
+                    className="bg-green-600 hover:bg-green-700"
+                  >
+                    {isUploading ? (
+                      <>
+                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                        Processing...
+                      </>
+                    ) : (
+                      <>
+                        <Brain className="h-4 w-4 mr-2" />
+                        Process with AI
+                      </>
+                    )}
+                  </Button>
+                </div>
               </div>
             )}
-
-            <div className="text-xs text-gray-500 space-y-1">
-              <p><strong>Expected columns:</strong> name, email, phone, location, experience, skills</p>
-              <p><strong>Optional columns:</strong> resume_url, linkedin_url, github_url, portfolio_url</p>
-            </div>
-
-            <div className="flex justify-end space-x-2">
-              <Button variant="outline" onClick={handleUploadCancel}>
-                Cancel
-              </Button>
-              <Button
-                onClick={handleUploadSubmit}
-                disabled={!uploadFile || isUploading}
-              >
-                {isUploading ? (
-                  <>
-                    <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                    Uploading...
-                  </>
-                ) : (
-                  <>
-                    <Upload className="h-4 w-4 mr-2" />
-                    Start Upload
-                  </>
-                )}
-              </Button>
-            </div>
           </div>
         </DialogContent>
       </Dialog>
@@ -1669,6 +2061,31 @@ export function RecruiterCandidatesPage() {
           setSelectedCandidateForMessaging(null)
         }}
       />
+
+      {/* Resume Parsing Modal */}
+      <ResumeParsingModal
+        isOpen={isResumeParsingOpen}
+        onClose={() => setIsResumeParsingOpen(false)}
+        onDataParsed={(data) => {
+          handleParsedResumeData(data)
+          setIsResumeParsingOpen(false)
+          setIsAddCandidateOpen(true)
+        }}
+      />
+
+      {/* Resume Preview Modal */}
+      {selectedResumeCandidate?.resumeUrl && (
+        <ResumePreviewModal
+          isOpen={isResumePreviewOpen}
+          onClose={() => {
+            setIsResumePreviewOpen(false)
+            setSelectedResumeCandidate(null)
+          }}
+          resumeUrl={selectedResumeCandidate.resumeUrl}
+          candidateName={selectedResumeCandidate.name}
+          onDownload={() => handleDownloadResume(selectedResumeCandidate)}
+        />
+      )}
     </div>
   )
 }

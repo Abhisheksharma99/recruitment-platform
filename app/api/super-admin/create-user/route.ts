@@ -188,7 +188,13 @@ async function createUserHandler(request: NextRequest): Promise<NextResponse> {
         case 'admin':
           return {
             tier: "enterprise",
-            features: ["ai-matching", "analytics", "user-management", "advanced-reporting", "bulk-import", "custom-integrations"],
+            features: [
+              "basic_dashboard", "job_search", "basic_applications", "profile_management",
+              "ai_resume_matching", "advanced_analytics", "culture_fit_scoring", 
+              "skill_gap_analysis", "bias_detection", "next_best_action",
+              "org_chart_builder", "compensation_modeling", "automated_onboarding",
+              "vr_onboarding", "wellbeing_pulse", "credential_vault", "smart_scheduler"
+            ],
             maxUsers: 500,
             maxJobs: 200,
             priority: "high"
@@ -196,7 +202,11 @@ async function createUserHandler(request: NextRequest): Promise<NextResponse> {
         case 'recruiter':
           return {
             tier: "pro", 
-            features: ["ai-matching", "candidate-tracking", "job-posting", "advanced-analytics"],
+            features: [
+              "basic_dashboard", "job_search", "basic_applications", "profile_management",
+              "ai_resume_matching", "advanced_analytics", "culture_fit_scoring",
+              "skill_gap_analysis", "bias_detection", "next_best_action"
+            ],
             maxUsers: 100,
             maxJobs: 50,
             priority: "medium"

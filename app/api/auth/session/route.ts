@@ -48,7 +48,19 @@ export async function GET(request: NextRequest) {
 
       if (result.rows.length > 0) {
         user = result.rows[0]
-        console.log('✅ User found in database:', user.email, user.role)
+        
+        // Parse subscription JSON if it's a string
+        if (user.subscription && typeof user.subscription === 'string') {
+          try {
+            user.subscription = JSON.parse(user.subscription)
+            console.log('✅ Parsed subscription JSON:', user.subscription)
+          } catch (parseError) {
+            console.error('❌ Failed to parse subscription JSON:', parseError)
+            user.subscription = null
+          }
+        }
+        
+        console.log('✅ User found in database:', user.email, user.role, 'Tier:', user.subscription?.tier)
       } else {
         console.log('❌ User not found in database')
       }

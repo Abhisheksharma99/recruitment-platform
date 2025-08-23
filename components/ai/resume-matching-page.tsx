@@ -417,7 +417,7 @@ export function ResumeMatchingPage() {
                 AI Resume Matching
               </h1>
               <p className="text-lg text-gray-600 dark:text-gray-400">
-                Upload resumes and analyze them against job descriptions using Gemini AI
+                Upload resumes and analyze them against job descriptions using AI
               </p>
             </div>
           </div>
@@ -528,7 +528,7 @@ export function ResumeMatchingPage() {
               ) : (
                 <>
                   <Brain className="h-5 w-5 mr-2" />
-                  Analyze with Gemini AI
+                  Analyze with AI
                 </>
               )}
             </Button>

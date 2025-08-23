@@ -18,6 +18,7 @@ import { Building2, ArrowLeft, Users, UserPlus, X, Settings, CreditCard, BarChar
 import { toast } from "sonner"
 import Link from "next/link"
 import { UserModal } from "./modals/AddUserModal"
+import { FEATURES, getAllCategories, getFeaturesByCategory, TIER_FEATURES } from "@/lib/features"
 
 interface TenantFormData {
   companyName: string
@@ -48,16 +49,14 @@ interface UsageData {
   storageUsed: string
 }
 
-const availableFeatures = [
-  { id: "basic-matching", label: "Basic Candidate Matching", description: "Standard candidate search and filtering" },
-  { id: "ai-matching", label: "AI-Powered Matching", description: "Advanced AI algorithms for candidate matching" },
-  { id: "video-interviews", label: "Video Interviews", description: "Integrated video interview scheduling and recording" },
-  { id: "advanced-analytics", label: "Advanced Analytics", description: "Detailed reports and insights" },
-  { id: "custom-integrations", label: "Custom Integrations", description: "API access and custom integrations" },
-  { id: "white-label", label: "White-label Branding", description: "Custom branding and domain" },
-  { id: "sso", label: "Single Sign-On", description: "SAML/OAuth SSO integration" },
-  { id: "bulk-import", label: "Bulk Import/Export", description: "Import/export candidates and jobs in bulk" },
-]
+// Get all available features organized by category
+const getAvailableFeatures = () => {
+  const categories = getAllCategories()
+  return categories.map(category => ({
+    category,
+    features: getFeaturesByCategory(category)
+  }))
+}
 
 const tabs = [
   { id: "company", label: "Company", icon: Building2 },
@@ -96,7 +95,7 @@ export function SuperAdminCreateTenantPage() {
     customBranding: false,
     recruiters: [],
     candidates: [],
-    featuresEnabled: ["basic-matching"],
+    featuresEnabled: TIER_FEATURES.free,
     maxUsers: 10,
     maxJobs: 5,
     subscriptionStatus: "active",
@@ -126,21 +125,21 @@ export function SuperAdminCreateTenantPage() {
   useEffect(() => {
     const planConfigs = {
       free: { 
-        features: ["basic-matching"], 
+        features: TIER_FEATURES.free, 
         maxUsers: 10, 
         maxJobs: 5, 
         price: 0,
         paymentStatus: "free"
       },
       pro: { 
-        features: ["basic-matching", "ai-matching", "video-interviews", "advanced-analytics"], 
+        features: TIER_FEATURES.pro, 
         maxUsers: 100, 
         maxJobs: 50, 
         price: 299,
         paymentStatus: isEditMode ? formData.paymentStatus : "trial"
       },
       enterprise: { 
-        features: ["basic-matching", "ai-matching", "video-interviews", "advanced-analytics", "custom-integrations", "white-label", "sso", "bulk-import"], 
+        features: TIER_FEATURES.enterprise, 
         maxUsers: 500, 
         maxJobs: 200, 
         price: 999,
@@ -814,24 +813,48 @@ const handleSubmit = async (e: React.FormEvent) => {
                   </CardTitle>
                   <CardDescription>Select which features are available for this tenant</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-3">
-                    {availableFeatures.map((feature) => (
-                      <div key={feature.id} className="flex items-start space-x-3">
-                        <Checkbox
-                          id={feature.id}
-                          checked={formData.featuresEnabled.includes(feature.id)}
-                          onCheckedChange={() => toggleFeature(feature.id)}
-                        />
-                        <div className="space-y-1">
-                          <Label htmlFor={feature.id} className="text-sm font-medium cursor-pointer">
-                            {feature.label}
-                          </Label>
-                          <p className="text-xs text-gray-500">{feature.description}</p>
-                        </div>
+                <CardContent className="space-y-6">
+                  {getAvailableFeatures().map((categoryGroup) => (
+                    <div key={categoryGroup.category} className="space-y-3">
+                      <h4 className="text-sm font-semibold text-gray-900 dark:text-white border-b pb-1">
+                        {categoryGroup.category}
+                      </h4>
+                      <div className="space-y-3 pl-2">
+                        {categoryGroup.features.map((feature) => (
+                          <div key={feature.id} className="flex items-start space-x-3">
+                            <Checkbox
+                              id={feature.id}
+                              checked={formData.featuresEnabled.includes(feature.id)}
+                              onCheckedChange={() => toggleFeature(feature.id)}
+                            />
+                            <div className="space-y-1 flex-1">
+                              <div className="flex items-center gap-2">
+                                <Label htmlFor={feature.id} className="text-sm font-medium cursor-pointer">
+                                  {feature.name}
+                                </Label>
+                                <Badge 
+                                  variant="outline" 
+                                  className={`text-xs ${
+                                    feature.requiredTier === 'free' ? 'bg-green-50 text-green-700' :
+                                    feature.requiredTier === 'pro' ? 'bg-blue-50 text-blue-700' :
+                                    'bg-purple-50 text-purple-700'
+                                  }`}
+                                >
+                                  {feature.requiredTier}
+                                </Badge>
+                              </div>
+                              <p className="text-xs text-gray-500">{feature.description}</p>
+                              {feature.routePath && (
+                                <p className="text-xs text-blue-600 dark:text-blue-400">
+                                  Route: {feature.routePath}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  ))}
                 </CardContent>
               </Card>
             </div>

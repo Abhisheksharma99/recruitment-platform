@@ -9,7 +9,8 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Eye, Clock, User, FileText, CheckCircle } from "lucide-react"
+import { Switch } from "@/components/ui/switch"
+import { Eye, Clock, User, FileText, CheckCircle, Sparkles, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 
 interface Submission {
@@ -55,6 +56,9 @@ export function TestReviewPage() {
   const [remarks, setRemarks] = useState("")
   const [isLoading, setIsLoading] = useState(true)
   const [isReviewing, setIsReviewing] = useState(false)
+  const [useAIReview, setUseAIReview] = useState(false)
+  const [isGeneratingAIReview, setIsGeneratingAIReview] = useState(false)
+  const [aiReview, setAIReview] = useState<any>(null)
 
   useEffect(() => {
     fetchSubmissions()
@@ -91,6 +95,47 @@ export function TestReviewPage() {
     await fetchTestDetails(submission.testId)
     setScore(submission.score?.toString() || "")
     setRemarks("")
+    setAIReview(null)
+    setUseAIReview(false)
+  }
+
+  const generateAIReview = async () => {
+    if (!selectedSubmission || questions.length === 0) {
+      toast.error("Missing submission or questions data")
+      return
+    }
+
+    setIsGeneratingAIReview(true)
+    try {
+      const response = await fetch("/api/tests/ai-review", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          submission: selectedSubmission,
+          questions,
+          role: selectedSubmission.role
+        }),
+      })
+
+      if (response.ok) {
+        const { review, tokensUsed } = await response.json()
+        setAIReview(review)
+        setScore(review.suggestedScore.toString())
+        setRemarks(review.detailedFeedback)
+        toast.success(`AI review generated successfully! (${tokensUsed} tokens used)`)
+      } else {
+        const errorData = await response.json()
+        if (response.status === 402) {
+          toast.error(`Token limit reached: ${errorData.error}`)
+        } else {
+          toast.error(errorData.error || "Failed to generate AI review")
+        }
+      }
+    } catch (error) {
+      toast.error("Error generating AI review")
+    } finally {
+      setIsGeneratingAIReview(false)
+    }
   }
 
   const submitReview = async () => {
@@ -324,6 +369,97 @@ export function TestReviewPage() {
                   <CardTitle className="text-lg">Score & Feedback</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  <div className="flex items-center justify-between p-4 bg-secondary/20 rounded-lg">
+                    <div className="flex items-center space-x-2">
+                      <Label htmlFor="useAIReview" className="text-sm font-medium">AI-Assisted Review</Label>
+                      <Sparkles className="w-4 h-4 text-primary" />
+                    </div>
+                    <Switch
+                      id="useAIReview"
+                      checked={useAIReview}
+                      onCheckedChange={setUseAIReview}
+                    />
+                  </div>
+
+                  {useAIReview && (
+                    <div className="space-y-4">
+                      <Button 
+                        onClick={generateAIReview} 
+                        disabled={isGeneratingAIReview} 
+                        className="w-full" 
+                        variant="outline"
+                      >
+                        {isGeneratingAIReview ? (
+                          <>
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            Generating AI Review...
+                          </>
+                        ) : (
+                          <>
+                            <Sparkles className="w-4 h-4 mr-2" />
+                            Generate AI Review
+                          </>
+                        )}
+                      </Button>
+
+                      {aiReview && (
+                        <div className="space-y-3 p-4 bg-muted rounded-lg">
+                          <div className="grid grid-cols-2 gap-4">
+                            <div>
+                              <Label className="text-xs font-semibold text-muted-foreground">AI SUGGESTED SCORE</Label>
+                              <div className="text-2xl font-bold text-primary">{aiReview.suggestedScore}/100</div>
+                            </div>
+                            <div>
+                              <Label className="text-xs font-semibold text-muted-foreground">ASSESSMENT</Label>
+                              <div className="text-sm">{aiReview.overallAssessment}</div>
+                            </div>
+                          </div>
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <Label className="text-xs font-semibold text-muted-foreground">STRENGTHS</Label>
+                              <ul className="text-sm space-y-1 mt-1">
+                                {aiReview.strengths?.map((strength: string, index: number) => (
+                                  <li key={index} className="flex items-start">
+                                    <span className="text-green-600 mr-1">•</span>
+                                    {strength}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                            <div>
+                              <Label className="text-xs font-semibold text-muted-foreground">AREAS FOR IMPROVEMENT</Label>
+                              <ul className="text-sm space-y-1 mt-1">
+                                {aiReview.areasForImprovement?.map((area: string, index: number) => (
+                                  <li key={index} className="flex items-start">
+                                    <span className="text-orange-600 mr-1">•</span>
+                                    {area}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          </div>
+
+                          <div>
+                            <Label className="text-xs font-semibold text-muted-foreground">INTERVIEW FOCUS</Label>
+                            <div className="flex flex-wrap gap-1 mt-1">
+                              {aiReview.interviewRecommendations?.map((rec: string, index: number) => (
+                                <Badge key={index} variant="secondary" className="text-xs">
+                                  {rec}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div>
+                            <Label className="text-xs font-semibold text-muted-foreground">NEXT STEPS</Label>
+                            <p className="text-sm mt-1">{aiReview.nextSteps}</p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="score">Score (out of 100)</Label>
@@ -340,13 +476,15 @@ export function TestReviewPage() {
                   </div>
 
                   <div>
-                    <Label htmlFor="remarks">Remarks (Optional)</Label>
+                    <Label htmlFor="remarks">
+                      Remarks {aiReview ? "(AI-generated, editable)" : "(Optional)"}
+                    </Label>
                     <Textarea
                       id="remarks"
                       value={remarks}
                       onChange={(e) => setRemarks(e.target.value)}
                       placeholder="Add your feedback and remarks..."
-                      rows={3}
+                      rows={aiReview ? 6 : 3}
                     />
                   </div>
 

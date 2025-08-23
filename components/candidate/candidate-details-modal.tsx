@@ -26,9 +26,11 @@ import {
   Clock,
   RefreshCw,
   AlertTriangle,
-  Loader2
+  Loader2,
+  Eye
 } from "lucide-react"
 import { useAuth } from "../providers/auth-provider"
+import { ResumePreviewModal } from "./resume-preview-modal"
 
 interface Candidate {
   id: string
@@ -130,6 +132,7 @@ export function CandidateDetailsModal({
   const [editedCandidate, setEditedCandidate] = useState<Candidate | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const [isDownloading, setIsDownloading] = useState(false)
+  const [isResumePreviewOpen, setIsResumePreviewOpen] = useState(false)
   const [newSkill, setNewSkill] = useState('')
 
   useEffect(() => {
@@ -303,28 +306,17 @@ export function CandidateDetailsModal({
 
     setIsDownloading(true)
     try {
-      // For MEGA links, we can either:
-      // 1. Open in new tab (simpler)
-      // 2. Fetch and download (more complex but better UX)
+      // Use the new download API that handles direct downloads
+      const filename = `${candidate.name.replace(/\s+/g, '_')}_resume.pdf`
+      const downloadUrl = `/api/candidates/download-resume?url=${encodeURIComponent(candidate.resumeUrl)}&filename=${encodeURIComponent(filename)}`
       
-      if (candidate.resumeUrl.includes('mega.nz')) {
-        // Open MEGA link in new tab
-        window.open(candidate.resumeUrl, '_blank')
-      } else {
-        // For other URLs, try to download directly
-        const response = await fetch(candidate.resumeUrl)
-        if (!response.ok) throw new Error('Download failed')
-        
-        const blob = await response.blob()
-        const url = window.URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = `${candidate.name.replace(/\s+/g, '_')}_resume.pdf`
-        document.body.appendChild(a)
-        a.click()
-        document.body.removeChild(a)
-        window.URL.revokeObjectURL(url)
-      }
+      // Create a temporary link and click it to trigger download
+      const a = document.createElement('a')
+      a.href = downloadUrl
+      a.download = filename
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
       
       showToast('Resume download started!')
     } catch (error) {
@@ -333,6 +325,14 @@ export function CandidateDetailsModal({
     } finally {
       setIsDownloading(false)
     }
+  }
+
+  const handleViewResume = () => {
+    if (!editedCandidate?.resumeUrl) {
+      showToast('No resume available for preview', 'error')
+      return
+    }
+    setIsResumePreviewOpen(true)
   }
 
   const handleAddSkill = () => {
@@ -542,19 +542,29 @@ export function CandidateDetailsModal({
                       Email
                     </Button>
                     {editedCandidate.resumeUrl && (
-                      <Button
-                        onClick={handleDownloadResume}
-                        variant="outline"
-                        size="sm"
-                        disabled={isDownloading}
-                      >
-                        {isDownloading ? (
-                          <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                        ) : (
-                          <Download className="h-4 w-4 mr-2" />
-                        )}
-                        Resume
-                      </Button>
+                      <>
+                        <Button
+                          onClick={handleViewResume}
+                          variant="outline"
+                          size="sm"
+                        >
+                          <Eye className="h-4 w-4 mr-2" />
+                          View Resume
+                        </Button>
+                        <Button
+                          onClick={handleDownloadResume}
+                          variant="outline"
+                          size="sm"
+                          disabled={isDownloading}
+                        >
+                          {isDownloading ? (
+                            <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                          ) : (
+                            <Download className="h-4 w-4 mr-2" />
+                          )}
+                          Download
+                        </Button>
+                      </>
                     )}
                     {editedCandidate.linkedinUrl && (
                       <Button
@@ -967,6 +977,17 @@ export function CandidateDetailsModal({
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Resume Preview Modal */}
+      {editedCandidate?.resumeUrl && (
+        <ResumePreviewModal
+          isOpen={isResumePreviewOpen}
+          onClose={() => setIsResumePreviewOpen(false)}
+          resumeUrl={editedCandidate.resumeUrl}
+          candidateName={editedCandidate.name}
+          onDownload={handleDownloadResume}
+        />
+      )}
     </>
   )
 }

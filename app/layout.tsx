@@ -12,10 +12,10 @@ import { QueryProvider } from "@/components/providers/query-provider"
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "RecruitPro - AI-Powered Recruitment Platform",
-  description: "Advanced recruitment and talent management platform with AI-driven insights",
-    generator: 'v0.dev'
+  title: "NCHRecruitPro - AI-Powered Recruitment Platform",
+  description: "Advanced recruitment and talent management platform with AI-driven insights, modern interface, and comprehensive hiring solutions"
 }
+
 
 export default function RootLayout({
   children,

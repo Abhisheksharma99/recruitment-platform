@@ -72,10 +72,6 @@ export function SuperAdminLoginForm() {
     }
   }
 
-  const handleDemoFill = () => {
-    setEmail("superadmin@recruitpro.com")
-    setPassword("superadmin123")
-  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background py-12 px-4 sm:px-6 lg:px-8">
@@ -113,7 +109,7 @@ export function SuperAdminLoginForm() {
                   setEmail(e.target.value)
                   setError("")
                 }}
-                placeholder="superadmin@recruitpro.com"
+                placeholder="Enter super admin email"
                 className="h-11"
                 disabled={loading}
                 required
@@ -166,24 +162,6 @@ export function SuperAdminLoginForm() {
             </Button>
           </form>
 
-          {/* Demo credentials info */}
-          <div className="mt-6 p-4 bg-yellow-50 dark:bg-yellow-950 rounded-lg border border-yellow-200 dark:border-yellow-800">
-            <div className="text-center text-sm text-yellow-800 dark:text-yellow-200">
-              <p className="font-medium mb-2">Demo Credentials:</p>
-              <p className="mb-1">Email: superadmin@recruitpro.com</p>
-              <p className="mb-3">Password: superadmin123</p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleDemoFill}
-                disabled={loading}
-                className="text-yellow-800 border-yellow-300 hover:bg-yellow-100 dark:text-yellow-200 dark:border-yellow-700 dark:hover:bg-yellow-900"
-              >
-                Fill Demo Credentials
-              </Button>
-            </div>
-          </div>
 
           {/* Security notice */}
           <div className="mt-6 p-4 bg-red-50 dark:bg-red-950 rounded-lg border border-red-200 dark:border-red-800">

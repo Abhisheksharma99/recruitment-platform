@@ -202,22 +202,6 @@ export function RecruiterDashboard() {
             </CardContent>
           </Card>
         </Link>
-
-        <Link href="/ai/bias-detector">
-          <Card className="hover:shadow-md transition-shadow cursor-pointer">
-            <CardContent className="p-4">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 rounded-lg bg-orange-500">
-                  <Eye className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="font-medium text-sm">Bias Detector</h3>
-                  <p className="text-xs text-gray-500">Check job posts</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </Link>
       </div>
 
       {/* Main Content Tabs */}

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -8,7 +8,8 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
-import { Plus, Trash2, Wand2, Send } from "lucide-react"
+import { Switch } from "@/components/ui/switch"
+import { Plus, Trash2, Wand2, Send, Sparkles, X } from "lucide-react"
 import { toast } from "sonner"
 
 interface Question {
@@ -20,6 +21,14 @@ interface Question {
   testCases?: { input: string; output: string }[]
 }
 
+interface Candidate {
+  id: string
+  name: string
+  email: string
+  location?: string
+  experience?: number
+}
+
 export function TestAssignmentPage() {
   const [selectedCandidate, setSelectedCandidate] = useState("")
   const [testType, setTestType] = useState<"mcq" | "coding" | "both">("mcq")
@@ -29,13 +38,37 @@ export function TestAssignmentPage() {
   const [questions, setQuestions] = useState<Question[]>([])
   const [isGenerating, setIsGenerating] = useState(false)
   const [isAssigning, setIsAssigning] = useState(false)
+  const [useAI, setUseAI] = useState(true)
+  const [candidateLevel, setCandidateLevel] = useState("not-specified")
+  const [specificSkills, setSpecificSkills] = useState<string[]>([])
+  const [newSkill, setNewSkill] = useState("")
+  const [candidates, setCandidates] = useState<Candidate[]>([])
+  const [loadingCandidates, setLoadingCandidates] = useState(true)
 
-  // Mock candidates data
-  const candidates = [
-    { id: "cand_123", name: "John Doe", email: "john.doe@example.com" },
-    { id: "cand_124", name: "Jane Smith", email: "jane.smith@example.com" },
-    { id: "cand_125", name: "Mike Johnson", email: "mike.johnson@example.com" },
-  ]
+  useEffect(() => {
+    fetchCandidates()
+  }, [])
+
+  const fetchCandidates = async () => {
+    try {
+      setLoadingCandidates(true)
+      const response = await fetch("/api/candidates/simple")
+      
+      if (response.ok) {
+        const data = await response.json()
+        setCandidates(data.candidates || [])
+      } else {
+        toast.error("Failed to load candidates")
+        setCandidates([])
+      }
+    } catch (error) {
+      console.error("Error fetching candidates:", error)
+      toast.error("Error loading candidates")
+      setCandidates([])
+    } finally {
+      setLoadingCandidates(false)
+    }
+  }
 
   const addMCQQuestion = () => {
     const newQuestion: Question = {
@@ -66,6 +99,24 @@ export function TestAssignmentPage() {
     setQuestions(questions.filter((q) => q.id !== id))
   }
 
+  const addSkill = () => {
+    if (newSkill.trim() && !specificSkills.includes(newSkill.trim())) {
+      setSpecificSkills([...specificSkills, newSkill.trim()])
+      setNewSkill("")
+    }
+  }
+
+  const removeSkill = (skill: string) => {
+    setSpecificSkills(specificSkills.filter(s => s !== skill))
+  }
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      addSkill()
+    }
+  }
+
   const generateAIQuestions = async () => {
     if (!role || !difficulty) {
       toast.error("Please select role and difficulty level first")
@@ -82,15 +133,27 @@ export function TestAssignmentPage() {
           difficulty,
           type: testType,
           count: 5,
+          candidateLevel: candidateLevel === "not-specified" ? undefined : candidateLevel,
+          specificSkills: specificSkills.length > 0 ? specificSkills : undefined,
+          useAI,
         }),
       })
 
       if (response.ok) {
-        const { questions: aiQuestions } = await response.json()
+        const { questions: aiQuestions, tokensUsed, aiGenerated } = await response.json()
         setQuestions([...questions, ...aiQuestions])
-        toast.success("AI questions generated successfully!")
+        if (aiGenerated) {
+          toast.success(`${aiQuestions.length} AI questions generated successfully! (${tokensUsed} tokens used)`)
+        } else {
+          toast.success(`${aiQuestions.length} template questions generated successfully!`)
+        }
       } else {
-        toast.error("Failed to generate questions")
+        const errorData = await response.json()
+        if (response.status === 402) {
+          toast.error(`Token limit reached: ${errorData.error}`)
+        } else {
+          toast.error(errorData.error || "Failed to generate questions")
+        }
       }
     } catch (error) {
       toast.error("Error generating questions")
@@ -100,8 +163,16 @@ export function TestAssignmentPage() {
   }
 
   const assignTest = async () => {
-    if (!selectedCandidate || questions.length === 0) {
-      toast.error("Please select a candidate and add questions")
+    if (!selectedCandidate) {
+      toast.error("Please select a candidate")
+      return
+    }
+    if (questions.length === 0) {
+      toast.error("Please add at least one question")
+      return
+    }
+    if (candidates.length === 0) {
+      toast.error("No candidates available to assign tests")
       return
     }
 
@@ -157,18 +228,34 @@ export function TestAssignmentPage() {
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="candidate">Select Candidate</Label>
-                <Select value={selectedCandidate} onValueChange={setSelectedCandidate}>
+                <Select value={selectedCandidate} onValueChange={setSelectedCandidate} disabled={loadingCandidates}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Choose candidate" />
+                    <SelectValue 
+                      placeholder={loadingCandidates ? "Loading candidates..." : candidates.length === 0 ? "No candidates available" : "Choose candidate"} 
+                    />
                   </SelectTrigger>
                   <SelectContent>
-                    {candidates.map((candidate) => (
-                      <SelectItem key={candidate.id} value={candidate.id}>
-                        {candidate.name} ({candidate.email})
-                      </SelectItem>
-                    ))}
+                    {candidates.length === 0 && !loadingCandidates ? (
+                      <div className="px-2 py-4 text-sm text-muted-foreground text-center">
+                        No candidates found. Add candidates to assign tests.
+                      </div>
+                    ) : (
+                      candidates.map((candidate) => (
+                        <SelectItem key={candidate.id} value={candidate.id}>
+                          <div className="flex flex-col">
+                            <span className="font-medium">{candidate.name}</span>
+                            <span className="text-sm text-muted-foreground">{candidate.email}</span>
+                          </div>
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
+                {!loadingCandidates && candidates.length === 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    No candidates found in your organization. Please add candidates first.
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -214,9 +301,75 @@ export function TestAssignmentPage() {
                 <Input id="duration" type="number" value={duration} onChange={(e) => setDuration(e.target.value)} />
               </div>
 
+              <div className="space-y-4 pt-4 border-t">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="useAI" className="text-sm font-medium">AI-Powered Generation</Label>
+                  <div className="flex items-center space-x-2">
+                    <Switch
+                      id="useAI"
+                      checked={useAI}
+                      onCheckedChange={setUseAI}
+                    />
+                    <Sparkles className="w-4 h-4 text-primary" />
+                  </div>
+                </div>
+                
+                {useAI && (
+                  <>
+                    <div className="space-y-2">
+                      <Label htmlFor="candidateLevel">Experience Level (Optional)</Label>
+                      <Select value={candidateLevel} onValueChange={setCandidateLevel}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select experience level" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="not-specified">Not specified</SelectItem>
+                          <SelectItem value="0-1 years">Entry Level (0-1 years)</SelectItem>
+                          <SelectItem value="2-3 years">Junior (2-3 years)</SelectItem>
+                          <SelectItem value="3-5 years">Mid-level (3-5 years)</SelectItem>
+                          <SelectItem value="5-8 years">Senior (5-8 years)</SelectItem>
+                          <SelectItem value="8+ years">Expert (8+ years)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="skills">Specific Skills (Optional)</Label>
+                      <div className="flex gap-2">
+                        <Input
+                          id="skills"
+                          placeholder="e.g., React, Node.js, TypeScript"
+                          value={newSkill}
+                          onChange={(e) => setNewSkill(e.target.value)}
+                          onKeyPress={handleKeyPress}
+                        />
+                        <Button onClick={addSkill} size="sm" variant="outline" type="button">
+                          <Plus className="w-4 h-4" />
+                        </Button>
+                      </div>
+                      {specificSkills.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-2">
+                          {specificSkills.map((skill) => (
+                            <Badge key={skill} variant="secondary" className="text-xs">
+                              {skill}
+                              <button
+                                onClick={() => removeSkill(skill)}
+                                className="ml-1 hover:bg-secondary-foreground/20 rounded-full p-0.5"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+
               <Button onClick={generateAIQuestions} disabled={isGenerating || !role || !difficulty} className="w-full">
-                <Wand2 className="w-4 h-4 mr-2" />
-                {isGenerating ? "Generating..." : "Generate AI Questions"}
+                {useAI ? <Sparkles className="w-4 h-4 mr-2" /> : <Wand2 className="w-4 h-4 mr-2" />}
+                {isGenerating ? "Generating..." : useAI ? "Generate AI Questions" : "Generate Template Questions"}
               </Button>
             </CardContent>
           </Card>
@@ -343,9 +496,21 @@ export function TestAssignmentPage() {
 
           {questions.length > 0 && (
             <div className="mt-6">
-              <Button onClick={assignTest} disabled={isAssigning} className="w-full" size="lg">
+              <Button 
+                onClick={assignTest} 
+                disabled={isAssigning || !selectedCandidate || candidates.length === 0} 
+                className="w-full" 
+                size="lg"
+              >
                 <Send className="w-4 h-4 mr-2" />
-                {isAssigning ? "Assigning Test..." : "Assign Test to Candidate"}
+                {isAssigning 
+                  ? "Assigning Test..." 
+                  : candidates.length === 0 
+                    ? "No Candidates Available" 
+                    : !selectedCandidate
+                      ? "Select a Candidate"
+                      : "Assign Test to Candidate"
+                }
               </Button>
             </div>
           )}

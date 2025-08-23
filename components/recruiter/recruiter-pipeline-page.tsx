@@ -958,24 +958,17 @@ function PipelinePage() {
     }
 
     try {
-      // For MEGA links, open in new tab
-      if (candidate.resumeUrl.includes('mega.nz')) {
-        window.open(candidate.resumeUrl, '_blank')
-      } else {
-        // For other URLs, try to download directly
-        const response = await fetch(candidate.resumeUrl)
-        if (!response.ok) throw new Error('Download failed')
-
-        const blob = await response.blob()
-        const url = window.URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = `${candidate.name.replace(/\s+/g, '_')}_resume.pdf`
-        document.body.appendChild(a)
-        a.click()
-        document.body.removeChild(a)
-        window.URL.revokeObjectURL(url)
-      }
+      // Use the download API for all resume downloads
+      const filename = `${candidate.name.replace(/\s+/g, '_')}_resume.pdf`
+      const downloadUrl = `/api/candidates/download-resume?url=${encodeURIComponent(candidate.resumeUrl)}&filename=${encodeURIComponent(filename)}`
+      
+      // Create a temporary link and click it to trigger download
+      const a = document.createElement('a')
+      a.href = downloadUrl
+      a.download = filename
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
 
       showToast('Resume download started!')
     } catch (error) {

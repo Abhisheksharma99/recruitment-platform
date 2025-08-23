@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -11,13 +11,20 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Settings, Building, Shield, Bell, Palette, Database } from "lucide-react"
 import { toast } from "sonner"
+import { useAuth } from "@/components/providers/auth-provider"
+import { useTenant } from "@/components/providers/tenant-provider"
+import { useSubscription } from "@/components/providers/subscription-provider"
 
 export function AdminSettingsPage() {
+  const { user } = useAuth()
+  const { tenant, loading: tenantLoading } = useTenant()
+  const { tier, features, hasFeature } = useSubscription()
+  
   const [settings, setSettings] = useState({
-    companyName: "Acme Corp",
-    companyEmail: "admin@acme-corp.com",
-    companyPhone: "+1 (555) 123-4567",
-    companyAddress: "123 Business St, City, State 12345",
+    companyName: "",
+    companyEmail: "",
+    companyPhone: "",
+    companyAddress: "",
     timezone: "America/New_York",
     emailNotifications: true,
     smsNotifications: false,
@@ -26,6 +33,43 @@ export function AdminSettingsPage() {
     maxApplications: 100,
     dataRetention: 365,
   })
+  
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadTenantSettings()
+  }, [user, tenant])
+
+  const loadTenantSettings = async () => {
+    if (!user?.tenantId || tenantLoading) return
+    
+    try {
+      setLoading(true)
+      
+      // Load from tenant data if available
+      if (tenant) {
+        setSettings(prev => ({
+          ...prev,
+          companyName: tenant.name || "Your Company",
+          companyEmail: user.email || "",
+          companyPhone: tenant.settings?.contact?.phone || "",
+          companyAddress: tenant.settings?.contact?.address || "",
+        }))
+      } else {
+        // Fallback: load from user data
+        setSettings(prev => ({
+          ...prev,
+          companyName: user.name?.split(' ')[0] + "'s Company" || "Your Company",
+          companyEmail: user.email || "",
+        }))
+      }
+    } catch (error) {
+      console.error("Failed to load tenant settings:", error)
+      toast.error("Failed to load company settings")
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const handleSave = () => {
     // Here you would typically save to your backend
@@ -37,15 +81,30 @@ export function AdminSettingsPage() {
     toast.info("Settings reset to defaults")
   }
 
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center p-8">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">System Settings</h1>
         <p className="text-gray-600 dark:text-gray-400">Manage your organization's settings and preferences</p>
+        {user && (
+          <div className="mt-2 text-sm text-muted-foreground">
+            Logged in as: <span className="font-medium">{user.name}</span> ({user.email}) - <span className="capitalize">{user.role}</span>
+            {user.tenantId && <span className="ml-2">| Tenant: {user.tenantId}</span>}
+          </div>
+        )}
       </div>
 
-      <Tabs defaultValue="general" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-6">
+      <Tabs defaultValue="account" className="space-y-4">
+        <TabsList className="grid w-full grid-cols-7">
+          <TabsTrigger value="account">Account</TabsTrigger>
           <TabsTrigger value="general">General</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
           <TabsTrigger value="security">Security</TabsTrigger>
@@ -53,6 +112,101 @@ export function AdminSettingsPage() {
           <TabsTrigger value="appearance">Appearance</TabsTrigger>
           <TabsTrigger value="data">Data</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="account" className="space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <Building className="h-5 w-5 mr-2" />
+                  Account Information
+                </CardTitle>
+                <CardDescription>Your current account details and subscription</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 gap-4">
+                  <div>
+                    <Label>Full Name</Label>
+                    <Input value={user?.name || "N/A"} disabled />
+                  </div>
+                  <div>
+                    <Label>Email Address</Label>
+                    <Input value={user?.email || "N/A"} disabled />
+                  </div>
+                  <div>
+                    <Label>Role</Label>
+                    <Input value={user?.role ? user.role.charAt(0).toUpperCase() + user.role.slice(1) : "N/A"} disabled />
+                  </div>
+                  <div>
+                    <Label>Tenant ID</Label>
+                    <Input value={user?.tenantId || "Not assigned"} disabled />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <Shield className="h-5 w-5 mr-2" />
+                  Subscription Details
+                </CardTitle>
+                <CardDescription>Your current plan and available features</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 gap-4">
+                  <div>
+                    <Label>Plan Tier</Label>
+                    <Input value={tier ? tier.charAt(0).toUpperCase() + tier.slice(1) : "N/A"} disabled />
+                  </div>
+                  <div>
+                    <Label>Available Features ({features.length})</Label>
+                    <div className="mt-2 flex flex-wrap gap-1 max-h-32 overflow-y-auto">
+                      {features.length > 0 ? (
+                        features.map((feature: string) => (
+                          <span key={feature} className="px-2 py-1 bg-primary/10 text-primary text-xs rounded-md">
+                            {feature.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-muted-foreground">No features available</span>
+                      )}
+                    </div>
+                  </div>
+                  <div>
+                    <Label>Key Features Status</Label>
+                    <div className="mt-2 space-y-1 text-sm">
+                      <div className="flex justify-between">
+                        <span>AI Resume Matching:</span>
+                        <span className={hasFeature('ai_resume_matching') ? 'text-green-600' : 'text-red-600'}>
+                          {hasFeature('ai_resume_matching') ? '✓ Available' : '✗ Not Available'}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Culture Fit Scoring:</span>
+                        <span className={hasFeature('culture_fit_scoring') ? 'text-green-600' : 'text-red-600'}>
+                          {hasFeature('culture_fit_scoring') ? '✓ Available' : '✗ Not Available'}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Next Best Action:</span>
+                        <span className={hasFeature('next_best_action') ? 'text-green-600' : 'text-red-600'}>
+                          {hasFeature('next_best_action') ? '✓ Available' : '✗ Not Available'}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Advanced Analytics:</span>
+                        <span className={hasFeature('advanced_analytics') ? 'text-green-600' : 'text-red-600'}>
+                          {hasFeature('advanced_analytics') ? '✓ Available' : '✗ Not Available'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
 
         <TabsContent value="general" className="space-y-4">
           <Card>

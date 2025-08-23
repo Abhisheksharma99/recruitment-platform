@@ -2,6 +2,115 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
+import bcrypt from 'bcryptjs'
+import { TIER_FEATURES } from "@/lib/features"
+
+const DEFAULT_PASSWORD = "Welcome2025!"
+
+// Helper function to create user directly in database
+async function createUserInDatabase(userData: {
+  email: string
+  name: string
+  role: string
+  tenantId: string
+  companyId: string
+  phone?: string | null
+  location?: string | null
+  department?: string | null
+  title?: string | null
+}) {
+  console.log('🔧 Creating user directly in database:', userData.email)
+  
+  // Generate user ID
+  const userId = `${userData.role}_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`
+  
+  // Hash password
+  const hashedPassword = await bcrypt.hash(DEFAULT_PASSWORD, 12)
+  
+  // Get subscription based on role
+  const subscription = getUserSubscription(userData.role)
+  
+  // Create user
+  const result = await executeQuery(`
+    INSERT INTO users (
+      id, email, name, role, status, is_active,
+      email_verified, password_hash, must_change_password,
+      tenant_id, company_id, phone, location, department, title,
+      subscription, created_at, updated_at
+    ) VALUES (
+      $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 
+      $11, $12, $13, $14, $15, $16, 
+      CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+    ) RETURNING id, email, name, role
+  `, [
+    userId,
+    userData.email.toLowerCase().trim(),
+    userData.name.trim(),
+    userData.role,
+    'active',
+    true,
+    true,
+    hashedPassword,
+    true,
+    userData.tenantId,
+    userData.companyId,
+    userData.phone || null,
+    userData.location || null,
+    userData.department || null,
+    userData.title || null,
+    JSON.stringify(subscription)
+  ])
+  
+  if (result.rows.length === 0) {
+    throw new Error("Failed to create user - no rows returned")
+  }
+  
+  const user = result.rows[0]
+  console.log('✅ User created directly in database:', user.id)
+  
+  return {
+    ...user,
+    defaultPassword: DEFAULT_PASSWORD
+  }
+}
+
+// Helper function to get user subscription based on role
+function getUserSubscription(role: string) {
+  switch (role) {
+    case 'admin':
+      return {
+        tier: "enterprise",
+        features: TIER_FEATURES.enterprise,
+        maxUsers: 500,
+        maxJobs: 200,
+        priority: "high"
+      }
+    case 'recruiter':
+      return {
+        tier: "pro", 
+        features: TIER_FEATURES.pro,
+        maxUsers: 100,
+        maxJobs: 50,
+        priority: "medium"
+      }
+    case 'candidate':
+      return {
+        tier: "free",
+        features: TIER_FEATURES.free,
+        maxUsers: 1,
+        maxJobs: 5,
+        priority: "low"
+      }
+    default:
+      return {
+        tier: "free",
+        features: TIER_FEATURES.free,
+        maxUsers: 1,
+        maxJobs: 1,
+        priority: "low"
+      }
+  }
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -47,6 +156,12 @@ export async function GET(request: NextRequest) {
     const result = await executeQuery(query, queryParams)
     
     console.log(`Successfully fetched ${result.rows.length} tenants`)
+    
+    // Debug: Log plan values for each tenant
+    result.rows.forEach((tenant, index) => {
+      console.log(`Tenant ${index + 1}: ${tenant.companyName} - Plan: ${tenant.plan} - Status: ${tenant.subscriptionStatus}`)
+    })
+    
     return NextResponse.json({ tenants: result.rows })
     
   } catch (error) {
@@ -70,6 +185,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const tenantData = await request.json()
     console.log('👑 Super admin creating tenant:', tenantData.companyName)
     console.log('👑 Full tenant payload received:', JSON.stringify(tenantData, null, 2))
+    console.log('👑 Plan being created:', tenantData.plan)
     
     // Basic validation
     if (!tenantData.companyName || !tenantData.adminName || !tenantData.adminEmail) {
@@ -206,6 +322,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       ])
 
       // 2. Insert tenant record
+      const finalPlan = tenantData.plan || 'free'
+      const finalSubscriptionStatus = tenantData.subscriptionStatus || 'active'
+      
+      console.log('👑 Final values for tenant creation:')
+      console.log('   - Plan:', finalPlan)
+      console.log('   - Subscription Status:', finalSubscriptionStatus)
+      console.log('   - Company Name:', tenantData.companyName)
+      
       const tenantResult = await executeQuery(`
         INSERT INTO tenants (
           id, company_id, company_name, subscription_status, plan,
@@ -223,8 +347,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         tenantId,
         companyId,
         tenantData.companyName,
-        tenantData.subscriptionStatus || 'active',
-        tenantData.plan || 'free',
+        finalSubscriptionStatus,
+        finalPlan,
         JSON.stringify([]), // Will be updated after admin creation
         JSON.stringify(tenantData.recruiters || []),
         JSON.stringify(tenantData.candidates || []),
@@ -241,10 +365,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       const newTenant = tenantResult.rows[0]
       console.log('✅ Tenant created successfully:', newTenant.id)
 
-      // 3. Create admin user by calling your existing create-user API
-      console.log('📞 Calling create-user API for admin user')
+      // 3. Create admin user directly in database
+      console.log('🔧 Creating admin user directly in database')
       
-      const adminUserPayload = {
+      const adminUserData = {
         email: tenantData.adminEmail,
         name: tenantData.adminName,
         role: 'admin',
@@ -256,44 +380,31 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         title: tenantData.adminDetails?.title || 'Administrator'
       }
 
-      console.log('📞 Admin user payload:', JSON.stringify(adminUserPayload, null, 2))
+      console.log('🔧 Admin user data:', JSON.stringify(adminUserData, null, 2))
 
-      // Internal API call to create-user endpoint
-      const createUserUrl = new URL('/api/super-admin/create-user', request.url)
-      const adminUserResponse = await fetch(createUserUrl.toString(), {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Cookie': request.headers.get('cookie') || '' // Forward auth cookies
-        },
-        body: JSON.stringify(adminUserPayload)
-      })
-
-      if (!adminUserResponse.ok) {
-        const adminUserError = await adminUserResponse.json()
-        console.error('❌ Failed to create admin user:', adminUserError)
+      let adminUser
+      try {
+        adminUser = await createUserInDatabase(adminUserData)
+      } catch (userError) {
+        console.error('❌ Failed to create admin user:', userError)
         await executeQuery('ROLLBACK')
         return NextResponse.json({ 
-          error: `Failed to create admin user: ${adminUserError.error}` 
+          error: `Failed to create admin user: ${userError.message}` 
         }, { status: 500 })
       }
-
-      const adminUserResult = await adminUserResponse.json()
-      const adminUser = adminUserResult.user
-      console.log('✅ Admin user created successfully:', adminUser.id)
 
       // Update tenant with admin ID
       await executeQuery(`
         UPDATE tenants SET admins = $1 WHERE id = $2
       `, [JSON.stringify([adminUser.id]), tenantId])
 
-      // 4. Create recruiter users by calling your existing create-user API
+      // 4. Create recruiter users directly in database
       const createdRecruiters: string[] = []
       if (tenantData.recruiters && tenantData.recruiters.length > 0) {
-        console.log('📞 Creating recruiter users')
+        console.log('🔧 Creating recruiter users directly in database')
         for (const recruiterEmail of tenantData.recruiters) {
           try {
-            const recruiterUserPayload = {
+            const recruiterUserData = {
               email: recruiterEmail,
               name: recruiterEmail.split('@')[0],
               role: 'recruiter',
@@ -305,36 +416,23 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
               title: 'Recruiter'
             }
 
-            const recruiterUserResponse = await fetch(createUserUrl.toString(), {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Cookie': request.headers.get('cookie') || ''
-              },
-              body: JSON.stringify(recruiterUserPayload)
-            })
-
-            if (recruiterUserResponse.ok) {
-              const recruiterResult = await recruiterUserResponse.json()
-              console.log('✅ Recruiter user created:', recruiterResult.user.id)
-              createdRecruiters.push(recruiterResult.user.id)
-            } else {
-              const recruiterError = await recruiterUserResponse.json()
-              console.error(`❌ Failed to create recruiter ${recruiterEmail}:`, recruiterError)
-            }
+            const recruiterUser = await createUserInDatabase(recruiterUserData)
+            console.log('✅ Recruiter user created:', recruiterUser.id)
+            createdRecruiters.push(recruiterUser.id)
           } catch (recruiterError) {
             console.error(`❌ Error creating recruiter ${recruiterEmail}:`, recruiterError)
+            // Continue with other recruiters if one fails
           }
         }
       }
 
-      // 5. Create candidate users by calling your existing create-user API
+      // 5. Create candidate users directly in database
       const createdCandidates: string[] = []
       if (tenantData.candidates && tenantData.candidates.length > 0) {
-        console.log('📞 Creating candidate users')
+        console.log('🔧 Creating candidate users directly in database')
         for (const candidateEmail of tenantData.candidates) {
           try {
-            const candidateUserPayload = {
+            const candidateUserData = {
               email: candidateEmail,
               name: candidateEmail.split('@')[0],
               role: 'candidate',
@@ -346,25 +444,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
               title: 'Job Seeker'
             }
 
-            const candidateUserResponse = await fetch(createUserUrl.toString(), {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Cookie': request.headers.get('cookie') || ''
-              },
-              body: JSON.stringify(candidateUserPayload)
-            })
-
-            if (candidateUserResponse.ok) {
-              const candidateResult = await candidateUserResponse.json()
-              console.log('✅ Candidate user created:', candidateResult.user.id)
-              createdCandidates.push(candidateResult.user.id)
-            } else {
-              const candidateError = await candidateUserResponse.json()
-              console.error(`❌ Failed to create candidate ${candidateEmail}:`, candidateError)
-            }
+            const candidateUser = await createUserInDatabase(candidateUserData)
+            console.log('✅ Candidate user created:', candidateUser.id)
+            createdCandidates.push(candidateUser.id)
           } catch (candidateError) {
             console.error(`❌ Error creating candidate ${candidateEmail}:`, candidateError)
+            // Continue with other candidates if one fails
           }
         }
       }

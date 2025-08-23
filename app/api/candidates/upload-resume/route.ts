@@ -2,12 +2,13 @@ import { NextRequest, NextResponse } from 'next/server'
 import formidable from 'formidable'
 import fs from 'fs'
 import path from 'path'
-import megaUploader from '@/lib/mega-upload'
+import cloudinaryUploader from '@/lib/cloudinary-upload'
 
 const ALLOWED_TYPES = [
   'application/pdf',
   'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'text/plain'
 ]
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5MB
@@ -34,12 +35,20 @@ export async function POST(req: NextRequest): Promise<NextResponse<UploadRespons
       )
     }
 
-    // Validate file type
-    if (!ALLOWED_TYPES.includes(file.type)) {
+    // Validate file type (check both MIME type and extension)
+    const fileName = file.name.toLowerCase()
+    const fileExtension = fileName.split('.').pop() || ''
+    const allowedExtensions = ['pdf', 'doc', 'docx', 'txt']
+    
+    const isValidType = ALLOWED_TYPES.includes(file.type) || 
+                       (file.type === 'application/octet-stream' && allowedExtensions.includes(fileExtension)) ||
+                       allowedExtensions.includes(fileExtension)
+    
+    if (!isValidType) {
       return NextResponse.json(
         { 
           success: false, 
-          error: 'Invalid file type. Only PDF, DOC, and DOCX files are allowed.' 
+          error: 'Invalid file type. Only PDF, DOC, DOCX, and TXT files are allowed.' 
         },
         { status: 400 }
       )
@@ -66,8 +75,8 @@ export async function POST(req: NextRequest): Promise<NextResponse<UploadRespons
     const baseName = path.basename(file.name, ext)
     const uniqueFilename = `${baseName}_${timestamp}${ext}`
 
-    // Upload to MEGA
-    const uploadResult = await megaUploader.uploadResume(fileBuffer, uniqueFilename)
+    // Upload to Cloudinary
+    const uploadResult = await cloudinaryUploader.uploadResume(fileBuffer, uniqueFilename)
 
     return NextResponse.json({
       success: true,
@@ -82,9 +91,9 @@ export async function POST(req: NextRequest): Promise<NextResponse<UploadRespons
     
     // More specific error messages
     if (error instanceof Error) {
-      if (error.message.includes('Failed to authenticate')) {
+      if (error.message.includes('Failed to upload to Cloudinary')) {
         return NextResponse.json(
-          { success: false, error: 'MEGA authentication failed. Please check your credentials.' },
+          { success: false, error: 'Cloudinary upload failed. Please check your configuration.' },
           { status: 500 }
         )
       }

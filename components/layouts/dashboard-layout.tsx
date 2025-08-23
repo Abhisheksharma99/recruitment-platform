@@ -10,6 +10,8 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { UserNav } from "@/components/user-nav"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { useAuth } from "@/components/providers/auth-provider"
+import { useSubscription } from "@/components/providers/subscription-provider"
+import { ROUTE_TO_FEATURE } from "@/lib/features"
 import {
   Sidebar,
   SidebarContent,
@@ -111,10 +113,8 @@ const navigationGroups: NavGroup[] = [
     roles: ["admin", "recruiter", "super_admin"],
     items: [
       { title: "AI Resume Matching", href: "/ai/resume-matching", icon: Brain, roles: ["admin", "recruiter"] },
-      { title: "AI Sentiment Analysis", href: "/ai/sentiment-analysis", icon: Brain, roles: ["admin", "recruiter"] },
       { title: "Next Best Action", href: "/ai/next-best-action", icon: Zap, roles: ["admin", "recruiter"] },
       { title: "Culture Fit Scoring", href: "/ai/culture-fit-scoring", icon: Heart, roles: ["admin", "recruiter"] },
-      { title: "Bias Detector", href: "/ai/bias-detector", icon: Shield, roles: ["admin", "recruiter"] },
       { title: "Analytics", href: "/admin/analytics", icon: BarChart3, roles: ["admin"] },
       { title: "Analytics", href: "/super-admin/analytics", icon: BarChart3, roles: ["super_admin"] },
     ]
@@ -169,7 +169,25 @@ const navigationGroups: NavGroup[] = [
 function AppSidebar() {
   const pathname = usePathname()
   const { user } = useAuth()
+  const { hasFeature } = useSubscription()
   const [manuallyOpenedGroups, setManuallyOpenedGroups] = useState<string[]>([])
+
+  // Helper function to check if a navigation item should be shown
+  const shouldShowNavItem = (item: NavItem): boolean => {
+    // First check role permissions
+    if (!user?.role || !item.roles.includes(user.role)) {
+      return false
+    }
+    
+    // Check if the route requires a specific feature
+    const requiredFeature = ROUTE_TO_FEATURE[item.href]
+    if (requiredFeature) {
+      return hasFeature(requiredFeature)
+    }
+    
+    // If no feature requirement, show the item (role check passed)
+    return true
+  }
 
   const toggleGroup = (groupTitle: string) => {
     setManuallyOpenedGroups(prev => 
@@ -191,14 +209,12 @@ function AppSidebar() {
 
   const openGroups = getOpenGroups()
 
-  const filteredCoreItems = coreNavItems.filter((item) => 
-    user?.role ? item.roles.includes(user.role) : false
-  )
+  const filteredCoreItems = coreNavItems.filter(shouldShowNavItem)
 
   const filteredGroups = navigationGroups
     .map(group => ({
       ...group,
-      items: group.items.filter(item => user?.role ? item.roles.includes(user.role) : false)
+      items: group.items.filter(shouldShowNavItem)
     }))
     .filter(group => 
       group.items.length > 0 && (user?.role ? group.roles.includes(user.role) : false)

@@ -1,226 +1,145 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { executeQuery, getClient } from "@/lib/db"
+import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
 
 export async function POST(request: NextRequest) {
   try {
-    console.log('=== Create Individual Candidate API Started ===')
-    
     const user = await getCurrentUser()
-    if (!user) {
+    if (!user || !user.tenantId || !['admin', 'super_admin'].includes(user.role)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    // Check permissions - only admins and super_admins can create candidates individually
-    if (!['admin', 'super_admin'].includes(user.role)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+    const body = await request.json()
+    const {
+      name,
+      email,
+      phone,
+      location,
+      experience,
+      skills,
+      resumeUrl,
+      linkedinUrl,
+      githubUrl,
+      portfolioUrl
+    } = body
+
+    // Process skills - handle both arrays and comma-separated strings
+    let processedSkills = []
+    if (skills) {
+      if (Array.isArray(skills)) {
+        processedSkills = skills
+      } else if (typeof skills === 'string') {
+        processedSkills = skills.split(',').map(s => s.trim()).filter(s => s.length > 0)
+      }
     }
 
-    console.log(`Creating candidate for user: ${user.email} with role: ${user.role}`)
-
-    const candidateData = await request.json()
-    
-    // Basic validation
-    if (!candidateData.name?.trim()) {
+    // Validate required fields
+    if (!name || !email) {
       return NextResponse.json({ 
-        error: "Name is required" 
+        error: "Name and email are required" 
       }, { status: 400 })
     }
 
-    if (!candidateData.email?.trim()) {
-      return NextResponse.json({ 
-        error: "Email is required" 
-      }, { status: 400 })
-    }
-
-    // Email format validation
+    // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(candidateData.email.trim())) {
+    if (!emailRegex.test(email)) {
       return NextResponse.json({ 
-        error: "Invalid email format" 
+        error: "Please enter a valid email address" 
       }, { status: 400 })
     }
 
-    // Determine tenant ID
-    let tenantId = user.tenantId
-    
-    if (!tenantId) {
+    // Validate phone if provided
+    if (phone && !/^[\+]?[\d\s\-\(\)]+$/.test(phone)) {
       return NextResponse.json({ 
-        error: "Tenant ID is required" 
+        error: "Please enter a valid phone number" 
       }, { status: 400 })
     }
 
-    // Check for duplicate email within tenant
-    const existingCandidate = await executeQuery(`
-      SELECT id FROM candidates 
-      WHERE LOWER(email) = LOWER($1) AND tenant_id = $2
-    `, [candidateData.email.trim(), tenantId])
-    
+    // Validate experience
+    const expValue = parseInt(experience) || 0
+    if (expValue < 0 || expValue > 50) {
+      return NextResponse.json({ 
+        error: "Experience must be between 0 and 50 years" 
+      }, { status: 400 })
+    }
+
+    // Check if candidate with this email already exists in the tenant
+    const existingCandidate = await executeQuery(
+      `SELECT id FROM candidates WHERE email = $1 AND tenant_id = $2`,
+      [email, user.tenantId]
+    )
+
     if (existingCandidate.rows.length > 0) {
       return NextResponse.json({ 
-        error: "A candidate with this email already exists",
-        code: "DUPLICATE_EMAIL"
+        error: "A candidate with this email already exists" 
       }, { status: 409 })
     }
 
     // Generate candidate ID
     const candidateId = `cand_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`
-    const currentTimestamp = new Date().toISOString()
 
-    // Clean and prepare data
-    const cleanData = {
-      name: candidateData.name.trim(),
-      email: candidateData.email.trim().toLowerCase(),
-      phone: candidateData.phone?.trim() || null,
-      location: candidateData.location?.trim() || null,
-      experience: parseInt(candidateData.experience) || 0,
-      skills: (() => {
-        // Handle different skill input formats
-        if (!candidateData.skills) return null;
-        
-        let skillsArray = [];
-        
-        if (Array.isArray(candidateData.skills)) {
-          // Already an array
-          skillsArray = candidateData.skills.filter(skill => skill && skill.trim());
-        } else if (typeof candidateData.skills === 'string') {
-          // String format - split by comma and clean up
-          skillsArray = candidateData.skills
-            .split(',')
-            .map(skill => skill.trim())
-            .filter(skill => skill.length > 0);
-        }
-        
-        return skillsArray.length > 0 ? JSON.stringify(skillsArray) : null;
-      })(),
-      resumeUrl: candidateData.resumeUrl?.trim() || null,
-      linkedinUrl: candidateData.linkedinUrl?.trim() || null,
-      githubUrl: candidateData.githubUrl?.trim() || null,
-      portfolioUrl: candidateData.portfolioUrl?.trim() || null
-    }
+    // Create the candidate
+    const result = await executeQuery(`
+      INSERT INTO candidates (
+        id, user_id, tenant_id, name, email, phone, location, experience, 
+        skills, resume_url, linkedin_url, github_url, portfolio_url,
+        created_at, updated_at
+      ) 
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+      RETURNING *
+    `, [
+      candidateId,
+      null, // user_id is null for manually created candidates
+      user.tenantId,
+      name.trim(),
+      email.toLowerCase().trim(),
+      phone || null,
+      location || null,
+      expValue,
+      processedSkills && processedSkills.length > 0 ? JSON.stringify(processedSkills) : null,
+      resumeUrl || null,
+      linkedinUrl || null,
+      githubUrl || null,
+      portfolioUrl || null
+    ])
 
-    // Use transaction to ensure data consistency
-    const client = await getClient()
-    
-    try {
-      await client.query('BEGIN')
-      
-      // Insert candidate into database
-      const insertResult = await client.query(`
-        INSERT INTO candidates (
-          id, user_id, tenant_id, email, name, phone, location, experience, 
-          skills, resume_url, linkedin_url, github_url, portfolio_url, 
-          created_at, updated_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
-        RETURNING 
-          id, email, name, phone, location, experience, skills,
-          resume_url as "resumeUrl", linkedin_url as "linkedinUrl", 
-          github_url as "githubUrl", portfolio_url as "portfolioUrl", 
-          created_at as "createdAt", updated_at as "updatedAt"
-      `, [
-        candidateId,
-        null, // user_id will be set when candidate creates account
-        tenantId,
-        cleanData.email,
-        cleanData.name,
-        cleanData.phone,
-        cleanData.location,
-        cleanData.experience,
-        cleanData.skills,
-        cleanData.resumeUrl,
-        cleanData.linkedinUrl,
-        cleanData.githubUrl,
-        cleanData.portfolioUrl,
-        currentTimestamp,
-        currentTimestamp
-      ])
+    const newCandidate = result.rows[0]
 
-      const newCandidate = insertResult.rows[0]
-      
-      // Debug logging
-      console.log('Skills processing debug:')
-      console.log('- Original candidateData.skills:', candidateData.skills)
-      console.log('- Processed cleanData.skills:', cleanData.skills)
-      console.log('- Database returned skills:', newCandidate.skills)
-
-      // Parse skills back to array for response (do this before commit to catch any errors)
-      const responseCandidate = {
-        ...newCandidate,
-        skills: (() => {
-          if (!newCandidate.skills) return [];
-          
-          // If it's already an array (PostgreSQL auto-parsed JSON), return it
-          if (Array.isArray(newCandidate.skills)) {
-            return newCandidate.skills;
-          }
-          
-          // If it's a string, try to parse it
-          if (typeof newCandidate.skills === 'string') {
-            try {
-              // Try to parse as JSON first
-              return JSON.parse(newCandidate.skills);
-            } catch (error) {
-              // If JSON parsing fails, assume it's a comma-separated string
-              console.warn('Skills stored in non-JSON format, parsing as comma-separated string:', newCandidate.skills);
-              return newCandidate.skills
-                .split(',')
-                .map(skill => skill.trim())
-                .filter(skill => skill.length > 0);
-            }
-          }
-          
-          // Fallback to empty array
-          console.warn('Unexpected skills format:', newCandidate.skills);
-          return [];
-        })()
+    // Return the created candidate
+    return NextResponse.json({
+      success: true,
+      message: "Candidate created successfully",
+      candidate: {
+        id: newCandidate.id,
+        name: newCandidate.name,
+        email: newCandidate.email,
+        phone: newCandidate.phone,
+        location: newCandidate.location,
+        experience: newCandidate.experience,
+        skills: processedSkills,
+        resumeUrl: newCandidate.resume_url,
+        linkedinUrl: newCandidate.linkedin_url,
+        githubUrl: newCandidate.github_url,
+        portfolioUrl: newCandidate.portfolio_url,
+        createdAt: newCandidate.created_at,
+        updatedAt: newCandidate.updated_at
       }
-
-      // Commit the transaction only after successful processing
-      await client.query('COMMIT')
-      
-      console.log(`Successfully created candidate: ${candidateId}`)
-
-      return NextResponse.json({
-        success: true,
-        message: "Candidate created successfully",
-        candidate: responseCandidate
-      }, { status: 201 })
-      
-    } catch (transactionError) {
-      // Rollback transaction on any error
-      await client.query('ROLLBACK')
-      throw transactionError
-    } finally {
-      // Always release the client back to the pool
-      client.release()
-    }
+    })
 
   } catch (error) {
-    console.error('=== Create Candidate API Error ===')
-    const dbError = error as any
-    console.error('Error type:', dbError.constructor.name)
-    console.error('Error message:', dbError.message)
-    console.error('Stack trace:', dbError.stack)
+    console.error("Candidate creation error:", error)
     
-    // Handle specific database errors
-    if (dbError.code === '23505') { // Unique constraint violation
-      return NextResponse.json({ 
-        error: "A candidate with this information already exists",
-        code: "DUPLICATE_CANDIDATE"
-      }, { status: 409 })
-    }
-    
-    if (dbError.code === '23503') { // Foreign key constraint violation
-      return NextResponse.json({ 
-        error: "Invalid reference data provided",
-        code: "FOREIGN_KEY_ERROR"
-      }, { status: 400 })
+    // Handle database constraint errors
+    if (error instanceof Error) {
+      if (error.message.includes('unique constraint') || error.message.includes('duplicate key')) {
+        return NextResponse.json({ 
+          error: "A candidate with this email already exists" 
+        }, { status: 409 })
+      }
     }
     
     return NextResponse.json({ 
-      error: "Failed to create candidate. Please try again.",
-      code: "INTERNAL_ERROR",
-      details: process.env.NODE_ENV === 'development' ? dbError.message : undefined
+      error: error instanceof Error ? error.message : "Failed to create candidate" 
     }, { status: 500 })
   }
 }
