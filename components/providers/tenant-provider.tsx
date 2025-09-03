@@ -60,29 +60,14 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
           await loadTenantById(authData.user.tenantId)
         } else {
           // Fallback for users without tenantId
-          await loadTenant()
+          console.log("No tenantId found for user:", authData.user)
         }
       } else {
         // No auth, load default tenant
-        await loadTenant()
+        console.log("No auth found, loading default tenant")
       }
     } catch (error) {
       console.error("Failed to check auth and load tenant:", error)
-      await loadTenant() // Fallback
-    }
-  }
-
-  const loadTenant = async () => {
-    try {
-      const response = await fetch("/api/tenants/acme-corp")
-      if (response.ok) {
-        const tenantData = await response.json()
-        setTenant(tenantData)
-      }
-    } catch (error) {
-      console.error("Failed to load tenant:", error)
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -94,11 +79,9 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
         setTenant(tenantData)
       } else {
         console.warn(`Failed to load tenant ${tenantId}, falling back to default`)
-        await loadTenant()
       }
     } catch (error) {
       console.error("Failed to load tenant by ID:", error)
-      await loadTenant()
     } finally {
       setLoading(false)
     }

@@ -1,0 +1,338 @@
+import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { Tool } from "@langchain/core/tools";
+import { Client } from "langsmith";
+
+export interface SimpleAgentConfig {
+  model: ChatGoogleGenerativeAI;
+  tools: Tool[];
+  systemPrompt: string;
+  tenantId: string;
+  userId: string;
+}
+
+export interface SimpleAgentResponse {
+  success: boolean;
+  output: string;
+  error?: string;
+  toolsUsed?: string[];
+  tokensUsed?: number;
+}
+
+export class SimpleAgent {
+  protected model: ChatGoogleGenerativeAI;
+  protected tools: Tool[];
+  protected toolMap: Map<string, Tool>;
+  protected systemPrompt: string;
+  protected tenantId: string;
+  protected userId: string;
+  protected langSmithClient?: Client;
+
+  constructor(config: SimpleAgentConfig) {
+    this.model = config.model;
+    this.tools = config.tools;
+    this.systemPrompt = config.systemPrompt;
+    this.tenantId = config.tenantId;
+    this.userId = config.userId;
+
+    // Create tool map for easy lookup
+    this.toolMap = new Map();
+    this.tools.forEach(tool => {
+      this.toolMap.set(tool.name, tool);
+    });
+
+    // Initialize LangSmith client if API key is provided
+    if (process.env.LANGCHAIN_API_KEY) {
+      this.langSmithClient = new Client({
+        apiKey: process.env.LANGCHAIN_API_KEY,
+      });
+    }
+  }
+
+  async execute(input: string, sessionId?: string): Promise<SimpleAgentResponse> {
+    const startTime = Date.now();
+    const toolsUsed: string[] = [];
+
+    try {
+      // Step 1: Determine what tools to use and their parameters
+      const planningPrompt = `
+        ${this.systemPrompt}
+        
+        Available tools and their schemas:
+        
+        1. candidate_search: Search for candidates based on various criteria
+           Parameters: {
+             "query": "string (required) - Search query for candidate matching",
+             "skills": ["array of strings (optional) - Required skills to filter by"],
+             "experienceYears": "number (optional) - Minimum years of experience",
+             "location": "string (optional) - Preferred location",
+             "limit": "number (optional) - Maximum number of results to return (default: 10)"
+           }
+           Example: {"query": "React developer", "skills": ["React", "JavaScript"], "experienceYears": 3}
+        
+        2. job_search: Search for job openings in the database
+           Parameters: {
+             "query": "string (optional) - Search query for job matching",
+             "department": "string (optional) - Department name to filter by",
+             "location": "string (optional) - Job location",
+             "status": "string (optional) - Job status (open, closed, paused)",
+             "limit": "number (optional) - Maximum number of results to return (default: 10)"
+           }
+        
+        3. application_search: Search for job applications and their status
+           Parameters: {
+             "candidateId": "string (optional) - Candidate ID to filter by",
+             "jobId": "string (optional) - Job ID to filter by", 
+             "status": "string (optional) - Application status",
+             "limit": "number (optional) - Maximum number of results to return (default: 10)"
+           }
+           
+        4. navigate_to_page: Navigate to a specific page in the application
+           Parameters: {
+             "route": "string (required) - The route to navigate to (e.g., '/admin/candidates', '/recruiter/jobs')",
+             "params": "object (optional) - URL parameters to include",
+             "searchQuery": "string (optional) - Search query to apply on the target page",
+             "filters": "object (optional) - Filters to apply on the target page",
+             "context": "string (optional) - Context about why we're navigating to this page"
+           }
+           
+        5. show_search_results: Show search results on the appropriate page
+           Parameters: {
+             "searchType": "string (required) - Type of search results: 'candidates', 'jobs', 'applications', 'employees'",
+             "results": "array (required) - Array of search results to display",
+             "searchQuery": "string (required) - Original search query from the user",
+             "filters": "object (optional) - Applied filters",
+             "totalCount": "number (optional) - Total number of results found",
+             "context": "string (optional) - Additional context about the search"
+           }
+           
+        6. update_page_filters: Update the filters on the current page
+           Parameters: {
+             "filters": "object (required) - Filters to apply",
+             "searchQuery": "string (optional) - Search query to apply",
+             "sortBy": "string (optional) - Field to sort by",
+             "sortOrder": "string (optional) - Sort order: 'asc' or 'desc'"
+           }
+        
+        User Query: "${input}"
+        
+        Based on the user query, determine which tools to use and their parameters. 
+        Make sure the parameters exactly match the expected schema for each tool.
+        
+        IMPORTANT: 
+        - For candidate searches, always include a "query" parameter (it's required)
+        - Use exact parameter names as shown in the schemas
+        - Wrap string arrays in proper JSON array format
+        
+        Respond with ONLY a valid JSON object in this exact format:
+        {
+          "reasoning": "brief explanation of your plan", 
+          "actions": [
+            {
+              "tool": "candidate_search",
+              "parameters": {
+                "query": "search terms here",
+                "skills": ["skill1", "skill2"],
+                "experienceYears": 5,
+                "limit": 10
+              }
+            }
+          ]
+        }
+        
+        If no tools are needed, return:
+        {
+          "reasoning": "explanation",
+          "actions": [],
+          "direct_response": "your response to the user"
+        }
+      `;
+
+      const planResult = await this.model.invoke(planningPrompt);
+      let planText = planResult.content.toString().trim();
+
+      // Clean up JSON response
+      if (planText.startsWith('```json')) {
+        planText = planText.replace(/^```json\n?/, '').replace(/\n?```$/, '');
+      } else if (planText.startsWith('```')) {
+        planText = planText.replace(/^```\n?/, '').replace(/\n?```$/, '');
+      }
+
+      let plan;
+      try {
+        plan = JSON.parse(planText);
+      } catch (parseError) {
+        // If JSON parsing fails, provide a direct response
+        return {
+          success: true,
+          output: "I understand your request, but I'm having trouble processing it right now. Could you please rephrase your question?",
+          tokensUsed: this.estimateTokenUsage(input, planText),
+        };
+      }
+
+      // Step 2: Execute tools if needed
+      let toolResults = [];
+      if (plan.actions && plan.actions.length > 0) {
+        for (const action of plan.actions) {
+          const tool = this.toolMap.get(action.tool);
+          if (tool) {
+            try {
+              console.log(`Executing tool ${action.tool} with parameters:`, JSON.stringify(action.parameters, null, 2));
+              
+              // Try different methods to call the tool
+              let result;
+              let methodUsed = '';
+              
+              // Method 1: Try invoke with input key
+              try {
+                result = await tool.invoke({ input: JSON.stringify(action.parameters) });
+                methodUsed = 'invoke with input key';
+              } catch (error1) {
+                console.log('invoke with input key failed:', error1.message);
+                
+                // Method 2: Try invoke directly
+                try {
+                  result = await tool.invoke(action.parameters);
+                  methodUsed = 'invoke directly';
+                } catch (error2) {
+                  console.log('invoke directly failed:', error2.message);
+                  
+                  // Method 3: Try _call directly
+                  if ('_call' in tool && typeof tool._call === 'function') {
+                    result = await (tool as any)._call(action.parameters);
+                    methodUsed = '_call directly';
+                  } else {
+                    throw new Error(`All invocation methods failed. Last error: ${error2.message}`);
+                  }
+                }
+              }
+              
+              console.log(`Tool executed successfully using: ${methodUsed}`);
+              toolResults.push({
+                tool: action.tool,
+                result: result
+              });
+              toolsUsed.push(action.tool);
+              
+            } catch (toolError) {
+              console.error(`Error executing tool ${action.tool}:`, toolError);
+              console.log(`Failed parameters:`, JSON.stringify(action.parameters, null, 2));
+              toolResults.push({
+                tool: action.tool,
+                result: `Error: ${toolError instanceof Error ? toolError.message : 'Unknown error'}`
+              });
+            }
+          }
+        }
+      }
+
+      // Step 3: Generate final response
+      let finalResponse;
+      if (plan.direct_response) {
+        finalResponse = plan.direct_response;
+      } else {
+        const responsePrompt = `
+          ${this.systemPrompt}
+          
+          User Query: "${input}"
+          
+          Tool Results:
+          ${toolResults.map(r => `${r.tool}: ${r.result}`).join('\n\n')}
+          
+          Based on the tool results above, provide a helpful and informative response to the user.
+          Be specific and include relevant details from the results.
+          If there were errors, explain them clearly and suggest alternatives.
+        `;
+
+        const responseResult = await this.model.invoke(responsePrompt);
+        finalResponse = responseResult.content.toString();
+      }
+
+      const endTime = Date.now();
+      const processingTime = endTime - startTime;
+
+      // Log to LangSmith if available
+      if (this.langSmithClient) {
+        try {
+          await this.langSmithClient.createRun({
+            name: this.constructor.name,
+            run_type: "chain",
+            inputs: { input },
+            outputs: { response: finalResponse, toolsUsed },
+            execution_order: 1,
+            start_time: startTime,
+            end_time: endTime,
+            extra: {
+              tenantId: this.tenantId,
+              userId: this.userId,
+              processingTime,
+              toolsUsed,
+            },
+          });
+        } catch (langSmithError) {
+          console.error("LangSmith logging error:", langSmithError);
+        }
+      }
+
+      return {
+        success: true,
+        output: finalResponse,
+        toolsUsed,
+        tokensUsed: this.estimateTokenUsage(input, finalResponse + JSON.stringify(plan)),
+      };
+
+    } catch (error) {
+      console.error(`Agent execution error:`, error);
+      return {
+        success: false,
+        output: "",
+        error: error instanceof Error ? error.message : "Unknown error occurred",
+        tokensUsed: this.estimateTokenUsage(input, ""),
+      };
+    }
+  }
+
+  protected estimateTokenUsage(input: string, output: string): number {
+    // Rough estimation: ~4 characters per token
+    const inputTokens = Math.ceil(input.length / 4);
+    const outputTokens = Math.ceil(output.length / 4);
+    const systemPromptTokens = Math.ceil(this.systemPrompt.length / 4);
+    return inputTokens + outputTokens + systemPromptTokens + 100; // Add buffer
+  }
+
+  protected getToolSchemaInfo(tool: Tool): string {
+    try {
+      // Access the schema from the tool if available
+      if ('schema' in tool && tool.schema) {
+        const schema = tool.schema as any;
+        if (schema._def && schema._def.shape) {
+          const shape = schema._def.shape();
+          const properties = Object.keys(shape).map(key => {
+            const field = shape[key];
+            const isOptional = field._def.typeName === 'ZodOptional';
+            const baseType = isOptional ? field._def.innerType : field;
+            const description = field._def.description || baseType._def.description || '';
+            
+            let type = 'unknown';
+            if (baseType._def.typeName === 'ZodString') type = 'string';
+            else if (baseType._def.typeName === 'ZodNumber') type = 'number';
+            else if (baseType._def.typeName === 'ZodArray') type = 'array';
+            else if (baseType._def.typeName === 'ZodBoolean') type = 'boolean';
+            
+            return `${key}${isOptional ? '?' : ''}: ${type}${description ? ` (${description})` : ''}`;
+          });
+          
+          return `{ ${properties.join(', ')} }`;
+        }
+      }
+      
+      // Fallback for tools without accessible schema
+      return 'Parameters vary by tool - check tool description';
+    } catch (error) {
+      return 'Schema information not available';
+    }
+  }
+
+  getName(): string {
+    return this.constructor.name;
+  }
+}

@@ -448,6 +448,34 @@ const handleSubmit = async (e: React.FormEvent) => {
     }
   }
 
+  const handleSelectAllCategory = (category: string) => {
+    const categoryFeatures = getFeaturesByCategory(category).map(f => f.id)
+    const allCategorySelected = categoryFeatures.every(featureId => formData.featuresEnabled.includes(featureId))
+    
+    if (allCategorySelected) {
+      // Deselect all features in this category
+      handleInputChange("featuresEnabled", formData.featuresEnabled.filter(featureId => !categoryFeatures.includes(featureId)))
+    } else {
+      // Select all features in this category
+      const newFeatures = [
+        ...formData.featuresEnabled,
+        ...categoryFeatures.filter(featureId => !formData.featuresEnabled.includes(featureId))
+      ]
+      handleInputChange("featuresEnabled", newFeatures)
+    }
+  }
+
+  const isCategoryAllSelected = (category: string) => {
+    const categoryFeatures = getFeaturesByCategory(category).map(f => f.id)
+    return categoryFeatures.length > 0 && categoryFeatures.every(featureId => formData.featuresEnabled.includes(featureId))
+  }
+
+  const isCategoryPartiallySelected = (category: string) => {
+    const categoryFeatures = getFeaturesByCategory(category).map(f => f.id)
+    const selectedCount = categoryFeatures.filter(featureId => formData.featuresEnabled.includes(featureId)).length
+    return selectedCount > 0 && selectedCount < categoryFeatures.length
+  }
+
   // Show loading spinner while fetching data in edit mode
   if (isEditMode && fetchingData) {
     return (
@@ -805,56 +833,74 @@ const handleSubmit = async (e: React.FormEvent) => {
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
+              <Card className="flex flex-col h-[calc(100vh-200px)]">
+                <CardHeader className="flex-shrink-0">
                   <CardTitle className="flex items-center gap-2">
                     <Zap className="h-5 w-5" />
                     Features Enabled
                   </CardTitle>
                   <CardDescription>Select which features are available for this tenant</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
-                  {getAvailableFeatures().map((categoryGroup) => (
-                    <div key={categoryGroup.category} className="space-y-3">
-                      <h4 className="text-sm font-semibold text-gray-900 dark:text-white border-b pb-1">
-                        {categoryGroup.category}
-                      </h4>
-                      <div className="space-y-3 pl-2">
-                        {categoryGroup.features.map((feature) => (
-                          <div key={feature.id} className="flex items-start space-x-3">
+                <CardContent className="flex-1 overflow-y-auto">
+                  <div className="space-y-6 pr-2">
+                    {getAvailableFeatures().map((categoryGroup) => (
+                      <div key={categoryGroup.category} className="space-y-3">
+                        <div className="flex items-center justify-between border-b pb-1 sticky top-0 bg-white dark:bg-gray-900 z-10">
+                          <div className="flex items-center space-x-2">
                             <Checkbox
-                              id={feature.id}
-                              checked={formData.featuresEnabled.includes(feature.id)}
-                              onCheckedChange={() => toggleFeature(feature.id)}
+                              id={`category-${categoryGroup.category}`}
+                              checked={isCategoryAllSelected(categoryGroup.category)}
+                              onCheckedChange={() => handleSelectAllCategory(categoryGroup.category)}
+                              className={isCategoryPartiallySelected(categoryGroup.category) ? "data-[state=checked]:bg-blue-500" : ""}
                             />
-                            <div className="space-y-1 flex-1">
-                              <div className="flex items-center gap-2">
-                                <Label htmlFor={feature.id} className="text-sm font-medium cursor-pointer">
-                                  {feature.name}
-                                </Label>
-                                <Badge 
-                                  variant="outline" 
-                                  className={`text-xs ${
-                                    feature.requiredTier === 'free' ? 'bg-green-50 text-green-700' :
-                                    feature.requiredTier === 'pro' ? 'bg-blue-50 text-blue-700' :
-                                    'bg-purple-50 text-purple-700'
-                                  }`}
-                                >
-                                  {feature.requiredTier}
-                                </Badge>
-                              </div>
-                              <p className="text-xs text-gray-500">{feature.description}</p>
-                              {feature.routePath && (
-                                <p className="text-xs text-blue-600 dark:text-blue-400">
-                                  Route: {feature.routePath}
-                                </p>
-                              )}
-                            </div>
+                            <Label 
+                              htmlFor={`category-${categoryGroup.category}`} 
+                              className="text-sm font-semibold text-gray-900 dark:text-white cursor-pointer"
+                            >
+                              {categoryGroup.category}
+                            </Label>
                           </div>
-                        ))}
+                          <Badge variant="outline" className="text-xs">
+                            {categoryGroup.features.length} features
+                          </Badge>
+                        </div>
+                        <div className="space-y-3 pl-2">
+                          {categoryGroup.features.map((feature) => (
+                            <div key={feature.id} className="flex items-start space-x-3">
+                              <Checkbox
+                                id={feature.id}
+                                checked={formData.featuresEnabled.includes(feature.id)}
+                                onCheckedChange={() => toggleFeature(feature.id)}
+                              />
+                              <div className="space-y-1 flex-1">
+                                <div className="flex items-center gap-2">
+                                  <Label htmlFor={feature.id} className="text-sm font-medium cursor-pointer">
+                                    {feature.name}
+                                  </Label>
+                                  <Badge 
+                                    variant="outline" 
+                                    className={`text-xs ${
+                                      feature.requiredTier === 'free' ? 'bg-green-50 text-green-700' :
+                                      feature.requiredTier === 'pro' ? 'bg-blue-50 text-blue-700' :
+                                      'bg-purple-50 text-purple-700'
+                                    }`}
+                                  >
+                                    {feature.requiredTier}
+                                  </Badge>
+                                </div>
+                                <p className="text-xs text-gray-500">{feature.description}</p>
+                                {feature.routePath && (
+                                  <p className="text-xs text-blue-600 dark:text-blue-400">
+                                    Route: {feature.routePath}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </CardContent>
               </Card>
             </div>

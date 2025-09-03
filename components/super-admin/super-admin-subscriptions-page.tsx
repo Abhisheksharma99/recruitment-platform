@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   DollarSign,
   TrendingUp,
@@ -22,6 +23,7 @@ import {
   Building2,
 } from "lucide-react"
 import { toast } from "sonner"
+import { getAllCategories, getFeaturesByCategory } from "@/lib/features"
 
 interface Subscription {
   id: string
@@ -48,6 +50,17 @@ export function SuperAdminSubscriptionsPage() {
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
   const [planFilter, setPlanFilter] = useState("all")
+  
+  // Modal state
+  const [editingSubscription, setEditingSubscription] = useState<Subscription | null>(null)
+  const [editPlan, setEditPlan] = useState("")
+  const [editFeatures, setEditFeatures] = useState<string[]>([])
+  const [editFeaturesText, setEditFeaturesText] = useState("")
+  const [saving, setSaving] = useState(false)
+  const [isDirty, setIsDirty] = useState(false)
+  // Feature selection modal state
+  const [showFeatureModal, setShowFeatureModal] = useState(false)
+  const [selectedFeatures, setSelectedFeatures] = useState<string[]>([])
 
   useEffect(() => {
     fetchSubscriptions()
@@ -66,28 +79,119 @@ export function SuperAdminSubscriptionsPage() {
     }
   }
 
-  const handleUpdatePlan = async (tenantId: string, newPlan: string) => {
+  const handleEditClick = (subscription: Subscription) => {
+    setEditingSubscription(subscription)
+    setEditPlan(subscription.plan)
+    setEditFeatures(subscription.features)
+    setEditFeaturesText(subscription.features.join(", "))
+    setSelectedFeatures(subscription.features)
+  }
+
+  const handleCancelEdit = () => {
+    setEditingSubscription(null)
+    setEditPlan("")
+    setEditFeatures([])
+    setEditFeaturesText("")
+    setSaving(false)
+    setShowFeatureModal(false)
+    setSelectedFeatures([])
+  }
+
+  const handleSaveChanges = async () => {
+    if (!editingSubscription) return
+
+    setSaving(true)
     try {
-      const response = await fetch(`/api/super-admin/subscriptions/${tenantId}/plan`, {
+      // Parse features from text
+      const featuresArray = editFeaturesText
+        .split(",")
+        .map(f => f.trim())
+        .filter(f => f.length > 0)
+
+      // Update subscription plan
+      const response = await fetch(`/api/super-admin/subscriptions/${editingSubscription.tenantId}/plan`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan: newPlan }),
+        body: JSON.stringify({ 
+          plan: editPlan,
+          features: featuresArray 
+        }),
       })
 
       if (response.ok) {
-        toast.success("Subscription plan updated successfully")
-        fetchSubscriptions()
+        toast.success("Subscription updated successfully")
+        // await fetchSubscriptions()
+        handleCancelEdit()
       } else {
-        toast.error("Failed to update subscription plan")
+        const errorData = await response.json()
+        toast.error(errorData.error || "Failed to update subscription")
       }
     } catch (error) {
-      console.error("Failed to update plan:", error)
-      toast.error("Failed to update subscription plan")
+      console.error("Failed to update subscription:", error)
+      toast.error("Failed to update subscription")
+    } finally {
+      setSaving(false)
     }
   }
 
+  // Get all available features organized by category
+  const getAvailableFeatures = () => {
+    const categories = getAllCategories()
+    return categories.map(category => ({
+      category,
+      features: getFeaturesByCategory(category)
+    }))
+  }
+
+  const handleFeatureToggle = (featureId: string) => {
+    setSelectedFeatures(prev => 
+      prev.includes(featureId) 
+        ? prev.filter(f => f !== featureId)
+        : [...prev, featureId]
+    )
+  }
+
+  const handleAddFeatures = () => {
+    const featuresText = selectedFeatures.join(", ")
+    setEditFeaturesText(featuresText)
+    setIsDirty(true);
+    setShowFeatureModal(false)
+  }
+
+  const handleSelectAllCategory = (category: string) => {
+    const categoryFeatures = getFeaturesByCategory(category).map(f => f.id)
+    const allCategorySelected = categoryFeatures.every(featureId => selectedFeatures.includes(featureId))
+    
+    if (allCategorySelected) {
+      // Deselect all features in this category
+      setSelectedFeatures(prev => prev.filter(featureId => !categoryFeatures.includes(featureId)))
+    } else {
+      // Select all features in this category
+      setSelectedFeatures(prev => {
+        const newFeatures = [...prev]
+        categoryFeatures.forEach(featureId => {
+          if (!newFeatures.includes(featureId)) {
+            newFeatures.push(featureId)
+          }
+        })
+        return newFeatures
+      })
+    }
+  }
+
+  const isCategoryAllSelected = (category: string) => {
+    const categoryFeatures = getFeaturesByCategory(category).map(f => f.id)
+    return categoryFeatures.length > 0 && categoryFeatures.every(featureId => selectedFeatures.includes(featureId))
+  }
+
+  const isCategoryPartiallySelected = (category: string) => {
+    const categoryFeatures = getFeaturesByCategory(category).map(f => f.id)
+    const selectedCount = categoryFeatures.filter(featureId => selectedFeatures.includes(featureId)).length
+    return selectedCount > 0 && selectedCount < categoryFeatures.length
+  }
+
   const filteredSubscriptions = subscriptions.filter((sub) => {
-    const matchesSearch = sub.companyName.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesSearch = sub.companyName?.toLowerCase().includes(searchTerm?.toLowerCase())
     const matchesStatus = statusFilter === "all" || sub.status === statusFilter
     const matchesPlan = planFilter === "all" || sub.plan === planFilter
     return matchesSearch && matchesStatus && matchesPlan
@@ -285,45 +389,73 @@ export function SuperAdminSubscriptionsPage() {
 
                   <Dialog>
                     <DialogTrigger asChild>
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={() => handleEditClick(subscription)}>
                         <Edit className="h-4 w-4 mr-2" />
                         Edit Plan
                       </Button>
                     </DialogTrigger>
-                    <DialogContent>
+                    <DialogContent className="max-w-md">
                       <DialogHeader>
                         <DialogTitle>Edit Subscription Plan</DialogTitle>
                       </DialogHeader>
-                      <div className="space-y-4">
-                        <div>
-                          <Label>Company</Label>
-                          <Input value={subscription.companyName} disabled />
+                      {editingSubscription && (
+                        <div className="space-y-4">
+                          <div>
+                            <Label>Company</Label>
+                            <Input value={editingSubscription.companyName} disabled />
+                          </div>
+                          <div>
+                            <Label>Subscription Plan</Label>
+                            <Select value={editPlan} onValueChange={(value) => { setEditPlan(value); setIsDirty(true); }}>
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="free">Free - $0/mo</SelectItem>
+                                <SelectItem value="pro">Pro - $299/mo</SelectItem>
+                                <SelectItem value="enterprise">Enterprise - $999/mo</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <p className="text-sm text-gray-500 mt-1">
+                              Current: {editingSubscription.plan.toUpperCase()} - ${editingSubscription.monthlyPrice}/mo
+                            </p>
+                          </div>
+                          
+                          <div>
+                            <div className="flex justify-between items-center mb-2">
+                              <Label>Features (comma-separated)</Label>
+                              <Button 
+                                type="button"
+                                variant="outline" 
+                                size="sm"
+                                onClick={() => setShowFeatureModal(true)}
+                              >
+                                <Plus className="h-4 w-4 mr-2" />
+                                Add Features
+                              </Button>
+                            </div>
+                            <Textarea
+                              value={editFeaturesText}
+                              onChange={(e) => setEditFeaturesText(e.target.value)}
+                              placeholder="basic-matching, ai-matching, video-interviews..."
+                              className="min-h-[100px]"
+                              disabled
+                            />
+                            <p className="text-sm text-gray-500 mt-1">
+                              Available features vary by plan. Invalid features will be filtered out.
+                            </p>
+                          </div>
+                          
+                          <div className="flex justify-end space-x-2 pt-4 border-t">
+                            <Button variant="outline" onClick={handleCancelEdit} disabled={saving}>
+                              Cancel
+                            </Button>
+                            <Button onClick={handleSaveChanges} disabled={saving || !isDirty}>
+                              {saving ? "Saving..." : "Save Changes"}
+                            </Button>
+                          </div>
                         </div>
-                        <div>
-                          <Label>Current Plan</Label>
-                          <Select
-                            defaultValue={subscription.plan}
-                            onValueChange={(value) => handleUpdatePlan(subscription.tenantId, value)}
-                          >
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="free">Free - $0/mo</SelectItem>
-                              <SelectItem value="pro">Pro - $299/mo</SelectItem>
-                              <SelectItem value="enterprise">Enterprise - $999/mo</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        <div>
-                          <Label>Features</Label>
-                          <Textarea
-                            value={subscription.features.join(", ")}
-                            placeholder="List of features..."
-                            disabled
-                          />
-                        </div>
-                      </div>
+                      )}
                     </DialogContent>
                   </Dialog>
                 </div>
@@ -374,6 +506,86 @@ export function SuperAdminSubscriptionsPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* Feature Selection Modal */}
+      <Dialog open={showFeatureModal} onOpenChange={setShowFeatureModal}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Select Features</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="text-sm text-gray-600">
+              Select the features to enable for this tenant. Features will be filtered based on the selected plan.
+            </div>
+            <div className="space-y-6 max-h-96 overflow-y-auto pr-2">
+              {getAvailableFeatures().map(({ category, features }) => (
+                <div key={category} className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <Checkbox
+                        id={`category-${category}`}
+                        checked={isCategoryAllSelected(category)}
+                        onCheckedChange={() => handleSelectAllCategory(category)}
+                        className={isCategoryPartiallySelected(category) ? "data-[state=checked]:bg-blue-500" : ""}
+                      />
+                      <Label 
+                        htmlFor={`category-${category}`} 
+                        className="text-lg font-semibold text-gray-900 dark:text-white cursor-pointer"
+                      >
+                        {category}
+                      </Label>
+                    </div>
+                    <Badge variant="outline" className="text-xs">
+                      {features.length} features
+                    </Badge>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3">
+                    {features.map((feature) => (
+                      <div key={feature.id} className="flex items-start space-x-3 p-3 border rounded-lg">
+                        <Checkbox
+                          id={feature.id}
+                          checked={selectedFeatures.includes(feature.id)}
+                          onCheckedChange={() => handleFeatureToggle(feature.id)}
+                        />
+                        <div className="flex-1 min-w-0">
+                          <Label htmlFor={feature.id} className="text-sm font-medium cursor-pointer">
+                            {feature.name}
+                          </Label>
+                          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                            {feature.description}
+                          </p>
+                          <div className="flex items-center mt-2 space-x-2">
+                            <Badge
+                              variant="outline"
+                              className={
+                                feature.requiredTier === 'free'
+                                  ? 'bg-green-50 text-green-700 border-green-200'
+                                  : feature.requiredTier === 'pro'
+                                  ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                  : 'bg-purple-50 text-purple-700 border-purple-200'
+                              }
+                            >
+                              {feature.requiredTier.toUpperCase()}
+                            </Badge>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="flex justify-end space-x-2 pt-4 border-t">
+            <Button variant="outline" onClick={() => setShowFeatureModal(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleAddFeatures}>
+              Add Selected Features
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

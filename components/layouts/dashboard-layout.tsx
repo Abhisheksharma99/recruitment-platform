@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { UserNav } from "@/components/user-nav"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { ChatbotWidget } from "@/components/ai/chatbot-widget"
 import { useAuth } from "@/components/providers/auth-provider"
 import { useSubscription } from "@/components/providers/subscription-provider"
 import { ROUTE_TO_FEATURE } from "@/lib/features"
@@ -54,6 +55,8 @@ import {
   Database,
   Workflow,
   Target,
+  DollarSign,
+  Calculator,
 } from "lucide-react"
 
 interface NavItem {
@@ -91,6 +94,8 @@ const navigationGroups: NavGroup[] = [
       { title: "Jobs", href: "/admin/jobs", icon: Briefcase, roles: ["admin"] },
       { title: "Jobs", href: "/recruiter/jobs", icon: Briefcase, roles: ["recruiter"] },
       { title: "Jobs", href: "/candidate/jobs", icon: Briefcase, roles: ["candidate"] },
+      { title: "Time & Attendance", href: "/admin/attendance", icon: Clock, roles: ["admin"] },
+      { title: "Timesheets", href: "/admin/timesheets", icon: FileText, roles: ["admin"] },
     ]
   },
   {
@@ -122,8 +127,30 @@ const navigationGroups: NavGroup[] = [
   {
     title: "HR Management",
     icon: UserCheck,
-    roles: ["admin", "recruiter"],
+    roles: ["admin", "recruiter", "candidate"],
     items: [
+      // Core Employee Management (Market-ready HRM features)
+      { title: "Employees", href: "/hrm/employees", icon: Users, roles: ["admin", "recruiter"] },
+      { title: "Departments", href: "/hrm/departments", icon: Building, roles: ["admin", "recruiter"] },
+      { title: "My Profile", href: "/hrm/employees", icon: UserCheck, roles: ["candidate"] },
+      
+      // Time & Attendance (Market-ready HRM feature)
+      { title: "Time & Attendance", href: "/hrm/attendance", icon: Clock, roles: ["admin", "recruiter"] },
+      { title: "Timesheets", href: "/hrm/timesheets", icon: FileText, roles: ["admin", "recruiter"] },
+      { title: "My Time", href: "/hrm/attendance", icon: Clock, roles: ["candidate"] },
+      
+      // Performance Management (Market-ready HRM feature)
+      { title: "Performance Dashboard", href: "/hrm/performance", icon: Target, roles: ["admin", "recruiter"] },
+      { title: "Goals", href: "/hrm/performance/goals", icon: Target, roles: ["admin", "recruiter", "candidate"] },
+      { title: "Reviews", href: "/hrm/performance/reviews", icon: FileText, roles: ["admin", "recruiter", "candidate"] },
+      { title: "My Performance", href: "/hrm/performance", icon: Target, roles: ["candidate"] },
+      
+      // Payroll & Compensation (Market-ready HRM feature)
+      { title: "Payroll Dashboard", href: "/hrm/payroll", icon: DollarSign, roles: ["admin", "recruiter"] },
+      { title: "Compensation Management", href: "/hrm/compensation", icon: Calculator, roles: ["admin", "recruiter"] },
+      { title: "My Pay & Benefits", href: "/hrm/compensation", icon: DollarSign, roles: ["candidate"] },
+      
+      // Advanced HRM features
       { title: "Skill Gap Analysis", href: "/hrm/skill-gap-analysis", icon: BarChart3, roles: ["admin", "recruiter"] },
       { title: "Onboarding Workflows", href: "/hrm/onboarding-workflows", icon: UserCheck, roles: ["admin", "recruiter"] },
       { title: "Compensation Modeling", href: "/hrm/compensation-modeling", icon: Award, roles: ["admin", "recruiter"] },
@@ -325,6 +352,8 @@ function AppSidebar() {
 }
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth()
+  
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full">
@@ -346,6 +375,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           {/* Page Content */}
           <main className="flex-1 overflow-auto p-6">{children}</main>
         </div>
+        
+        {/* AI Chatbot Widget - Only show for admin and recruiter roles */}
+        {user && (user.role === 'admin' || user.role === 'recruiter') && (
+          <ChatbotWidget />
+        )}
       </div>
     </SidebarProvider>
   )

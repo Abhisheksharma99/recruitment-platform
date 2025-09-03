@@ -308,9 +308,9 @@ export function UserModal({
   // Get current tenant info for display
   const getCurrentTenantDisplay = () => {
     if (selectedTenant) return selectedTenant.companyName
-    if (currentUserTenant && !isSuperAdmin) {
+    if (currentUserCompany && !isSuperAdmin) {
       // For regular admins, show their tenant (you might want to fetch this name)
-      return `Current Tenant (${currentUserTenant})`
+      return `Current Tenant (${currentUserCompany})`
     }
     return null
   }

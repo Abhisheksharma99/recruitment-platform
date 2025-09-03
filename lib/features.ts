@@ -75,6 +75,102 @@ export const FEATURES: Feature[] = [
     requiredTier: "pro"
   },
   {
+    id: "employee_management",
+    name: "Employee Management",
+    description: "Comprehensive employee profiles and management",
+    category: "HR Management",
+    routePath: "/hrm/employees",
+    requiredTier: "pro"
+  },
+  {
+    id: "department_management",
+    name: "Department Management", 
+    description: "Department hierarchy and organizational structure",
+    category: "HR Management",
+    routePath: "/hrm/departments",
+    requiredTier: "pro"
+  },
+  {
+    id: "time_attendance",
+    name: "Time & Attendance",
+    description: "Employee time tracking, attendance records, and scheduling",
+    category: "HR Management",
+    routePath: "/hrm/attendance",
+    requiredTier: "free"
+  },
+  {
+    id: "admin_time_attendance",
+    name: "Admin Time & Attendance",
+    description: "Admin access to employee time tracking and attendance records",
+    category: "HR Management",
+    routePath: "/admin/attendance",
+    requiredTier: "free"
+  },
+  {
+    id: "timesheet_management",
+    name: "Timesheet Management",
+    description: "Timesheet creation, approval, and payroll integration",
+    category: "HR Management", 
+    routePath: "/hrm/timesheets",
+    requiredTier: "free"
+  },
+  {
+    id: "admin_timesheet_management",
+    name: "Admin Timesheet Management", 
+    description: "Admin access to timesheet approval and payroll integration",
+    category: "HR Management",
+    routePath: "/admin/timesheets",
+    requiredTier: "free"
+  },
+  {
+    id: "performance_management",
+    name: "Performance Management",
+    description: "Goal setting, performance reviews, and employee development",
+    category: "HR Management",
+    routePath: "/hrm/performance",
+    requiredTier: "pro"
+  },
+  {
+    id: "goal_management",
+    name: "Goal Management",
+    description: "SMART goal setting and progress tracking",
+    category: "HR Management",
+    routePath: "/hrm/performance/goals",
+    requiredTier: "pro"
+  },
+  {
+    id: "performance_reviews",
+    name: "Performance Reviews",
+    description: "Comprehensive performance review cycles and evaluations",
+    category: "HR Management",
+    routePath: "/hrm/performance/reviews",
+    requiredTier: "pro"
+  },
+  {
+    id: "payroll_management",
+    name: "Payroll Management",
+    description: "Complete payroll processing and management",
+    category: "HR Management",
+    routePath: "/hrm/payroll",
+    requiredTier: "free"
+  },
+  {
+    id: "compensation_management", 
+    name: "Compensation Management",
+    description: "Employee compensation plans and pay grade management",
+    category: "HR Management",
+    routePath: "/hrm/compensation",
+    requiredTier: "free"
+  },
+  {
+    id: "payroll_analytics",
+    name: "Payroll Analytics",
+    description: "Advanced payroll reporting and analytics",
+    category: "HR Management",
+    routePath: "/hrm/payroll/analytics", 
+    requiredTier: "free"
+  },
+  {
     id: "skill_gap_analysis",
     name: "Skill Gap Analysis",
     description: "Identify skill gaps and training needs",

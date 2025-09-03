@@ -69,22 +69,6 @@ export function NextBestActionPage() {
     }
   }
 
-  const handleDismissAction = async (actionId: string) => {
-    try {
-      const response = await fetch(`/api/ai/next-best-actions/${actionId}/dismiss`, {
-        method: "POST",
-      })
-
-      if (response.ok) {
-        setActions((prev) => prev.filter((action) => action.id !== actionId))
-        toast.success("Action dismissed")
-      } else {
-        toast.error("Failed to dismiss action")
-      }
-    } catch (error) {
-      toast.error("Error dismissing action")
-    }
-  }
 
   const getActionIcon = (type: string) => {
     switch (type) {
@@ -259,9 +243,6 @@ export function NextBestActionPage() {
                     >
                       <CheckCircle className="h-3 w-3" />
                       {action.suggestedAction.replace("_", " ")}
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => handleDismissAction(action.id)}>
-                      Dismiss
                     </Button>
                     {action.candidateId && (
                       <Button size="sm" variant="ghost" asChild>

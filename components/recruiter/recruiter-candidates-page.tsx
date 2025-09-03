@@ -42,10 +42,28 @@ import {
   Brain,
 } from "lucide-react"
 
-// Simple toast implementation
+// Simple toast implementation - enhanced for agent navigation
 const showToast = (message: string, type: 'success' | 'error' = 'success') => {
   console.log(`${type.toUpperCase()}: ${message}`)
-  // You can replace this with your preferred notification system
+  
+  // Create a temporary toast notification
+  const toast = document.createElement('div');
+  toast.className = `fixed top-4 right-4 z-50 px-4 py-2 rounded-lg shadow-lg text-white font-medium transition-all duration-300 ${
+    type === 'success' ? 'bg-green-500' : 'bg-red-500'
+  }`;
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  
+  // Auto-remove after 3 seconds
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(-20px)';
+    setTimeout(() => {
+      if (document.body.contains(toast)) {
+        document.body.removeChild(toast);
+      }
+    }, 300);
+  }, 3000);
 }
 
 // Helper function to format file sizes
@@ -187,6 +205,57 @@ export function RecruiterCandidatesPage() {
       fetchCandidates()
     }
   }, [searchTerm, skillFilter, locationFilter, statusFilter, activeTab, isAuthenticated])
+
+  // AGGRESSIVE AGENT NAVIGATION HANDLING
+  useEffect(() => {
+    const checkAgentNavigation = () => {
+      try {
+        console.log('🔍 Checking for agent navigation...');
+        
+        // Check sessionStorage first
+        const agentNavigation = sessionStorage.getItem('agentNavigation');
+        if (agentNavigation) {
+          const navData = JSON.parse(agentNavigation);
+          console.log('🎯 Agent navigation detected:', navData);
+          
+          // Apply the search from agent immediately
+          if (navData.searchQuery && navData.fromAgent) {
+            console.log('📝 Setting search term:', navData.searchQuery);
+            setSearchTerm(navData.searchQuery);
+            
+            // Show prominent notification
+            showToast(`🤖 Agent search: "${navData.searchQuery}" - Results loading...`, 'success');
+            
+            // Clear the navigation data after applying
+            sessionStorage.removeItem('agentNavigation');
+            
+            // Force refresh to apply search
+            setTimeout(() => {
+              if (isAuthenticated) {
+                fetchCandidates();
+              }
+            }, 200);
+          }
+        }
+        
+        // Also check URL parameters for search
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlSearch = urlParams.get('search');
+        if (urlSearch && urlSearch !== searchTerm) {
+          console.log('🔗 URL search parameter found:', urlSearch);
+          setSearchTerm(urlSearch);
+          showToast(`🔍 Search applied: "${urlSearch}"`, 'success');
+        }
+      } catch (error) {
+        console.error('❌ Error handling agent navigation:', error);
+      }
+    };
+
+    // Run immediately and also with slight delay
+    checkAgentNavigation();
+    setTimeout(checkAgentNavigation, 50);
+    setTimeout(checkAgentNavigation, 200);
+  }, [isAuthenticated]);
 
   // Debounce search to avoid too many API calls
   useEffect(() => {
