@@ -193,6 +193,8 @@ export async function POST(request: NextRequest) {
     const formData = await request.formData()
     const jobDescription = formData.get('jobDescription') as string
     const fileCount = parseInt(formData.get('fileCount') as string)
+    const matchingMode = formData.get('matchingMode') as string || 'job_description'
+    const config = formData.get('config') ? JSON.parse(formData.get('config') as string) : {}
 
     if (!jobDescription || !fileCount) {
       return NextResponse.json({ error: "Missing required data" }, { status: 400 })
@@ -288,11 +290,22 @@ export async function POST(request: NextRequest) {
 
               // Prepare file for analysis
               const filePart = await fileToGenerativePart(file)
-              const prompt = createOptimizedPrompt(jobDescription, fileName)
+              
+              // Enhance prompt based on matching mode and config
+              let enhancedPrompt = createOptimizedPrompt(jobDescription, fileName)
+              if (config.prioritizeSkills) {
+                enhancedPrompt += `\n\nIMPORTANT: Give extra weight to technical skills matching in your analysis.`
+              }
+              if (config.includeScoring) {
+                enhancedPrompt += `\n\nIMPORTANT: Provide detailed scoring breakdown for all assessment categories.`
+              }
+              if (matchingMode === 'existing_job') {
+                enhancedPrompt += `\n\nNOTE: This analysis is for an existing job posting. Focus on specific job requirements and company culture fit.`
+              }
 
               // Analyze individual resume
               const result = await model.generateContent([
-                { text: prompt },
+                { text: enhancedPrompt },
                 filePart
               ])
 
@@ -460,7 +473,9 @@ export async function POST(request: NextRequest) {
             jobDescriptionLength: jobDescription.length,
             resumeCount: resumeFiles.length,
             processingTime: (Date.now() - startTime) / 1000,
-            resumeFileNames: resumeFiles.map(r => r.fileName)
+            resumeFileNames: resumeFiles.map(r => r.fileName),
+            matchingMode: matchingMode,
+            config: config
           }
 
           try {

@@ -2,6 +2,7 @@ import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { SimpleAgent, SimpleAgentResponse } from "./simple-agent";
 import { CandidateSearchAgent } from "./candidate-search-agent";
 import { ResumeProcessorAgent } from "./resume-processor-agent";
+import { ResumeMatchingAgent } from "./resume-matching-agent";
 import { GeneralAgent } from "./general-agent";
 import { JobManagementAgent } from "./job-management-agent";
 import { HRMManagementAgent } from "./hrm-management-agent";
@@ -53,6 +54,7 @@ export class AgentCoordinator {
   private initializeAgents(): void {
     const candidateSearchAgent = new CandidateSearchAgent(this.tenantId, this.userId);
     const resumeProcessorAgent = new ResumeProcessorAgent(this.tenantId, this.userId);
+    const resumeMatchingAgent = new ResumeMatchingAgent(this.tenantId, this.userId);
     const generalAgent = new GeneralAgent(this.tenantId, this.userId);
     const jobManagementAgent = new JobManagementAgent(this.tenantId, this.userId);
     const hrmManagementAgent = new HRMManagementAgent(this.tenantId, this.userId);
@@ -66,6 +68,7 @@ export class AgentCoordinator {
 
     this.agents.set('candidate_search', candidateSearchAgent);
     this.agents.set('resume_processor', resumeProcessorAgent);
+    this.agents.set('resume_matching', resumeMatchingAgent);
     this.agents.set('general', generalAgent);
     this.agents.set('job_management', jobManagementAgent);
     this.agents.set('hrm_management', hrmManagementAgent);
@@ -120,22 +123,24 @@ export class AgentCoordinator {
 Analyze this user message and classify it into one of the following agent types:
 
 Agent Types:
-1. "candidate_search" - For finding candidates, matching candidates to jobs, searching by skills/experience/location, analyzing applications
-2. "resume_processor" - For processing resume files, parsing resumes, creating candidate records from resumes  
-3. "job_management" - For creating jobs, generating job descriptions, managing job postings, job requirements
-4. "hrm_management" - For HR operations like employee management, attendance tracking, department operations, employee search
-5. "application_pipeline" - For managing candidate pipeline, moving candidates between stages, pipeline analytics, application management
-6. "analytics_insights" - For recruitment analytics, performance metrics, insights generation, hiring trends, data analysis
-7. "testing_assessment" - For creating tests, assigning assessments, evaluating submissions, test management
-8. "multimodal_processing" - For analyzing documents, images, videos, PDFs, portfolios, certificates, interview videos
-9. "semantic_search" - For intelligent search, natural language queries, candidate matching, cross-platform discovery
-10. "workflow_automation" - For creating automated workflows, email sequences, process automation, integration management
-11. "predictive_analytics" - For ML predictions, forecasting, real-time monitoring, advanced visualizations, pattern analysis
-12. "general" - For general questions or unclear intent
+1. "candidate_search" - For finding candidates, searching by skills/experience/location, analyzing applications
+2. "resume_processor" - For processing resume files, parsing resumes, creating candidate records from resumes
+3. "resume_matching" - For matching resumes against jobs, candidate-job analysis, resume scoring, hiring recommendations, batch resume analysis
+4. "job_management" - For creating jobs, generating job descriptions, managing job postings, job requirements
+5. "hrm_management" - For HR operations like employee management, attendance tracking, department operations, employee search
+6. "application_pipeline" - For managing candidate pipeline, moving candidates between stages, pipeline analytics, application management
+7. "analytics_insights" - For recruitment analytics, performance metrics, insights generation, hiring trends, data analysis
+8. "testing_assessment" - For creating tests, assigning assessments, evaluating submissions, test management
+9. "multimodal_processing" - For analyzing documents, images, videos, PDFs, portfolios, certificates, interview videos
+10. "semantic_search" - For intelligent search, natural language queries, candidate matching, cross-platform discovery
+11. "workflow_automation" - For creating automated workflows, email sequences, process automation, integration management
+12. "predictive_analytics" - For ML predictions, forecasting, real-time monitoring, advanced visualizations, pattern analysis
+13. "general" - For general questions or unclear intent
 
 Classification Rules:
-- If the message mentions searching, finding, or matching candidates → "candidate_search"
-- If the message mentions resumes, parsing, uploading files, or adding candidates from resumes → "resume_processor"
+- If the message mentions searching, finding candidates by criteria → "candidate_search"
+- If the message mentions parsing, uploading, processing resume files → "resume_processor"
+- If the message mentions matching resumes to jobs, analyzing candidate fit, resume scoring, hiring recommendations → "resume_matching"
 - If the message mentions creating jobs, job postings, job descriptions, or hiring for roles → "job_management"
 - If the message mentions employees, attendance, departments, HR operations → "hrm_management"
 - If the message mentions pipeline, moving candidates, stage management, pipeline analytics → "application_pipeline"
