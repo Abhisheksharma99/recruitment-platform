@@ -2,6 +2,41 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
+import cloudinaryUploader from "@/lib/cloudinary-upload"
+
+// Helper function to extract public_id from Cloudinary URL
+function extractCloudinaryPublicId(url: string): string | null {
+  try {
+    if (!url.includes('cloudinary.com')) {
+      return null
+    }
+
+    const urlObj = new URL(url)
+    const pathParts = urlObj.pathname.split('/')
+    
+    // Find the 'upload' part and get everything after it
+    const uploadIndex = pathParts.findIndex(part => part === 'upload')
+    if (uploadIndex === -1) {
+      return null
+    }
+    
+    let remainingParts = pathParts.slice(uploadIndex + 1)
+    
+    // Skip version number if present (starts with 'v' followed by digits)
+    if (remainingParts.length > 0 && /^v\d+$/.test(remainingParts[0])) {
+      remainingParts = remainingParts.slice(1)
+    }
+    
+    // Join the remaining parts and remove extension to get public_id
+    const publicIdWithExtension = remainingParts.join('/')
+    const publicId = publicIdWithExtension.replace(/\.[^/.]+$/, '') // Remove extension
+    
+    return publicId || null
+  } catch (error) {
+    console.error('Error extracting public_id from URL:', url, error)
+    return null
+  }
+}
 
 export async function GET(
   request: NextRequest, 
@@ -478,19 +513,36 @@ export async function DELETE(
         }
       }
 
-      // Delete documents/files if requested (this would need file system cleanup)
+      // Delete documents/files if requested (including actual file deletion from Cloudinary)
       if (options.documents && candidate.resume_url) {
-        // Note: In a real implementation, you'd want to delete files from storage
-        // For now, we'll just clear the URL references
         try {
+          // Extract public_id from Cloudinary URL and delete the actual file
+          const publicId = extractCloudinaryPublicId(candidate.resume_url)
+          if (publicId) {
+            console.log(`Attempting to delete file from Cloudinary with public_id: ${publicId}`)
+            const cloudinaryDeleteSuccess = await cloudinaryUploader.deleteFile(publicId)
+            if (cloudinaryDeleteSuccess) {
+              console.log(`Successfully deleted file from Cloudinary: ${publicId}`)
+              deletionResults.push('Deleted document from Cloudinary storage')
+            } else {
+              console.log(`Failed to delete file from Cloudinary: ${publicId}`)
+              deletionResults.push('Warning: Failed to delete document from Cloudinary storage')
+            }
+          } else {
+            console.log(`Could not extract public_id from URL: ${candidate.resume_url}`)
+            deletionResults.push('Warning: Could not extract file ID from document URL')
+          }
+
+          // Clear the URL reference from database
           await executeQuery(`
             UPDATE candidates 
             SET resume_url = NULL, updated_at = $2 
             WHERE id = $1
           `, [candidateId, new Date().toISOString()])
-          deletionResults.push('Cleared document references')
+          deletionResults.push('Cleared document references from database')
         } catch (error) {
-          console.log('Document reference clearing failed:', (error as Error).message)
+          console.error('Document deletion failed:', error)
+          deletionResults.push(`Error during document deletion: ${error instanceof Error ? error.message : 'Unknown error'}`)
         }
       }
 

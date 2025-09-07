@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
+import { AIChatMarkdown } from "@/components/ui/markdown-renderer";
 
 interface ChatMessage {
   id: string;
@@ -120,32 +121,59 @@ What can I help you with today?`,
       timestamp: new Date(),
     };
 
-    setMessages(prev => [...prev, userMessage]);
+    setMessages(prev => {
+      console.log('📝 WIDGET: Adding user message:', userMessage.content);
+      return [...prev, userMessage];
+    });
     setInput("");
     setIsLoading(true);
 
+    // Create placeholder assistant message for streaming
+    const assistantMessageId = `assistant-${Date.now()}`;
+    const assistantMessage: ChatMessage = {
+      id: assistantMessageId,
+      role: 'assistant',
+      content: '',
+      timestamp: new Date(),
+    };
+
+    setMessages(prev => {
+      console.log('🤖 WIDGET: Adding assistant placeholder, total messages:', prev.length + 1);
+      return [...prev, assistantMessage];
+    });
+
     try {
-      let response;
-      
       if (file) {
-        // Send with file
+        console.log('📎 WIDGET: Using JSON API for file upload');
+        // Handle file upload with JSON response (non-streaming)
         const formData = new FormData();
         formData.append('message', content);
         formData.append('file', file);
         formData.append('sessionId', sessionId);
 
-        response = await fetch('/api/ai/agent-chat', {
+        const response = await fetch('/api/ai/agent-chat', {
           method: 'POST',
           body: formData,
         });
+        
+        const data = await response.json();
+        
+        // Update the assistant message with complete response
+        setMessages(prev => prev.map(msg => 
+          msg.id === assistantMessageId 
+            ? { ...msg, content: data.message, tokensUsed: data.tokensUsed }
+            : msg
+        ));
         
         setFile(null);
         if (fileInputRef.current) {
           fileInputRef.current.value = '';
         }
       } else {
-        // Send regular message
-        response = await fetch('/api/ai/agent-chat', {
+        console.log('🚀 WIDGET: Starting streaming request for:', content);
+        
+        // Use streaming for regular messages
+        const response = await fetch('/api/ai/agent-chat', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -155,64 +183,117 @@ What can I help you with today?`,
             sessionId,
           }),
         });
-      }
 
-      const data = await response.json();
-
-      if (data.success) {
-        const assistantMessage: ChatMessage = {
-          id: `assistant-${Date.now()}`,
-          role: 'assistant',
-          content: data.message,
-          timestamp: new Date(),
-          agent: data.agent,
-          tokensUsed: data.tokensUsed,
-        };
-
-        setMessages(prev => [...prev, assistantMessage]);
-        
-        // Show notification if chat is minimized or closed
-        if (!isOpen || isMinimized) {
-          setHasNewMessage(true);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
-        
-        // Update token info
-        if (tokenInfo && data.tokensUsed) {
-          setTokenInfo({
-            ...tokenInfo,
-            remainingTokens: tokenInfo.remainingTokens - data.tokensUsed,
-            usedThisMonth: tokenInfo.usedThisMonth + data.tokensUsed,
-          });
-        }
-      } else {
-        const errorMessage: ChatMessage = {
-          id: `error-${Date.now()}`,
-          role: 'assistant',
-          content: data.error || 'Sorry, I encountered an error processing your request.',
-          timestamp: new Date(),
-          error: true,
-        };
 
-        setMessages(prev => [...prev, errorMessage]);
+        const reader = response.body?.getReader();
+        const decoder = new TextDecoder();
+
+        if (!reader) {
+          throw new Error('No reader available');
+        }
+
+        let isComplete = false;
         
-        toast({
-          title: "Error",
-          description: data.error || "Failed to process your message",
-          variant: "destructive",
-        });
+        while (!isComplete) {
+          const { done, value } = await reader.read();
+          
+          if (done) {
+            isComplete = true;
+            break;
+          }
+
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split('\n');
+
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              try {
+                const eventData = JSON.parse(line.slice(6));
+                console.log('📡 WIDGET STREAMING:', eventData);
+
+                switch (eventData.type) {
+                  case 'TYPING_START':
+                    // Show typing indicator
+                    setMessages(prev => prev.map(msg => 
+                      msg.id === assistantMessageId 
+                        ? { ...msg, content: eventData.content || '🤖 Processing...' }
+                        : msg
+                    ));
+                    break;
+                    
+                  case 'TEXT_CONTENT':
+                    // Update message content with streaming text
+                    setMessages(prev => prev.map(msg => 
+                      msg.id === assistantMessageId 
+                        ? { ...msg, content: eventData.content }
+                        : msg
+                    ));
+                    
+                    if (eventData.isComplete) {
+                      console.log('✅ WIDGET: Text streaming complete');
+                    }
+                    break;
+                    
+                  case 'COMPLETE':
+                    // Update final message with metadata
+                    setMessages(prev => prev.map(msg => 
+                      msg.id === assistantMessageId 
+                        ? { ...msg, tokensUsed: eventData.tokensUsed }
+                        : msg
+                    ));
+                    
+                    // Update token info
+                    if (tokenInfo && eventData.tokensUsed) {
+                      setTokenInfo({
+                        ...tokenInfo,
+                        remainingTokens: tokenInfo.remainingTokens - eventData.tokensUsed,
+                        usedThisMonth: tokenInfo.usedThisMonth + eventData.tokensUsed,
+                      });
+                    }
+                    
+                    isComplete = true;
+                    console.log('✅ WIDGET: Streaming complete');
+                    break;
+                    
+                  case 'ERROR':
+                    // Show error message
+                    setMessages(prev => prev.map(msg => 
+                      msg.id === assistantMessageId 
+                        ? { ...msg, content: eventData.content, error: true }
+                        : msg
+                    ));
+                    isComplete = true;
+                    break;
+                }
+              } catch (parseError) {
+                console.error('WIDGET: Error parsing streaming data:', parseError);
+              }
+            }
+          }
+        }
       }
-    } catch (error) {
-      console.error('Error sending message:', error);
       
-      const errorMessage: ChatMessage = {
-        id: `error-${Date.now()}`,
-        role: 'assistant',
-        content: 'Sorry, I encountered a network error. Please try again.',
-        timestamp: new Date(),
-        error: true,
-      };
-
-      setMessages(prev => [...prev, errorMessage]);
+      // Show notification if chat is minimized or closed
+      if (!isOpen || isMinimized) {
+        setHasNewMessage(true);
+      }
+      
+    } catch (error) {
+      console.error('WIDGET: Error in streaming:', error);
+      
+      // Keep user message and just update assistant message with error
+      setMessages(prev => prev.map(msg => 
+        msg.id === assistantMessageId 
+          ? { 
+              ...msg, 
+              content: 'Sorry, I encountered a network error. Please try again.',
+              error: true 
+            }
+          : msg
+      ));
       
       toast({
         title: "Network Error",
@@ -368,7 +449,7 @@ What can I help you with today?`,
                                     : 'bg-muted'
                                 }`}
                               >
-                                <div className="whitespace-pre-wrap">{message.content}</div>
+                                <AIChatMarkdown content={message.content} />
                                 
                                 {(message.agent || message.tokensUsed) && (
                                   <div className="flex items-center justify-between mt-1 pt-1 border-t border-current/20">

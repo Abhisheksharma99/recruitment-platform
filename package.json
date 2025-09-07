@@ -9,6 +9,10 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@copilotkit/backend": "^0.37.0",
+    "@copilotkit/react-core": "^1.10.3",
+    "@copilotkit/react-ui": "^1.10.3",
+    "@copilotkit/runtime": "^1.10.3",
     "@emotion/is-prop-valid": "latest",
     "@google/generative-ai": "^0.24.1",
     "@hello-pangea/dnd": "^16.6.0",
@@ -79,8 +83,10 @@
     "react-dom": "^19",
     "react-dropzone": "latest",
     "react-hook-form": "^7.54.1",
+    "react-markdown": "^10.1.0",
     "react-resizable-panels": "^2.1.7",
     "recharts": "latest",
+    "remark-gfm": "^4.0.1",
     "sonner": "latest",
     "tailwind-merge": "^2.5.5",
     "tailwindcss-animate": "^1.0.7",

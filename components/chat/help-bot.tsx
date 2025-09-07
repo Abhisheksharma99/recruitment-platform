@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { MessageCircle, Send, X, Bot, User, FileText } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { usePathname } from "next/navigation"
+import { AIChatMarkdown } from "@/components/ui/markdown-renderer"
 
 interface ChatMessage {
   id: string
@@ -214,7 +215,7 @@ export function HelpBot() {
                             : "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white"
                         }`}
                       >
-                        <div className="text-sm">{message.content}</div>
+                        <AIChatMarkdown content={message.content} className="text-sm" />
 
                         {/* Suggestions */}
                         {message.suggestions && (

@@ -13,7 +13,7 @@ export default function AIAgentPage() {
           AI Recruitment Agent
         </h1>
         <p className="text-muted-foreground">
-          Interact with AI agents to automate recruitment tasks, find candidates, and process resumes.
+          AG-UI powered AI agent with real-time streaming and automatic UI actions. Search for candidates and watch the agent navigate your application.
         </p>
       </div>
 
@@ -35,11 +35,11 @@ export default function AIAgentPage() {
                 <div className="flex items-start gap-3">
                   <Search className="h-5 w-5 text-blue-500 mt-0.5" />
                   <div>
-                    <h4 className="font-medium">Candidate Search</h4>
+                    <h4 className="font-medium">Smart Search & Navigate</h4>
                     <p className="text-sm text-muted-foreground">
-                      Find candidates by skills, experience, location, and job requirements
+                      Find candidates and automatically navigate to show results in the UI
                     </p>
-                    <Badge variant="secondary" className="mt-1">candidate_search</Badge>
+                    <Badge variant="secondary" className="mt-1">AG-UI Actions</Badge>
                   </div>
                 </div>
 
@@ -98,23 +98,23 @@ export default function AIAgentPage() {
               <ul className="space-y-2 text-sm">
                 <li className="flex items-center gap-2">
                   <div className="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
-                  Real-time conversation
+                  Real-time SSE streaming
                 </li>
                 <li className="flex items-center gap-2">
                   <div className="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
-                  File upload support
+                  Automatic UI navigation
                 </li>
                 <li className="flex items-center gap-2">
                   <div className="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
-                  Token usage tracking
+                  AG-UI protocol events
                 </li>
                 <li className="flex items-center gap-2">
                   <div className="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
-                  LangSmith monitoring
+                  Interactive result display
                 </li>
                 <li className="flex items-center gap-2">
                   <div className="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
-                  Multi-agent coordination
+                  Live candidate previews
                 </li>
               </ul>
             </CardContent>

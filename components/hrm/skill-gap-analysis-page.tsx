@@ -5,12 +5,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
+import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FeatureGate } from "@/components/subscription/feature-gate"
-import { TrendingUp, TrendingDown, Target, Users, BookOpen, AlertTriangle } from "lucide-react"
+import { TrendingUp, TrendingDown, Target, Users, BookOpen, AlertTriangle, Brain, Sparkles, Settings, BarChart3, Lightbulb, TrendingUp as Growth, Building2, Clock, Search } from "lucide-react"
 import { motion } from "framer-motion"
 import { toast } from "sonner"
+import { AIInsightsMarkdown } from "@/components/ui/markdown-renderer"
 
 interface SkillGap {
   id: string
@@ -32,12 +34,19 @@ interface Employee {
   id: string
   name: string
   department: string
-  position: string
-  skills: Array<{
-    skill: string
-    level: number
-    yearsExperience: number
-  }>
+  displayDepartment?: string
+  position?: string
+  title?: string
+  displayTitle?: string
+  employeeProfile?: {
+    skills: Array<{
+      skill?: string
+      name?: string
+      level?: number
+      proficiency?: number
+      yearsExperience?: number
+    }> | string[]
+  }
 }
 
 export function SkillGapAnalysisPage() {
@@ -45,6 +54,22 @@ export function SkillGapAnalysisPage() {
   const [employees, setEmployees] = useState<Employee[]>([])
   const [selectedDepartment, setSelectedDepartment] = useState<string>("all")
   const [loading, setLoading] = useState(true)
+  const [aiAnalysis, setAiAnalysis] = useState<string | null>(null)
+  const [aiLoading, setAiLoading] = useState(false)
+  const [analysisType, setAnalysisType] = useState<string>("comprehensive")
+  const [customPrompt, setCustomPrompt] = useState<string>("")
+  const [focusAreas, setFocusAreas] = useState<string[]>([])
+  const [timeHorizon, setTimeHorizon] = useState<string>("6months")
+  const [analysisHistory, setAnalysisHistory] = useState<Array<{
+    id: string
+    type: string
+    prompt: string
+    result: string
+    timestamp: string
+    department: string
+  }>>([])
+  const [showAdvancedOptions, setShowAdvancedOptions] = useState(false)
+  const [activeTab, setActiveTab] = useState("gaps")
 
   useEffect(() => {
     const loadData = async () => {
@@ -52,7 +77,10 @@ export function SkillGapAnalysisPage() {
         const [gapsRes, employeesRes] = await Promise.all([fetch("/api/hrm/skill-gaps"), fetch("/api/hrm/employees")])
 
         if (gapsRes.ok) setSkillGaps(await gapsRes.json())
-        if (employeesRes.ok) setEmployees(await employeesRes.json())
+        if (employeesRes.ok) {
+          const employeesData = await employeesRes.json()
+          setEmployees(employeesData.employees || employeesData)
+        }
       } catch (error) {
         console.error("Failed to load skill gap data:", error)
         toast.error("Failed to load data")
@@ -66,32 +94,114 @@ export function SkillGapAnalysisPage() {
 
   const handleGenerateAnalysis = async () => {
     try {
-      const response = await fetch("/api/hrm/skill-gaps/generate", {
+      setAiLoading(true)
+      
+      // Build the analysis request based on user selections
+      const analysisRequest = {
+        department: selectedDepartment,
+        analysisType,
+        customPrompt: customPrompt.trim(),
+        focusAreas,
+        timeHorizon,
+        specificQuestions: buildSpecificQuestions()
+      }
+
+      const response = await fetch("/api/hrm/skill-gaps", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ department: selectedDepartment }),
+        body: JSON.stringify(analysisRequest),
       })
 
       if (response.ok) {
-        const newGaps = await response.json()
-        setSkillGaps(newGaps)
-        toast.success("Skill gap analysis generated!")
+        const result = await response.json()
+        
+        if (result.analysis) {
+          setAiAnalysis(result.analysis)
+          
+          // Add to analysis history
+          const historyEntry = {
+            id: Date.now().toString(),
+            type: analysisType,
+            prompt: customPrompt || getAnalysisTypeDescription(analysisType),
+            result: result.analysis,
+            timestamp: new Date().toISOString(),
+            department: selectedDepartment
+          }
+          setAnalysisHistory(prev => [historyEntry, ...prev.slice(0, 4)]) // Keep last 5
+          
+          // Automatically navigate to AI insights tab
+          setActiveTab("ai-insights")
+        }
+        
+        toast.success(`${getAnalysisTypeDescription(analysisType)} generated successfully!`)
       } else {
-        toast.error("Failed to generate analysis")
+        const errorData = await response.json()
+        toast.error(errorData.error || "Failed to generate analysis")
       }
     } catch (error) {
+      console.error("Error generating analysis:", error)
       toast.error("Error generating analysis")
+    } finally {
+      setAiLoading(false)
     }
   }
 
-  const departments = [...new Set(employees.map((emp) => emp.department))]
+  const buildSpecificQuestions = () => {
+    const questions = []
+    
+    if (analysisType === "trends") {
+      questions.push("What are the emerging skill trends?", "Which skills are becoming obsolete?")
+    } else if (analysisType === "strategic") {
+      questions.push("What strategic workforce decisions should we make?", "How do skill gaps affect business objectives?")
+    } else if (analysisType === "training") {
+      questions.push("What training programs would be most effective?", "How should we prioritize skill development?")
+    } else if (analysisType === "hiring") {
+      questions.push("What roles should we prioritize for hiring?", "Which skills are critical to acquire externally?")
+    }
+    
+    if (customPrompt) {
+      questions.push(customPrompt)
+    }
+    
+    return questions
+  }
+
+  const getAnalysisTypeDescription = (type: string) => {
+    const descriptions = {
+      comprehensive: "Comprehensive Analysis",
+      trends: "Skills Trend Analysis", 
+      strategic: "Strategic Workforce Analysis",
+      training: "Training Recommendations",
+      hiring: "Hiring Strategy Analysis",
+      performance: "Performance Impact Analysis",
+      custom: "Custom Analysis"
+    }
+    return descriptions[type as keyof typeof descriptions] || "Analysis"
+  }
+
+  const toggleFocusArea = (area: string) => {
+    setFocusAreas(prev => 
+      prev.includes(area) 
+        ? prev.filter(a => a !== area)
+        : [...prev, area]
+    )
+  }
+
+  const departments = [...new Set(employees.map((emp) => emp.displayDepartment || emp.department || 'Unknown'))]
   const criticalGaps = skillGaps.filter((gap) => gap.gaps.some((g) => g.priority === "high"))
 
   const skillDistribution = employees.reduce(
     (acc, emp) => {
-      emp.skills.forEach((skill) => {
-        if (!acc[skill.skill]) acc[skill.skill] = []
-        acc[skill.skill].push(skill.level)
+      // Handle skills from employee profile
+      const skills = emp.employeeProfile?.skills || []
+      skills.forEach((skill: any) => {
+        const skillName = typeof skill === 'string' ? skill : (skill.skill || skill.name)
+        const skillLevel = typeof skill === 'object' ? (skill.level || skill.proficiency || 1) : 1
+        
+        if (skillName) {
+          if (!acc[skillName]) acc[skillName] = []
+          acc[skillName].push(skillLevel)
+        }
       })
       return acc
     },
@@ -197,11 +307,22 @@ export function SkillGapAnalysisPage() {
           ))}
         </div>
 
-        <Tabs defaultValue="gaps" className="space-y-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList>
             <TabsTrigger value="gaps">Skill Gaps</TabsTrigger>
             <TabsTrigger value="distribution">Skill Distribution</TabsTrigger>
             <TabsTrigger value="recommendations">Recommendations</TabsTrigger>
+            <TabsTrigger value="ai-insights">
+              <div className="flex items-center gap-2">
+                <Brain className="h-4 w-4" />
+                AI Insights
+                {aiAnalysis && activeTab !== "ai-insights" && (
+                  <Badge variant="secondary" className="bg-green-100 text-green-800 text-xs px-1 py-0">
+                    New
+                  </Badge>
+                )}
+              </div>
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="gaps" className="space-y-6">
@@ -337,6 +458,289 @@ export function SkillGapAnalysisPage() {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="ai-insights" className="space-y-6">
+            {/* AI Analysis Configuration */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Settings className="h-5 w-5 text-purple-600" />
+                  AI Analysis Configuration
+                </CardTitle>
+                <CardDescription>
+                  Customize your AI analysis to get targeted insights and recommendations
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {/* Analysis Type Selection */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">Analysis Type</label>
+                    <Select value={analysisType} onValueChange={setAnalysisType}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select analysis type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="comprehensive">
+                          <div className="flex items-center gap-2">
+                            <BarChart3 className="h-4 w-4" />
+                            Comprehensive Overview
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="trends">
+                          <div className="flex items-center gap-2">
+                            <Growth className="h-4 w-4" />
+                            Skills Trend Analysis
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="strategic">
+                          <div className="flex items-center gap-2">
+                            <Target className="h-4 w-4" />
+                            Strategic Planning
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="training">
+                          <div className="flex items-center gap-2">
+                            <BookOpen className="h-4 w-4" />
+                            Training Recommendations
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="hiring">
+                          <div className="flex items-center gap-2">
+                            <Users className="h-4 w-4" />
+                            Hiring Strategy
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="performance">
+                          <div className="flex items-center gap-2">
+                            <TrendingUp className="h-4 w-4" />
+                            Performance Impact
+                          </div>
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">Time Horizon</label>
+                    <Select value={timeHorizon} onValueChange={setTimeHorizon}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select time frame" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="3months">Next 3 Months</SelectItem>
+                        <SelectItem value="6months">Next 6 Months</SelectItem>
+                        <SelectItem value="1year">Next Year</SelectItem>
+                        <SelectItem value="2years">Next 2 Years</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">Department</label>
+                    <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select department" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Departments</SelectItem>
+                        {departments.map((dept) => (
+                          <SelectItem key={dept} value={dept}>
+                            <div className="flex items-center gap-2">
+                              <Building2 className="h-4 w-4" />
+                              {dept}
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                {/* Focus Areas */}
+                <div>
+                  <label className="text-sm font-medium mb-2 block">Focus Areas</label>
+                  <div className="flex flex-wrap gap-2">
+                    {["Critical Skills", "Emerging Technologies", "Leadership", "Technical Skills", "Soft Skills", "Compliance", "Innovation", "Team Collaboration"].map((area) => (
+                      <Button
+                        key={area}
+                        variant={focusAreas.includes(area) ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => toggleFocusArea(area)}
+                        className={focusAreas.includes(area) ? "bg-purple-600 hover:bg-purple-700" : ""}
+                      >
+                        {area}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Custom Prompt */}
+                <div>
+                  <label className="text-sm font-medium mb-2 block">Specific Questions or Focus (Optional)</label>
+                  <Input
+                    placeholder="e.g., 'How can we prepare for digital transformation?' or 'What training budget should we allocate?'"
+                    value={customPrompt}
+                    onChange={(e) => setCustomPrompt(e.target.value)}
+                    className="w-full"
+                  />
+                </div>
+
+                {/* Advanced Options Toggle */}
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowAdvancedOptions(!showAdvancedOptions)}
+                  >
+                    <Settings className="h-4 w-4 mr-2" />
+                    Advanced Options
+                  </Button>
+                </div>
+
+                {showAdvancedOptions && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="space-y-4 p-4 border rounded-lg bg-gray-50 dark:bg-gray-900"
+                  >
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-sm font-medium mb-2 block">Analysis Depth</label>
+                        <Select defaultValue="detailed">
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="overview">High-Level Overview</SelectItem>
+                            <SelectItem value="detailed">Detailed Analysis</SelectItem>
+                            <SelectItem value="deep">Deep Dive</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium mb-2 block">Include Benchmarks</label>
+                        <Select defaultValue="yes">
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="yes">Yes, include industry benchmarks</SelectItem>
+                            <SelectItem value="no">No benchmarks</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+
+                {/* Generate Button */}
+                <div className="flex justify-center pt-4">
+                  <Button 
+                    onClick={handleGenerateAnalysis}
+                    disabled={aiLoading}
+                    className="bg-purple-600 hover:bg-purple-700 px-8 py-2"
+                    size="lg"
+                  >
+                    {aiLoading ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                        Generating {getAnalysisTypeDescription(analysisType)}...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="h-4 w-4 mr-2" />
+                        Generate {getAnalysisTypeDescription(analysisType)}
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Analysis Results */}
+            {aiAnalysis && (
+              <Card>
+                <CardHeader>
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <CardTitle className="flex items-center gap-2">
+                        <Lightbulb className="h-5 w-5 text-yellow-600" />
+                        Analysis Results
+                      </CardTitle>
+                      <CardDescription>
+                        {getAnalysisTypeDescription(analysisType)} • {selectedDepartment === 'all' ? 'All Departments' : selectedDepartment} • {timeHorizon}
+                      </CardDescription>
+                    </div>
+                    <div className="flex gap-2">
+                      <Badge variant="secondary" className="bg-green-100 text-green-800">
+                        <Clock className="h-3 w-3 mr-1" />
+                        Just Generated
+                      </Badge>
+                      <Button
+                        onClick={handleGenerateAnalysis}
+                        variant="outline"
+                        size="sm"
+                        disabled={aiLoading}
+                      >
+                        <Search className="h-4 w-4 mr-2" />
+                        Regenerate
+                      </Button>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <Card className="bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 border-purple-200">
+                    <CardContent className="p-6">
+                      <AIInsightsMarkdown content={aiAnalysis} />
+                    </CardContent>
+                  </Card>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Analysis History */}
+            {analysisHistory.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Clock className="h-5 w-5 text-blue-600" />
+                    Recent Analysis History
+                  </CardTitle>
+                  <CardDescription>
+                    Your previous analysis results for quick reference
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {analysisHistory.map((item, index) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer"
+                        onClick={() => setAiAnalysis(item.result)}
+                      >
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <Badge variant="outline" className="text-xs">
+                              {item.type}
+                            </Badge>
+                            <span className="text-sm text-gray-600">{item.department}</span>
+                          </div>
+                          <p className="text-sm font-medium truncate">
+                            {item.prompt || getAnalysisTypeDescription(item.type)}
+                          </p>
+                        </div>
+                        <div className="text-xs text-gray-500">
+                          {new Date(item.timestamp).toLocaleDateString()}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
           </TabsContent>
         </Tabs>
       </div>

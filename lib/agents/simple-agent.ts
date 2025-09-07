@@ -16,6 +16,22 @@ export interface SimpleAgentResponse {
   error?: string;
   toolsUsed?: string[];
   tokensUsed?: number;
+  uiActions?: UIAction[];
+}
+
+export interface UIAction {
+  id: string;
+  type: string;
+  action: {
+    type: string;
+    route?: string;
+    searchQuery?: string;
+    filters?: Record<string, any>;
+    candidateId?: string;
+    metadata?: Record<string, any>;
+  };
+  timestamp: Date;
+  executed: boolean;
 }
 
 export class SimpleAgent {
@@ -247,6 +263,9 @@ export class SimpleAgent {
         finalResponse = responseResult.content.toString();
       }
 
+      // Generate UI actions based on tool results
+      const uiActions = this.generateUIActions(toolResults, input);
+
       const endTime = Date.now();
       const processingTime = endTime - startTime;
 
@@ -278,6 +297,7 @@ export class SimpleAgent {
         output: finalResponse,
         toolsUsed,
         tokensUsed: this.estimateTokenUsage(input, finalResponse + JSON.stringify(plan)),
+        uiActions,
       };
 
     } catch (error) {
@@ -289,6 +309,120 @@ export class SimpleAgent {
         tokensUsed: this.estimateTokenUsage(input, ""),
       };
     }
+  }
+
+  protected generateUIActions(toolResults: any[], userInput: string): UIAction[] {
+    const uiActions: UIAction[] = [];
+    const timestamp = new Date();
+
+    for (const toolResult of toolResults) {
+      if (toolResult.tool === 'candidate_search' && toolResult.result) {
+        try {
+          // Parse the candidate search results
+          const candidateData = JSON.parse(toolResult.result);
+          
+          if (candidateData.success && candidateData.candidates && Array.isArray(candidateData.candidates) && candidateData.candidates.length > 0) {
+            // Extract search terms and filters from the user input
+            const searchQuery = this.extractSearchQueryFromInput(userInput);
+            const filters = this.extractFiltersFromInput(userInput, candidateData.candidates);
+            
+            // Create UI action to navigate to candidates page with results
+            const uiAction: UIAction = {
+              id: `search-navigate-${Date.now()}`,
+              type: 'navigation',
+              action: {
+                type: 'SHOW_SEARCH_RESULTS',
+                route: '/candidates',
+                searchQuery: searchQuery,
+                filters: filters,
+                metadata: {
+                  totalCount: candidateData.candidates.length,
+                  timestamp: timestamp.toISOString(),
+                  triggerTool: 'candidate_search'
+                }
+              },
+              timestamp: timestamp,
+              executed: false
+            };
+            
+            uiActions.push(uiAction);
+            console.log('🎯 Generated UI action for candidate search:', uiAction);
+          }
+        } catch (parseError) {
+          console.error('Error parsing candidate search results for UI action:', parseError);
+        }
+      }
+    }
+
+    return uiActions;
+  }
+
+  protected extractSearchQueryFromInput(userInput: string): string {
+    // Extract search terms from natural language input
+    const input = userInput.toLowerCase();
+    
+    // Common tech skills and roles
+    const techSkills = ['react', 'angular', 'vue', 'javascript', 'typescript', 'node.js', 'python', 'java', 'go', 'rust', 'docker', 'kubernetes', 'aws', 'azure', 'gcp'];
+    const roleKeywords = ['developer', 'engineer', 'architect', 'manager', 'lead', 'senior', 'junior', 'frontend', 'backend', 'fullstack', 'devops'];
+    
+    const foundTerms = [];
+    
+    // Extract tech skills
+    for (const skill of techSkills) {
+      if (input.includes(skill)) {
+        foundTerms.push(skill);
+      }
+    }
+    
+    // Extract role keywords  
+    for (const role of roleKeywords) {
+      if (input.includes(role)) {
+        foundTerms.push(role);
+      }
+    }
+    
+    // If no specific terms found, use a simplified version of the input
+    if (foundTerms.length === 0) {
+      return userInput.replace(/find|search|show|get|candidates|with|experience/gi, '').trim();
+    }
+    
+    return foundTerms.join(' ');
+  }
+
+  protected extractFiltersFromInput(userInput: string, candidates: any[]): Record<string, any> {
+    const filters: Record<string, any> = {};
+    const input = userInput.toLowerCase();
+    
+    // Extract skills from input and candidate results
+    const skillTerms = ['react', 'angular', 'vue', 'javascript', 'typescript', 'node.js', 'python', 'java', 'go', 'rust'];
+    const foundSkills = [];
+    
+    for (const skill of skillTerms) {
+      if (input.includes(skill)) {
+        foundSkills.push(skill);
+      }
+    }
+    
+    if (foundSkills.length > 0) {
+      filters.skills = foundSkills;
+    }
+    
+    // Extract experience level
+    const expMatch = input.match(/(\d+)\+?\s*years?/);
+    if (expMatch) {
+      filters.minExperience = parseInt(expMatch[1]);
+    }
+    
+    // Extract location
+    const locations = ['san francisco', 'new york', 'seattle', 'austin', 'los angeles', 'boston', 'chicago'];
+    for (const location of locations) {
+      if (input.includes(location)) {
+        filters.location = location;
+        break;
+      }
+    }
+    
+    return filters;
   }
 
   protected estimateTokenUsage(input: string, output: string): number {

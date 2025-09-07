@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Avatar, AvatarFallback, AvatarIcon } from "@/components/ui/avatar";
 import { Loader2, Bot, User, Upload, Send, FileText, ExternalLink } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
+import { AIChatMarkdown } from "@/components/ui/markdown-renderer";
 
 interface ChatMessage {
   id: string;
@@ -20,6 +21,14 @@ interface ChatMessage {
   agent?: string;
   tokensUsed?: number;
   error?: boolean;
+  navigationAction?: {
+    type: 'NAVIGATE' | 'SHOW_SEARCH_RESULTS' | 'UPDATE_FILTERS' | 'SHOW_CANDIDATE_DETAIL';
+    route?: string;
+    searchQuery?: string;
+    filters?: Record<string, any>;
+    candidateId?: string;
+    metadata?: Record<string, any>;
+  };
 }
 
 interface AgentCapability {
@@ -100,6 +109,135 @@ How can I help you today?`,
     }
   };
 
+  const extractSearchTermsFromInput = (input: string): string[] => {
+    const lowerInput = input.toLowerCase();
+    const terms = [];
+    
+    // Extract tech skills
+    const techSkills = ['react', 'angular', 'vue', 'javascript', 'typescript', 'python', 'java', 'node.js', 'go', 'rust'];
+    for (const skill of techSkills) {
+      if (lowerInput.includes(skill)) {
+        terms.push(skill);
+      }
+    }
+    
+    // Extract roles
+    const roles = ['developer', 'engineer', 'architect', 'manager', 'lead', 'senior', 'junior', 'frontend', 'backend', 'fullstack', 'devops'];
+    for (const role of roles) {
+      if (lowerInput.includes(role)) {
+        terms.push(role);
+      }
+    }
+    
+    return terms;
+  };
+
+  const executeUIActions = async (uiActions: any[]) => {
+    console.log('🚀 Starting UI Action Execution:', uiActions);
+    
+    for (const action of uiActions) {
+      const { type, route, searchQuery, filters, candidateId, metadata } = action.action;
+      
+      try {
+        console.log(`🎯 Executing action: ${type}`, { searchQuery, filters, route, candidateId });
+        
+        switch (type) {
+          case 'SHOW_SEARCH_RESULTS':
+            // Store agent navigation data with results
+            const agentData = {
+              fromAgent: true,
+              searchQuery,
+              filters: filters || {},
+              metadata: metadata || {},
+              timestamp: new Date().toISOString()
+            };
+            
+            // Store in sessionStorage for the candidates page to pick up
+            sessionStorage.setItem('agentNavigation', JSON.stringify(agentData));
+            console.log('💾 Stored agent data:', agentData);
+            
+            // Build URL with search parameters  
+            const searchParams = new URLSearchParams();
+            if (searchQuery) searchParams.set('search', searchQuery);
+            if (filters) {
+              Object.entries(filters).forEach(([key, value]) => {
+                if (value !== undefined && value !== null && key !== 'skills') {
+                  searchParams.set(key, String(value));
+                }
+              });
+              // Handle skills array specially
+              if (filters.skills && Array.isArray(filters.skills) && filters.skills.length > 0) {
+                searchParams.set('skills', filters.skills[0]);
+              }
+            }
+            
+            const candidatesUrl = `/candidates${searchParams.toString() ? '?' + searchParams.toString() : ''}`;
+            console.log('🔗 Navigating to:', candidatesUrl);
+            
+            // Show immediate feedback
+            toast({
+              title: "🤖 Agent Navigation",
+              description: `Navigating to candidates with search: "${searchQuery}"`,
+            });
+            
+            // Navigate immediately
+            router.push(candidatesUrl);
+            break;
+            
+          case 'SHOW_CANDIDATE_DETAIL':
+            if (candidateId) {
+              console.log('👤 Navigating to candidate:', candidateId);
+              router.push(`/candidates/${candidateId}`);
+              
+              toast({
+                title: "🤖 Agent Navigation", 
+                description: `Showing candidate details`,
+              });
+            }
+            break;
+            
+          case 'NAVIGATE':
+            if (route) {
+              console.log('🧭 General navigation to:', route);
+              router.push(route);
+              
+              toast({
+                title: "🤖 Agent Navigation",
+                description: `Navigating to ${route}`,
+              });
+            }
+            break;
+            
+          case 'UPDATE_FILTERS':
+            console.log('🔧 Updating filters:', filters);
+            // For filter updates, emit a custom event that the candidates page can listen to
+            if (typeof window !== 'undefined') {
+              window.dispatchEvent(new CustomEvent('updateCandidateFilters', {
+                detail: { filters }
+              }));
+              
+              toast({
+                title: "🤖 Agent Action",
+                description: "Updated search filters",
+              });
+            }
+            break;
+            
+          default:
+            console.warn('⚠️ Unknown action type:', type);
+        }
+        
+        console.log(`✅ Action ${type} completed successfully`);
+        
+      } catch (error) {
+        console.error(`❌ Error executing UI action ${type}:`, error);
+        throw error; // Re-throw to be caught by caller
+      }
+    }
+    
+    console.log('🎉 All UI actions completed');
+  };
+
   const sendMessage = async (messageContent?: string) => {
     const content = messageContent || input.trim();
     if (!content && !file) return;
@@ -120,15 +258,31 @@ How can I help you today?`,
       timestamp: new Date(),
     };
 
-    setMessages(prev => [...prev, userMessage]);
+    setMessages(prev => {
+      console.log('📝 Adding user message:', userMessage.content);
+      return [...prev, userMessage];
+    });
     setInput("");
     setIsLoading(true);
 
+    // Create placeholder assistant message for streaming
+    const assistantMessageId = `assistant-${Date.now()}`;
+    const assistantMessage: ChatMessage = {
+      id: assistantMessageId,
+      role: 'assistant',
+      content: '',
+      timestamp: new Date(),
+    };
+
+    setMessages(prev => {
+      console.log('🤖 Adding assistant placeholder, total messages:', prev.length + 1);
+      return [...prev, assistantMessage];
+    });
+
     try {
-      let response;
-      
       if (file) {
-        // Send with file
+        console.log('📎 Using regular API for file upload');
+        // Handle file upload with regular API (returns JSON, not streaming)
         const formData = new FormData();
         formData.append('message', content);
         formData.append('file', file);
@@ -137,18 +291,29 @@ How can I help you today?`,
           formData.append('agentType', selectedAgent);
         }
 
-        response = await fetch('/api/ai/agent-chat', {
+        const response = await fetch('/api/ai/agent-chat', {
           method: 'POST',
           body: formData,
         });
+        
+        const data = await response.json();
+        
+        // Update the assistant message with the complete response
+        setMessages(prev => prev.map(msg => 
+          msg.id === assistantMessageId 
+            ? { ...msg, content: data.message, tokensUsed: data.tokensUsed }
+            : msg
+        ));
         
         setFile(null);
         if (fileInputRef.current) {
           fileInputRef.current.value = '';
         }
       } else {
-        // Send regular message
-        response = await fetch('/api/ai/agent-chat', {
+        // Use streaming for regular messages
+        console.log('🚀 STREAMING: Starting streaming request for:', content);
+        
+        const response = await fetch('/api/ai/agent-chat', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -159,58 +324,132 @@ How can I help you today?`,
             agentType: selectedAgent !== 'auto' ? selectedAgent : undefined,
           }),
         });
-      }
 
-      const data = await response.json();
-
-      if (data.success) {
-        const assistantMessage: ChatMessage = {
-          id: `assistant-${Date.now()}`,
-          role: 'assistant',
-          content: data.message,
-          timestamp: new Date(),
-          tokensUsed: data.tokensUsed,
-        };
-
-        setMessages(prev => [...prev, assistantMessage]);
-        
-        // Update token info
-        if (tokenInfo && data.tokensUsed) {
-          setTokenInfo({
-            ...tokenInfo,
-            remainingTokens: tokenInfo.remainingTokens - data.tokensUsed,
-            usedThisMonth: tokenInfo.usedThisMonth + data.tokensUsed,
-          });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
-      } else {
-        const errorMessage: ChatMessage = {
-          id: `error-${Date.now()}`,
-          role: 'assistant',
-          content: data.error || 'Sorry, I encountered an error processing your request.',
-          timestamp: new Date(),
-          error: true,
-        };
 
-        setMessages(prev => [...prev, errorMessage]);
+        const reader = response.body?.getReader();
+        const decoder = new TextDecoder();
+
+        if (!reader) {
+          throw new Error('No reader available');
+        }
+
+        let isComplete = false;
         
-        toast({
-          title: "Error",
-          description: data.error || "Failed to process your message",
-          variant: "destructive",
-        });
-      }
-    } catch (error) {
-      console.error('Error sending message:', error);
-      
-      const errorMessage: ChatMessage = {
-        id: `error-${Date.now()}`,
-        role: 'assistant',
-        content: 'Sorry, I encountered a network error. Please try again.',
-        timestamp: new Date(),
-        error: true,
-      };
+        while (!isComplete) {
+          const { done, value } = await reader.read();
+          
+          if (done) {
+            isComplete = true;
+            break;
+          }
 
-      setMessages(prev => [...prev, errorMessage]);
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split('\n');
+
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              try {
+                const eventData = JSON.parse(line.slice(6));
+                console.log('📡 STREAMING EVENT:', eventData);
+
+                switch (eventData.type) {
+                  case 'TYPING_START':
+                    // Show typing indicator
+                    setMessages(prev => prev.map(msg => 
+                      msg.id === assistantMessageId 
+                        ? { ...msg, content: eventData.content || '🤖 Thinking...' }
+                        : msg
+                    ));
+                    break;
+                    
+                  case 'TEXT_CONTENT':
+                    // Update message content with streaming text
+                    setMessages(prev => prev.map(msg => 
+                      msg.id === assistantMessageId 
+                        ? { ...msg, content: eventData.content }
+                        : msg
+                    ));
+                    
+                    if (eventData.isComplete) {
+                      console.log('✅ Text streaming complete');
+                    }
+                    break;
+                    
+                  case 'NAVIGATION':
+                    if (eventData.action?.type === 'FORCE_NAVIGATE') {
+                      console.log('🎯 FORCE NAVIGATION from streaming!');
+                      
+                      const { route, searchQuery, filters } = eventData.action;
+                      const searchParams = new URLSearchParams();
+                      
+                      if (searchQuery) {
+                        searchParams.set('search', searchQuery);
+                      }
+                      
+                      if (filters?.skills?.length > 0) {
+                        searchParams.set('skills', filters.skills[0]);
+                      }
+                      
+                      const candidatesUrl = `${route}${searchParams.toString() ? '?' + searchParams.toString() : ''}`;
+                      console.log('🚀 STREAMING NAVIGATION TO:', candidatesUrl);
+                      
+                      toast({
+                        title: "🤖 Found Results!",
+                        description: `Navigating to candidates page...`,
+                      });
+                      
+                      // FORCE NAVIGATION NOW
+                      setTimeout(() => {
+                        router.push(candidatesUrl);
+                      }, 1500);
+                    }
+                    break;
+                    
+                  case 'COMPLETE':
+                    // Update final message with metadata
+                    setMessages(prev => prev.map(msg => 
+                      msg.id === assistantMessageId 
+                        ? { ...msg, tokensUsed: eventData.tokensUsed }
+                        : msg
+                    ));
+                    isComplete = true;
+                    console.log('✅ Streaming complete');
+                    break;
+                    
+                  case 'ERROR':
+                    // Show error message
+                    setMessages(prev => prev.map(msg => 
+                      msg.id === assistantMessageId 
+                        ? { ...msg, content: eventData.content, error: true }
+                        : msg
+                    ));
+                    isComplete = true;
+                    break;
+                }
+              } catch (parseError) {
+                console.error('Error parsing streaming data:', parseError);
+              }
+            }
+          }
+        }
+      }
+      
+    } catch (error) {
+      console.error('Error in streaming:', error);
+      
+      // Keep user message and just update assistant message with error
+      setMessages(prev => prev.map(msg => 
+        msg.id === assistantMessageId 
+          ? { 
+              ...msg, 
+              content: 'Sorry, I encountered a network error. Please try again.',
+              error: true 
+            }
+          : msg
+      ));
       
       toast({
         title: "Network Error",
@@ -332,7 +571,7 @@ How can I help you today?`,
                         : 'bg-muted mr-2'
                     }`}
                   >
-                    <div className="whitespace-pre-wrap">{message.content}</div>
+                    <AIChatMarkdown content={message.content} />
                     
                     {/* Navigation Action Indicator */}
                     {message.navigationAction && (

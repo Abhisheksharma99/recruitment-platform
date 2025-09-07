@@ -214,12 +214,147 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    return NextResponse.json({
-      success: response.success,
-      message: response.output,
-      error: response.error,
-      toolsUsed: response.toolsUsed,
-      tokensUsed: response.tokensUsed,
+    // For file uploads, return JSON response (non-streaming)
+    if (resumeFile) {
+      return NextResponse.json({
+        success: response.success,
+        message: response.output,
+        error: response.error,
+        toolsUsed: response.toolsUsed,
+        tokensUsed: response.tokensUsed,
+        uiActions: (response as any).uiActions || [],
+      });
+    }
+
+    // For regular messages, return streaming response
+    console.log('🚀 Starting streaming response for message:', message);
+    const encoder = new TextEncoder();
+    
+    const stream = new ReadableStream({
+      start(controller) {
+        try {
+          if (response.success) {
+            // Stream the response word by word
+            const words = response.output.split(' ');
+            let currentMessage = '';
+            
+            // Send typing indicator first
+            const typingEvent = {
+              type: 'TYPING_START',
+              content: '🤖 Processing...',
+              timestamp: new Date().toISOString()
+            };
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify(typingEvent)}\n\n`));
+            
+            // Stream words with delay
+            const streamWords = async () => {
+              for (let i = 0; i < words.length; i++) {
+                currentMessage += (i > 0 ? ' ' : '') + words[i];
+                
+                const messageEvent = {
+                  type: 'TEXT_CONTENT',
+                  content: currentMessage,
+                  isComplete: i === words.length - 1,
+                  timestamp: new Date().toISOString()
+                };
+                
+                controller.enqueue(encoder.encode(`data: ${JSON.stringify(messageEvent)}\n\n`));
+                
+                // Add delay for typing effect (faster speed)
+                if (i < words.length - 1) {
+                  await new Promise(resolve => setTimeout(resolve, 30));
+                }
+              }
+              
+              // Check for navigation
+              const isSearchQuery = message.toLowerCase().includes('find') || 
+                                   message.toLowerCase().includes('search') || 
+                                   message.toLowerCase().includes('candidates') ||
+                                   message.toLowerCase().includes('developer');
+                                   
+              const hasResults = response.output.toLowerCase().includes('found') ||
+                                response.output.toLowerCase().includes('candidate') ||
+                                response.output.toLowerCase().includes('match');
+
+              if (isSearchQuery && hasResults) {
+                console.log('🎯 STREAMING: Sending navigation event');
+                
+                // Extract search terms
+                const searchTerms = [];
+                const techSkills = ['react', 'angular', 'vue', 'javascript', 'typescript', 'python', 'java', 'node.js'];
+                const roles = ['developer', 'engineer', 'frontend', 'backend', 'fullstack'];
+                
+                for (const skill of techSkills) {
+                  if (message.toLowerCase().includes(skill)) {
+                    searchTerms.push(skill);
+                  }
+                }
+                
+                for (const role of roles) {
+                  if (message.toLowerCase().includes(role)) {
+                    searchTerms.push(role);
+                  }
+                }
+                
+                const navigationEvent = {
+                  type: 'NAVIGATION',
+                  action: {
+                    type: 'FORCE_NAVIGATE',
+                    route: '/candidates',
+                    searchQuery: searchTerms.join(' '),
+                    filters: {
+                      skills: searchTerms.filter(term => techSkills.includes(term))
+                    }
+                  },
+                  timestamp: new Date().toISOString()
+                };
+                
+                controller.enqueue(encoder.encode(`data: ${JSON.stringify(navigationEvent)}\n\n`));
+              }
+              
+              // Send completion event
+              const completeEvent = {
+                type: 'COMPLETE',
+                success: true,
+                tokensUsed: response.tokensUsed,
+                toolsUsed: response.toolsUsed,
+                uiActions: (response as any).uiActions || [],
+                timestamp: new Date().toISOString()
+              };
+              
+              controller.enqueue(encoder.encode(`data: ${JSON.stringify(completeEvent)}\n\n`));
+              controller.close();
+            };
+            
+            streamWords().catch(error => {
+              console.error('Streaming error:', error);
+              controller.close();
+            });
+            
+          } else {
+            // Send error event
+            const errorEvent = {
+              type: 'ERROR',
+              content: response.error || 'An error occurred',
+              timestamp: new Date().toISOString()
+            };
+            
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify(errorEvent)}\n\n`));
+            controller.close();
+          }
+        } catch (error) {
+          console.error('Stream controller error:', error);
+          controller.close();
+        }
+      }
+    });
+
+    return new Response(stream, {
+      headers: {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive',
+      },
     });
 
   } catch (error) {

@@ -206,9 +206,9 @@ export function RecruiterCandidatesPage() {
     }
   }, [searchTerm, skillFilter, locationFilter, statusFilter, activeTab, isAuthenticated])
 
-  // AGGRESSIVE AGENT NAVIGATION HANDLING
+  // ENHANCED AGENT NAVIGATION HANDLING
   useEffect(() => {
-    const checkAgentNavigation = () => {
+    const handleAgentNavigation = () => {
       try {
         console.log('🔍 Checking for agent navigation...');
         
@@ -223,7 +223,20 @@ export function RecruiterCandidatesPage() {
             console.log('📝 Setting search term:', navData.searchQuery);
             setSearchTerm(navData.searchQuery);
             
-            // Show prominent notification
+            // Apply filters if provided
+            if (navData.filters) {
+              if (navData.filters.skills && Array.isArray(navData.filters.skills) && navData.filters.skills.length > 0) {
+                setSkillFilter(navData.filters.skills[0]); // Use first skill as filter
+              }
+              if (navData.filters.location) {
+                setLocationFilter(navData.filters.location);
+              }
+              if (navData.filters.minExperience) {
+                // Could be used for future advanced filtering
+              }
+            }
+            
+            // Show prominent notification with result count
             showToast(`🤖 Agent search: "${navData.searchQuery}" - Results loading...`, 'success');
             
             // Clear the navigation data after applying
@@ -238,24 +251,80 @@ export function RecruiterCandidatesPage() {
           }
         }
         
-        // Also check URL parameters for search
+        // Also check URL parameters for search and filters
         const urlParams = new URLSearchParams(window.location.search);
         const urlSearch = urlParams.get('search');
+        const urlSkills = urlParams.get('skills');
+        const urlLocation = urlParams.get('location');
+        
+        let hasUpdates = false;
+        
         if (urlSearch && urlSearch !== searchTerm) {
           console.log('🔗 URL search parameter found:', urlSearch);
           setSearchTerm(urlSearch);
-          showToast(`🔍 Search applied: "${urlSearch}"`, 'success');
+          hasUpdates = true;
+        }
+        
+        if (urlSkills && urlSkills !== skillFilter) {
+          console.log('🏷️ URL skills filter found:', urlSkills);
+          setSkillFilter(urlSkills);
+          hasUpdates = true;
+        }
+        
+        if (urlLocation && urlLocation !== locationFilter) {
+          console.log('📍 URL location filter found:', urlLocation);
+          setLocationFilter(urlLocation);
+          hasUpdates = true;
+        }
+        
+        if (hasUpdates) {
+          showToast(`🔍 Agent filters applied`, 'success');
         }
       } catch (error) {
         console.error('❌ Error handling agent navigation:', error);
       }
     };
 
-    // Run immediately and also with slight delay
-    checkAgentNavigation();
-    setTimeout(checkAgentNavigation, 50);
-    setTimeout(checkAgentNavigation, 200);
-  }, [isAuthenticated]);
+    // Handle custom filter update events from the chat agent
+    const handleFilterUpdate = (event: any) => {
+      if (event.detail && event.detail.filters) {
+        const { filters } = event.detail;
+        console.log('🎯 Agent filter update received:', filters);
+        
+        if (filters.skills && Array.isArray(filters.skills) && filters.skills.length > 0) {
+          setSkillFilter(filters.skills[0]);
+        }
+        if (filters.location) {
+          setLocationFilter(filters.location);
+        }
+        if (filters.searchQuery) {
+          setSearchTerm(filters.searchQuery);
+        }
+        
+        showToast('🤖 Agent updated your filters', 'success');
+        
+        // Refresh candidates with new filters
+        setTimeout(() => {
+          if (isAuthenticated) {
+            fetchCandidates();
+          }
+        }, 100);
+      }
+    };
+
+    // Add event listener for agent filter updates
+    window.addEventListener('updateCandidateFilters', handleFilterUpdate);
+
+    // Run navigation check immediately and with slight delay
+    handleAgentNavigation();
+    setTimeout(handleAgentNavigation, 50);
+    setTimeout(handleAgentNavigation, 200);
+
+    // Cleanup
+    return () => {
+      window.removeEventListener('updateCandidateFilters', handleFilterUpdate);
+    };
+  }, [isAuthenticated, searchTerm, skillFilter, locationFilter]);
 
   // Debounce search to avoid too many API calls
   useEffect(() => {
