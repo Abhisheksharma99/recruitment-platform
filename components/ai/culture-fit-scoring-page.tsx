@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FeatureGate } from "@/components/subscription/feature-gate"
+import { AISuggestionsBanner } from "@/components/ai/ai-suggestions-banner"
 import { Brain, Users, Target, TrendingUp, Heart, Lightbulb, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -157,6 +158,15 @@ export function CultureFitScoringPage() {
           </Button>
         </div>
 
+        {/* AI Suggestions Banner */}
+        <AISuggestionsBanner 
+          featureType="culture-fit"
+          onSuggestionClick={(suggestion) => {
+            setAnalysisQuery(suggestion)
+            setShowAnalysisDialog(true)
+          }}
+        />
+
         {loading ? (
           <div className="grid gap-6 md:grid-cols-2">
             {[1, 2].map((i) => (
@@ -224,9 +234,10 @@ export function CultureFitScoringPage() {
                         </div>
                       </div>
                     </CardContent>
-                  </Card>
-                ))}
-              </div>
+                    </Card>
+                  ))}
+                </div>
+              )}
             </TabsContent>
 
             <TabsContent value="detailed" className="space-y-6">

@@ -48,13 +48,25 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
           console.log('✅ Using individual features:', subscription.features)
           setFeatures(subscription.features)
           
-          // Determine tier based on features or explicit tier
-          const userTier = subscription.tier as "free" | "pro" | "enterprise" || determineTierFromFeatures(subscription.features)
+          // Handle free_trial tier specially - treat as pro tier for feature access
+          let userTier: "free" | "pro" | "enterprise"
+          if (subscription.tier === "free_trial") {
+            userTier = "pro" // Free trial gets pro-level access
+            console.log('✅ Free trial detected, treating as pro tier')
+          } else {
+            userTier = subscription.tier as "free" | "pro" | "enterprise" || determineTierFromFeatures(subscription.features)
+          }
           console.log('✅ Setting tier to:', userTier)
           setTier(userTier)
         } else if (subscription.tier) {
           // Fallback to tier-based features
-          const userTier = subscription.tier as "free" | "pro" | "enterprise"
+          let userTier: "free" | "pro" | "enterprise"
+          if (subscription.tier === "free_trial") {
+            userTier = "pro" // Free trial gets pro-level access
+            console.log('✅ Free trial detected, treating as pro tier')
+          } else {
+            userTier = subscription.tier as "free" | "pro" | "enterprise"
+          }
           console.log('✅ Using tier-based features for tier:', userTier)
           console.log('✅ Features for tier:', TIER_FEATURES[userTier])
           setTier(userTier)

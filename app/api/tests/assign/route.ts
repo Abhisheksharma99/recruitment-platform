@@ -1,6 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
+import { SMTPEmailService } from "@/lib/smtp-email"
+import { randomUUID } from "crypto"
 
 export async function GET(request: NextRequest) {
   try {
@@ -35,13 +37,16 @@ export async function GET(request: NextRequest) {
 
     const result = await executeQuery(`
       SELECT 
-        ta.id, ta.candidate_id as "candidateId", ta.candidate_name as "candidateName",
+        ta.id, ta.uuid, ta.candidate_id as "candidateId", ta.candidate_name as "candidateName",
         ta.candidate_email as "candidateEmail", ta.job_id as "jobId", ta.type, ta.difficulty,
         ta.role, ta.questions, ta.duration, ta.status, ta.test_link as "testLink",
         ta.assigned_by as "assignedBy", ta.assigned_by_name as "assignedByName",
-        ta.reminder_sent as "reminderSent", ta.expires_at as "expiresAt",
-        ta.created_at as "createdAt"
+        ta.reminder_sent as "reminderSent", ta.email_sent as "emailSent", 
+        ta.expires_at as "expiresAt", ta.created_at as "createdAt", ta.completed_at as "completedAt",
+        ta.score, ta.instructions,
+        COALESCE(j.title, ta.role) as "jobTitle"
       FROM test_assignments ta
+      LEFT JOIN jobs j ON j.id = ta.job_id
       ${whereClause}
       ORDER BY ta.created_at DESC
     `, queryParams)
@@ -80,25 +85,57 @@ export async function POST(request: NextRequest) {
     }
 
     const candidate = candidateCheck.rows[0]
-    const testId = `test_${Date.now()}`
+    
+    // Generate proper UUID for test
+    const testUuid = randomUUID()
+    const testId = `test_${testUuid.replace(/-/g, '')}`
     const currentTimestamp = new Date().toISOString()
     const expirationTime = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() // 7 days
+    
+    // Get job details if jobId is provided
+    let jobInfo = null
+    if (assignmentData.jobId) {
+      const jobResult = await executeQuery(`
+        SELECT id, title, department, location 
+        FROM jobs 
+        WHERE id = $1 AND tenant_id = $2
+      `, [assignmentData.jobId, user.tenantId])
+      
+      if (jobResult.rows.length > 0) {
+        jobInfo = jobResult.rows[0]
+      }
+    }
+
+    // Enhanced test metadata
+    const testMetadata = {
+      generatedAt: currentTimestamp,
+      aiPowered: assignmentData.aiGenerated || false,
+      skillsRequired: assignmentData.skillsRequired || [],
+      estimatedDifficulty: assignmentData.difficulty,
+      questionCount: assignmentData.questions?.length || 0,
+      testFormat: assignmentData.type,
+      jobInfo: jobInfo ? {
+        title: jobInfo.title,
+        department: jobInfo.department,
+        location: jobInfo.location
+      } : null
+    }
 
     const result = await executeQuery(`
       INSERT INTO test_assignments (
-        id, candidate_id, candidate_name, candidate_email, job_id, type,
+        uuid, candidate_id, candidate_name, candidate_email, job_id, type,
         difficulty, role, questions, duration, status, test_link,
         assigned_by, assigned_by_name, reminder_sent, expires_at, created_at
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
       RETURNING 
-        id, candidate_id as "candidateId", candidate_name as "candidateName",
+        id, uuid, candidate_id as "candidateId", candidate_name as "candidateName",
         candidate_email as "candidateEmail", job_id as "jobId", type, difficulty,
         role, questions, duration, status, test_link as "testLink",
         assigned_by as "assignedBy", assigned_by_name as "assignedByName",
         reminder_sent as "reminderSent", expires_at as "expiresAt",
         created_at as "createdAt"
     `, [
-      testId,
+      testUuid,
       candidate.id,
       candidate.name,
       candidate.email,
@@ -109,7 +146,7 @@ export async function POST(request: NextRequest) {
       JSON.stringify(assignmentData.questions || []),
       assignmentData.duration || 60,
       "pending",
-      `/test/${testId}`,
+`${process.env.NEXT_PUBLIC_APP_URL}/test/${testUuid}`,
       user.id,
       user.name,
       false,
@@ -117,7 +154,35 @@ export async function POST(request: NextRequest) {
       currentTimestamp
     ])
 
-    return NextResponse.json(result.rows[0], { status: 201 })
+    const createdTest = result.rows[0]
+    
+    // Send email notification to candidate
+    try {
+      await SMTPEmailService.sendTestAssignmentNotification({
+        candidateEmail: candidate.email,
+        candidateName: candidate.name,
+        testLink: `${process.env.NEXT_PUBLIC_APP_URL}/test/${testUuid}`,
+        jobTitle: jobInfo?.title || assignmentData.role,
+        assignedByName: user.name,
+        duration: assignmentData.duration || 60,
+        testType: assignmentData.type,
+        difficulty: assignmentData.difficulty,
+        instructions: assignmentData.instructions || `Complete this ${assignmentData.type} assessment for the ${assignmentData.role} position. You have ${assignmentData.duration || 60} minutes to complete all questions.`
+      })
+
+      // Email was sent successfully (tracking without database update for now)
+      
+      console.log(`✅ Test assignment email sent to ${candidate.email}`)
+    } catch (emailError) {
+      console.error(`❌ Failed to send test assignment email to ${candidate.email}:`, emailError)
+      // Don't fail the assignment creation if email fails
+    }
+
+    return NextResponse.json({
+      ...createdTest,
+      emailSent: true,
+      jobInfo: jobInfo
+    }, { status: 201 })
   } catch (error) {
     console.error("Test assignment creation error:", error)
     return NextResponse.json({ error: "Failed to create test assignment" }, { status: 500 })

@@ -193,6 +193,14 @@ export const FEATURES: Feature[] = [
     routePath: "/tests/assign",
     requiredTier: "pro"
   },
+  {
+    id: "test_review",
+    name: "Test Review",
+    description: "Review and evaluate candidate test submissions",
+    category: "Testing & Assessment",
+    routePath: "/tests/review",
+    requiredTier: "pro"
+  },
 
   // Enterprise Features
   {

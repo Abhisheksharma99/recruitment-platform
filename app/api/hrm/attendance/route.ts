@@ -27,70 +27,50 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const limit = parseInt(searchParams.get('limit') || '100')
     const offset = parseInt(searchParams.get('offset') || '0')
 
-    // Build query with role-based access control
+    // Build query with role-based access control - fetch from time_entries instead of daily_time_records
     let baseQuery = `
-      SELECT 
-        dtr.id,
-        dtr.employee_id as "employeeId",
-        dtr.work_date as "workDate",
-        dtr.scheduled_start_time as "scheduledStartTime",
-        dtr.scheduled_end_time as "scheduledEndTime", 
-        dtr.scheduled_hours as "scheduledHours",
-        dtr.scheduled_break_duration as "scheduledBreakDuration",
-        dtr.actual_clock_in_time as "actualClockInTime",
-        dtr.actual_clock_out_time as "actualClockOutTime",
-        dtr.actual_hours_worked as "actualHoursWorked",
-        dtr.actual_break_duration as "actualBreakDuration",
-        dtr.late_arrival_minutes as "lateArrivalMinutes",
-        dtr.early_departure_minutes as "earlyDepartureMinutes",
-        dtr.overtime_hours as "overtimeHours",
-        dtr.break_violations as "breakViolations",
-        dtr.attendance_status as "attendanceStatus",
-        dtr.is_holiday as "isHoliday",
-        dtr.is_weekend as "isWeekend",
-        dtr.is_leave_day as "isLeaveDay",
-        dtr.leave_request_id as "leaveRequestId",
-        dtr.requires_manager_review as "requiresManagerReview",
-        dtr.manager_reviewed_by as "managerReviewedBy",
-        dtr.manager_review_date as "managerReviewDate",
-        dtr.manager_notes as "managerNotes",
-        dtr.created_at as "createdAt",
-        dtr.updated_at as "updatedAt",
-        
+      SELECT
+        te.id,
+        te.employee_id as "employeeId",
+        te.entry_date as "workDate",
+        te.entry_type as "entryType",
+        te.entry_time as "entryTime",
+        te.notes,
+        te.approval_status as "approvalStatus",
+        te.approved_by as "approvedBy",
+        te.approved_at as "approvedAt",
+        te.gps_location as "gpsLocation",
+        te.location_verified as "locationVerified",
+        te.is_manual_entry as "isManualEntry",
+        te.requires_approval as "requiresApproval",
+        te.is_overtime as "isOvertime",
+
         -- Employee information
         u.name as "employeeName",
         ep.employee_id as "employeeNumber",
-        d.name as "departmentName",
-        
+
         -- Manager information
         mu.name as "managerName"
-        
-      FROM daily_time_records dtr
-      LEFT JOIN employee_profiles ep ON dtr.employee_id = ep.id
+
+      FROM time_entries te
+      LEFT JOIN employee_profiles ep ON te.employee_id = ep.id
       LEFT JOIN users u ON ep.user_id = u.id
-      LEFT JOIN departments d ON ep.department_id = d.id
-      LEFT JOIN users mu ON dtr.manager_reviewed_by = mu.id
-      WHERE 1=1
+      LEFT JOIN users mu ON te.approved_by = mu.id
+      WHERE te.tenant_id = $1
     `
 
-    const queryParams: any[] = []
-    let paramIndex = 1
+    const queryParams: any[] = [user.tenantId]
+    let paramIndex = 2
 
     // Role-based access control
     if (user.role === "super_admin") {
       // Super admin can see all attendance records
       console.log('Super admin accessing all attendance records')
     } else if (user.role === "admin") {
-      // Admin can see attendance in their tenant
-      baseQuery += ` AND dtr.tenant_id = $${paramIndex}`
-      queryParams.push(user.tenantId)
-      paramIndex++
+      // Admin can see attendance in their tenant (already filtered by tenant_id)
       console.log(`Admin accessing attendance from tenant: ${user.tenantId}`)
     } else if (user.role === "recruiter") {
       // Recruiters have limited access to attendance (read-only, same tenant)
-      baseQuery += ` AND dtr.tenant_id = $${paramIndex}`
-      queryParams.push(user.tenantId)
-      paramIndex++
       console.log(`Recruiter accessing attendance from tenant: ${user.tenantId}`)
     } else {
       // Employees can only see their own attendance
@@ -117,59 +97,49 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     }
 
     // Date range filter
-    baseQuery += ` AND dtr.work_date >= $${paramIndex} AND dtr.work_date <= $${paramIndex + 1}`
+    baseQuery += ` AND te.entry_date >= $${paramIndex} AND te.entry_date <= $${paramIndex + 1}`
     queryParams.push(startDate, endDate)
     paramIndex += 2
 
     if (attendanceStatus !== 'all') {
-      baseQuery += ` AND dtr.attendance_status = $${paramIndex}`
+      baseQuery += ` AND te.approval_status = $${paramIndex}`
       queryParams.push(attendanceStatus)
       paramIndex++
     }
 
     // Add ordering and pagination
-    baseQuery += ` ORDER BY dtr.work_date DESC, u.name ASC LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`
+    baseQuery += ` ORDER BY te.entry_date DESC, te.entry_time DESC, u.name ASC LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`
     queryParams.push(limit, offset)
 
     console.log('Executing attendance query...')
     const result = await executeQuery(baseQuery, queryParams)
 
-    // Transform the data
-    const attendanceRecords: DailyTimeRecord[] = result.rows.map(row => ({
+    // Transform the data - convert time_entries to attendance record format
+    const attendanceRecords: any[] = result.rows.map(row => ({
       id: row.id,
       employeeId: row.employeeId,
       workDate: row.workDate,
-      scheduledStartTime: row.scheduledStartTime,
-      scheduledEndTime: row.scheduledEndTime,
-      scheduledHours: parseFloat(row.scheduledHours) || 0,
-      scheduledBreakDuration: row.scheduledBreakDuration || 0,
-      actualClockInTime: row.actualClockInTime,
-      actualClockOutTime: row.actualClockOutTime,
-      actualHoursWorked: parseFloat(row.actualHoursWorked) || 0,
-      actualBreakDuration: row.actualBreakDuration || 0,
-      lateArrivalMinutes: row.lateArrivalMinutes || 0,
-      earlyDepartureMinutes: row.earlyDepartureMinutes || 0,
-      overtimeHours: parseFloat(row.overtimeHours) || 0,
-      breakViolations: row.breakViolations || 0,
-      attendanceStatus: row.attendanceStatus,
-      isHoliday: row.isHoliday || false,
-      isWeekend: row.isWeekend || false,
-      isLeaveDay: row.isLeaveDay || false,
-      leaveRequestId: row.leaveRequestId,
-      requiresManagerReview: row.requiresManagerReview || false,
-      managerReviewedBy: row.managerReviewedBy,
-      managerReviewDate: row.managerReviewDate,
-      managerNotes: row.managerNotes,
+      entryType: row.entryType,
+      entryTime: row.entryTime,
+      notes: row.notes,
+      approvalStatus: row.approvalStatus,
+      approvedBy: row.approvedBy,
+      approvedAt: row.approvedAt,
+      requiresApproval: row.requiresApproval,
+      isManualEntry: row.isManualEntry,
+      isOvertime: row.isOvertime,
+      locationVerified: row.locationVerified,
       tenantId: user.tenantId || '',
       createdAt: row.createdAt,
-      updatedAt: row.updatedAt,
-      
+
       // Related data
       employee: {
         name: row.employeeName,
-        employeeId: row.employeeNumber,
-        departmentName: row.departmentName
-      }
+        employeeNumber: row.employeeNumber
+      },
+
+      // Manager information
+      managerName: row.managerName
     }))
 
     // Get statistics if requested (only for admin/super_admin)
@@ -289,39 +259,44 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
       }, { status: 400 })
     }
 
-    // Check if record exists and user has permission
+    // Check if time entry exists and user has permission
     const checkResult = await executeQuery(`
-      SELECT dtr.id, dtr.employee_id, u.name as employee_name
-      FROM daily_time_records dtr
-      LEFT JOIN employee_profiles ep ON dtr.employee_id = ep.id
+      SELECT te.id, te.employee_id, u.name as employee_name, te.approval_status
+      FROM time_entries te
+      LEFT JOIN employee_profiles ep ON te.employee_id = ep.id
       LEFT JOIN users u ON ep.user_id = u.id
-      WHERE dtr.id = $1 ${user.role === 'admin' ? 'AND dtr.tenant_id = $2' : ''}
+      WHERE te.id = $1 ${user.role === 'admin' ? 'AND te.tenant_id = $2' : ''}
     `, user.role === 'admin' ? [recordId, user.tenantId] : [recordId])
-    
+
     if (checkResult.rows.length === 0) {
-      return NextResponse.json({ 
-        error: "Attendance record not found or access denied" 
+      return NextResponse.json({
+        error: "Time entry not found or access denied"
       }, { status: 404 })
     }
 
-    // Update attendance record with manager review
+    // Update time entry with approval/rejection and notes
     const updateResult = await executeQuery(`
-      UPDATE daily_time_records 
-      SET 
-        manager_reviewed_by = $1,
-        manager_review_date = CURRENT_TIMESTAMP,
-        manager_notes = $2,
-        requires_manager_review = false,
+      UPDATE time_entries
+      SET
+        approved_by = $1,
+        approved_at = CURRENT_TIMESTAMP,
+        approval_status = $2,
+        notes = COALESCE($3, notes),
         updated_at = CURRENT_TIMESTAMP
-      WHERE id = $3
+      WHERE id = $4
       RETURNING *
-    `, [user.id, updateData.managerNotes || null, recordId])
+    `, [
+      user.id,
+      updateData.approvalStatus || 'approved',
+      updateData.managerNotes || null,
+      recordId
+    ])
 
-    console.log(`Manager review completed for record: ${recordId}`)
-    
+    console.log(`Time entry approval updated for record: ${recordId}`)
+
     return NextResponse.json({
       success: true,
-      message: "Attendance record reviewed successfully",
+      message: "Time entry reviewed successfully",
       record: updateResult.rows[0]
     })
 

@@ -183,6 +183,71 @@ Return JSON:
 }`
 }
 
+// Retry analysis with fallback approach
+async function retryAnalysisWithFallback(filePart: any, fileName: string, jobDescription: string, model: any) {
+  try {
+    // Use simplified prompt for retry
+    const simplifiedPrompt = `Analyze resume for job match. Return JSON:
+{
+  "fileName": "${fileName}",
+  "matchScore": <0-100>,
+  "strengths": ["strength1", "strength2"],
+  "gaps": ["gap1", "gap2"],
+  "recommendation": "recommendation"
+}
+
+Job: ${jobDescription.substring(0, 200)}...`;
+
+    const result = await model.generateContent([
+      { text: simplifiedPrompt },
+      filePart
+    ]);
+
+    const response = await result.response;
+    const text = response.text();
+
+    let jsonText = text.trim();
+    if (jsonText.startsWith('```json')) {
+      jsonText = jsonText.replace(/^```json\n?/, '').replace(/\n?```$/, '');
+    } else if (jsonText.startsWith('```')) {
+      jsonText = jsonText.replace(/^```\n?/, '').replace(/\n?```$/, '');
+    }
+
+    const analysis = JSON.parse(jsonText);
+
+    return {
+      success: true,
+      data: {
+        fileName: fileName,
+        matchScore: Math.max(0, Math.min(100, analysis.matchScore || 0)),
+        strengths: Array.isArray(analysis.strengths) ? analysis.strengths.slice(0, 3) : ["Retry analysis completed"],
+        gaps: Array.isArray(analysis.gaps) ? analysis.gaps.slice(0, 3) : ["Manual review recommended"],
+        recommendation: analysis.recommendation || "Fallback analysis completed",
+        keywordMatches: [],
+        detailedAnalysis: {
+          techSkillsMatch: analysis.matchScore || 0,
+          experienceRelevance: analysis.matchScore || 0,
+          educationFit: analysis.matchScore || 0,
+          keyStrengths: Array.isArray(analysis.strengths) ? analysis.strengths.slice(0, 2) : [],
+          majorGaps: Array.isArray(analysis.gaps) ? analysis.gaps.slice(0, 2) : [],
+          interviewFocus: ["Technical skills", "Experience relevance"],
+          salaryRange: "Market rate",
+          culturalFit: Math.max(0, Math.min(100, (analysis.matchScore || 0) - 10))
+        },
+        processingTime: 0,
+        method: 'fallback_retry'
+      }
+    };
+
+  } catch (error) {
+    console.error('Fallback retry failed:', error);
+    return {
+      success: false,
+      error: 'Fallback retry failed'
+    };
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const user = await getCurrentUser()
@@ -313,7 +378,7 @@ export async function POST(request: NextRequest) {
               const text = response.text()
 
               // Estimate tokens used (rough calculation: ~4 chars per token)
-              const promptTokens = Math.ceil(prompt.length / 4)
+              const promptTokens = Math.ceil(enhancedPrompt.length / 4)
               const responseTokens = Math.ceil(text.length / 4)
               const fileTokens = Math.ceil(file.size / 4) // Very rough estimate for file content
               totalTokensUsed += promptTokens + responseTokens + Math.min(fileTokens, 1000) // Cap file tokens
@@ -377,7 +442,26 @@ export async function POST(request: NextRequest) {
 
             } catch (error) {
               console.error(`Error analyzing ${fileName}:`, error)
-              
+
+              // Try retry with fallback approach
+              try {
+                console.log(`Retrying analysis for ${fileName} with fallback method...`);
+
+                const fallbackResult = await retryAnalysisWithFallback(
+                  filePart,
+                  fileName,
+                  jobDescription,
+                  model
+                );
+
+                if (fallbackResult.success) {
+                  resumeResults.push(fallbackResult.data);
+                  continue;
+                }
+              } catch (retryError) {
+                console.error(`Retry also failed for ${fileName}:`, retryError);
+              }
+
               // Add a fallback result for failed analysis
               resumeResults.push({
                 fileName: fileName,
@@ -396,7 +480,8 @@ export async function POST(request: NextRequest) {
                   salaryRange: "Unknown",
                   culturalFit: 0
                 },
-                processingTime: (Date.now() - fileStartTime) / 1000
+                processingTime: (Date.now() - fileStartTime) / 1000,
+                requiresManualReview: true
               })
             }
           }

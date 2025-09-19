@@ -37,6 +37,11 @@ async function updateTenantTokenUsage(
       usage_history: []
     };
 
+    // Ensure usage_history is an array
+    if (!currentTokenData.usage_history || !Array.isArray(currentTokenData.usage_history)) {
+      currentTokenData.usage_history = [];
+    }
+
     // Check if we need to reset monthly usage
     const resetDate = new Date(currentTokenData.reset_date);
     const now = new Date();
@@ -44,7 +49,7 @@ async function updateTenantTokenUsage(
     if (now >= resetDate) {
       currentTokenData.used_this_month = 0;
       currentTokenData.reset_date = new Date(now.getFullYear(), now.getMonth() + 1, 1).toISOString();
-      currentTokenData.usage_history = currentTokenData.usage_history.slice(-50);
+      currentTokenData.usage_history = (currentTokenData.usage_history || []).slice(-50);
     }
 
     // Add token usage
@@ -55,7 +60,7 @@ async function updateTenantTokenUsage(
       details
     };
 
-    currentTokenData.used_this_month += tokensUsed;
+    currentTokenData.used_this_month = (currentTokenData.used_this_month || 0) + tokensUsed;
     currentTokenData.usage_history = [...(currentTokenData.usage_history || []), newUsage].slice(-100);
 
     await executeQuery(
@@ -92,6 +97,11 @@ async function getTenantTokenInfo(tenantId: string) {
       reset_date: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1).toISOString(),
       usage_history: []
     };
+
+    // Ensure usage_history is an array
+    if (!tokenData.usage_history || !Array.isArray(tokenData.usage_history)) {
+      tokenData.usage_history = [];
+    }
 
     const resetDate = new Date(tokenData.reset_date);
     const now = new Date();
@@ -186,7 +196,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Update token usage if successful
-    if (response.success && response.tokensUsed) {
+    if (response?.success && response?.tokensUsed) {
       try {
         await updateTenantTokenUsage(
           user.tenantId,
@@ -194,7 +204,7 @@ export async function POST(request: NextRequest) {
           'agent_chat',
           {
             toolsUsed: response.toolsUsed || [],
-            messageLength: message.length,
+            messageLength: message?.length || 0,
             sessionId: sessionId || 'none',
             hasFile: !!resumeFile,
           }
@@ -217,12 +227,12 @@ export async function POST(request: NextRequest) {
     // For file uploads, return JSON response (non-streaming)
     if (resumeFile) {
       return NextResponse.json({
-        success: response.success,
-        message: response.output,
-        error: response.error,
-        toolsUsed: response.toolsUsed,
-        tokensUsed: response.tokensUsed,
-        uiActions: (response as any).uiActions || [],
+        success: response?.success || false,
+        message: response?.output || '',
+        error: response?.error,
+        toolsUsed: response?.toolsUsed || [],
+        tokensUsed: response?.tokensUsed || 0,
+        uiActions: (response as any)?.uiActions || [],
       });
     }
 
@@ -233,9 +243,9 @@ export async function POST(request: NextRequest) {
     const stream = new ReadableStream({
       start(controller) {
         try {
-          if (response.success) {
+          if (response?.success && response?.output) {
             // Stream the response word by word
-            const words = response.output.split(' ');
+            const words = (response.output || '').split(' ');
             let currentMessage = '';
             
             // Send typing indicator first
@@ -316,9 +326,9 @@ export async function POST(request: NextRequest) {
               const completeEvent = {
                 type: 'COMPLETE',
                 success: true,
-                tokensUsed: response.tokensUsed,
-                toolsUsed: response.toolsUsed,
-                uiActions: (response as any).uiActions || [],
+                tokensUsed: response?.tokensUsed || 0,
+                toolsUsed: response?.toolsUsed || [],
+                uiActions: (response as any)?.uiActions || [],
                 timestamp: new Date().toISOString()
               };
               
@@ -335,7 +345,7 @@ export async function POST(request: NextRequest) {
             // Send error event
             const errorEvent = {
               type: 'ERROR',
-              content: response.error || 'An error occurred',
+              content: response?.error || 'An error occurred',
               timestamp: new Date().toISOString()
             };
             

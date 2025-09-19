@@ -17,11 +17,18 @@ import {
   MessageCircle, 
   Minimize2,
   Maximize2,
-  Loader2 
+  Loader2,
+  Trash2 
 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { AIChatMarkdown } from "@/components/ui/markdown-renderer";
+
+// Storage keys for persistence
+const CHATBOT_STORAGE_KEY = 'ai-chatbot-session'
+const MESSAGES_STORAGE_KEY = 'ai-chatbot-messages'
+const WIDGET_STATE_KEY = 'ai-chatbot-widget-state'
+const TOKEN_INFO_KEY = 'ai-chatbot-token-info'
 
 interface ChatMessage {
   id: string;
@@ -40,19 +47,87 @@ interface TokenInfo {
 }
 
 export function ChatbotWidget() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isMinimized, setIsMinimized] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  // Load persistent state from localStorage
+  const [isOpen, setIsOpen] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem(WIDGET_STATE_KEY)
+      return saved ? JSON.parse(saved).isOpen : false
+    }
+    return false
+  })
+  const [isMinimized, setIsMinimized] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem(WIDGET_STATE_KEY)
+      return saved ? JSON.parse(saved).isMinimized : false
+    }
+    return false
+  })
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem(MESSAGES_STORAGE_KEY)
+      if (saved) {
+        try {
+          const parsedMessages = JSON.parse(saved)
+          return parsedMessages.map((msg: any) => ({
+            ...msg,
+            timestamp: new Date(msg.timestamp)
+          }))
+        } catch (e) {
+          console.warn('Failed to parse saved messages:', e)
+        }
+      }
+    }
+    return []
+  })
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [sessionId] = useState(`session-${Date.now()}`);
-  const [tokenInfo, setTokenInfo] = useState<TokenInfo | null>(null);
+  const [sessionId] = useState(() => {
+    if (typeof window !== 'undefined') {
+      let saved = localStorage.getItem(CHATBOT_STORAGE_KEY)
+      if (!saved) {
+        saved = `session-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+        localStorage.setItem(CHATBOT_STORAGE_KEY, saved)
+      }
+      return saved
+    }
+    return `session-${Date.now()}`
+  })
+  const [tokenInfo, setTokenInfo] = useState<TokenInfo | null>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem(TOKEN_INFO_KEY)
+      return saved ? JSON.parse(saved) : null
+    }
+    return null
+  })
   const [file, setFile] = useState<File | null>(null);
   const [hasNewMessage, setHasNewMessage] = useState(false);
+  const [isInitialized, setIsInitialized] = useState(false);
   
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Persist widget state changes
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const state = { isOpen, isMinimized }
+      localStorage.setItem(WIDGET_STATE_KEY, JSON.stringify(state))
+    }
+  }, [isOpen, isMinimized])
+
+  // Persist messages changes
+  useEffect(() => {
+    if (typeof window !== 'undefined' && messages.length > 0) {
+      localStorage.setItem(MESSAGES_STORAGE_KEY, JSON.stringify(messages))
+    }
+  }, [messages])
+
+  // Persist token info changes
+  useEffect(() => {
+    if (typeof window !== 'undefined' && tokenInfo) {
+      localStorage.setItem(TOKEN_INFO_KEY, JSON.stringify(tokenInfo))
+    }
+  }, [tokenInfo])
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -63,24 +138,43 @@ export function ChatbotWidget() {
   }, [messages]);
 
   useEffect(() => {
-    if (isOpen && messages.length === 0) {
+    if (isOpen && messages.length === 0 && !isInitialized) {
       initializeChat();
+      setIsInitialized(true);
     }
-  }, [isOpen]);
+  }, [isOpen, isInitialized, messages.length]);
+
+  // Clear chat function
+  const clearChat = () => {
+    setMessages([])
+    setIsInitialized(false)
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem(MESSAGES_STORAGE_KEY)
+    }
+    // Re-initialize chat
+    if (isOpen) {
+      setTimeout(() => {
+        initializeChat()
+        setIsInitialized(true)
+      }, 100)
+    }
+  }
 
   const initializeChat = async () => {
-    // Load token info
-    try {
-      const response = await fetch('/api/ai/agent-chat', {
-        method: 'GET',
-      });
-      
-      if (response.ok) {
-        const data = await response.json();
-        setTokenInfo(data.tokenInfo);
+    // Load token info only if not already loaded
+    if (!tokenInfo) {
+      try {
+        const response = await fetch('/api/ai/agent-chat', {
+          method: 'GET',
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          setTokenInfo(data.tokenInfo);
+        }
+      } catch (error) {
+        console.error('Error loading agent info:', error);
       }
-    } catch (error) {
-      console.error('Error loading agent info:', error);
     }
 
     // Add welcome message
@@ -397,6 +491,15 @@ What can I help you with today?`,
                     </div>
                   </div>
                   <div className="flex items-center gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={clearChat}
+                      className="p-1 h-6 w-6"
+                      title="Clear chat history"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
                     <Button
                       variant="ghost"
                       size="sm"

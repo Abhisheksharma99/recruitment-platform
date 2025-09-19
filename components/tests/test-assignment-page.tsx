@@ -29,6 +29,14 @@ interface Candidate {
   experience?: number
 }
 
+interface Job {
+  id: string
+  title: string
+  department: string
+  location?: string
+  companyName: string
+}
+
 export function TestAssignmentPage() {
   const [selectedCandidate, setSelectedCandidate] = useState("")
   const [testType, setTestType] = useState<"mcq" | "coding" | "both">("mcq")
@@ -44,9 +52,13 @@ export function TestAssignmentPage() {
   const [newSkill, setNewSkill] = useState("")
   const [candidates, setCandidates] = useState<Candidate[]>([])
   const [loadingCandidates, setLoadingCandidates] = useState(true)
+  const [selectedJob, setSelectedJob] = useState("none")
+  const [jobs, setJobs] = useState<Job[]>([])
+  const [loadingJobs, setLoadingJobs] = useState(true)
 
   useEffect(() => {
     fetchCandidates()
+    fetchJobs()
   }, [])
 
   const fetchCandidates = async () => {
@@ -67,6 +79,27 @@ export function TestAssignmentPage() {
       setCandidates([])
     } finally {
       setLoadingCandidates(false)
+    }
+  }
+
+  const fetchJobs = async () => {
+    try {
+      setLoadingJobs(true)
+      const response = await fetch("/api/jobs")
+      
+      if (response.ok) {
+        const data = await response.json()
+        setJobs(data.jobs || [])
+      } else {
+        toast.error("Failed to load jobs")
+        setJobs([])
+      }
+    } catch (error) {
+      console.error("Error fetching jobs:", error)
+      toast.error("Error loading jobs")
+      setJobs([])
+    } finally {
+      setLoadingJobs(false)
     }
   }
 
@@ -183,21 +216,27 @@ export function TestAssignmentPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           candidateId: selectedCandidate,
+          jobId: selectedJob === "none" ? null : selectedJob,
           type: testType,
           difficulty,
           role,
           questions,
           duration: Number.parseInt(duration),
+          aiGenerated: useAI,
+          skillsRequired: specificSkills,
         }),
       })
 
       if (response.ok) {
-        toast.success("Test assigned successfully!")
+        const data = await response.json()
+        toast.success(`Test assigned successfully! Email sent to candidate.`)
         // Reset form
         setSelectedCandidate("")
+        setSelectedJob("none")
         setQuestions([])
         setRole("")
         setDifficulty("")
+        setSpecificSkills([])
       } else {
         toast.error("Failed to assign test")
       }
@@ -213,7 +252,7 @@ export function TestAssignmentPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Assign Test</h1>
-          <p className="text-muted-foreground">Create and assign assessments to candidates</p>
+          <p className="text-muted-foreground">Create and assign assessments to candidates with AI-powered generation and automatic email notifications</p>
         </div>
       </div>
 
@@ -256,6 +295,38 @@ export function TestAssignmentPage() {
                     No candidates found in your organization. Please add candidates first.
                   </p>
                 )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="job">Select Job (Optional)</Label>
+                <Select value={selectedJob} onValueChange={setSelectedJob} disabled={loadingJobs}>
+                  <SelectTrigger>
+                    <SelectValue 
+                      placeholder={loadingJobs ? "Loading jobs..." : jobs.length === 0 ? "No jobs available" : "Choose job (optional)"} 
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">No specific job</SelectItem>
+                    {jobs.length === 0 && !loadingJobs ? (
+                      <div className="px-2 py-4 text-sm text-muted-foreground text-center">
+                        No jobs found. Tests can be assigned without selecting a job.
+                      </div>
+                    ) : (
+                      jobs.map((job) => (
+                        <SelectItem key={job.id} value={job.id}>
+                          <div className="flex flex-col">
+                            <span className="font-medium">{job.title}</span>
+                            <span className="text-sm text-muted-foreground">{job.department} • {job.companyName}</span>
+                            {job.location && <span className="text-xs text-muted-foreground">{job.location}</span>}
+                          </div>
+                        </SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  Selecting a job will include job details in the test assignment email.
+                </p>
               </div>
 
               <div className="space-y-2">

@@ -120,14 +120,14 @@ export async function GET(request: NextRequest) {
                   ELSE 2.0
                 END
               )
-              FROM applications a2 
-              WHERE a2.candidate_id = c.id
+              FROM applications a2
+              WHERE a2.candidate_id = c.user_id
             ), 
             3.0
           ) as rating
         FROM candidates c
-        LEFT JOIN applications a ON c.id = a.candidate_id
-        LEFT JOIN jobs j ON a.job_id = j.id  
+        LEFT JOIN applications a ON c.user_id = a.candidate_id
+        LEFT JOIN jobs j ON a.job_id = j.id
         LEFT JOIN companies comp ON j.company_id = comp.id
         WHERE 1=1
     `
@@ -140,9 +140,9 @@ export async function GET(request: NextRequest) {
       baseQuery += ` AND (
         c.tenant_id = $${paramIndex} OR 
         EXISTS (
-          SELECT 1 FROM applications a2 
-          LEFT JOIN jobs j2 ON a2.job_id = j2.id 
-          WHERE a2.candidate_id = c.id 
+          SELECT 1 FROM applications a2
+          LEFT JOIN jobs j2 ON a2.job_id = j2.id
+          WHERE a2.candidate_id = c.user_id 
           AND (j2.posted_by = $1 OR j2.recruiter_id = $1)
         )
       )`

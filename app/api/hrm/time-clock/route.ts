@@ -5,15 +5,135 @@ import { getCurrentUser } from "@/lib/auth"
 import { withUserActionLogging } from "@/lib/audit-middleware"
 import type { ClockInOutRequest, TimeEntry, ClockWidgetData } from "@/types/time-attendance"
 
+// Helper function to ensure tables exist
+async function ensureTablesExist(): Promise<void> {
+  try {
+    // Check if time_entries table exists
+    const tableCheck = await executeQuery(`
+      SELECT EXISTS (
+        SELECT FROM information_schema.tables
+        WHERE table_schema = 'public' AND table_name = 'time_entries'
+      )
+    `);
+
+    if (!tableCheck.rows[0].exists) {
+      console.log('Creating time clock tables...');
+
+      // Create time_entries table
+      await executeQuery(`
+        CREATE TABLE IF NOT EXISTS time_entries (
+          id VARCHAR(255) PRIMARY KEY,
+          employee_id VARCHAR(255) NOT NULL,
+          entry_date DATE NOT NULL,
+          entry_type VARCHAR(50) NOT NULL,
+          entry_time TIMESTAMP WITH TIME ZONE NOT NULL,
+          ip_address VARCHAR(45),
+          user_agent TEXT,
+          device_info JSONB,
+          gps_location JSONB,
+          location_verified BOOLEAN DEFAULT false,
+          is_manual_entry BOOLEAN DEFAULT false,
+          requires_approval BOOLEAN DEFAULT false,
+          approval_status VARCHAR(20) DEFAULT 'approved',
+          approved_by VARCHAR(255),
+          approved_at TIMESTAMP WITH TIME ZONE,
+          notes TEXT,
+          is_overtime BOOLEAN DEFAULT false,
+          is_holiday BOOLEAN DEFAULT false,
+          tenant_id VARCHAR(255) NOT NULL,
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+          updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+        )
+      `);
+
+
+      // Create daily_time_records table
+      await executeQuery(`
+        CREATE TABLE IF NOT EXISTS daily_time_records (
+          id VARCHAR(255) PRIMARY KEY,
+          employee_id VARCHAR(255) NOT NULL,
+          work_date DATE NOT NULL,
+          scheduled_hours NUMERIC(4,2) DEFAULT 8.00,
+          actual_clock_in_time TIMESTAMP WITH TIME ZONE,
+          actual_clock_out_time TIMESTAMP WITH TIME ZONE,
+          actual_hours_worked NUMERIC(4,2) DEFAULT 0.00,
+          actual_break_duration INTEGER DEFAULT 0,
+          overtime_hours NUMERIC(4,2) DEFAULT 0.00,
+          attendance_status VARCHAR(20) DEFAULT 'absent',
+          is_holiday BOOLEAN DEFAULT false,
+          is_weekend BOOLEAN DEFAULT false,
+          leave_type VARCHAR(50),
+          tenant_id VARCHAR(255) NOT NULL,
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+          updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE(employee_id, work_date)
+        )
+      `);
+
+      // Create other necessary tables
+      await executeQuery(`
+        CREATE TABLE IF NOT EXISTS work_schedules (
+          id VARCHAR(255) PRIMARY KEY,
+          name VARCHAR(255) NOT NULL,
+          description TEXT,
+          schedule_type VARCHAR(50) DEFAULT 'fixed',
+          start_time TIME,
+          end_time TIME,
+          break_duration INTEGER DEFAULT 60,
+          days_of_week VARCHAR(20) DEFAULT 'mon,tue,wed,thu,fri',
+          is_active BOOLEAN DEFAULT true,
+          tenant_id VARCHAR(255) NOT NULL,
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+          updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+        )
+      `);
+
+      await executeQuery(`
+        CREATE TABLE IF NOT EXISTS employee_schedules (
+          id VARCHAR(255) PRIMARY KEY,
+          employee_id VARCHAR(255) NOT NULL,
+          schedule_id VARCHAR(255) NOT NULL,
+          effective_date DATE NOT NULL,
+          end_date DATE,
+          is_active BOOLEAN DEFAULT true,
+          tenant_id VARCHAR(255) NOT NULL,
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+          updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+        )
+      `);
+
+      console.log('Time clock tables created successfully');
+    }
+
+    // Fix existing table if gps_location column has wrong type
+    try {
+      await executeQuery(`
+        ALTER TABLE time_entries
+        ALTER COLUMN gps_location TYPE JSONB USING gps_location::text::jsonb
+      `);
+      console.log('Fixed gps_location column type to JSONB');
+    } catch (error) {
+      console.log('gps_location column already correct or migration not needed');
+    }
+
+  } catch (error) {
+    console.error('Error ensuring tables exist:', error);
+    // Don't throw here - let the API continue and handle missing tables gracefully
+  }
+}
+
 // GET - Get current clock status and today's summary for employee
 export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
     console.log('=== Time Clock API GET Started ===')
-    
+
     const user = await getCurrentUser()
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
+
+    // Ensure database tables exist
+    await ensureTablesExist()
 
     const { searchParams } = new URL(request.url)
     const employeeId = searchParams.get('employeeId') || user.id
@@ -25,21 +145,31 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
     console.log(`Fetching time clock data for employee: ${employeeId}`)
 
-    // Get employee profile to verify they have one
+    // Get user/employee info - check both users table and employee_profiles
     const employeeCheck = await executeQuery(`
-      SELECT ep.id, ep.user_id, u.name
-      FROM employee_profiles ep
-      LEFT JOIN users u ON ep.user_id = u.id
-      WHERE ep.user_id = $1 AND ep.employment_status = 'active'
-    `, [employeeId])
+      SELECT
+        u.id as user_id,
+        u.name,
+        u.email,
+        u.role,
+        u.tenant_id,
+        ep.id as employee_profile_id,
+        COALESCE(ep.employment_status, 'active') as employment_status
+      FROM users u
+      LEFT JOIN employee_profiles ep ON u.id = ep.user_id
+      WHERE u.id = $1 AND u.tenant_id = $2
+    `, [employeeId, user.tenantId])
 
     if (employeeCheck.rows.length === 0) {
-      return NextResponse.json({ 
-        error: "Employee profile not found or inactive" 
+      return NextResponse.json({
+        error: "User not found in your organization"
       }, { status: 404 })
     }
 
     const employee = employeeCheck.rows[0]
+
+    // Use either employee profile ID or user ID for time tracking
+    const employeeRecordId = employee.employee_profile_id || employee.user_id
     const today = new Date().toISOString().split('T')[0]
 
     // Get today's time entries
@@ -49,9 +179,9 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         ip_address as "ipAddress", location_verified as "locationVerified",
         notes, is_overtime as "isOvertime"
       FROM time_entries 
-      WHERE employee_id = $1 AND entry_date = $2 
+      WHERE employee_id = $1 AND entry_date = $2
       ORDER BY entry_time ASC
-    `, [employee.id, today])
+    `, [employeeRecordId, today])
 
     const todayEntries = todayEntriesResult.rows
 
@@ -136,7 +266,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         AND (es.end_date IS NULL OR es.end_date >= CURRENT_DATE)
       ORDER BY es.effective_date DESC
       LIMIT 1
-    `, [employee.id])
+    `, [employeeRecordId])
 
     const schedule = scheduleResult.rows[0] || null
 
@@ -148,7 +278,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         attendance_status as "attendanceStatus"
       FROM daily_time_records 
       WHERE employee_id = $1 AND work_date = $2
-    `, [employee.id, today])
+    `, [employeeRecordId, today])
 
     const dailyRecord = dailyRecordResult.rows[0]
 
@@ -175,9 +305,10 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({
       success: true,
       employee: {
-        id: employee.id,
+        id: employeeRecordId,
         name: employee.name,
-        userId: employee.user_id
+        userId: employee.user_id,
+        hasEmployeeProfile: !!employee.employee_profile_id
       },
       clockData: clockWidgetData,
       todayEntries
@@ -209,22 +340,62 @@ async function clockInOutHandler(request: NextRequest): Promise<NextResponse> {
     const clockData: ClockInOutRequest = await request.json()
     console.log('Processing clock action:', clockData.entryType)
 
-    // Get employee profile
+    // Get user/employee info - check both users table and employee_profiles
     const employeeResult = await executeQuery(`
-      SELECT ep.id, ep.user_id, u.name
-      FROM employee_profiles ep
-      LEFT JOIN users u ON ep.user_id = u.id
-      WHERE ep.user_id = $1 AND ep.employment_status = 'active'
-    `, [user.id])
+      SELECT
+        u.id as user_id,
+        u.name,
+        u.email,
+        u.role,
+        u.tenant_id,
+        ep.id as employee_profile_id,
+        COALESCE(ep.employment_status, 'active') as employment_status
+      FROM users u
+      LEFT JOIN employee_profiles ep ON u.id = ep.user_id
+      WHERE u.id = $1 AND u.tenant_id = $2
+    `, [user.id, user.tenantId])
 
     if (employeeResult.rows.length === 0) {
-      return NextResponse.json({ 
-        error: "Active employee profile not found. Please contact HR." 
+      return NextResponse.json({
+        error: "User not found in your organization"
       }, { status: 404 })
     }
 
     const employee = employeeResult.rows[0]
     const now = new Date()
+
+    // If user doesn't have an employee profile, create one
+    let employeeRecordId = employee.employee_profile_id
+    if (!employeeRecordId) {
+      console.log(`Creating employee profile for user ${employee.user_id}`)
+
+      const newProfileId = `emp_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`
+
+      try {
+        await executeQuery(`
+          INSERT INTO employee_profiles (
+            id, user_id, employment_status, tenant_id, created_at, updated_at
+          ) VALUES ($1, $2, $3, $4, $5, $6)
+        `, [
+          newProfileId,
+          employee.user_id,
+          'active',
+          user.tenantId,
+          now.toISOString(),
+          now.toISOString()
+        ])
+
+        employeeRecordId = newProfileId
+        console.log(`Created employee profile: ${newProfileId}`)
+      } catch (profileError) {
+        console.error('Error creating employee profile:', profileError)
+        return NextResponse.json({
+          error: "Failed to create employee profile. Please contact administrator.",
+          code: "PROFILE_CREATION_FAILED"
+        }, { status: 500 })
+      }
+    }
+
     const today = now.toISOString().split('T')[0]
 
     // Get client IP and user agent
@@ -237,9 +408,9 @@ async function clockInOutHandler(request: NextRequest): Promise<NextResponse> {
       SELECT entry_type as "entryType"
       FROM time_entries 
       WHERE employee_id = $1 AND entry_date = $2 
-      ORDER BY entry_time DESC 
+      ORDER BY entry_time DESC
       LIMIT 1
-    `, [employee.id, today])
+    `, [employeeRecordId, today])
 
     const lastEntry = lastEntryResult.rows[0]
     
@@ -264,7 +435,7 @@ async function clockInOutHandler(request: NextRequest): Promise<NextResponse> {
 
     // Check location verification if required (basic implementation)
     let locationVerified = true
-    const gpsLocation = clockData.gpsLocation ? `POINT(${clockData.gpsLocation.longitude} ${clockData.gpsLocation.latitude})` : null
+    const gpsLocation = clockData.gpsLocation ? JSON.stringify(clockData.gpsLocation) : null
 
     // TODO: Add actual location verification logic here
     // For now, we'll accept all locations as verified
@@ -284,7 +455,7 @@ async function clockInOutHandler(request: NextRequest): Promise<NextResponse> {
       RETURNING *
     `, [
       entryId,
-      employee.id,
+      employeeRecordId,
       today,
       clockData.entryType,
       now.toISOString(),
@@ -307,7 +478,7 @@ async function clockInOutHandler(request: NextRequest): Promise<NextResponse> {
     const newEntry = insertResult.rows[0]
 
     // Update or create daily time record
-    await updateDailyTimeRecord(employee.id, today)
+    await updateDailyTimeRecord(employeeRecordId, today)
 
     console.log(`Successfully processed ${clockData.entryType} for ${employee.name}`)
 

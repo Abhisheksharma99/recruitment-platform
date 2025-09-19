@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from 'react'
-import { Calendar, Clock, Users, TrendingUp, Filter, Download, Search, Eye, Edit, CheckCircle } from 'lucide-react'
+import { Calendar, Clock, Users, TrendingUp, Filter, Download, Search, Eye, Edit, CheckCircle, Play, Square, Coffee, Timer } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -13,7 +13,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/components/ui/use-toast'
-import TimeClockWidget from './time-clock-widget'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { TimeClockWidget } from './time-clock-widget'
 import type { DailyTimeRecord, AttendanceStats, TimeAttendanceFilters } from '@/types/time-attendance'
 
 interface AttendancePageProps {
@@ -35,6 +36,7 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
   const [selectedRecord, setSelectedRecord] = useState<DailyTimeRecord | null>(null)
   const [managerNotes, setManagerNotes] = useState('')
   const [reviewDialogOpen, setReviewDialogOpen] = useState(false)
+  const [approvalAction, setApprovalAction] = useState<'approved' | 'rejected'>('approved')
 
   const fetchAttendanceData = async () => {
     try {
@@ -81,7 +83,10 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
       const response = await fetch(`/api/hrm/attendance?id=${selectedRecord.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ managerNotes })
+        body: JSON.stringify({
+          approvalStatus: approvalAction,
+          managerNotes
+        })
       })
 
       if (!response.ok) {
@@ -91,12 +96,13 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
 
       toast({
         title: "Success",
-        description: "Attendance record reviewed successfully"
+        description: `Time entry ${approvalAction} successfully`
       })
 
       setReviewDialogOpen(false)
       setSelectedRecord(null)
       setManagerNotes('')
+      setApprovalAction('approved')
       fetchAttendanceData()
     } catch (error: any) {
       toast({
@@ -117,6 +123,21 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
     }
 
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.absent
+    return (
+      <Badge variant={config.variant as any} className={config.className}>
+        {config.text}
+      </Badge>
+    )
+  }
+
+  const getApprovalBadge = (status: string) => {
+    const statusConfig = {
+      pending: { variant: 'outline', className: 'border-yellow-600 text-yellow-600', text: 'Pending' },
+      approved: { variant: 'default', className: 'bg-green-600', text: 'Approved' },
+      rejected: { variant: 'destructive', className: '', text: 'Rejected' }
+    }
+
+    const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.pending
     return (
       <Badge variant={config.variant as any} className={config.className}>
         {config.text}
@@ -164,7 +185,14 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
           </p>
         </div>
         <div className="flex space-x-2">
-          <Button variant="outline" size="sm">
+          <Button
+            variant="outline"
+            size="sm"
+            data-action="data_export"
+            data-export-type="csv"
+            data-source="attendance"
+            data-description="Export attendance data to CSV"
+          >
             <Download className="h-4 w-4 mr-2" />
             Export
           </Button>
@@ -314,10 +342,9 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
                   <TableRow>
                     <TableHead>Employee</TableHead>
                     <TableHead>Date</TableHead>
-                    <TableHead>Clock In</TableHead>
-                    <TableHead>Clock Out</TableHead>
-                    <TableHead>Hours</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead>Entry Type</TableHead>
+                    <TableHead>Time</TableHead>
+                    <TableHead>Approval Status</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -328,20 +355,27 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
                         <div>
                           <div className="font-medium">{record.employee?.name}</div>
                           <div className="text-sm text-muted-foreground">
-                            {record.employee?.employeeId}
+                            {record.employee?.employeeNumber}
                           </div>
                         </div>
                       </TableCell>
                       <TableCell>
                         {new Date(record.workDate).toLocaleDateString()}
                       </TableCell>
-                      <TableCell>{formatTime(record.actualClockInTime)}</TableCell>
-                      <TableCell>{formatTime(record.actualClockOutTime)}</TableCell>
-                      <TableCell>{formatDuration(record.actualHoursWorked || 0)}</TableCell>
-                      <TableCell>{getStatusBadge(record.attendanceStatus)}</TableCell>
+                      <TableCell>
+                        <div className="flex items-center space-x-2">
+                          {record.entryType === 'clock_in' && <Play className="h-3 w-3 text-green-600" />}
+                          {record.entryType === 'clock_out' && <Square className="h-3 w-3 text-red-600" />}
+                          {record.entryType === 'break_start' && <Coffee className="h-3 w-3 text-yellow-600" />}
+                          {record.entryType === 'break_end' && <Timer className="h-3 w-3 text-blue-600" />}
+                          <span className="capitalize">{record.entryType?.replace('_', ' ')}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>{formatTime(record.entryTime)}</TableCell>
+                      <TableCell>{getApprovalBadge(record.approvalStatus || 'pending')}</TableCell>
                       <TableCell>
                         <div className="flex space-x-2">
-                          {record.requiresManagerReview && (
+                          {(record.approvalStatus === 'pending' || record.requiresApproval) && (
                             <Button
                               variant="outline"
                               size="sm"
@@ -421,17 +455,40 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
                 <p>{selectedRecord ? new Date(selectedRecord.workDate).toLocaleDateString() : ''}</p>
               </div>
               <div>
-                <Label>Hours Worked</Label>
-                <p>{selectedRecord ? formatDuration(selectedRecord.actualHoursWorked || 0) : ''}</p>
+                <Label>Entry Type</Label>
+                <p className="capitalize">{selectedRecord?.entryType?.replace('_', ' ')}</p>
+              </div>
+              <div>
+                <Label>Time</Label>
+                <p>{selectedRecord ? formatTime(selectedRecord.entryTime) : ''}</p>
+              </div>
+              <div>
+                <Label>Current Status</Label>
+                <p>{getApprovalBadge(selectedRecord?.approvalStatus || 'pending')}</p>
               </div>
             </div>
+
+            <div>
+              <Label>Approval Action</Label>
+              <RadioGroup value={approvalAction} onValueChange={(value) => setApprovalAction(value as 'approved' | 'rejected')}>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="approved" id="approved" />
+                  <Label htmlFor="approved" className="text-green-600">Approve</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="rejected" id="rejected" />
+                  <Label htmlFor="rejected" className="text-red-600">Reject</Label>
+                </div>
+              </RadioGroup>
+            </div>
+
             <div>
               <Label htmlFor="managerNotes">Manager Notes</Label>
               <Textarea
                 id="managerNotes"
                 value={managerNotes}
                 onChange={(e) => setManagerNotes(e.target.value)}
-                placeholder="Add notes about this attendance record..."
+                placeholder="Add notes about this time entry..."
                 rows={3}
               />
             </div>
@@ -439,9 +496,12 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
               <Button variant="outline" onClick={() => setReviewDialogOpen(false)}>
                 Cancel
               </Button>
-              <Button onClick={handleManagerReview}>
+              <Button
+                onClick={handleManagerReview}
+                variant={approvalAction === 'approved' ? 'default' : 'destructive'}
+              >
                 <CheckCircle className="h-4 w-4 mr-2" />
-                Approve & Review
+                {approvalAction === 'approved' ? 'Approve' : 'Reject'} Entry
               </Button>
             </div>
           </div>

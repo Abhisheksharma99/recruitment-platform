@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { FeatureGate } from "@/components/subscription/feature-gate"
+import { AISuggestionsBanner } from "@/components/ai/ai-suggestions-banner"
 import { Brain, AlertTriangle, CheckCircle, Clock, TrendingUp, Users, Calendar } from "lucide-react"
 import { motion } from "framer-motion"
 import { toast } from "sonner"
@@ -147,6 +148,11 @@ export function NextBestActionPage() {
             </p>
           </div>
         </div>
+
+        {/* AI Suggestions Banner */}
+        <AISuggestionsBanner 
+          featureType="next-best-action"
+        />
 
         {/* Stats Overview */}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">

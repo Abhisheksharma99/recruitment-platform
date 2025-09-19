@@ -56,7 +56,6 @@ export default function HomePage() {
   const [loginModalOpen, setLoginModalOpen] = useState(false)
   const [demoModalOpen, setDemoModalOpen] = useState(false)
   const [contactModalOpen, setContactModalOpen] = useState(false)
-  const [trialModalOpen, setTrialModalOpen] = useState(false)
   const [featuresModalOpen, setFeaturesModalOpen] = useState(false)
   const [pricingModalOpen, setPricingModalOpen] = useState(false)
   const [aboutModalOpen, setAboutModalOpen] = useState(false)
@@ -77,12 +76,6 @@ export default function HomePage() {
     message: "",
   })
 
-  const [trialForm, setTrialForm] = useState({
-    name: "",
-    email: "",
-    company: "",
-    teamSize: "",
-  })
 
   useEffect(() => {
     const handleScroll = () => setScrollY(window.scrollY)
@@ -238,19 +231,11 @@ export default function HomePage() {
     setContactModalOpen(false)
   }
 
-  const handleTrialSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    // Simulate trial signup
-    alert("Your 14-day free trial has been activated! Check your email for setup instructions.")
-    setTrialForm({ name: "", email: "", company: "", teamSize: "" })
-    setTrialModalOpen(false)
-  }
 
   const closeAllModals = () => {
     setLoginModalOpen(false)
     setDemoModalOpen(false)
     setContactModalOpen(false)
-    setTrialModalOpen(false)
     setFeaturesModalOpen(false)
     setPricingModalOpen(false)
     setAboutModalOpen(false)
@@ -358,30 +343,56 @@ export default function HomePage() {
 
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center space-x-8">
-              <button
-                onClick={() => setFeaturesModalOpen(true)}
-                className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition-colors"
+              <a
+                href="#features"
+                className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition-colors cursor-pointer"
+                onClick={(e) => {
+                  e.preventDefault()
+                  document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })
+                }}
               >
                 Features
-              </button>
-              <button
-                onClick={() => setPricingModalOpen(true)}
-                className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition-colors"
+              </a>
+              <a
+                href="#pricing"
+                className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition-colors cursor-pointer"
+                onClick={(e) => {
+                  e.preventDefault()
+                  document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })
+                }}
               >
                 Pricing
-              </button>
-              <a
-                href="#testimonials"
-                className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition-colors"
-              >
-                Reviews
               </a>
-              <button
-                onClick={() => setAboutModalOpen(true)}
-                className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition-colors"
+              <a
+                href="#ai-features"
+                className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition-colors cursor-pointer"
+                onClick={(e) => {
+                  e.preventDefault()
+                  document.getElementById('ai-features')?.scrollIntoView({ behavior: 'smooth' })
+                }}
+              >
+                AI Features
+              </a>
+              <a
+                href="#about"
+                className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition-colors cursor-pointer"
+                onClick={(e) => {
+                  e.preventDefault()
+                  document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })
+                }}
               >
                 About
-              </button>
+              </a>
+              <a
+                href="#contact"
+                className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition-colors cursor-pointer"
+                onClick={(e) => {
+                  e.preventDefault()
+                  document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
+                }}
+              >
+                Contact
+              </a>
               <Button
                 variant="outline"
                 onClick={() => setLoginModalOpen(true)}
@@ -389,7 +400,7 @@ export default function HomePage() {
               >
                 Sign In
               </Button>
-              <Button onClick={() => setTrialModalOpen(true)} className="hover:scale-105 transition-transform">
+              <Button onClick={() => router.push('/register')} className="hover:scale-105 transition-transform">
                 Get Started
               </Button>
             </div>
@@ -407,40 +418,61 @@ export default function HomePage() {
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-gray-200 dark:border-gray-700 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md">
             <div className="px-2 pt-2 pb-3 space-y-1">
-              <button
-                onClick={() => {
-                  setFeaturesModalOpen(true)
+              <a
+                href="#features"
+                className="block px-3 py-2 text-gray-600 dark:text-gray-300"
+                onClick={(e) => {
+                  e.preventDefault()
                   setMobileMenuOpen(false)
+                  document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })
                 }}
-                className="block px-3 py-2 text-gray-600 dark:text-gray-300 w-full text-left"
               >
                 Features
-              </button>
-              <button
-                onClick={() => {
-                  setPricingModalOpen(true)
+              </a>
+              <a
+                href="#pricing"
+                className="block px-3 py-2 text-gray-600 dark:text-gray-300"
+                onClick={(e) => {
+                  e.preventDefault()
                   setMobileMenuOpen(false)
+                  document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })
                 }}
-                className="block px-3 py-2 text-gray-600 dark:text-gray-300 w-full text-left"
               >
                 Pricing
-              </button>
-              <a
-                href="#testimonials"
-                className="block px-3 py-2 text-gray-600 dark:text-gray-300"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Reviews
               </a>
-              <button
-                onClick={() => {
-                  setAboutModalOpen(true)
+              <a
+                href="#ai-features"
+                className="block px-3 py-2 text-gray-600 dark:text-gray-300"
+                onClick={(e) => {
+                  e.preventDefault()
                   setMobileMenuOpen(false)
+                  document.getElementById('ai-features')?.scrollIntoView({ behavior: 'smooth' })
                 }}
-                className="block px-3 py-2 text-gray-600 dark:text-gray-300 w-full text-left"
+              >
+                AI Features
+              </a>
+              <a
+                href="#about"
+                className="block px-3 py-2 text-gray-600 dark:text-gray-300"
+                onClick={(e) => {
+                  e.preventDefault()
+                  setMobileMenuOpen(false)
+                  document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })
+                }}
               >
                 About
-              </button>
+              </a>
+              <a
+                href="#contact"
+                className="block px-3 py-2 text-gray-600 dark:text-gray-300"
+                onClick={(e) => {
+                  e.preventDefault()
+                  setMobileMenuOpen(false)
+                  document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
+                }}
+              >
+                Contact
+              </a>
               <div className="px-3 py-2 space-y-2">
                 <Button
                   variant="outline"
@@ -455,7 +487,7 @@ export default function HomePage() {
                 <Button
                   className="w-full"
                   onClick={() => {
-                    setTrialModalOpen(true)
+                    router.push('/register')
                     setMobileMenuOpen(false)
                   }}
                 >
@@ -502,7 +534,7 @@ export default function HomePage() {
               <Button
                 size="lg"
                 className="text-lg px-8 py-3 hover:scale-105 transition-transform"
-                onClick={() => setTrialModalOpen(true)}
+                onClick={() => router.push('/register')}
               >
                 Start Free Trial
                 <ArrowRight className="ml-2 h-5 w-5" />
@@ -556,105 +588,176 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
-            {/* AI-Powered Matching */}
-            <Card className="border-0 shadow-lg hover:shadow-xl dark:bg-gray-800 dark:shadow-gray-700/25 transition-all duration-300 hover:-translate-y-2 hover:scale-105 animate-slide-up group">
-              <CardHeader>
-                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <Brain className="w-6 h-6 text-blue-600" />
-                </div>
-                <CardTitle className="text-xl">AI-Powered Resume Matching</CardTitle>
-                <CardDescription>
-                  Advanced machine learning algorithms analyze resumes and match candidates with job requirements
-                  automatically, saving hours of manual screening.
-                </CardDescription>
-              </CardHeader>
-            </Card>
+          {/* ATS Features */}
+          <div className="mb-16">
+            <h3 className="text-2xl font-bold text-center text-gray-900 dark:text-white mb-12">
+              Applicant Tracking System (ATS)
+            </h3>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <Card className="border-0 shadow-lg hover:shadow-xl dark:bg-gray-800 dark:shadow-gray-700/25 transition-all duration-300 hover:-translate-y-2 hover:scale-105 animate-slide-up group">
+                <CardHeader>
+                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <Brain className="w-6 h-6 text-blue-600" />
+                  </div>
+                  <CardTitle className="text-xl">AI-Powered Resume Matching</CardTitle>
+                  <CardDescription>
+                    Advanced machine learning algorithms analyze resumes and match candidates with job requirements
+                    automatically, saving hours of manual screening.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
 
-            {/* Smart Scheduling */}
-            <Card
-              className="border-0 shadow-lg hover:shadow-xl dark:bg-gray-800 dark:shadow-gray-700/25 transition-all duration-300 hover:-translate-y-2 hover:scale-105 animate-slide-up group"
-              style={{ animationDelay: "0.1s" }}
-            >
-              <CardHeader>
-                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <Calendar className="w-6 h-6 text-green-600" />
-                </div>
-                <CardTitle className="text-xl">Smart Interview Scheduling</CardTitle>
-                <CardDescription>
-                  Automated scheduling system that coordinates between candidates, recruiters, and hiring managers
-                  seamlessly across time zones and availability.
-                </CardDescription>
-              </CardHeader>
-            </Card>
+              <Card className="border-0 shadow-lg hover:shadow-xl dark:bg-gray-800 dark:shadow-gray-700/25 transition-all duration-300 hover:-translate-y-2 hover:scale-105 animate-slide-up group">
+                <CardHeader>
+                  <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <Calendar className="w-6 h-6 text-green-600" />
+                  </div>
+                  <CardTitle className="text-xl">Smart Interview Scheduling</CardTitle>
+                  <CardDescription>
+                    Automated scheduling system that coordinates between candidates, recruiters, and hiring managers
+                    seamlessly across time zones and availability.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
 
-            {/* Advanced Analytics */}
-            <Card
-              className="border-0 shadow-lg hover:shadow-xl dark:bg-gray-800 dark:shadow-gray-700/25 transition-all duration-300 hover:-translate-y-2 hover:scale-105 animate-slide-up group"
-              style={{ animationDelay: "0.2s" }}
-            >
-              <CardHeader>
-                <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <BarChart3 className="w-6 h-6 text-purple-600" />
-                </div>
-                <CardTitle className="text-xl">Advanced Analytics</CardTitle>
-                <CardDescription>
-                  Comprehensive reporting and analytics dashboard to track hiring metrics, performance, ROI, and
-                  identify bottlenecks in your recruitment process.
-                </CardDescription>
-              </CardHeader>
-            </Card>
+              <Card className="border-0 shadow-lg hover:shadow-xl dark:bg-gray-800 dark:shadow-gray-700/25 transition-all duration-300 hover:-translate-y-2 hover:scale-105 animate-slide-up group">
+                <CardHeader>
+                  <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <BarChart3 className="w-6 h-6 text-purple-600" />
+                  </div>
+                  <CardTitle className="text-xl">Advanced Analytics</CardTitle>
+                  <CardDescription>
+                    Comprehensive reporting and analytics dashboard to track hiring metrics, performance, ROI, and
+                    identify bottlenecks in your recruitment process.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
 
-            {/* Multi-Tenant Architecture */}
-            <Card
-              className="border-0 shadow-lg hover:shadow-xl dark:bg-gray-800 dark:shadow-gray-700/25 transition-all duration-300 hover:-translate-y-2 hover:scale-105 animate-slide-up group"
-              style={{ animationDelay: "0.3s" }}
-            >
-              <CardHeader>
-                <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <Building2 className="w-6 h-6 text-orange-600" />
-                </div>
-                <CardTitle className="text-xl">Enterprise Multi-Tenant</CardTitle>
-                <CardDescription>
-                  Secure, scalable architecture supporting multiple organizations with isolated data, custom branding,
-                  and flexible permission structures.
-                </CardDescription>
-              </CardHeader>
-            </Card>
+              <Card className="border-0 shadow-lg hover:shadow-xl dark:bg-gray-800 dark:shadow-gray-700/25 transition-all duration-300 hover:-translate-y-2 hover:scale-105 animate-slide-up group">
+                <CardHeader>
+                  <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <Briefcase className="w-6 h-6 text-indigo-600" />
+                  </div>
+                  <CardTitle className="text-xl">Pipeline Management</CardTitle>
+                  <CardDescription>
+                    Visual candidate pipeline with drag-and-drop functionality, automated workflows, and customizable 
+                    hiring stages to track progress efficiently.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
 
-            {/* Role-Based Access */}
-            <Card
-              className="border-0 shadow-lg hover:shadow-xl dark:bg-gray-800 dark:shadow-gray-700/25 transition-all duration-300 hover:-translate-y-2 hover:scale-105 animate-slide-up group"
-              style={{ animationDelay: "0.4s" }}
-            >
-              <CardHeader>
-                <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <Shield className="w-6 h-6 text-red-600" />
-                </div>
-                <CardTitle className="text-xl">Advanced Security</CardTitle>
-                <CardDescription>
-                  Granular permission system with role-based access controls, end-to-end encryption, and
-                  enterprise-grade security compliance.
-                </CardDescription>
-              </CardHeader>
-            </Card>
+              <Card className="border-0 shadow-lg hover:shadow-xl dark:bg-gray-800 dark:shadow-gray-700/25 transition-all duration-300 hover:-translate-y-2 hover:scale-105 animate-slide-up group">
+                <CardHeader>
+                  <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <FileText className="w-6 h-6 text-yellow-600" />
+                  </div>
+                  <CardTitle className="text-xl">Bulk Candidate Upload</CardTitle>
+                  <CardDescription>
+                    Import hundreds of candidates at once with intelligent data parsing, duplicate detection, and 
+                    automatic profile creation from resumes and CVs.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
 
-            {/* Collaboration Tools */}
-            <Card
-              className="border-0 shadow-lg hover:shadow-xl dark:bg-gray-800 dark:shadow-gray-700/25 transition-all duration-300 hover:-translate-y-2 hover:scale-105 animate-slide-up group"
-              style={{ animationDelay: "0.5s" }}
-            >
-              <CardHeader>
-                <div className="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <MessageSquare className="w-6 h-6 text-teal-600" />
-                </div>
-                <CardTitle className="text-xl">Team Collaboration</CardTitle>
-                <CardDescription>
-                  Built-in messaging, notes, feedback systems, and workflow automation to keep your entire hiring team
-                  aligned and productive.
-                </CardDescription>
-              </CardHeader>
-            </Card>
+              <Card className="border-0 shadow-lg hover:shadow-xl dark:bg-gray-800 dark:shadow-gray-700/25 transition-all duration-300 hover:-translate-y-2 hover:scale-105 animate-slide-up group">
+                <CardHeader>
+                  <div className="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <MessageSquare className="w-6 h-6 text-teal-600" />
+                  </div>
+                  <CardTitle className="text-xl">Team Collaboration</CardTitle>
+                  <CardDescription>
+                    Built-in messaging, notes, feedback systems, and workflow automation to keep your entire hiring team
+                    aligned and productive throughout the process.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            </div>
+          </div>
+
+          {/* HRM Features */}
+          <div className="mb-16">
+            <h3 className="text-2xl font-bold text-center text-gray-900 dark:text-white mb-12">
+              Human Resource Management (HRM)
+            </h3>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <Card className="border-0 shadow-lg hover:shadow-xl dark:bg-gray-800 dark:shadow-gray-700/25 transition-all duration-300 hover:-translate-y-2 hover:scale-105 animate-slide-up group">
+                <CardHeader>
+                  <div className="w-12 h-12 bg-rose-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <Users className="w-6 h-6 text-rose-600" />
+                  </div>
+                  <CardTitle className="text-xl">Employee Management</CardTitle>
+                  <CardDescription>
+                    Complete employee lifecycle management from onboarding to offboarding with digital records, 
+                    documentation, and automated workflows.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+
+              <Card className="border-0 shadow-lg hover:shadow-xl dark:bg-gray-800 dark:shadow-gray-700/25 transition-all duration-300 hover:-translate-y-2 hover:scale-105 animate-slide-up group">
+                <CardHeader>
+                  <div className="w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <Clock className="w-6 h-6 text-emerald-600" />
+                  </div>
+                  <CardTitle className="text-xl">Time & Attendance</CardTitle>
+                  <CardDescription>
+                    Advanced time tracking, attendance monitoring, leave management, and automated payroll integration 
+                    with mobile check-in capabilities.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+
+              <Card className="border-0 shadow-lg hover:shadow-xl dark:bg-gray-800 dark:shadow-gray-700/25 transition-all duration-300 hover:-translate-y-2 hover:scale-105 animate-slide-up group">
+                <CardHeader>
+                  <div className="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <DollarSign className="w-6 h-6 text-amber-600" />
+                  </div>
+                  <CardTitle className="text-xl">Payroll Management</CardTitle>
+                  <CardDescription>
+                    Automated payroll processing, tax calculations, benefits administration, and compliance reporting 
+                    with multi-currency and multi-location support.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+
+              <Card className="border-0 shadow-lg hover:shadow-xl dark:bg-gray-800 dark:shadow-gray-700/25 transition-all duration-300 hover:-translate-y-2 hover:scale-105 animate-slide-up group">
+                <CardHeader>
+                  <div className="w-12 h-12 bg-cyan-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <TrendingUp className="w-6 h-6 text-cyan-600" />
+                  </div>
+                  <CardTitle className="text-xl">Performance Management</CardTitle>
+                  <CardDescription>
+                    Goal setting, performance reviews, 360-degree feedback, skill assessment, and career development 
+                    planning with AI-powered insights.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+
+              <Card className="border-0 shadow-lg hover:shadow-xl dark:bg-gray-800 dark:shadow-gray-700/25 transition-all duration-300 hover:-translate-y-2 hover:scale-105 animate-slide-up group">
+                <CardHeader>
+                  <div className="w-12 h-12 bg-violet-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <Building2 className="w-6 h-6 text-violet-600" />
+                  </div>
+                  <CardTitle className="text-xl">Organizational Structure</CardTitle>
+                  <CardDescription>
+                    Department management, hierarchy visualization, role definitions, and organizational chart builder 
+                    with reporting relationships.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+
+              <Card className="border-0 shadow-lg hover:shadow-xl dark:bg-gray-800 dark:shadow-gray-700/25 transition-all duration-300 hover:-translate-y-2 hover:scale-105 animate-slide-up group">
+                <CardHeader>
+                  <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <Shield className="w-6 h-6 text-orange-600" />
+                  </div>
+                  <CardTitle className="text-xl">Compliance & Security</CardTitle>
+                  <CardDescription>
+                    GDPR compliance, audit trails, role-based access controls, data encryption, and regulatory 
+                    reporting for enterprise-grade security.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            </div>
           </div>
 
           {/* Benefits Section */}
@@ -684,92 +787,220 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Testimonials Section */}
-      <section id="testimonials" className="py-20 bg-gray-50 dark:bg-gray-800">
+      {/* AI Features Showcase Section */}
+      <section id="ai-features" className="py-20 bg-gray-50 dark:bg-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-              What Our Early Users Say
+              AI-Powered Recruitment Intelligence
             </h2>
             <p className="text-xl text-gray-600 dark:text-gray-300">
-              See how NCHRecruitPro is transforming recruitment processes
+              Experience the future of hiring with our advanced AI capabilities
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
+            <Card className="border-0 shadow-lg dark:bg-gray-900 dark:shadow-gray-700/25 hover:shadow-xl transition-all duration-300">
+              <CardHeader>
+                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+                  <Brain className="w-6 h-6 text-blue-600" />
+                </div>
+                <CardTitle className="text-lg">Resume Matching</CardTitle>
+                <CardDescription>
+                  AI analyzes resumes and matches candidates with job requirements automatically
+                </CardDescription>
+              </CardHeader>
+            </Card>
+
+            <Card className="border-0 shadow-lg dark:bg-gray-900 dark:shadow-gray-700/25 hover:shadow-xl transition-all duration-300">
+              <CardHeader>
+                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                  <Target className="w-6 h-6 text-green-600" />
+                </div>
+                <CardTitle className="text-lg">Culture Fit Scoring</CardTitle>
+                <CardDescription>
+                  Evaluate candidates' cultural alignment with your organization's values
+                </CardDescription>
+              </CardHeader>
+            </Card>
+
+            <Card className="border-0 shadow-lg dark:bg-gray-900 dark:shadow-gray-700/25 hover:shadow-xl transition-all duration-300">
+              <CardHeader>
+                <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
+                  <Lightbulb className="w-6 h-6 text-purple-600" />
+                </div>
+                <CardTitle className="text-lg">Job Description Generator</CardTitle>
+                <CardDescription>
+                  Generate compelling job descriptions optimized for attracting top talent
+                </CardDescription>
+              </CardHeader>
+            </Card>
+
+            <Card className="border-0 shadow-lg dark:bg-gray-900 dark:shadow-gray-700/25 hover:shadow-xl transition-all duration-300">
+              <CardHeader>
+                <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-4">
+                  <Users className="w-6 h-6 text-orange-600" />
+                </div>
+                <CardTitle className="text-lg">Org Chart Builder</CardTitle>
+                <CardDescription>
+                  AI-powered organizational structure recommendations and planning
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          </div>
+
+          {/* Demo Video Section */}
+          <div className="bg-white dark:bg-gray-900 rounded-2xl p-8 shadow-lg">
+            <div className="text-center mb-8">
+              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+                See Our AI in Action
+              </h3>
+              <p className="text-gray-600 dark:text-gray-300">
+                Watch how our AI transforms the recruitment process
+              </p>
+            </div>
+            
+            <div className="aspect-video bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-900/20 dark:to-purple-900/20 rounded-lg flex items-center justify-center">
+              <div className="text-center">
+                <div className="w-20 h-20 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center mb-4 mx-auto shadow-lg">
+                  <Play className="w-8 h-8 text-blue-600 ml-1" />
+                </div>
+                <p className="text-gray-600 dark:text-gray-400 mb-4">Demo Video Coming Soon</p>
+                <Button onClick={() => setContactModalOpen(true)} className="bg-blue-600 hover:bg-blue-700">
+                  Request Demo
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* About Us Section */}
+      <section id="about" className="py-20 bg-white dark:bg-gray-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+              About NCHRecruitPro
+            </h2>
+            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+              Leading the future of recruitment technology with AI-powered solutions that transform how organizations hire and manage talent
+            </p>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-16 items-center mb-20">
+            <div>
+              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
+                Our Mission
+              </h3>
+              <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">
+                To revolutionize recruitment and human resource management through cutting-edge AI technology, 
+                making talent acquisition more efficient, fair, and data-driven for organizations worldwide.
+              </p>
+              <p className="text-lg text-gray-600 dark:text-gray-300 mb-8">
+                We believe that the right technology can eliminate bias, reduce time-to-hire, and help companies 
+                build diverse, high-performing teams that drive business success.
+              </p>
+              
+              <div className="grid grid-cols-2 gap-6">
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-blue-600 mb-2">500+</div>
+                  <div className="text-gray-600 dark:text-gray-300">Companies Trust Us</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-green-600 mb-2">50K+</div>
+                  <div className="text-gray-600 dark:text-gray-300">Successful Hires</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-purple-600 mb-2">24/7</div>
+                  <div className="text-gray-600 dark:text-gray-300">AI-Powered Support</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-orange-600 mb-2">99.9%</div>
+                  <div className="text-gray-600 dark:text-gray-300">Platform Uptime</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-2xl p-8">
+              <h4 className="text-xl font-bold text-gray-900 dark:text-white mb-6">Why Choose Us?</h4>
+              <div className="space-y-4">
+                <div className="flex items-start">
+                  <CheckCircle className="w-6 h-6 text-green-500 mr-3 mt-1" />
+                  <div>
+                    <h5 className="font-semibold text-gray-900 dark:text-white">AI-First Approach</h5>
+                    <p className="text-gray-600 dark:text-gray-300">Advanced machine learning algorithms power every aspect of our platform</p>
+                  </div>
+                </div>
+                <div className="flex items-start">
+                  <CheckCircle className="w-6 h-6 text-green-500 mr-3 mt-1" />
+                  <div>
+                    <h5 className="font-semibold text-gray-900 dark:text-white">Enterprise Security</h5>
+                    <p className="text-gray-600 dark:text-gray-300">SOC 2 Type II compliant with bank-level encryption and security</p>
+                  </div>
+                </div>
+                <div className="flex items-start">
+                  <CheckCircle className="w-6 h-6 text-green-500 mr-3 mt-1" />
+                  <div>
+                    <h5 className="font-semibold text-gray-900 dark:text-white">Global Scale</h5>
+                    <p className="text-gray-600 dark:text-gray-300">Supporting companies from startups to Fortune 500 across 50+ countries</p>
+                  </div>
+                </div>
+                <div className="flex items-start">
+                  <CheckCircle className="w-6 h-6 text-green-500 mr-3 mt-1" />
+                  <div>
+                    <h5 className="font-semibold text-gray-900 dark:text-white">Continuous Innovation</h5>
+                    <p className="text-gray-600 dark:text-gray-300">Regular updates and new features based on customer feedback and market trends</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Team Section */}
+          <div className="text-center mb-12">
+            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+              Built by Experts
+            </h3>
+            <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+              Our team combines decades of experience in HR technology, artificial intelligence, and enterprise software development
             </p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
-            <Card className="border-0 shadow-lg dark:bg-gray-900 dark:shadow-gray-700/25">
+            <Card className="border-0 shadow-lg dark:bg-gray-800 text-center">
               <CardHeader>
-                <div className="flex items-center mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-5 h-5 text-yellow-400 fill-current" />
-                  ))}
+                <div className="w-20 h-20 bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-900/20 dark:to-blue-800/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Users className="w-10 h-10 text-blue-600" />
                 </div>
-                <CardDescription className="text-lg">
-                  "The platform completely transformed our hiring workflow. We're finding better candidates much faster
-                  than before."
+                <CardTitle className="text-xl">HR Technology Experts</CardTitle>
+                <CardDescription className="text-base">
+                  15+ years of experience in building recruitment and HR management solutions for enterprise clients
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="flex items-center">
-                  <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mr-4">
-                    <Users className="w-6 h-6 text-blue-600" />
-                  </div>
-                  <div>
-                    <div className="font-semibold text-gray-900 dark:text-white">Sarah Chen</div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400">HR Director</div>
-                  </div>
-                </div>
-              </CardContent>
             </Card>
 
-            <Card className="border-0 shadow-lg dark:bg-gray-900 dark:shadow-gray-700/25">
+            <Card className="border-0 shadow-lg dark:bg-gray-800 text-center">
               <CardHeader>
-                <div className="flex items-center mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-5 h-5 text-yellow-400 fill-current" />
-                  ))}
+                <div className="w-20 h-20 bg-gradient-to-br from-green-100 to-green-200 dark:from-green-900/20 dark:to-green-800/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Brain className="w-10 h-10 text-green-600" />
                 </div>
-                <CardDescription className="text-lg">
-                  "The AI matching feature is incredible. It saves us hours of manual resume screening and finds
-                  excellent candidates."
+                <CardTitle className="text-xl">AI & Machine Learning</CardTitle>
+                <CardDescription className="text-base">
+                  PhD-level data scientists and ML engineers from top tech companies building intelligent automation
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="flex items-center">
-                  <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mr-4">
-                    <Building2 className="w-6 h-6 text-green-600" />
-                  </div>
-                  <div>
-                    <div className="font-semibold text-gray-900 dark:text-white">Michael Rodriguez</div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400">Talent Acquisition Lead</div>
-                  </div>
-                </div>
-              </CardContent>
             </Card>
 
-            <Card className="border-0 shadow-lg dark:bg-gray-900 dark:shadow-gray-700/25">
+            <Card className="border-0 shadow-lg dark:bg-gray-800 text-center">
               <CardHeader>
-                <div className="flex items-center mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-5 h-5 text-yellow-400 fill-current" />
-                  ))}
+                <div className="w-20 h-20 bg-gradient-to-br from-purple-100 to-purple-200 dark:from-purple-900/20 dark:to-purple-800/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Shield className="w-10 h-10 text-purple-600" />
                 </div>
-                <CardDescription className="text-lg">
-                  "Best recruitment platform we've tested. The analytics help us make better decisions and improve our
-                  hiring strategy."
+                <CardTitle className="text-xl">Security & Compliance</CardTitle>
+                <CardDescription className="text-base">
+                  Former cybersecurity professionals ensuring enterprise-grade security and global compliance standards
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="flex items-center">
-                  <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mr-4">
-                    <Award className="w-6 h-6 text-purple-600" />
-                  </div>
-                  <div>
-                    <div className="font-semibold text-gray-900 dark:text-white">Emily Watson</div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400">VP People Operations</div>
-                  </div>
-                </div>
-              </CardContent>
             </Card>
           </div>
         </div>
@@ -814,7 +1045,7 @@ export default function HomePage() {
                   <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
                   <span>Email support</span>
                 </div>
-                <Button className="w-full mt-6" onClick={() => setTrialModalOpen(true)}>
+                <Button className="w-full mt-6" onClick={() => router.push('/register')}>
                   Start Free Trial
                 </Button>
               </CardContent>
@@ -853,7 +1084,7 @@ export default function HomePage() {
                   <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
                   <span>Custom integrations</span>
                 </div>
-                <Button className="w-full mt-6" onClick={() => setTrialModalOpen(true)}>
+                <Button className="w-full mt-6" onClick={() => router.push('/register')}>
                   Start Free Trial
                 </Button>
               </CardContent>
@@ -914,7 +1145,7 @@ export default function HomePage() {
               size="lg"
               variant="secondary"
               className="bg-white text-blue-600 hover:bg-gray-100"
-              onClick={() => setTrialModalOpen(true)}
+              onClick={() => router.push('/register')}
             >
               Start Free Trial
             </Button>
@@ -926,6 +1157,370 @@ export default function HomePage() {
             >
               Schedule Demo
             </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Section */}
+      <section id="contact" className="py-20 bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-800 dark:to-gray-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+              Ready to Transform Your Hiring?
+            </h2>
+            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+              Get in touch with our team to learn how NCHRecruitPro can revolutionize your recruitment process
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            {/* Contact Information */}
+            <div className="space-y-8">
+              <div>
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
+                  Get Started Today
+                </h3>
+                <div className="space-y-4">
+                  <div className="flex items-center">
+                    <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/20 rounded-lg flex items-center justify-center mr-4">
+                      <Mail className="w-6 h-6 text-blue-600" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-gray-900 dark:text-white">Email Us</p>
+                      <p className="text-gray-600 dark:text-gray-300">sales@nchrecruitpro.com</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center">
+                    <div className="w-12 h-12 bg-green-100 dark:bg-green-900/20 rounded-lg flex items-center justify-center mr-4">
+                      <Phone className="w-6 h-6 text-green-600" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-gray-900 dark:text-white">Call Us</p>
+                      <p className="text-gray-600 dark:text-gray-300">+1 (555) 123-4567</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center">
+                    <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/20 rounded-lg flex items-center justify-center mr-4">
+                      <Calendar className="w-6 h-6 text-purple-600" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-gray-900 dark:text-white">Schedule a Demo</p>
+                      <p className="text-gray-600 dark:text-gray-300">Book a personalized walkthrough</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg">
+                <h4 className="font-semibold text-gray-900 dark:text-white mb-4">Why Choose Us?</h4>
+                <ul className="space-y-3">
+                  <li className="flex items-center">
+                    <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
+                    <span className="text-gray-600 dark:text-gray-300">Implementation in 24 hours</span>
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
+                    <span className="text-gray-600 dark:text-gray-300">24/7 dedicated support</span>
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
+                    <span className="text-gray-600 dark:text-gray-300">Custom training included</span>
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
+                    <span className="text-gray-600 dark:text-gray-300">Data migration assistance</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            {/* Quick Contact Form */}
+            <Card className="border-0 shadow-xl">
+              <CardHeader>
+                <CardTitle className="text-2xl text-gray-900 dark:text-white">Send us a Message</CardTitle>
+                <CardDescription>
+                  Fill out this form and we'll get back to you within 24 hours
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="quick-name">Name</Label>
+                      <Input id="quick-name" placeholder="Your name" />
+                    </div>
+                    <div>
+                      <Label htmlFor="quick-email">Email</Label>
+                      <Input id="quick-email" type="email" placeholder="your@email.com" />
+                    </div>
+                  </div>
+                  <div>
+                    <Label htmlFor="quick-company">Company</Label>
+                    <Input id="quick-company" placeholder="Your company" />
+                  </div>
+                  <div>
+                    <Label htmlFor="quick-employees">Company Size</Label>
+                    <select
+                      id="quick-employees"
+                      className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    >
+                      <option value="">Select company size</option>
+                      <option value="1-10">1-10 employees</option>
+                      <option value="11-50">11-50 employees</option>
+                      <option value="51-200">51-200 employees</option>
+                      <option value="201-500">201-500 employees</option>
+                      <option value="500+">500+ employees</option>
+                    </select>
+                  </div>
+                  <div>
+                    <Label htmlFor="quick-message">Message</Label>
+                    <Textarea 
+                      id="quick-message" 
+                      placeholder="Tell us about your recruitment challenges..."
+                      rows={4}
+                    />
+                  </div>
+                  <Button 
+                    type="submit" 
+                    className="w-full bg-blue-600 hover:bg-blue-700"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      alert("Thank you for your interest! Our team will contact you within 24 hours.")
+                    }}
+                  >
+                    <Send className="w-4 h-4 mr-2" />
+                    Send Message
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ Section */}
+      <section id="faq" className="py-20 bg-gray-50 dark:bg-gray-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+              Frequently Asked Questions
+            </h2>
+            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+              Get answers to common questions about NCHRecruitPro's features, pricing, and implementation
+            </p>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-12">
+            {/* General Questions */}
+            <div>
+              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-8">General Questions</h3>
+              <div className="space-y-6">
+                <Card className="border-0 shadow-lg dark:bg-gray-900">
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center">
+                      <HelpCircle className="w-5 h-5 mr-2 text-blue-600" />
+                      What is NCHRecruitPro?
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600 dark:text-gray-300">
+                      NCHRecruitPro is an AI-powered Applicant Tracking System (ATS) and Human Resource Management (HRM) platform 
+                      that streamlines recruitment, employee management, payroll, and performance tracking in one integrated solution.
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-0 shadow-lg dark:bg-gray-900">
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center">
+                      <HelpCircle className="w-5 h-5 mr-2 text-blue-600" />
+                      How does the AI resume matching work?
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600 dark:text-gray-300">
+                      Our AI analyzes job requirements and candidate resumes using natural language processing and machine learning 
+                      to automatically score and rank candidates based on skills, experience, and cultural fit.
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-0 shadow-lg dark:bg-gray-900">
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center">
+                      <HelpCircle className="w-5 h-5 mr-2 text-blue-600" />
+                      Is my data secure?
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600 dark:text-gray-300">
+                      Yes, we maintain SOC 2 Type II compliance with bank-level encryption, regular security audits, 
+                      and GDPR compliance. Your data is stored in secure, geo-redundant data centers.
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-0 shadow-lg dark:bg-gray-900">
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center">
+                      <HelpCircle className="w-5 h-5 mr-2 text-blue-600" />
+                      Can I integrate with existing tools?
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600 dark:text-gray-300">
+                      Absolutely! We offer integrations with popular job boards, calendar applications, payroll systems, 
+                      and productivity tools. Our API also allows custom integrations.
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+
+            {/* Implementation & Support */}
+            <div>
+              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-8">Implementation & Support</h3>
+              <div className="space-y-6">
+                <Card className="border-0 shadow-lg dark:bg-gray-900">
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center">
+                      <HelpCircle className="w-5 h-5 mr-2 text-green-600" />
+                      How long does implementation take?
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600 dark:text-gray-300">
+                      Most clients are up and running within 24-48 hours. Our implementation team provides guided setup, 
+                      data migration assistance, and training to ensure a smooth transition.
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-0 shadow-lg dark:bg-gray-900">
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center">
+                      <HelpCircle className="w-5 h-5 mr-2 text-green-600" />
+                      What support do you provide?
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600 dark:text-gray-300">
+                      We offer 24/7 customer support via chat, email, and phone. Plus dedicated account managers for enterprise clients, 
+                      comprehensive documentation, video tutorials, and regular training webinars.
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-0 shadow-lg dark:bg-gray-900">
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center">
+                      <HelpCircle className="w-5 h-5 mr-2 text-green-600" />
+                      Can I migrate data from my current system?
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600 dark:text-gray-300">
+                      Yes! Our migration specialists help transfer data from most major ATS and HRM systems. 
+                      We handle candidate profiles, job postings, employee records, and historical data.
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-0 shadow-lg dark:bg-gray-900">
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center">
+                      <HelpCircle className="w-5 h-5 mr-2 text-green-600" />
+                      Is there a mobile app?
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600 dark:text-gray-300">
+                      Yes, we provide mobile apps for iOS and Android with full functionality including candidate review, 
+                      interview scheduling, time tracking, and approval workflows.
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </div>
+
+          {/* Pricing & Plans */}
+          <div className="mt-16">
+            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-8 text-center">Pricing & Plans</h3>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <Card className="border-0 shadow-lg dark:bg-gray-900">
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center">
+                    <HelpCircle className="w-5 h-5 mr-2 text-purple-600" />
+                    Is there a free trial?
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-gray-600 dark:text-gray-300">
+                    Yes! We offer a 14-day free trial with full access to all features. No credit card required.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="border-0 shadow-lg dark:bg-gray-900">
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center">
+                    <HelpCircle className="w-5 h-5 mr-2 text-purple-600" />
+                    Can I change plans anytime?
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-gray-600 dark:text-gray-300">
+                    Absolutely! You can upgrade or downgrade your plan at any time. Changes take effect immediately.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="border-0 shadow-lg dark:bg-gray-900">
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center">
+                    <HelpCircle className="w-5 h-5 mr-2 text-purple-600" />
+                    Are there setup fees?
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-gray-600 dark:text-gray-300">
+                    No setup fees for any plan. Enterprise clients get white-glove onboarding included.
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+
+          {/* CTA */}
+          <div className="text-center mt-16">
+            <div className="bg-gradient-to-r from-blue-50 to-indigo-100 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-2xl p-8">
+              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+                Still have questions?
+              </h3>
+              <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">
+                Our team is here to help you get started with the perfect solution for your business
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Button 
+                  onClick={() => setContactModalOpen(true)}
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  <MessageSquare className="w-4 h-4 mr-2" />
+                  Contact Sales
+                </Button>
+                <Button 
+                  variant="outline"
+                  onClick={() => setDemoModalOpen(true)}
+                  className="border-blue-600 text-blue-600 hover:bg-blue-50"
+                >
+                  <Calendar className="w-4 h-4 mr-2" />
+                  Schedule Demo
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -956,41 +1551,67 @@ export default function HomePage() {
             </div>
 
             <div>
-              <h3 className="text-lg font-semibold mb-4 text-white">Product</h3>
+              <h3 className="text-lg font-semibold mb-4 text-white">Platform</h3>
               <ul className="space-y-2 text-gray-400 dark:text-gray-300">
                 <li>
-                  <button
-                    onClick={() => setFeaturesModalOpen(true)}
-                    className="hover:text-white dark:hover:text-gray-100"
+                  <a
+                    href="#features"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })
+                    }}
+                    className="hover:text-white dark:hover:text-gray-100 cursor-pointer"
                   >
-                    Features
-                  </button>
+                    ATS Features
+                  </a>
                 </li>
                 <li>
-                  <button
-                    onClick={() => setPricingModalOpen(true)}
-                    className="hover:text-white dark:hover:text-gray-100"
+                  <a
+                    href="#features"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })
+                    }}
+                    className="hover:text-white dark:hover:text-gray-100 cursor-pointer"
                   >
-                    Pricing
-                  </button>
+                    HRM Features
+                  </a>
                 </li>
                 <li>
-                  <button
-                    onClick={() => setContactModalOpen(true)}
-                    className="hover:text-white dark:hover:text-gray-100"
+                  <a
+                    href="#ai-features"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      document.getElementById('ai-features')?.scrollIntoView({ behavior: 'smooth' })
+                    }}
+                    className="hover:text-white dark:hover:text-gray-100 cursor-pointer"
+                  >
+                    AI Capabilities
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#pricing"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })
+                    }}
+                    className="hover:text-white dark:hover:text-gray-100 cursor-pointer"
+                  >
+                    Pricing Plans
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#contact"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
+                    }}
+                    className="hover:text-white dark:hover:text-gray-100 cursor-pointer"
                   >
                     Integrations
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => setHelpModalOpen(true)} className="hover:text-white dark:hover:text-gray-100">
-                    API Documentation
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => setAboutModalOpen(true)} className="hover:text-white dark:hover:text-gray-100">
-                    Security
-                  </button>
+                  </a>
                 </li>
               </ul>
             </div>
@@ -999,56 +1620,143 @@ export default function HomePage() {
               <h3 className="text-lg font-semibold mb-4 text-white">Company</h3>
               <ul className="space-y-2 text-gray-400 dark:text-gray-300">
                 <li>
-                  <button onClick={() => setAboutModalOpen(true)} className="hover:text-white dark:hover:text-gray-100">
+                  <a
+                    href="#about"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })
+                    }}
+                    className="hover:text-white dark:hover:text-gray-100 cursor-pointer"
+                  >
                     About Us
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    onClick={() => setContactModalOpen(true)}
-                    className="hover:text-white dark:hover:text-gray-100"
+                  <a
+                    href="#contact"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
+                    }}
+                    className="hover:text-white dark:hover:text-gray-100 cursor-pointer"
                   >
                     Careers
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    onClick={() => setContactModalOpen(true)}
-                    className="hover:text-white dark:hover:text-gray-100"
+                  <a
+                    href="#contact"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
+                    }}
+                    className="hover:text-white dark:hover:text-gray-100 cursor-pointer"
                   >
-                    Press
-                  </button>
+                    Press & Media
+                  </a>
                 </li>
                 <li>
-                  <button
-                    onClick={() => setContactModalOpen(true)}
-                    className="hover:text-white dark:hover:text-gray-100"
+                  <a
+                    href="#contact"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
+                    }}
+                    className="hover:text-white dark:hover:text-gray-100 cursor-pointer"
                   >
                     Blog
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    onClick={() => setContactModalOpen(true)}
-                    className="hover:text-white dark:hover:text-gray-100"
+                  <a
+                    href="#contact"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
+                    }}
+                    className="hover:text-white dark:hover:text-gray-100 cursor-pointer"
                   >
-                    Contact
-                  </button>
+                    Partners
+                  </a>
                 </li>
               </ul>
             </div>
 
             <div>
-              <h3 className="text-lg font-semibold mb-4 text-white">Support</h3>
+              <h3 className="text-lg font-semibold mb-4 text-white">Support & Resources</h3>
               <ul className="space-y-2 text-gray-400 dark:text-gray-300">
                 <li>
-                  <button onClick={() => setHelpModalOpen(true)} className="hover:text-white dark:hover:text-gray-100">
+                  <a
+                    href="#faq"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth' })
+                    }}
+                    className="hover:text-white dark:hover:text-gray-100 cursor-pointer"
+                  >
+                    FAQ
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#contact"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
+                    }}
+                    className="hover:text-white dark:hover:text-gray-100 cursor-pointer"
+                  >
                     Help Center
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button onClick={() => setHelpModalOpen(true)} className="hover:text-white dark:hover:text-gray-100">
-                    Documentation
+                  <a
+                    href="#contact"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
+                    }}
+                    className="hover:text-white dark:hover:text-gray-100 cursor-pointer"
+                  >
+                    API Documentation
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#contact"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
+                    }}
+                    className="hover:text-white dark:hover:text-gray-100 cursor-pointer"
+                  >
+                    Security & Compliance
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#contact"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
+                    }}
+                    className="hover:text-white dark:hover:text-gray-100 cursor-pointer"
+                  >
+                    System Status
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-lg font-semibold mb-4 text-white">Get Started</h3>
+              <ul className="space-y-2 text-gray-400 dark:text-gray-300">
+                <li>
+                  <button
+                    onClick={() => router.push('/register')}
+                    className="hover:text-white dark:hover:text-gray-100"
+                  >
+                    Free Trial
                   </button>
                 </li>
                 <li>
@@ -1056,24 +1764,32 @@ export default function HomePage() {
                     onClick={() => setContactModalOpen(true)}
                     className="hover:text-white dark:hover:text-gray-100"
                   >
-                    Community
+                    Schedule Demo
                   </button>
                 </li>
                 <li>
-                  <button
-                    onClick={() => setContactModalOpen(true)}
-                    className="hover:text-white dark:hover:text-gray-100"
+                  <a
+                    href="#contact"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
+                    }}
+                    className="hover:text-white dark:hover:text-gray-100 cursor-pointer"
                   >
-                    Status Page
-                  </button>
+                    Contact Sales
+                  </a>
                 </li>
                 <li>
-                  <button
-                    onClick={() => setContactModalOpen(true)}
-                    className="hover:text-white dark:hover:text-gray-100"
+                  <a
+                    href="#pricing"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })
+                    }}
+                    className="hover:text-white dark:hover:text-gray-100 cursor-pointer"
                   >
-                    Contact Support
-                  </button>
+                    View Pricing
+                  </a>
                 </li>
               </ul>
             </div>
@@ -1609,7 +2325,7 @@ export default function HomePage() {
                     <Button
                       onClick={() => {
                         setDemoModalOpen(false)
-                        setTrialModalOpen(true)
+                        router.push('/register')
                       }}
                       className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
                     >
@@ -1623,76 +2339,6 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* Start Trial Modal */}
-      {trialModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-lg w-full max-w-md mx-auto max-h-[95vh] overflow-y-auto">
-            <div className="p-8">
-              <div className="flex justify-between items-center mb-6">
-                <div>
-                  <h3 className="text-2xl font-bold text-gray-900 dark:text-white">Start Free Trial</h3>
-                  <p className="text-gray-600 dark:text-gray-300 mt-1">Get started with 14 days free</p>
-                </div>
-                <Button variant="ghost" size="sm" onClick={() => setTrialModalOpen(false)} className="h-10 w-10 p-0">
-                  <X className="h-5 w-5" />
-                </Button>
-              </div>
-              <form onSubmit={handleTrialSubmit} className="space-y-4">
-                <div>
-                  <Label htmlFor="trial-name">Full Name</Label>
-                  <Input
-                    id="trial-name"
-                    value={trialForm.name}
-                    onChange={(e) => setTrialForm({ ...trialForm, name: e.target.value })}
-                    required
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="trial-email">Email</Label>
-                  <Input
-                    id="trial-email"
-                    type="email"
-                    value={trialForm.email}
-                    onChange={(e) => setTrialForm({ ...trialForm, email: e.target.value })}
-                    required
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="trial-company">Company</Label>
-                  <Input
-                    id="trial-company"
-                    value={trialForm.company}
-                    onChange={(e) => setTrialForm({ ...trialForm, company: e.target.value })}
-                    required
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="trial-team-size">Team Size</Label>
-                  <select
-                    id="trial-team-size"
-                    value={trialForm.teamSize}
-                    onChange={(e) => setTrialForm({ ...trialForm, teamSize: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    required
-                  >
-                    <option value="">Select team size</option>
-                    <option value="1-10">1-10 employees</option>
-                    <option value="11-50">11-50 employees</option>
-                    <option value="51-200">51-200 employees</option>
-                    <option value="200+">200+ employees</option>
-                  </select>
-                </div>
-                <Button type="submit" className="w-full">
-                  Start 14-Day Free Trial
-                </Button>
-                <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-                  No credit card required. Cancel anytime.
-                </p>
-              </form>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Contact Sales Modal */}
       {contactModalOpen && (
@@ -1826,7 +2472,7 @@ export default function HomePage() {
                 <Button
                   onClick={() => {
                     setFeaturesModalOpen(false)
-                    setTrialModalOpen(true)
+                    router.push('/register')
                   }}
                 >
                   Try All Features Free
@@ -1948,7 +2594,7 @@ export default function HomePage() {
                 <Button
                   onClick={() => {
                     setPricingModalOpen(false)
-                    setTrialModalOpen(true)
+                    router.push('/register')
                   }}
                 >
                   Start Free Trial

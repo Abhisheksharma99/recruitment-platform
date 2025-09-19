@@ -12,8 +12,77 @@ import { QueryProvider } from "@/components/providers/query-provider"
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "NCHRecruitPro - AI-Powered Recruitment Platform",
-  description: "Advanced recruitment and talent management platform with AI-driven insights, modern interface, and comprehensive hiring solutions"
+  title: "NCHRecruitPro - AI-Powered ATS & HRM Software | Recruitment Platform 2024",
+  description: "Revolutionary AI-powered Applicant Tracking System (ATS) and Human Resource Management (HRM) platform. Streamline hiring with resume matching, smart scheduling, payroll management, and performance tracking. Free trial available.",
+  keywords: [
+    "ATS software",
+    "applicant tracking system", 
+    "HRM software",
+    "human resource management",
+    "AI recruitment",
+    "resume matching",
+    "hiring software",
+    "talent management",
+    "payroll management",
+    "recruitment platform",
+    "job board software",
+    "candidate management",
+    "interview scheduling",
+    "performance management",
+    "employee management",
+    "HR analytics",
+    "recruitment automation",
+    "AI hiring",
+    "workforce management",
+    "talent acquisition"
+  ].join(", "),
+  authors: [{ name: "NCHRecruitPro Team" }],
+  creator: "NCHRecruitPro",
+  publisher: "NCHRecruitPro",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: 'https://nchrecruitpro.com',
+    title: 'NCHRecruitPro - AI-Powered ATS & HRM Software | Recruitment Platform 2024',
+    description: 'Revolutionary AI-powered Applicant Tracking System (ATS) and Human Resource Management (HRM) platform. Streamline hiring with resume matching, smart scheduling, payroll management, and performance tracking.',
+    siteName: 'NCHRecruitPro',
+    images: [
+      {
+        url: '/og-image.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'NCHRecruitPro - AI-Powered Recruitment Platform',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'NCHRecruitPro - AI-Powered ATS & HRM Software',
+    description: 'Revolutionary AI-powered recruitment platform with ATS and HRM features. Free trial available.',
+    images: ['/twitter-image.jpg'],
+    creator: '@nchrecruitpro',
+  },
+  verification: {
+    google: 'google-site-verification-code',
+    yandex: 'yandex-verification-code',
+    yahoo: 'yahoo-verification-code',
+  },
+  category: 'Business Software',
+  classification: 'HR Technology',
+  alternates: {
+    canonical: 'https://nchrecruitpro.com',
+  },
 }
 
 

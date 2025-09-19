@@ -11,7 +11,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Avatar, AvatarFallback, AvatarIcon } from "@/components/ui/avatar";
 import { Loader2, Bot, User, Upload, Send, FileText, ExternalLink } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
-import { AIChatMarkdown } from "@/components/ui/markdown-renderer";
+import { AIChatMarkdown } from "@/components/ui/markdown-renderer"
+import { AISuggestionsBanner } from "@/components/ai/ai-suggestions-banner";
+import { dynamicTipsSystem } from "@/lib/agents/dynamic-tips-system";
+import { uiActionSystem } from "@/lib/agents/ui-action-system";
 
 interface ChatMessage {
   id: string;
@@ -21,6 +24,7 @@ interface ChatMessage {
   agent?: string;
   tokensUsed?: number;
   error?: boolean;
+  uiActions?: any[];
   navigationAction?: {
     type: 'NAVIGATE' | 'SHOW_SEARCH_RESULTS' | 'UPDATE_FILTERS' | 'SHOW_CANDIDATE_DETAIL';
     route?: string;
@@ -52,6 +56,8 @@ export function AgentChat() {
   const [availableAgents, setAvailableAgents] = useState<string[]>([]);
   const [tokenInfo, setTokenInfo] = useState<TokenInfo | null>(null);
   const [file, setFile] = useState<File | null>(null);
+  const [currentTips, setCurrentTips] = useState<any[]>([]);
+  const [showTips, setShowTips] = useState(true);
   
   const { toast } = useToast();
   const router = useRouter();
@@ -68,44 +74,365 @@ export function AgentChat() {
 
   useEffect(() => {
     loadAgentInfo();
-    
-    // Add welcome message
+    updateContextualTips();
+
+    // Update tips every 30 seconds for freshness
+    const tipInterval = setInterval(updateContextualTips, 30000);
+
+    // Add welcome message with dynamic capabilities
     const welcomeMessage: ChatMessage = {
       id: 'welcome',
       role: 'system',
-      content: `Welcome to the AI Agent Chat! I can help you with:
-      
-• **Finding Candidates**: Search for candidates by skills, experience, location, or job requirements
-• **Processing Resumes**: Upload and parse resume files to automatically create candidate profiles
-• **Matching**: Find the best candidates for specific job openings
+      content: `🚀 **Welcome to the Advanced AI Agent Chat!**
 
-Ask me anything like:
-- "Find candidates with React and Node.js experience"
-- "Show me frontend developers in San Francisco"
-- "Process this resume file" (with file upload)
+I'm your intelligent recruitment assistant with comprehensive capabilities:
 
-How can I help you today?`,
+**🔍 Comprehensive Features:**
+• **Candidate Search & Matching**: Find perfect candidates using AI
+• **Resume Processing**: Upload and analyze resumes instantly
+• **Pipeline Management**: Move candidates through hiring stages
+• **Scheduling**: Book interviews and manage calendars
+• **Communication**: Send emails, messages, and notifications
+• **Analytics**: Generate insights and reports
+• **Admin Management**: Manage users, settings, and system configuration
+• **Employee Wellbeing**: Monitor team health and satisfaction
+• **Performance Management**: Goals, reviews, and career development
+• **Payroll Management**: Payroll processing, compensation, and benefits
+• **VR Onboarding**: Virtual reality onboarding experiences
+• **Credential Vault**: Secure credential and certificate management
+• **Time & Attendance**: Time tracking, timesheets, and scheduling
+• **Org Chart Builder**: Create organizational charts and hierarchies
+• **Testing & Assessment**: Advanced candidate testing and evaluation
+• **Workflow Automation**: Automated HR processes and workflows
+
+**💡 I Can Perform Real Actions:**
+• Navigate to any page in the application
+• Click buttons and fill forms for you
+• Export data and generate reports
+• Open modals and configure settings
+• Apply filters and search automatically
+
+**🎯 Try These Advanced Examples:**
+- "Find React developers in San Francisco"
+- "Show me candidates"
+- "Export attendance data"
+- "Open the pipeline"
+- "What can you do?"
+
+How can I help you today? Click the action buttons below to get started! 🤖`,
       timestamp: new Date(),
-      agent: 'system'
+      agent: 'system',
+      uiActions: [
+        uiActionSystem.createNavigationAction('/candidates', 'View All Candidates'),
+        uiActionSystem.createNavigationAction('/ai/resume-matching', 'AI Resume Matching'),
+        uiActionSystem.createNavigationAction('/dashboard/admin', 'Dashboard'),
+        uiActionSystem.createNavigationAction('/hrm/attendance', 'Time & Attendance')
+      ]
     };
-    
+
     setMessages([welcomeMessage]);
+
+    // Cleanup interval
+    return () => {
+      clearInterval(tipInterval);
+    };
   }, []);
+
+  const updateContextualTips = () => {
+    const pathname = window.location.pathname;
+    const tips = dynamicTipsSystem.getTipsForContext({
+      currentPage: pathname,
+      userRole: 'admin' // You can get this from user context
+    });
+
+    console.log('🔍 Updated contextual tips:', tips);
+    setCurrentTips(tips);
+  };
+
+  const executeStreamingUIActions = async (uiActions: any[]) => {
+    for (const action of uiActions.slice(0, 3)) { // Limit to first 3 actions for safety
+      try {
+        await executeUIActionDirect(action);
+        await new Promise(resolve => setTimeout(resolve, 1000)); // Delay between actions
+      } catch (error) {
+        console.error('Failed to execute UI action:', error);
+      }
+    }
+  };
+
+  const executeUIActionDirect = async (action: any) => {
+    console.log('🔥 EXECUTING UI ACTION:', action);
+    console.log('🔍 Action type:', action.type);
+    console.log('🔍 Action route:', action.route);
+    console.log('🔍 Full action object:', JSON.stringify(action, null, 2));
+
+    switch (action.type) {
+      case 'navigation':
+        if (action.route) {
+          console.log('🚀 Starting navigation to:', action.route);
+          try {
+            await router.push(action.route);
+            console.log('✅ Navigation completed successfully');
+            toast({
+              title: "Navigation",
+              description: `Navigated to ${action.route}`,
+            });
+          } catch (navError) {
+            console.error('❌ Navigation failed:', navError);
+            toast({
+              title: "Navigation Failed",
+              description: `Could not navigate to ${action.route}`,
+              variant: "destructive"
+            });
+          }
+        } else {
+          console.warn('⚠️ No route specified in navigation action');
+        }
+        break;
+
+      case 'button_click':
+        if (action.selector) {
+          // Try the provided selector first
+          let element = document.querySelector(action.selector);
+
+          // If not found, try data-action attributes
+          if (!element && action.target) {
+            element = document.querySelector(`[data-action="${action.target}"]`);
+          }
+
+          // If still not found, try other common patterns
+          if (!element && action.description) {
+            const descLower = action.description.toLowerCase();
+            if (descLower.includes('navigate') && descLower.includes('to')) {
+              // Look for navigation elements
+              element = document.querySelector(`[data-action="navigate"]`);
+            }
+          }
+
+          if (element) {
+            (element as HTMLElement).click();
+            toast({
+              title: "Action Executed",
+              description: action.description,
+            });
+          } else if (action.clientScript) {
+            try {
+              eval(action.clientScript);
+              toast({
+                title: "Action Executed",
+                description: action.description,
+              });
+            } catch (scriptError) {
+              console.error('Script execution error:', scriptError);
+              toast({
+                title: "Action Failed",
+                description: "Could not find element to click",
+                variant: "destructive"
+              });
+            }
+          } else {
+            toast({
+              title: "Action Failed",
+              description: "Could not find element to click",
+              variant: "destructive"
+            });
+          }
+        }
+        break;
+
+      case 'modal_open':
+        // First try to find modal trigger button with data attributes
+        let modalTrigger = null;
+        if (action.modalType) {
+          modalTrigger = document.querySelector(`[data-modal-type="${action.modalType}"]`);
+        }
+
+        if (modalTrigger) {
+          // Click the button that opens the modal
+          (modalTrigger as HTMLElement).click();
+          toast({
+            title: "Modal Opened",
+            description: action.description,
+          });
+        } else {
+          // Fallback to custom event
+          const modalEvent = new CustomEvent('openModal', {
+            detail: {
+              modalType: action.modalType,
+              data: action.data
+            }
+          });
+          document.dispatchEvent(modalEvent);
+          toast({
+            title: "Modal Event Triggered",
+            description: action.description,
+          });
+        }
+        break;
+
+      case 'data_export':
+        // First try to find export button with data attributes
+        let exportButton = null;
+        if (action.dataSource && action.exportType) {
+          exportButton = document.querySelector(`[data-action="data_export"][data-source="${action.dataSource}"][data-export-type="${action.exportType}"]`);
+        }
+
+        if (!exportButton && action.dataSource) {
+          exportButton = document.querySelector(`[data-action="data_export"][data-source="${action.dataSource}"]`);
+        }
+
+        if (!exportButton) {
+          exportButton = document.querySelector(`[data-action="data_export"]`);
+        }
+
+        if (exportButton) {
+          // Click the export button
+          (exportButton as HTMLElement).click();
+          toast({
+            title: "Export Started",
+            description: action.description,
+          });
+        } else {
+          // Fallback to custom event
+          const exportEvent = new CustomEvent('exportData', {
+            detail: {
+              exportType: action.exportType,
+              dataSource: action.dataSource,
+              filters: action.filters
+            }
+          });
+          document.dispatchEvent(exportEvent);
+          toast({
+            title: "Export Event Triggered",
+            description: action.description,
+          });
+        }
+        break;
+
+      case 'filter_apply':
+        // Apply filters to current page
+        const filterEvent = new CustomEvent('applyFilters', {
+          detail: {
+            filters: action.filters,
+            clearPrevious: action.clearPrevious
+          }
+        });
+        document.dispatchEvent(filterEvent);
+        toast({
+          title: "Filters Applied",
+          description: action.description,
+        });
+        break;
+
+      default:
+        console.warn('⚠️ Unknown action type:', action.type);
+        console.log('Available action types: navigation, button_click, modal_open, data_export, filter_apply');
+        toast({
+          title: "Unknown Action",
+          description: `Action type '${action.type}' is not supported`,
+          variant: "destructive"
+        });
+    }
+  };
+
+  const executeUIAction = async (actionId: string, parameters?: Record<string, any>) => {
+    try {
+      // Set up the router for the UI action system
+      uiActionSystem.setRouter(router);
+
+      const result = await uiActionSystem.executeAction(actionId, parameters);
+
+      if (result.success && result.data) {
+        const { type, ...actionData } = result.data;
+
+        switch (type) {
+          case 'NAVIGATION':
+            if (actionData.route) {
+              await router.push(actionData.route);
+              toast({
+                title: "Navigation",
+                description: `Navigated to ${actionData.route}`,
+              });
+            }
+            break;
+
+          case 'BUTTON_CLICK':
+            if (actionData.script) {
+              // Execute the client-side script
+              try {
+                eval(actionData.script);
+                toast({
+                  title: "Action Executed",
+                  description: result.message,
+                });
+              } catch (scriptError) {
+                console.error('Script execution error:', scriptError);
+              }
+            }
+            break;
+
+          case 'MODAL_OPEN':
+            // This would trigger modal opening logic
+            toast({
+              title: "Modal Action",
+              description: `Opening ${actionData.modalType} modal`,
+            });
+            break;
+
+          case 'DATA_EXPORT':
+            // This would trigger export functionality
+            toast({
+              title: "Export Started",
+              description: `Exporting ${actionData.dataSource} as ${actionData.exportType}`,
+            });
+            break;
+
+          default:
+            toast({
+              title: "Action",
+              description: result.message,
+            });
+        }
+      } else {
+        toast({
+          title: "Action Failed",
+          description: result.message,
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      console.error('UI Action execution error:', error);
+      toast({
+        title: "Action Error",
+        description: "Failed to execute action",
+        variant: "destructive"
+      });
+    }
+  };
 
   const loadAgentInfo = async () => {
     try {
+      console.log('🔍 Loading agent info...');
       const response = await fetch('/api/ai/agent-chat', {
         method: 'GET',
+        credentials: 'include' // Include cookies for authentication
       });
+      
+      console.log('📊 Agent info response status:', response.status);
       
       if (response.ok) {
         const data = await response.json();
+        console.log('📊 Agent info data:', data);
         setCapabilities(data.capabilities || []);
         setAvailableAgents(data.availableAgents || []);
         setTokenInfo(data.tokenInfo);
+        console.log('🎫 Token info set:', data.tokenInfo);
+      } else {
+        const errorData = await response.json();
+        console.error('❌ Failed to load agent info:', errorData);
       }
     } catch (error) {
-      console.error('Error loading agent info:', error);
+      console.error('❌ Error loading agent info:', error);
     }
   };
 
@@ -410,11 +737,32 @@ How can I help you today?`,
                     
                   case 'COMPLETE':
                     // Update final message with metadata
-                    setMessages(prev => prev.map(msg => 
-                      msg.id === assistantMessageId 
+                    setMessages(prev => prev.map(msg =>
+                      msg.id === assistantMessageId
                         ? { ...msg, tokensUsed: eventData.tokensUsed }
                         : msg
                     ));
+
+                    // Execute UI actions if available
+                    if (eventData.uiActions && eventData.uiActions.length > 0) {
+                      console.log('🎯 Executing UI actions:', eventData.uiActions);
+
+                      // Add action buttons to the last message
+                      setMessages(prev => prev.map(msg =>
+                        msg.id === assistantMessageId
+                          ? { ...msg, uiActions: eventData.uiActions }
+                          : msg
+                      ));
+
+                      // Auto-execute first action after a delay (if it's navigation or safe action)
+                      setTimeout(async () => {
+                        const firstAction = eventData.uiActions[0];
+                        if (firstAction && (firstAction.type === 'navigation' || firstAction.type === 'filter_apply')) {
+                          await executeUIActionDirect(firstAction);
+                        }
+                      }, 2000);
+                    }
+
                     isComplete = true;
                     console.log('✅ Streaming complete');
                     break;
@@ -494,12 +842,24 @@ How can I help you today?`,
     }
   };
 
-  const quickActions = [
-    "Find candidates with React experience",
-    "Show me all frontend developers", 
-    "Find candidates for Senior Software Engineer role",
-    "Show me recent applications",
-  ];
+  // DYNAMIC QUICK ACTIONS based on current context
+  const quickActions = currentTips.length > 0
+    ? currentTips.slice(0, 4).map(tip => {
+        // Extract the actual action from actionSuggestion
+        const actionSuggestion = tip.actionSuggestion || '';
+        if (actionSuggestion.includes("Try: '") && actionSuggestion.includes("'")) {
+          const match = actionSuggestion.match(/Try: '([^']+)'/);
+          if (match) return match[1];
+        }
+        // Fallback to a cleaner version of the message
+        return tip.message.replace(/[💡🎯⚡📊🕒🤖📝📈🔄📋🚀💼🛠️]/g, '').trim().slice(0, 40) + '...';
+      })
+    : [
+        "Find React developers in San Francisco",
+        "Process resume file and add candidate",
+        "Show pipeline analytics for this month",
+        "Schedule interview for top candidate"
+      ];
 
   return (
     <Card className="flex flex-col h-[700px]">
@@ -513,16 +873,49 @@ How can I help you today?`,
             <CardDescription>
               Chat with AI to find candidates, process resumes, and manage recruitment tasks
             </CardDescription>
+
+            {/* Dynamic Tips Section */}
+            {showTips && currentTips.length > 0 && (
+              <div className="mt-2 space-y-1">
+                {currentTips.slice(0, 2).map((tip, index) => (
+                  <div key={tip.id} className="flex items-center gap-2 text-xs text-blue-600 bg-blue-50 rounded p-2">
+                    <span>{tip.message}</span>
+                    {tip.actionSuggestion && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-6 text-xs"
+                        onClick={() => setInput(tip.actionSuggestion)}
+                      >
+                        Try It
+                      </Button>
+                    )}
+                  </div>
+                ))}
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-6 text-xs text-muted-foreground"
+                  onClick={() => setShowTips(false)}
+                >
+                  Hide Tips
+                </Button>
+              </div>
+            )}
           </div>
           
           <div className="flex items-center gap-4">
-            {tokenInfo && (
-              <div className="text-sm text-muted-foreground">
+            <div className="text-sm text-muted-foreground">
+              {tokenInfo ? (
                 <Badge variant={tokenInfo.remainingTokens > 1000 ? "default" : "destructive"}>
                   {tokenInfo.remainingTokens.toLocaleString()} tokens left
                 </Badge>
-              </div>
-            )}
+              ) : (
+                <Badge variant="outline">
+                  Loading tokens...
+                </Badge>
+              )}
+            </div>
             
             <Select value={selectedAgent} onValueChange={setSelectedAgent}>
               <SelectTrigger className="w-48">
@@ -591,7 +984,44 @@ How can I help you today?`,
                         )}
                       </div>
                     )}
-                    
+
+                    {/* UI Action Buttons */}
+                    {message.uiActions && message.uiActions.length > 0 && (
+                      <div className="mt-3 space-y-2">
+                        <div className="text-xs font-medium text-muted-foreground mb-2">
+                          🤖 Available Actions:
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {message.uiActions.slice(0, 4).map((action, index) => (
+                            <Button
+                              key={index}
+                              size="sm"
+                              variant={index === 0 ? "default" : "outline"}
+                              className={`text-xs h-7 ${index === 0 ? 'bg-blue-600 hover:bg-blue-700' : ''}`}
+                              onClick={() => {
+                                console.log('🖱️ Button clicked for action:', action);
+                                executeUIActionDirect(action);
+                              }}
+                            >
+                              {action.type === 'navigation' && '🔗'}
+                              {action.type === 'button_click' && '👆'}
+                              {action.type === 'modal_open' && '📋'}
+                              {action.type === 'data_export' && '📊'}
+                              {action.type === 'filter_apply' && '🔍'}
+                              <span className="ml-1">
+                                {action.description || action.type}
+                              </span>
+                            </Button>
+                          ))}
+                        </div>
+                        {message.uiActions.length > 4 && (
+                          <div className="text-xs text-muted-foreground">
+                            +{message.uiActions.length - 4} more actions available
+                          </div>
+                        )}
+                      </div>
+                    )}
+
                     <div className="flex items-center justify-between mt-2 pt-2 border-t border-current/20">
                       <span className="text-xs opacity-70">
                         {message.timestamp.toLocaleTimeString()}
@@ -647,7 +1077,10 @@ How can I help you today?`,
                 key={index}
                 variant="outline"
                 size="sm"
-                onClick={() => sendMessage(action)}
+                onClick={() => {
+                  console.log('📨 Sending quick action message:', action);
+                  sendMessage(action);
+                }}
                 disabled={isLoading}
                 className="text-xs"
               >

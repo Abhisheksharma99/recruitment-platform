@@ -16,6 +16,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Switch } from '@/components/ui/switch'
 import { Separator } from '@/components/ui/separator'
 import { useToast } from '@/components/ui/use-toast'
+import { TimeClockWidget } from '@/components/hrm/time-clock-widget'
 
 interface Employee {
   id: string
@@ -328,6 +329,10 @@ export default function EmployeeManagementPage() {
             Manage employee profiles, departments, and HR information
           </p>
         </div>
+
+        {/* Time Clock Widget and Create Button */}
+        <div className="flex items-center space-x-4">
+          <TimeClockWidget />
         {canManageEmployees && (
           <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
             <DialogTrigger asChild>
@@ -491,6 +496,7 @@ export default function EmployeeManagementPage() {
             </DialogContent>
           </Dialog>
         )}
+        </div>
       </div>
 
       {/* Stats Cards */}

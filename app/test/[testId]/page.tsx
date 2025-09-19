@@ -1,11 +1,12 @@
-import { TestTakingPage } from "@/components/tests/test-taking-page"
+import { ModernTestTakingPage } from "@/components/tests/modern-test-taking-page"
 
 interface TestPageProps {
-  params: {
+  params: Promise<{
     testId: string
-  }
+  }>
 }
 
-export default function TestPage({ params }: TestPageProps) {
-  return <TestTakingPage testId={params.testId} />
+export default async function TestPage({ params }: TestPageProps) {
+  const { testId } = await params
+  return <ModernTestTakingPage testId={testId} />
 }

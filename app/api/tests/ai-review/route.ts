@@ -214,8 +214,9 @@ Total Questions: ${questions.length}
 `
 
     let questionsAndAnswers = ""
+    console.log(questions)
     questions.forEach((question, index) => {
-      const answer = submission.answers.find((a: any) => a.questionId === question.id)
+      const answer = submission.answers[question.id]
       
       questionsAndAnswers += `
 Question ${index + 1} (${question.type.toUpperCase()}):
@@ -225,7 +226,7 @@ ${question.type === 'mcq' ? `
 Options:
 ${question.options?.map((opt: string, i: number) => `${i + 1}. ${opt}`).join('\n')}
 Correct Answer: ${question.correctAnswer !== undefined ? question.options?.[question.correctAnswer] : 'N/A'}
-Candidate's Answer: ${answer?.answer !== undefined ? question.options?.[answer.answer] || 'N/A' : 'Not answered'}
+Candidate's Answer: ${answer !== undefined ? question.options?.[answer] || 'N/A' : 'Not answered'}
 ` : `
 Candidate's Code:
 ${answer?.answer || 'Not provided'}

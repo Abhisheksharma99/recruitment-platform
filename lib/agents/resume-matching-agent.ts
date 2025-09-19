@@ -1,6 +1,7 @@
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { SimpleAgent, SimpleAgentResponse } from "./simple-agent";
 import { executeQuery } from "@/lib/db";
+import { uiActionSystem } from "./ui-action-system";
 
 export class ResumeMatchingAgent extends SimpleAgent {
   private model: ChatGoogleGenerativeAI;
@@ -17,22 +18,51 @@ export class ResumeMatchingAgent extends SimpleAgent {
   async execute(query: string, sessionId?: string): Promise<SimpleAgentResponse> {
     try {
       console.log(`ResumeMatchingAgent executing: ${query.substring(0, 100)}...`);
-      
-      // Parse the query to understand the intent
-      const intent = this.parseResumeMatchingIntent(query);
-      
+
+      // Extract intent context if available
+      const intentContextMatch = query.match(/\[INTENT_CONTEXT: ([^\]]+)\]/);
+      let cleanQuery = query;
+      let intentData = null;
+
+      if (intentContextMatch) {
+        cleanQuery = query.replace(/\[INTENT_CONTEXT: [^\]]+\]\n\n/, '');
+        intentData = this.parseIntentContext(intentContextMatch[1]);
+      }
+
+      // Parse the query to understand the intent (enhanced with AI intent if available)
+      const intent = this.parseResumeMatchingIntent(cleanQuery, intentData);
+
+      let result: SimpleAgentResponse;
       switch (intent.type) {
         case 'candidate_job_match':
-          return await this.analyzeCandidateJobMatch(intent);
+          result = await this.analyzeCandidateJobMatch(intent);
+          break;
         case 'resume_analysis':
-          return await this.analyzeResume(intent);
+          result = await this.analyzeResume(intent);
+          break;
         case 'job_candidate_search':
-          return await this.searchCandidatesForJob(intent);
+          result = await this.searchCandidatesForJob(intent);
+          break;
         case 'batch_resume_analysis':
-          return await this.batchAnalyzeResumes(intent);
+          result = await this.batchAnalyzeResumes(intent);
+          break;
         default:
-          return await this.handleGeneralResumeQuery(query);
+          result = await this.handleGeneralResumeQuery(cleanQuery);
       }
+
+      // Add UI actions to the response
+      const uiActions = await this.generateUIActions(intent, result);
+
+      if (uiActions.length > 0) {
+        result.output += "\n\n**Available Actions:**\n";
+        uiActions.forEach((action, index) => {
+          result.output += `${index + 1}. ${action.description}\n`;
+        });
+        result.output += "\n*🚀 Pro Tip: I can open candidate profiles, navigate to jobs, and export reports directly! Just ask me to perform any of these actions.*";
+      }
+
+      result.uiActions = uiActions;
+      return result;
     } catch (error) {
       console.error('ResumeMatchingAgent execution error:', error);
       return {
@@ -43,8 +73,45 @@ export class ResumeMatchingAgent extends SimpleAgent {
     }
   }
 
-  private parseResumeMatchingIntent(query: string): any {
+  private parseIntentContext(contextString: string): any {
+    try {
+      // Extract intent information from the context string
+      const intentMatch = contextString.match(/User intent detected as "([^"]+)"/);
+      const confidenceMatch = contextString.match(/(\d+)% confidence/);
+      const actionMatch = contextString.match(/Suggested action: ([^.]+)/);
+
+      return {
+        intent: intentMatch?.[1] || 'unknown',
+        confidence: confidenceMatch ? parseInt(confidenceMatch[1]) : 0,
+        suggestedAction: actionMatch?.[1] || 'proceed'
+      };
+    } catch (error) {
+      console.error('Error parsing intent context:', error);
+      return null;
+    }
+  }
+
+  private parseResumeMatchingIntent(query: string, intentData?: any): any {
     const queryLower = query.toLowerCase();
+
+    // Use AI intent analysis if available and confident
+    if (intentData && intentData.confidence > 70) {
+      switch (intentData.intent) {
+        case 'resume_matching':
+          if (queryLower.includes('candidate') && queryLower.includes('job')) {
+            return { type: 'candidate_job_match', query, aiIntentData: intentData };
+          } else if (queryLower.includes('find candidates') || queryLower.includes('search candidates')) {
+            return { type: 'job_candidate_search', query, aiIntentData: intentData };
+          } else if (queryLower.includes('batch') || queryLower.includes('multiple')) {
+            return { type: 'batch_resume_analysis', query, aiIntentData: intentData };
+          } else {
+            return { type: 'resume_analysis', query, aiIntentData: intentData };
+          }
+        default:
+          // Continue with keyword-based detection
+          break;
+      }
+    }
     
     // Candidate-Job matching
     if (queryLower.includes('analyze candidate') && queryLower.includes('for') && queryLower.includes('job')) {
@@ -472,5 +539,91 @@ Provide detailed, actionable insights based on best practices in recruitment, ta
       jobId: job.id,
       analysisTimestamp: new Date().toISOString()
     };
+  }
+
+  private async generateUIActions(intent: any, result: SimpleAgentResponse): Promise<any[]> {
+    const actions = [];
+
+    switch (intent.type) {
+      case 'candidate_job_match':
+        if (result.success && result.metadata?.candidateId && result.metadata?.jobId) {
+          actions.push(
+            {
+              id: 'open_candidate_profile',
+              type: 'navigation',
+              target: `/candidates/${result.metadata.candidateId}`,
+              route: `/candidates/${result.metadata.candidateId}`,
+              description: 'Open candidate profile'
+            },
+            {
+              id: 'open_job_details',
+              type: 'navigation',
+              target: `/jobs/${result.metadata.jobId}`,
+              route: `/jobs/${result.metadata.jobId}`,
+              description: 'View job details'
+            },
+            {
+              id: 'move_to_pipeline',
+              type: 'button_click',
+              target: 'move-to-pipeline-btn',
+              selector: `[data-action="move-candidate"][data-candidate="${result.metadata.candidateId}"]`,
+              description: 'Move candidate to pipeline',
+              clientScript: `document.querySelector('[data-action="move-candidate"][data-candidate="${result.metadata.candidateId}"]')?.click()`
+            }
+          );
+        }
+        break;
+
+      case 'job_candidate_search':
+        actions.push(
+          uiActionSystem.createNavigationAction('/candidates', 'View all candidates'),
+          uiActionSystem.createFilterAction({ jobMatch: true }, 'Filter by job match'),
+          {
+            id: 'export_matched_candidates',
+            type: 'data_export',
+            target: 'matched-candidates-export',
+            exportType: 'csv',
+            dataSource: 'matched_candidates',
+            description: 'Export matched candidates list'
+          }
+        );
+        break;
+
+      case 'resume_analysis':
+        actions.push(
+          uiActionSystem.createNavigationAction('/ai/resume-matching', 'Open resume matching tool'),
+          {
+            id: 'bulk_resume_upload',
+            type: 'button_click',
+            target: 'bulk-upload-btn',
+            selector: '[data-action="bulk-upload"]',
+            description: 'Upload more resumes for analysis',
+            clientScript: 'document.querySelector("[data-action=\\"bulk-upload\\"]")?.click()'
+          }
+        );
+        break;
+
+      case 'batch_resume_analysis':
+        actions.push(
+          uiActionSystem.createNavigationAction('/ai/resume-matching', 'Open batch analysis tool'),
+          {
+            id: 'start_batch_analysis',
+            type: 'modal_open',
+            target: 'batch-analysis-modal',
+            modalType: 'batch-resume-analysis',
+            description: 'Start batch resume analysis'
+          }
+        );
+        break;
+
+      default:
+        actions.push(
+          uiActionSystem.createNavigationAction('/ai/resume-matching', 'Open resume matching'),
+          uiActionSystem.createNavigationAction('/candidates', 'Browse candidates'),
+          uiActionSystem.createNavigationAction('/jobs', 'View jobs')
+        );
+    }
+
+    return actions;
   }
 }

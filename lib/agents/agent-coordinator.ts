@@ -13,6 +13,18 @@ import { MultiModalAgent } from "./multi-modal-agent";
 import { SemanticSearchAgent } from "./semantic-search-agent";
 import { WorkflowAutomationAgent } from "./workflow-automation-agent";
 import { PredictiveAnalyticsAgent } from "./predictive-analytics-agent";
+import { IntentUnderstandingAgent } from "./intent-understanding-agent";
+import { AdminManagementAgent } from "./admin-management-agent";
+import { SchedulingAgent } from "./scheduling-agent";
+import { CommunicationAgent } from "./communication-agent";
+import { WellbeingAgent } from "./wellbeing-agent";
+import { PerformanceManagementAgent } from "./performance-management-agent";
+import { PayrollManagementAgent } from "./payroll-management-agent";
+import { VROnboardingAgent } from "./vr-onboarding-agent";
+import { CredentialVaultAgent } from "./credential-vault-agent";
+import { TimeAttendanceAgent } from "./time-attendance-agent";
+import { OrgChartBuilderAgent } from "./org-chart-builder-agent";
+import { CompanyDataAgent } from "./company-data-agent";
 
 export interface AgentMessage {
   role: 'user' | 'assistant' | 'system';
@@ -33,6 +45,7 @@ export interface ChatSession {
 export class AgentCoordinator {
   private agents: Map<string, SimpleAgent> = new Map();
   private classificationModel: ChatGoogleGenerativeAI;
+  private intentAgent: IntentUnderstandingAgent;
   private tenantId: string;
   private userId: string;
 
@@ -46,6 +59,9 @@ export class AgentCoordinator {
       temperature: 0,
       apiKey: process.env.GEMINI_API_KEY,
     });
+
+    // Initialize intent understanding agent
+    this.intentAgent = new IntentUnderstandingAgent(tenantId, userId);
 
     // Initialize agents
     this.initializeAgents();
@@ -65,6 +81,17 @@ export class AgentCoordinator {
     const semanticSearchAgent = new SemanticSearchAgent(this.tenantId, this.userId);
     const workflowAutomationAgent = new WorkflowAutomationAgent(this.tenantId, this.userId);
     const predictiveAnalyticsAgent = new PredictiveAnalyticsAgent(this.tenantId, this.userId);
+    const adminManagementAgent = new AdminManagementAgent(this.tenantId, this.userId);
+    const schedulingAgent = new SchedulingAgent(this.tenantId, this.userId);
+    const communicationAgent = new CommunicationAgent(this.tenantId, this.userId);
+    const wellbeingAgent = new WellbeingAgent(this.tenantId, this.userId);
+    const performanceManagementAgent = new PerformanceManagementAgent(this.tenantId, this.userId);
+    const payrollManagementAgent = new PayrollManagementAgent(this.tenantId, this.userId);
+    const vrOnboardingAgent = new VROnboardingAgent(this.tenantId, this.userId);
+    const credentialVaultAgent = new CredentialVaultAgent(this.tenantId, this.userId);
+    const timeAttendanceAgent = new TimeAttendanceAgent(this.tenantId, this.userId);
+    const orgChartBuilderAgent = new OrgChartBuilderAgent(this.tenantId, this.userId);
+    const companyDataAgent = new CompanyDataAgent(this.tenantId, this.userId);
 
     this.agents.set('candidate_search', candidateSearchAgent);
     this.agents.set('resume_processor', resumeProcessorAgent);
@@ -79,33 +106,68 @@ export class AgentCoordinator {
     this.agents.set('semantic_search', semanticSearchAgent);
     this.agents.set('workflow_automation', workflowAutomationAgent);
     this.agents.set('predictive_analytics', predictiveAnalyticsAgent);
+    this.agents.set('admin_management', adminManagementAgent);
+    this.agents.set('scheduling', schedulingAgent);
+    this.agents.set('communication', communicationAgent);
+    this.agents.set('wellbeing', wellbeingAgent);
+    this.agents.set('performance_management', performanceManagementAgent);
+    this.agents.set('payroll_management', payrollManagementAgent);
+    this.agents.set('vr_onboarding', vrOnboardingAgent);
+    this.agents.set('credential_vault', credentialVaultAgent);
+    this.agents.set('time_attendance', timeAttendanceAgent);
+    this.agents.set('org_chart_builder', orgChartBuilderAgent);
+    this.agents.set('company_data', companyDataAgent);
   }
 
   async processMessage(message: string, sessionId?: string): Promise<SimpleAgentResponse> {
     try {
-      // Classify the user intent
-      const agentType = await this.classifyIntent(message);
-      
+      // First, understand the intent using the intent understanding agent
+      const intentAnalysis = await this.intentAgent.analyzeIntent(message);
+
+      console.log('Intent analysis result:', intentAnalysis);
+
+      // Check if we should proceed or need clarification
+      if (!intentAnalysis.shouldProceed) {
+        return {
+          success: false,
+          output: intentAnalysis.clarificationNeeded || "I need more information to help you. Could you please provide more details about what you'd like to do?",
+          error: "Insufficient information to proceed"
+        };
+      }
+
+      // Check for unsupported requests
+      if (intentAnalysis.intent === 'unsupported_request') {
+        return {
+          success: false,
+          output: "I'm sorry, but I can't help with that request. I'm designed to assist with recruitment-related tasks like candidate search, resume processing, job management, and analytics.",
+          error: "Unsupported request type"
+        };
+      }
+
+      // Map intent to agent type
+      const agentType = this.mapIntentToAgentType(intentAnalysis.intent);
+
       // Get the appropriate agent
       const agent = this.agents.get(agentType);
-      
+
       if (!agent) {
         return {
           success: false,
           output: "",
-          error: `No agent available for intent type: ${agentType}`,
+          error: `No agent available for intent type: ${agentType}`
         };
       }
 
-      // Execute the agent
-      const response = await agent.execute(message, sessionId);
-      
-      // Add agent information to the response
+      // Execute the agent with enhanced context
+      const enhancedMessage = this.enhanceMessageWithIntent(message, intentAnalysis);
+      const response = await agent.execute(enhancedMessage, sessionId);
+
+      // Add intent analysis information to the response
       return {
         ...response,
         output: response.output,
         tokensUsed: response.tokensUsed || 0,
-        toolsUsed: response.toolsUsed || [],
+        toolsUsed: response.toolsUsed || []
       };
 
     } catch (error) {
@@ -116,6 +178,41 @@ export class AgentCoordinator {
         error: error instanceof Error ? error.message : "Unknown error in agent coordination",
       };
     }
+  }
+
+  private mapIntentToAgentType(intent: string): string {
+    const intentMapping: Record<string, string> = {
+      'candidate_search': 'candidate_search',
+      'resume_processing': 'resume_processor',
+      'resume_matching': 'resume_matching',
+      'job_management': 'job_management',
+      'application_pipeline': 'application_pipeline',
+      'analytics_insights': 'analytics_insights',
+      'testing_assessment': 'testing_assessment',
+      'employee_management': 'hrm_management',
+      'admin_management': 'admin_management',
+      'scheduling': 'scheduling',
+      'communication': 'communication',
+      'wellbeing': 'wellbeing',
+      'performance_management': 'performance_management',
+      'payroll_management': 'payroll_management',
+      'vr_onboarding': 'vr_onboarding',
+      'credential_vault': 'credential_vault',
+      'time_attendance': 'time_attendance',
+      'org_chart_builder': 'org_chart_builder',
+      'company_data': 'company_data',
+      'general_inquiry': 'general',
+      'clarification_needed': 'general'
+    };
+
+    return intentMapping[intent] || 'general';
+  }
+
+  private enhanceMessageWithIntent(message: string, intentAnalysis: any): string {
+    // Add intent context to help the agent understand the user's goal
+    const intentContext = `[INTENT_CONTEXT: User intent detected as "${intentAnalysis.intent}" with ${intentAnalysis.confidence}% confidence. Required info: ${intentAnalysis.requiredInfo.join(', ')}. Suggested action: ${intentAnalysis.suggestedAction}]\n\n`;
+
+    return intentContext + message;
   }
 
   private async classifyIntent(message: string): Promise<string> {
@@ -155,6 +252,10 @@ Classification Rules:
 Examples:
 - "Find candidates with React experience" → candidate_search
 - "Process this resume file" → resume_processor
+- "Analyze candidate John for the job Software Engineer" → resume_matching
+- "Match this resume against the Frontend Developer position" → resume_matching
+- "Find best candidates for Software Engineer job" → resume_matching
+- "Compare candidate profiles with job requirements" → resume_matching
 - "Create a job for Senior Frontend Developer" → job_management
 - "Show all employees in Engineering department" → hrm_management
 - "Clock in employee EMP-123" → hrm_management

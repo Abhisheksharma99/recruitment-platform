@@ -1,44 +1,151 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getCurrentUser } from "@/lib/auth"
+import { CultureFitAgent } from "@/lib/agents/culture-fit-agent"
+import { executeQuery } from "@/lib/db"
 
 export async function POST(request: NextRequest) {
-  try {
-    const user = await getCurrentUser()
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  const encoder = new TextEncoder()
+  
+  // Create streaming response
+  const stream = new ReadableStream({
+    async start(controller) {
+      try {
+        const user = await getCurrentUser()
+        if (!user || !user.tenantId) {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+            type: 'error',
+            message: 'Unauthorized or no tenant'
+          })}\n\n`))
+          controller.close()
+          return
+        }
+
+        const { query, candidateId, jobId } = await request.json()
+
+        if (!query) {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+            type: 'error',
+            message: 'Query is required for culture fit analysis'
+          })}\n\n`))
+          controller.close()
+          return
+        }
+
+        // Send initial progress
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+          type: 'progress',
+          data: {
+            stage: 'Initializing culture fit analysis...',
+            progress: 10,
+            completed: false
+          }
+        })}\n\n`))
+
+        // Initialize CultureFitAgent
+        const cultureAgent = new CultureFitAgent(user.tenantId, user.id)
+        
+        // Send progress update
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+          type: 'progress',
+          data: {
+            stage: 'Analyzing culture fit...',
+            progress: 30,
+            completed: false
+          }
+        })}\n\n`))
+
+        // Execute culture fit analysis
+        const analysisResult = await cultureAgent.execute(query)
+        
+        if (!analysisResult.success) {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+            type: 'error',
+            message: analysisResult.error || 'Culture fit analysis failed'
+          })}\n\n`))
+          controller.close()
+          return
+        }
+
+        // Send progress update
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+          type: 'progress',
+          data: {
+            stage: 'Finalizing analysis...',
+            progress: 90,
+            completed: false
+          }
+        })}\n\n`))
+
+        // Store the result in database if candidateId and jobId are provided
+        if (candidateId && analysisResult.metadata?.candidateId) {
+          try {
+            // Extract score from the analysis text (simple regex approach)
+            const scoreMatch = analysisResult.output.match(/(\d+)%/) 
+            const overallScore = scoreMatch ? parseInt(scoreMatch[1]) : 75
+            
+            // Store in culture fit scoring table
+            await executeQuery(`
+              INSERT INTO ai_culture_fit_scoring (
+                candidate_id, job_id, tenant_id, overall_score,
+                reasoning, recommendations, created_at
+              ) VALUES ($1, $2, $3, $4, $5, $6, NOW())
+              ON CONFLICT (candidate_id, job_id) DO UPDATE SET
+                overall_score = EXCLUDED.overall_score,
+                reasoning = EXCLUDED.reasoning,
+                recommendations = EXCLUDED.recommendations,
+                created_at = EXCLUDED.created_at
+            `, [
+              candidateId,
+              jobId || null,
+              user.tenantId,
+              overallScore,
+              analysisResult.output,
+              JSON.stringify(["Follow-up interview recommended", "Assess cultural alignment in team setting"])
+            ])
+          } catch (dbError) {
+            console.warn('Failed to store culture fit analysis:', dbError)
+          }
+        }
+
+        // Send final result
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+          type: 'result',
+          data: {
+            analysis: analysisResult.output,
+            metadata: analysisResult.metadata,
+            candidateId: candidateId,
+            jobId: jobId,
+            timestamp: new Date().toISOString()
+          }
+        })}\n\n`))
+
+        // Send completion
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+          type: 'progress',
+          data: {
+            stage: 'Analysis complete!',
+            progress: 100,
+            completed: true
+          }
+        })}\n\n`))
+
+      } catch (error) {
+        console.error('Culture fit analysis streaming error:', error)
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+          type: 'error',
+          message: error instanceof Error ? error.message : 'Analysis failed'
+        })}\n\n`))
+      } finally {
+        controller.close()
+      }
     }
+  })
 
-    const { candidateInfo, companyValues } = await request.json()
-
-    // Simulate AI processing delay
-    await new Promise((resolve) => setTimeout(resolve, 2000))
-
-    // Mock AI culture fit analysis
-    const mockAnalysis = {
-      candidateId: `candidate-${Date.now()}`,
-      candidateName: "John Smith", // In real app, extract from candidateInfo
-      jobId: "job-1",
-      jobTitle: "Software Engineer",
-      overallScore: Math.floor(Math.random() * 40) + 60, // 60-100
-      valueAlignment: companyValues.reduce((acc: any, value: any) => {
-        acc[value.name] = Math.floor(Math.random() * 40) + 60
-        return acc
-      }, {}),
-      reasoning:
-        "Candidate demonstrates strong alignment with company values through their emphasis on innovation and collaborative approach in previous roles. Shows commitment to excellence and customer focus.",
-      recommendations: [
-        "Discuss specific examples of innovation in previous roles",
-        "Explore leadership potential and growth mindset",
-        "Assess cultural adaptability during team interactions",
-      ],
-      createdAt: new Date().toISOString(),
-    }
-
-    console.log("AI Culture Fit Analysis:", mockAnalysis)
-
-    return NextResponse.json(mockAnalysis)
-  } catch (error) {
-    console.error("Culture fit analysis error:", error)
-    return NextResponse.json({ error: "Analysis failed" }, { status: 500 })
-  }
+  return new Response(stream, {
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-cache',
+      'Connection': 'keep-alive',
+    },
+  })
 }

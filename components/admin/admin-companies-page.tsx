@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Building2, Plus, Search, Edit, Trash2, Globe, MapPin, Users, Calendar } from "lucide-react"
+import { Building2, Plus, Search, Edit, Trash2, Globe, MapPin, Users, Calendar, AlertTriangle, Download } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { toast } from "sonner"
 
@@ -21,6 +21,8 @@ interface Company {
   website: string
   size: string
   founded: string
+  companySize?: string
+  tenantId?: string
   createdAt: string
   updatedAt: string
 }
@@ -33,6 +35,9 @@ export function AdminCompaniesPage() {
   const [isCreateCompanyOpen, setIsCreateCompanyOpen] = useState(false)
   const [isEditCompanyOpen, setIsEditCompanyOpen] = useState(false)
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null)
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
+  const [companyToDelete, setCompanyToDelete] = useState<Company | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
   const [newCompany, setNewCompany] = useState({
     name: "",
     location: "",
@@ -42,6 +47,8 @@ export function AdminCompaniesPage() {
     size: "",
     founded: "",
   })
+  const [companyUrl, setCompanyUrl] = useState("")
+  const [isExtracting, setIsExtracting] = useState(false)
 
   useEffect(() => {
     fetchCompanies()
@@ -131,17 +138,20 @@ export function AdminCompaniesPage() {
     }
   }
 
-  const handleDeleteCompany = async (companyId: string) => {
-    if (!confirm("Are you sure you want to delete this company?")) return
+  const handleDeleteCompany = async () => {
+    if (!companyToDelete) return
 
+    setIsDeleting(true)
     try {
-      const response = await fetch(`/api/companies/${companyId}`, {
+      const response = await fetch(`/api/companies/${companyToDelete.id}`, {
         method: "DELETE",
       })
 
       if (response.ok) {
-        setCompanies(Array.isArray(companies) ? companies.filter((c) => c.id !== companyId) : [])
+        setCompanies(Array.isArray(companies) ? companies.filter((c) => c.id !== companyToDelete.id) : [])
         toast.success("Company deleted successfully!")
+        setIsDeleteModalOpen(false)
+        setCompanyToDelete(null)
       } else {
         const data = await response.json()
         console.error("API Error:", data.error)
@@ -150,7 +160,57 @@ export function AdminCompaniesPage() {
     } catch (error) {
       console.error("Failed to delete company:", error)
       toast.error("Failed to delete company")
+    } finally {
+      setIsDeleting(false)
     }
+  }
+
+  const handleGetCompanyDetails = async () => {
+    if (!companyUrl.trim()) {
+      toast.error("Please enter a company URL")
+      return
+    }
+
+    setIsExtracting(true)
+    try {
+      const response = await fetch("/api/companies/extract-data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ companyUrl: companyUrl.trim() }),
+      })
+
+      const data = await response.json()
+
+      if (response.ok && data.success) {
+        const companyData = data.companyData
+
+        // Auto-fill the form with extracted data
+        setNewCompany({
+          name: companyData.name || "",
+          location: companyData.location || companyData.headquarters || "",
+          industry: companyData.industry || "",
+          description: companyData.description || "",
+          website: companyData.website || companyUrl.trim(),
+          size: companyData.employeeCount || companyData.size || "",
+          founded: companyData.founded || "",
+        })
+
+        toast.success(`Company details extracted successfully! (${data.confidence}% confidence)`)
+        setCompanyUrl("")
+      } else {
+        toast.error(data.error || "Failed to extract company details")
+      }
+    } catch (error) {
+      console.error("Failed to extract company details:", error)
+      toast.error("Failed to extract company details")
+    } finally {
+      setIsExtracting(false)
+    }
+  }
+
+  const openDeleteModal = (company: Company) => {
+    setCompanyToDelete(company)
+    setIsDeleteModalOpen(true)
   }
 
   const filteredCompanies = Array.isArray(companies) ? companies.filter((company) => {
@@ -190,6 +250,42 @@ export function AdminCompaniesPage() {
               <DialogTitle>Add New Company</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
+              {/* Company URL extraction section */}
+              <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                <Label htmlFor="company-url" className="text-sm font-medium text-blue-900 dark:text-blue-100">
+                  Auto-fill from Company URL
+                </Label>
+                <p className="text-xs text-blue-700 dark:text-blue-300 mb-3">
+                  Enter a company website URL to automatically extract and fill company details
+                </p>
+                <div className="flex gap-2">
+                  <Input
+                    id="company-url"
+                    value={companyUrl}
+                    onChange={(e) => setCompanyUrl(e.target.value)}
+                    placeholder="https://company.com"
+                    className="flex-1"
+                  />
+                  <Button
+                    onClick={handleGetCompanyDetails}
+                    disabled={isExtracting}
+                    variant="outline"
+                    size="sm"
+                  >
+                    {isExtracting ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary mr-2"></div>
+                        Extracting...
+                      </>
+                    ) : (
+                      <>
+                        <Download className="h-4 w-4 mr-2" />
+                        Get Details
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="name">Company Name</Label>
@@ -371,7 +467,7 @@ export function AdminCompaniesPage() {
                           <Edit className="h-4 w-4 mr-2" />
                           Edit
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="text-red-600" onClick={() => handleDeleteCompany(company.id)}>
+                        <DropdownMenuItem className="text-red-600" onClick={() => openDeleteModal(company)}>
                           <Trash2 className="h-4 w-4 mr-2" />
                           Delete
                         </DropdownMenuItem>
@@ -509,6 +605,42 @@ export function AdminCompaniesPage() {
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Company Confirmation Modal */}
+      <Dialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-red-600">
+              <AlertTriangle className="h-5 w-5" />
+              Delete Company
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-gray-600 dark:text-gray-400">
+              Are you sure you want to delete <strong>{companyToDelete?.name}</strong>? This action cannot be undone.
+            </p>
+            <div className="flex justify-end space-x-2">
+              <Button 
+                variant="outline" 
+                onClick={() => {
+                  setIsDeleteModalOpen(false)
+                  setCompanyToDelete(null)
+                }}
+                disabled={isDeleting}
+              >
+                Cancel
+              </Button>
+              <Button 
+                variant="destructive" 
+                onClick={handleDeleteCompany}
+                disabled={isDeleting}
+              >
+                {isDeleting ? "Deleting..." : "Delete Company"}
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

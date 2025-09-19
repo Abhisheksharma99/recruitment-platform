@@ -1,37 +1,62 @@
 "use client"
 
-import React, { useState, useEffect } from 'react'
-import { Clock, MapPin, Coffee, LogOut, LogIn, Pause, Play, AlertCircle } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Separator } from '@/components/ui/separator'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { Textarea } from '@/components/ui/textarea'
-import { Label } from '@/components/ui/label'
-import { useToast } from '@/components/ui/use-toast'
-import type { ClockWidgetData, ClockInOutRequest } from '@/types/time-attendance'
+import { useState, useEffect } from "react"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Separator } from "@/components/ui/separator"
+import { Clock, Play, Square, Coffee, Timer, MapPin, Calendar } from "lucide-react"
+import { toast } from "sonner"
+import { Textarea } from "@/components/ui/textarea"
+import { Label } from "@/components/ui/label"
 
-interface TimeClockWidgetProps {
-  employeeId?: string
-  compact?: boolean
-  className?: string
+interface ClockData {
+  currentStatus: 'clocked_out' | 'clocked_in' | 'on_break'
+  lastAction?: {
+    type: string
+    timestamp: string
+    location: string
+  }
+  todaysSummary: {
+    clockInTime?: string
+    hoursWorked: number
+    breakTime: number
+    overtimeHours: number
+    status: string
+  }
+  schedule?: {
+    startTime: string
+    endTime: string
+    breakDuration: number
+    isFlexible: boolean
+  }
 }
 
-export default function TimeClockWidget({ 
-  employeeId, 
-  compact = false, 
-  className = '' 
-}: TimeClockWidgetProps) {
-  const { toast } = useToast()
-  const [clockData, setClockData] = useState<ClockWidgetData | null>(null)
-  const [employee, setEmployee] = useState<any>(null)
+interface TimeEntry {
+  id: string
+  entryType: 'clock_in' | 'clock_out' | 'break_start' | 'break_end'
+  entryTime: string
+  ipAddress?: string
+  locationVerified: boolean
+  notes?: string
+  isOvertime: boolean
+}
+
+interface Employee {
+  id: string
+  name: string
+  userId: string
+  hasEmployeeProfile: boolean
+}
+
+export function TimeClockWidget() {
+  const [clockData, setClockData] = useState<ClockData | null>(null)
+  const [employee, setEmployee] = useState<Employee | null>(null)
+  const [todayEntries, setTodayEntries] = useState<TimeEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [actionLoading, setActionLoading] = useState(false)
   const [currentTime, setCurrentTime] = useState(new Date())
-  const [showNotesDialog, setShowNotesDialog] = useState(false)
-  const [pendingAction, setPendingAction] = useState<'clock_in' | 'clock_out' | 'break_start' | 'break_end' | null>(null)
-  const [actionNotes, setActionNotes] = useState('')
+  const [notes, setNotes] = useState("")
 
   // Update current time every second
   useEffect(() => {
@@ -42,224 +67,187 @@ export default function TimeClockWidget({
     return () => clearInterval(timer)
   }, [])
 
-  // Fetch clock data
+  // Fetch initial clock data
+  useEffect(() => {
+    fetchClockData()
+  }, [])
+
   const fetchClockData = async () => {
     try {
       setLoading(true)
-      const params = employeeId ? `?employeeId=${employeeId}` : ''
-      const response = await fetch(`/api/hrm/time-clock${params}`)
-      
-      if (!response.ok) {
-        const error = await response.json()
-        throw new Error(error.error || 'Failed to fetch clock data')
-      }
-      
+      const response = await fetch('/api/hrm/time-clock')
       const data = await response.json()
-      setClockData(data.clockData)
-      setEmployee(data.employee)
-    } catch (error: any) {
+
+      if (response.ok && data.success) {
+        setClockData(data.clockData)
+        setEmployee(data.employee)
+        setTodayEntries(data.todayEntries || [])
+      } else {
+        toast.error(data.error || 'Failed to fetch time clock data')
+      }
+    } catch (error) {
       console.error('Error fetching clock data:', error)
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive"
-      })
+      toast.error('Failed to load time clock data')
     } finally {
       setLoading(false)
     }
   }
 
-  useEffect(() => {
-    fetchClockData()
-    // Refresh data every 30 seconds
-    const interval = setInterval(fetchClockData, 30000)
-    return () => clearInterval(interval)
-  }, [employeeId])
-
-  // Handle clock actions
-  const handleClockAction = async (action: 'clock_in' | 'clock_out' | 'break_start' | 'break_end', notes?: string) => {
+  const handleClockAction = async (entryType: 'clock_in' | 'clock_out' | 'break_start' | 'break_end') => {
     try {
       setActionLoading(true)
-
-      // Get GPS location if available
-      let gpsLocation: { latitude: number; longitude: number } | undefined
-
-      if (navigator.geolocation) {
-        try {
-          const position = await new Promise<GeolocationPosition>((resolve, reject) => {
-            navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 })
-          })
-          gpsLocation = {
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude
-          }
-        } catch (geoError) {
-          console.warn('Could not get GPS location:', geoError)
-        }
-      }
-
-      const clockRequest: ClockInOutRequest = {
-        entryType: action,
-        gpsLocation,
-        notes: notes || actionNotes || undefined
-      }
 
       const response = await fetch('/api/hrm/time-clock', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(clockRequest)
+        body: JSON.stringify({
+          entryType,
+          notes: notes.trim(),
+          gpsLocation: await getCurrentLocation()
+        })
       })
 
-      if (!response.ok) {
-        const error = await response.json()
-        throw new Error(error.error || 'Failed to process clock action')
+      const data = await response.json()
+
+      if (response.ok && data.success) {
+        toast.success(data.message)
+        setNotes("")
+        await fetchClockData() // Refresh data
+      } else {
+        toast.error(data.error || 'Clock action failed')
       }
-
-      const result = await response.json()
-      
-      toast({
-        title: "Success",
-        description: result.message
-      })
-
-      // Reset form state
-      setActionNotes('')
-      setShowNotesDialog(false)
-      setPendingAction(null)
-
-      // Refresh data
-      await fetchClockData()
-
-    } catch (error: any) {
-      toast({
-        title: "Error", 
-        description: error.message,
-        variant: "destructive"
-      })
+    } catch (error) {
+      console.error('Clock action error:', error)
+      toast.error('Failed to process clock action')
     } finally {
       setActionLoading(false)
     }
   }
 
-  const getActionButton = () => {
-    if (!clockData) return null
-
-    const { currentStatus } = clockData
-
-    switch (currentStatus) {
-      case 'clocked_out':
-        return (
-          <Button 
-            onClick={() => handleClockAction('clock_in')}
-            disabled={actionLoading}
-            className="w-full bg-green-600 hover:bg-green-700"
-            size={compact ? "sm" : "default"}
-          >
-            <LogIn className="mr-2 h-4 w-4" />
-            Clock In
-          </Button>
+  const getCurrentLocation = async (): Promise<{latitude: number, longitude: number} | null> => {
+    return new Promise((resolve) => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            resolve({
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude
+            })
+          },
+          () => resolve(null),
+          { timeout: 5000 }
         )
-      
-      case 'clocked_in':
-        return (
-          <div className="space-y-2">
-            <Button 
-              onClick={() => handleClockAction('break_start')}
-              disabled={actionLoading}
-              variant="outline"
-              className="w-full"
-              size={compact ? "sm" : "default"}
-            >
-              <Coffee className="mr-2 h-4 w-4" />
-              Start Break
-            </Button>
-            <Button 
-              onClick={() => {
-                setPendingAction('clock_out')
-                setShowNotesDialog(true)
-              }}
-              disabled={actionLoading}
-              className="w-full bg-red-600 hover:bg-red-700"
-              size={compact ? "sm" : "default"}
-            >
-              <LogOut className="mr-2 h-4 w-4" />
-              Clock Out
-            </Button>
-          </div>
-        )
-      
-      case 'on_break':
-        return (
-          <Button 
-            onClick={() => handleClockAction('break_end')}
-            disabled={actionLoading}
-            className="w-full bg-blue-600 hover:bg-blue-700"
-            size={compact ? "sm" : "default"}
-          >
-            <Play className="mr-2 h-4 w-4" />
-            End Break
-          </Button>
-        )
-      
-      default:
-        return null
-    }
-  }
-
-  const getStatusBadge = () => {
-    if (!clockData) return null
-
-    const { currentStatus } = clockData
-
-    switch (currentStatus) {
-      case 'clocked_out':
-        return <Badge variant="secondary">Clocked Out</Badge>
-      case 'clocked_in':
-        return <Badge variant="default" className="bg-green-600">Clocked In</Badge>
-      case 'on_break':
-        return <Badge variant="outline" className="border-blue-600 text-blue-600">On Break</Badge>
-      default:
-        return <Badge variant="secondary">Unknown</Badge>
-    }
+      } else {
+        resolve(null)
+      }
+    })
   }
 
   const formatTime = (date: Date) => {
-    return date.toLocaleTimeString('en-US', { 
-      hour12: true,
-      hour: 'numeric',
+    return date.toLocaleTimeString('en-US', {
+      hour: '2-digit',
       minute: '2-digit',
-      second: '2-digit'
+      second: '2-digit',
+      hour12: true
+    })
+  }
+
+  const formatDate = (date: Date) => {
+    return date.toLocaleDateString('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
     })
   }
 
   const formatDuration = (hours: number) => {
-    const totalMinutes = Math.floor(hours * 60)
+    const totalMinutes = Math.round(hours * 60)
     const hrs = Math.floor(totalMinutes / 60)
     const mins = totalMinutes % 60
     return `${hrs}h ${mins}m`
   }
 
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'clocked_in': return 'bg-green-100 text-green-800'
+      case 'clocked_out': return 'bg-gray-100 text-gray-800'
+      case 'on_break': return 'bg-yellow-100 text-yellow-800'
+      default: return 'bg-blue-100 text-blue-800'
+    }
+  }
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'clocked_in': return <Play className="h-4 w-4" />
+      case 'clocked_out': return <Square className="h-4 w-4" />
+      case 'on_break': return <Coffee className="h-4 w-4" />
+      default: return <Clock className="h-4 w-4" />
+    }
+  }
+
+  const getAvailableActions = () => {
+    if (!clockData) return []
+
+    switch (clockData.currentStatus) {
+      case 'clocked_out':
+        return [{ type: 'clock_in', label: 'Clock In', icon: Play, variant: 'default' as const }]
+      case 'clocked_in':
+        return [
+          { type: 'clock_out', label: 'Clock Out', icon: Square, variant: 'destructive' as const },
+          { type: 'break_start', label: 'Start Break', icon: Coffee, variant: 'outline' as const }
+        ]
+      case 'on_break':
+        return [{ type: 'break_end', label: 'End Break', icon: Timer, variant: 'default' as const }]
+      default:
+        return []
+    }
+  }
+
+  const getEntryTypeLabel = (entryType: string) => {
+    const labels = {
+      clock_in: 'Clock In',
+      clock_out: 'Clock Out',
+      break_start: 'Break Start',
+      break_end: 'Break End'
+    }
+    return labels[entryType as keyof typeof labels] || entryType
+  }
+
+  const getEntryTypeIcon = (entryType: string) => {
+    switch (entryType) {
+      case 'clock_in':
+        return <Play className="h-3 w-3 text-green-600" />
+      case 'clock_out':
+        return <Square className="h-3 w-3 text-red-600" />
+      case 'break_start':
+        return <Coffee className="h-3 w-3 text-yellow-600" />
+      case 'break_end':
+        return <Timer className="h-3 w-3 text-blue-600" />
+      default:
+        return <Clock className="h-3 w-3" />
+    }
+  }
+
   if (loading) {
     return (
-      <Card className={className}>
-        <CardContent className="pt-6">
-          <div className="flex items-center justify-center h-32">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-          </div>
+      <Card className="w-full max-w-md">
+        <CardContent className="flex items-center justify-center h-64">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
         </CardContent>
       </Card>
     )
   }
 
-  if (!clockData) {
+  if (!clockData || !employee) {
     return (
-      <Card className={className}>
-        <CardContent className="pt-6">
-          <div className="text-center text-muted-foreground">
-            <AlertCircle className="h-8 w-8 mx-auto mb-2" />
-            <p>Unable to load time clock data</p>
-            <Button variant="outline" size="sm" onClick={fetchClockData} className="mt-2">
-              Retry
+      <Card className="w-full max-w-md">
+        <CardContent className="flex items-center justify-center h-64">
+          <div className="text-center">
+            <Clock className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+            <p className="text-gray-500">Unable to load time clock</p>
+            <Button onClick={fetchClockData} className="mt-4">
+              Try Again
             </Button>
           </div>
         </CardContent>
@@ -267,180 +255,188 @@ export default function TimeClockWidget({
     )
   }
 
-  if (compact) {
-    return (
-      <Card className={className}>
-        <CardContent className="p-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <Clock className="h-5 w-5 text-muted-foreground" />
-              <div>
-                <div className="font-medium text-sm">{formatTime(currentTime)}</div>
-                {getStatusBadge()}
-              </div>
-            </div>
-            <div className="text-right text-sm">
-              <div className="font-medium">{formatDuration(clockData.todaysSummary.hoursWorked)}</div>
-              <div className="text-muted-foreground">Today</div>
-            </div>
-          </div>
-          <div className="mt-3">
-            {getActionButton()}
-          </div>
-        </CardContent>
-      </Card>
-    )
-  }
+  const availableActions = getAvailableActions()
 
   return (
-    <>
-      <Card className={className}>
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Clock className="h-5 w-5" />
-              Time Clock
-            </CardTitle>
-            {getStatusBadge()}
-          </div>
-          {employee && (
-            <CardDescription>
-              {employee.name} • {formatTime(currentTime)}
-            </CardDescription>
-          )}
-        </CardHeader>
+    <Card className="w-full max-w-md">
+      <CardHeader className="text-center">
+        <div className="flex items-center justify-center space-x-2 mb-2">
+          <Clock className="h-5 w-5 text-primary" />
+          <CardTitle className="text-lg">Time Clock</CardTitle>
+        </div>
+        <CardDescription>Welcome, {employee.name}</CardDescription>
+      </CardHeader>
 
-        <CardContent className="space-y-4">
-          {/* Current Status */}
-          {clockData.lastAction && (
-            <div className="text-sm">
-              <div className="flex justify-between items-center">
-                <span className="text-muted-foreground">Last Action:</span>
-                <span className="font-medium">
-                  {clockData.lastAction.type.replace('_', ' ')} at{' '}
-                  {new Date(clockData.lastAction.timestamp).toLocaleTimeString('en-US', { 
-                    hour12: true, hour: 'numeric', minute: '2-digit' 
-                  })}
-                </span>
-              </div>
-              {clockData.lastAction.location && (
-                <div className="flex justify-between items-center mt-1">
-                  <span className="text-muted-foreground">Location:</span>
-                  <span className="text-sm flex items-center gap-1">
-                    <MapPin className="h-3 w-3" />
-                    {clockData.lastAction.location}
-                  </span>
-                </div>
-              )}
+      <CardContent className="space-y-4">
+        {/* Current Time */}
+        <div className="text-center">
+          <div className="text-3xl font-bold text-primary">{formatTime(currentTime)}</div>
+          <div className="text-sm text-muted-foreground">{formatDate(currentTime)}</div>
+        </div>
+
+        <Separator />
+
+        {/* Current Status */}
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium">Status:</span>
+          <Badge className={getStatusColor(clockData.currentStatus)}>
+            <div className="flex items-center space-x-1">
+              {getStatusIcon(clockData.currentStatus)}
+              <span className="capitalize">{clockData.currentStatus.replace('_', ' ')}</span>
             </div>
-          )}
+          </Badge>
+        </div>
 
-          <Separator />
+        {/* Last Action */}
+        {clockData.lastAction && (
+          <div className="text-sm text-muted-foreground">
+            <div className="flex items-center space-x-1">
+              <MapPin className="h-3 w-3" />
+              <span>Last: {clockData.lastAction.type.replace('_', ' ')} at {new Date(clockData.lastAction.timestamp).toLocaleTimeString()}</span>
+            </div>
+          </div>
+        )}
 
-          {/* Today's Summary */}
+        <Separator />
+
+        {/* Today's Summary */}
+        <div className="space-y-2">
+          <h4 className="text-sm font-semibold">Today's Summary</h4>
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <div className="text-muted-foreground">Clock In</div>
-              <div className="font-medium">
-                {clockData.todaysSummary.clockInTime 
-                  ? new Date(clockData.todaysSummary.clockInTime).toLocaleTimeString('en-US', { 
-                      hour12: true, hour: 'numeric', minute: '2-digit' 
-                    })
-                  : '—'
-                }
-              </div>
-            </div>
-            <div>
-              <div className="text-muted-foreground">Hours Worked</div>
+              <span className="text-muted-foreground">Hours Worked:</span>
               <div className="font-medium">{formatDuration(clockData.todaysSummary.hoursWorked)}</div>
             </div>
             <div>
-              <div className="text-muted-foreground">Break Time</div>
+              <span className="text-muted-foreground">Break Time:</span>
               <div className="font-medium">{clockData.todaysSummary.breakTime}m</div>
             </div>
-            <div>
-              <div className="text-muted-foreground">Overtime</div>
-              <div className="font-medium">
-                {clockData.todaysSummary.overtimeHours > 0 
-                  ? formatDuration(clockData.todaysSummary.overtimeHours)
-                  : '—'
-                }
-              </div>
-            </div>
           </div>
 
-          {/* Schedule Info */}
-          {clockData.schedule && (
-            <>
-              <Separator />
-              <div className="text-sm">
-                <div className="text-muted-foreground mb-1">Today's Schedule</div>
-                <div className="flex justify-between">
-                  <span>
-                    {clockData.schedule.startTime} - {clockData.schedule.endTime}
-                  </span>
-                  <span className="text-muted-foreground">
-                    {clockData.schedule.breakDuration}m break
-                  </span>
-                </div>
-                {clockData.schedule.isFlexible && (
-                  <div className="text-xs text-blue-600 mt-1">Flexible Schedule</div>
-                )}
-              </div>
-            </>
+          {clockData.todaysSummary.clockInTime && (
+            <div className="text-sm">
+              <span className="text-muted-foreground">Started at:</span>
+              <span className="font-medium ml-1">
+                {new Date(clockData.todaysSummary.clockInTime).toLocaleTimeString('en-US', {
+                  hour: '2-digit',
+                  minute: '2-digit'
+                })}
+              </span>
+            </div>
           )}
 
-          <Separator />
-
-          {/* Action Button */}
-          <div>
-            {getActionButton()}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Notes Dialog */}
-      <Dialog open={showNotesDialog} onOpenChange={setShowNotesDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Add Notes (Optional)</DialogTitle>
-            <DialogDescription>
-              You can add notes for your {pendingAction?.replace('_', ' ')} action.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="notes">Notes</Label>
-              <Textarea
-                id="notes"
-                value={actionNotes}
-                onChange={(e) => setActionNotes(e.target.value)}
-                placeholder="Optional notes about this clock action..."
-                rows={3}
-              />
+          {clockData.todaysSummary.overtimeHours > 0 && (
+            <div className="text-sm">
+              <span className="text-muted-foreground">Overtime:</span>
+              <span className="font-medium ml-1 text-orange-600">
+                {formatDuration(clockData.todaysSummary.overtimeHours)}
+              </span>
             </div>
-            <div className="flex justify-end space-x-2">
-              <Button 
-                type="button" 
-                variant="outline" 
-                onClick={() => {
-                  setShowNotesDialog(false)
-                  setPendingAction(null)
-                  setActionNotes('')
-                }}
-              >
-                Cancel
-              </Button>
-              <Button 
-                onClick={() => pendingAction && handleClockAction(pendingAction, actionNotes)}
+          )}
+        </div>
+
+        {/* Schedule Info */}
+        {clockData.schedule && (
+          <>
+            <Separator />
+            <div className="space-y-2">
+              <h4 className="text-sm font-semibold">Schedule</h4>
+              <div className="text-sm text-muted-foreground">
+                {clockData.schedule.startTime} - {clockData.schedule.endTime}
+                {clockData.schedule.isFlexible && (
+                  <Badge variant="outline" className="ml-2 text-xs">Flexible</Badge>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* Today's Activity */}
+        {todayEntries.length > 0 && (
+          <>
+            <Separator />
+            <div className="space-y-2">
+              <h4 className="text-sm font-semibold">Today's Activity</h4>
+              <div className="space-y-2 max-h-32 overflow-y-auto">
+                {todayEntries.map((entry) => (
+                  <div key={entry.id} className="flex items-center justify-between text-xs p-2 bg-gray-50 rounded">
+                    <div className="flex items-center space-x-2">
+                      {getEntryTypeIcon(entry.entryType)}
+                      <span className="font-medium">{getEntryTypeLabel(entry.entryType)}</span>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-medium">
+                        {new Date(entry.entryTime).toLocaleTimeString('en-US', {
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })}
+                      </div>
+                      {entry.locationVerified && (
+                        <div className="text-green-600 flex items-center">
+                          <MapPin className="h-2 w-2 mr-1" />
+                          <span className="text-xs">Verified</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+
+        <Separator />
+
+        {/* Notes */}
+        <div className="space-y-2">
+          <Label htmlFor="notes" className="text-sm font-medium">
+            Notes (optional)
+          </Label>
+          <Textarea
+            id="notes"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Add a note for this clock action..."
+            rows={2}
+            className="resize-none text-sm"
+          />
+        </div>
+
+        {/* Action Buttons */}
+        <div className="space-y-2">
+          {availableActions.map((action) => {
+            const Icon = action.icon
+            return (
+              <Button
+                key={action.type}
+                onClick={() => handleClockAction(action.type as any)}
                 disabled={actionLoading}
+                variant={action.variant}
+                className="w-full"
+                size="lg"
               >
-                {pendingAction?.replace('_', ' ').toUpperCase()}
+                {actionLoading ? (
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
+                ) : (
+                  <Icon className="h-4 w-4 mr-2" />
+                )}
+                {action.label}
               </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </>
+            )
+          })}
+        </div>
+
+        {/* Refresh Button */}
+        <Button
+          onClick={fetchClockData}
+          variant="ghost"
+          size="sm"
+          className="w-full"
+        >
+          <Calendar className="h-4 w-4 mr-2" />
+          Refresh
+        </Button>
+      </CardContent>
+    </Card>
   )
 }

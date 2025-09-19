@@ -83,7 +83,12 @@ export function TestReviewPage() {
       const response = await fetch(`/api/tests/${testId}`)
       if (response.ok) {
         const data = await response.json()
-        setQuestions(data.questions)
+        // Parse questions if they're stored as string
+        const questions = typeof data.questions === 'string' 
+          ? JSON.parse(data.questions) 
+          : (Array.isArray(data.questions) ? data.questions : [])
+        setQuestions(questions)
+        console.log('Loaded questions:', questions)
       }
     } catch (error) {
       toast.error("Error loading test details")
@@ -91,7 +96,14 @@ export function TestReviewPage() {
   }
 
   const handleReview = async (submission: Submission) => {
-    setSelectedSubmission(submission)
+    // Parse answers if they're stored as string
+    const parsedSubmission = {
+      ...submission,
+      answers: typeof submission.answers === 'string' 
+        ? JSON.parse(submission.answers) 
+        : submission.answers
+    }
+    setSelectedSubmission(parsedSubmission)
     await fetchTestDetails(submission.testId)
     setScore(submission.score?.toString() || "")
     setRemarks("")
@@ -288,7 +300,7 @@ export function TestReviewPage() {
                   </div>
                   <div>
                     <Label className="text-sm font-medium">Time Spent</Label>
-                    <p>{selectedSubmission.timeSpent} minutes</p>
+                    <p>{Math.round(selectedSubmission.timeSpent / 60)} minutes</p>
                   </div>
                 </CardContent>
               </Card>
@@ -300,7 +312,7 @@ export function TestReviewPage() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {questions.map((question, index) => {
-                    const answer = selectedSubmission.answers.find((a) => a.questionId === question.id)
+                    const answer = selectedSubmission.answers?.[question.id]
                     return (
                       <div key={question.id} className="border rounded-lg p-4">
                         <div className="flex items-center gap-2 mb-2">
@@ -321,24 +333,24 @@ export function TestReviewPage() {
                             {question.options.map((option, optionIndex) => (
                               <div
                                 key={optionIndex}
-                                className={`p-2 rounded border ${
-                                  answer?.answer === optionIndex
-                                    ? "bg-blue-50 border-blue-200"
+                                className={`p-2 rounded border bg-dark ${
+                                  answer === optionIndex
+                                    ? "bg-blue-50 border-blue-200 dark:bg-blue-900/30 dark:border-blue-600"
                                     : question.correctAnswer === optionIndex
-                                      ? "bg-green-50 border-green-200"
+                                      ? "bg-green-50 border-green-200 dark:bg-green-900/30 dark:border-green-600"
                                       : ""
                                 }`}
                               >
                                 <div className="flex items-center justify-between">
                                   <span>{option}</span>
                                   <div className="flex gap-2">
-                                    {answer?.answer === optionIndex && (
+                                    {answer === optionIndex && (
                                       <Badge variant="outline" className="text-xs">
                                         Selected
                                       </Badge>
                                     )}
                                     {question.correctAnswer === optionIndex && (
-                                      <Badge variant="outline" className="text-xs bg-green-100">
+                                      <Badge variant="outline" className="text-xs bg-green-100 text-green-800">
                                         Correct
                                       </Badge>
                                     )}
@@ -353,7 +365,7 @@ export function TestReviewPage() {
                           <div>
                             <Label className="text-sm font-medium">Candidate's Code:</Label>
                             <pre className="mt-2 p-3 bg-muted rounded-lg text-sm overflow-x-auto">
-                              {answer?.answer || "No answer provided"}
+                              {answer || "No answer provided"}
                             </pre>
                           </div>
                         )}
@@ -522,7 +534,7 @@ function SubmissionCard({ submission, onReview }: { submission: Submission; onRe
               </div>
               <div className="flex items-center gap-1">
                 <Clock className="w-4 h-4" />
-                {submission.timeSpent} min
+                {Math.round(submission.timeSpent / 60)} min
               </div>
             </div>
 

@@ -754,11 +754,12 @@ export function RecruiterCandidatesPage() {
       errors.experience = 'Experience must be between 0 and 50 years'
     }
 
-    // URL validations
+    // URL validations - Only validate if URL is not empty
     const urlFields = ['resumeUrl', 'linkedinUrl', 'githubUrl', 'portfolioUrl'] as const
     urlFields.forEach(field => {
-      if (candidateForm[field] && !isValidUrl(candidateForm[field])) {
-        errors[field] = 'Please enter a valid URL'
+      const url = candidateForm[field].trim()
+      if (url && !isValidUrl(url)) {
+        errors[field] = 'Please enter a valid URL or leave empty'
       }
     })
 
@@ -1177,6 +1178,9 @@ export function RecruiterCandidatesPage() {
             <Button
               onClick={() => setIsAddCandidateOpen(true)}
               variant="default"
+              data-action="modal_open"
+              data-modal-type="add-candidate"
+              data-description="Open add candidate modal"
             >
               <Plus className="h-4 w-4 mr-2" />
               Add Candidate
@@ -1410,6 +1414,10 @@ export function RecruiterCandidatesPage() {
                           onClick={() => handleViewProfile(candidate)}
                           title="View Details"
                           disabled={isLoadingCandidateDetails}
+                          data-action="modal_open"
+                          data-modal-type="candidate-details"
+                          data-candidate-id={candidate.id}
+                          data-description={`Open candidate details for ${candidate.name}`}
                         >
                           {isLoadingCandidateDetails ? (
                             <RefreshCw className="h-4 w-4 animate-spin" />

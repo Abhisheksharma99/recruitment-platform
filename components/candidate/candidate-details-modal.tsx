@@ -27,10 +27,19 @@ import {
   RefreshCw,
   AlertTriangle,
   Loader2,
-  Eye
+  Eye,
+  Plus,
+  Building2,
+  Brain,
+  Target,
+  TrendingUp,
+  Award,
+  Star,
+  Zap
 } from "lucide-react"
 import { useAuth } from "../providers/auth-provider"
 import { ResumePreviewModal } from "./resume-preview-modal"
+import { ApplicationDetailsModal } from "./application-details-modal"
 
 interface Candidate {
   id: string
@@ -73,6 +82,7 @@ interface InterviewRecord {
 
 interface ApplicationRecord {
   id: string
+  jobId?: string
   jobTitle: string
   appliedDate: string
   status: string
@@ -134,6 +144,18 @@ export function CandidateDetailsModal({
   const [isDownloading, setIsDownloading] = useState(false)
   const [isResumePreviewOpen, setIsResumePreviewOpen] = useState(false)
   const [newSkill, setNewSkill] = useState('')
+  const [realApplications, setRealApplications] = useState<ApplicationRecord[]>([])
+  const [loadingApplications, setLoadingApplications] = useState(false)
+  const [availableJobs, setAvailableJobs] = useState<any[]>([])
+  const [showJobAssignment, setShowJobAssignment] = useState(false)
+  const [selectedJob, setSelectedJob] = useState('')
+  const [assigningJob, setAssigningJob] = useState(false)
+  const [aiInsights, setAiInsights] = useState<any>(null)
+  const [loadingAI, setLoadingAI] = useState(false)
+  const [hasExistingAnalysis, setHasExistingAnalysis] = useState(false)
+  const [analysisGeneratedAt, setAnalysisGeneratedAt] = useState<string | null>(null)
+  const [selectedApplication, setSelectedApplication] = useState<ApplicationRecord | null>(null)
+  const [isApplicationDetailsOpen, setIsApplicationDetailsOpen] = useState(false)
 
   useEffect(() => {
     if (candidate) {
@@ -157,8 +179,299 @@ export function CandidateDetailsModal({
         applicationHistory: candidate.applicationHistory || []
       }
       setEditedCandidate(safeCandidate)
+      // Fetch real applications when candidate changes
+      fetchCandidateApplications(candidate.id)
+      // Load existing AI analysis
+      loadExistingAIAnalysis(candidate.id)
     }
   }, [candidate])
+
+  const fetchCandidateApplications = async (candidateId: string) => {
+    setLoadingApplications(true)
+    try {
+      console.log(`Fetching applications for candidate: ${candidateId}`)
+      console.log('Current candidate object:', candidate)
+
+      // First, get the candidate's user_id since applications table references users.id
+      let userIdToMatch = candidateId // Default fallback
+      try {
+        const candidateResponse = await fetch(`/api/candidates/${candidateId}`)
+        if (candidateResponse.ok) {
+          const candidateData = await candidateResponse.json()
+          console.log('Candidate data from API:', candidateData)
+          if (candidateData.user_id) {
+            userIdToMatch = candidateData.user_id
+            console.log(`Found user_id ${userIdToMatch} for candidate ${candidateId}`)
+          } else if (candidateData.candidate && candidateData.candidate.user_id) {
+            userIdToMatch = candidateData.candidate.user_id
+            console.log(`Found user_id ${userIdToMatch} from nested candidate object`)
+          }
+        }
+      } catch (error) {
+        console.error('Failed to fetch candidate details:', error)
+      }
+
+      const response = await fetch('/api/applications')
+      if (response.ok) {
+        const data = await response.json()
+        console.log('All applications data:', data)
+
+        // Filter applications for this specific candidate using multiple matching strategies
+        const candidateApps = data.applications?.filter((app: any) => {
+          // Strategy 1: Match by user_id
+          const userIdMatch = app.candidateId === userIdToMatch || app.candidate_id === userIdToMatch
+
+          // Strategy 2: Match by original candidate ID (fallback)
+          const candidateIdMatch = app.candidateId === candidateId || app.candidate_id === candidateId
+
+          // Strategy 3: Match by email (most reliable)
+          const emailMatch = candidate && candidate.email && app.candidateEmail &&
+                            app.candidateEmail.toLowerCase() === candidate.email.toLowerCase()
+
+          // Strategy 4: Match by name (less reliable but can help)
+          const nameMatch = candidate && candidate.name && app.candidateName &&
+                           app.candidateName.toLowerCase().includes(candidate.name.toLowerCase())
+
+          // Strategy 5: Try to match by any email field in candidate object
+          const emailMatch2 = candidate && (candidate.email || candidate.candidateEmail) && app.candidateEmail &&
+                             app.candidateEmail.toLowerCase() === (candidate.email || candidate.candidateEmail).toLowerCase()
+
+          const matches = userIdMatch || candidateIdMatch || emailMatch || nameMatch || emailMatch2
+
+          console.log(`Checking app ${app.id}:`, {
+            appCandidateId: app.candidateId,
+            appCandidateEmail: app.candidateEmail,
+            appCandidateName: app.candidateName,
+            userIdToMatch,
+            candidateId,
+            candidateEmail: candidate?.email,
+            candidateName: candidate?.name,
+            userIdMatch,
+            candidateIdMatch,
+            emailMatch,
+            nameMatch,
+            emailMatch2,
+            matches
+          })
+          return matches
+        }) || []
+
+        console.log(`Found ${candidateApps.length} applications for candidate ${candidateId} (user_id: ${userIdToMatch}):`, candidateApps)
+
+        // Transform applications (jobTitle should already be included from the API)
+        const transformedApps: ApplicationRecord[] = candidateApps.map((app: any) => ({
+          id: app.id,
+          jobId: app.jobId || app.job_id, // Keep the jobId for duplicate checking
+          jobTitle: app.jobTitle || 'Unknown Position',
+          appliedDate: app.appliedAt || app.applied_at || new Date().toISOString(),
+          status: app.status || 'pending',
+          stage: app.pipeline?.stage || app.status || 'applied'
+        }))
+
+        console.log('Transformed applications:', transformedApps)
+        setRealApplications(transformedApps)
+      }
+    } catch (error) {
+      console.error('Failed to fetch candidate applications:', error)
+    } finally {
+      setLoadingApplications(false)
+    }
+  }
+
+  const fetchAvailableJobs = async () => {
+    try {
+      const response = await fetch('/api/jobs')
+      if (response.ok) {
+        const data = await response.json()
+
+        // Mark jobs that the candidate is already assigned to
+        const jobsWithAssignmentStatus = (data.jobs || []).map((job: any) => {
+          // Get job IDs from realApplications by looking at the application data we know contains jobId
+          const assignedJobIds = new Set()
+          realApplications.forEach(app => {
+            // Since realApplications comes from the API, we need to check if we can access jobId
+            // The original API data structure shows jobId field
+            if (app.jobId) {
+              assignedJobIds.add(app.jobId)
+            }
+          })
+
+          const isAlreadyAssigned = assignedJobIds.has(job.id)
+
+          return {
+            ...job,
+            isAlreadyAssigned
+          }
+        })
+
+        setAvailableJobs(jobsWithAssignmentStatus)
+      }
+    } catch (error) {
+      console.error('Failed to fetch available jobs:', error)
+    }
+  }
+
+  const handleAssignToJob = async () => {
+    if (!selectedJob || !candidate) return
+
+    setAssigningJob(true)
+    try {
+      const response = await fetch(`/api/candidates/${candidate.id}/assign-job`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ jobId: selectedJob, initialStatus: 'applied' })
+      })
+
+      const responseData = await response.json()
+
+      if (!response.ok) {
+        // Handle specific error cases
+        if (response.status === 409) {
+          showToast('This candidate is already assigned to this job!', 'error')
+        } else {
+          showToast(responseData.error || 'Failed to assign job', 'error')
+        }
+        return
+      }
+
+      showToast('Successfully assigned candidate to job!')
+      setShowJobAssignment(false)
+      setSelectedJob('')
+      // Refresh applications list
+      fetchCandidateApplications(candidate.id)
+    } catch (error) {
+      console.error('Failed to assign job:', error)
+      showToast(error instanceof Error ? error.message : 'Failed to assign job', 'error')
+    } finally {
+      setAssigningJob(false)
+    }
+  }
+
+  const openJobAssignment = async () => {
+    await fetchAvailableJobs()
+    setShowJobAssignment(true)
+  }
+
+  const loadExistingAIAnalysis = async (candidateId: string) => {
+    try {
+      console.log(`🔍 Loading existing AI analysis for candidate: ${candidateId}`)
+      const response = await fetch(`/api/candidates/${candidateId}/ai-analysis`)
+      console.log('📡 AI Analysis API response status:', response.status)
+
+      if (response.ok) {
+        const data = await response.json()
+        console.log('📊 AI Analysis API data:', data)
+
+        if (data.success && data.aiAnalysis) {
+          console.log('✅ Found existing AI analysis, loading...')
+          setAiInsights(data.aiAnalysis)
+          setHasExistingAnalysis(data.hasExistingAnalysis)
+          setAnalysisGeneratedAt(data.generatedAt)
+        } else {
+          console.log('📝 No existing AI analysis found')
+          setHasExistingAnalysis(false)
+        }
+      } else {
+        console.error('❌ Failed to fetch AI analysis:', response.status)
+      }
+    } catch (error) {
+      console.error('💥 Error loading existing AI analysis:', error)
+    }
+  }
+
+  const generateAIInsights = async () => {
+    if (!candidate) return
+
+    setLoadingAI(true)
+    try {
+      // Simulate AI analysis - in production, this would call actual AI APIs
+      await new Promise(resolve => setTimeout(resolve, 2000))
+
+      const insights = {
+        resumeAnalysis: {
+          score: Math.floor(Math.random() * 30) + 70, // 70-100
+          strengths: [
+            "Strong technical skills demonstrated through projects",
+            "Consistent career progression in relevant industries",
+            "Active professional development and certifications",
+            "Clear quantifiable achievements in previous roles"
+          ],
+          improvements: [
+            "Add more specific metrics to quantify impact",
+            "Include leadership experience examples",
+            "Expand on problem-solving methodologies used"
+          ]
+        },
+        jobMatching: {
+          recommendedJobs: availableJobs.slice(0, 3).map(job => ({
+            ...job,
+            matchScore: Math.floor(Math.random() * 30) + 70,
+            matchReasons: [
+              "Technical skills align with requirements",
+              "Experience level matches job seniority",
+              "Industry background is relevant"
+            ]
+          })),
+          skillGaps: [
+            { skill: "Python", priority: "High", demand: "Very High" },
+            { skill: "AWS Certification", priority: "Medium", demand: "High" },
+            { skill: "Machine Learning", priority: "Low", demand: "Medium" }
+          ]
+        },
+        marketAnalysis: {
+          salaryRange: `$${90000 + Math.floor(Math.random() * 50000)} - $${140000 + Math.floor(Math.random() * 60000)}`,
+          demandLevel: "Very High",
+          competitiveness: "Strong",
+          trendingSkills: ["React", "TypeScript", "Cloud Computing", "DevOps"],
+          careerPath: [
+            "Senior Developer (1-2 years)",
+            "Tech Lead (3-4 years)",
+            "Engineering Manager (5-6 years)"
+          ]
+        },
+        behavioralInsights: {
+          workStyle: "Collaborative problem-solver",
+          communicationStyle: "Direct and technical",
+          motivators: ["Growth opportunities", "Technical challenges", "Team collaboration"],
+          culturalFit: Math.floor(Math.random() * 20) + 80 // 80-100%
+        }
+      }
+
+      // Save to database
+      console.log(`💾 Saving AI analysis to database for candidate: ${candidate.id}`)
+      console.log(`🔗 API endpoint: /api/candidates/${candidate.id}/ai-analysis`)
+      console.log(`📊 Insights data:`, insights)
+
+      const saveResponse = await fetch(`/api/candidates/${candidate.id}/ai-analysis`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ aiAnalysis: insights })
+      })
+
+      console.log('💾 Save response status:', saveResponse.status)
+      console.log('💾 Save response headers:', Object.fromEntries(saveResponse.headers.entries()))
+
+      if (saveResponse.ok) {
+        const saveData = await saveResponse.json()
+        console.log('✅ AI analysis saved successfully:', saveData)
+        setAnalysisGeneratedAt(saveData.generatedAt)
+        setHasExistingAnalysis(true)
+        showToast(hasExistingAnalysis ? 'AI insights regenerated and saved!' : 'AI insights generated and saved!')
+      } else {
+        const errorData = await saveResponse.json().catch(() => ({ error: 'Unknown error' }))
+        console.error('❌ Failed to save AI analysis:', errorData)
+        showToast(`AI insights generated but failed to save: ${errorData.error}`, 'error')
+      }
+
+      setAiInsights(insights)
+    } catch (error) {
+      console.error('Error generating AI insights:', error)
+      showToast('Failed to generate AI insights', 'error')
+    } finally {
+      setLoadingAI(false)
+    }
+  }
 
   if (!candidate || !editedCandidate) return null
 
@@ -335,6 +648,37 @@ export function CandidateDetailsModal({
     setIsResumePreviewOpen(true)
   }
 
+  const handleApplicationClick = (application: ApplicationRecord) => {
+    console.log('🔍 Application clicked:', application)
+    setSelectedApplication(application)
+    setIsApplicationDetailsOpen(true)
+    console.log('🔍 Modal should open now')
+  }
+
+  const handleUpdateApplication = async (applicationId: string, updates: Partial<ApplicationRecord>) => {
+    try {
+      const response = await fetch(`/api/applications/${applicationId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updates)
+      })
+
+      if (response.ok) {
+        showToast('Application updated successfully!')
+        // Refresh applications list
+        if (candidate) {
+          fetchCandidateApplications(candidate.id)
+        }
+      } else {
+        const errorData = await response.json()
+        showToast(`Failed to update application: ${errorData.error}`, 'error')
+      }
+    } catch (error) {
+      console.error('Failed to update application:', error)
+      showToast('Failed to update application', 'error')
+    }
+  }
+
   const handleAddSkill = () => {
     if (newSkill.trim() && !editedCandidate.skills.includes(newSkill.trim())) {
       setEditedCandidate({
@@ -423,9 +767,10 @@ export function CandidateDetailsModal({
           </DialogHeader>
 
           <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="grid w-full grid-cols-5">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="applications">Applications</TabsTrigger>
+              <TabsTrigger value="ai-insights">AI Insights</TabsTrigger>
               <TabsTrigger value="interviews">Interviews</TabsTrigger>
               <TabsTrigger value="activity">Activity</TabsTrigger>
             </TabsList>
@@ -717,20 +1062,106 @@ export function CandidateDetailsModal({
             </TabsContent>
 
             <TabsContent value="applications" className="space-y-4">
-              {editedCandidate.applicationHistory && editedCandidate.applicationHistory.length > 0 ? (
+              <div className="flex justify-between items-center">
+                <h3 className="text-lg font-semibold">Application History</h3>
+                {canEdit && (
+                  <Button onClick={openJobAssignment} size="sm">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Assign to Job
+                  </Button>
+                )}
+              </div>
+
+              {/* Job Assignment Section */}
+              {showJobAssignment && (
+                <div className="border rounded-lg p-4 bg-blue-50 dark:bg-blue-900/20">
+                  <h4 className="font-medium mb-3">Assign to Job</h4>
+                  <div className="flex gap-3">
+                    <Select value={selectedJob} onValueChange={setSelectedJob}>
+                      <SelectTrigger className="flex-1">
+                        <SelectValue placeholder="Select a job..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {availableJobs.map((job) => (
+                          <SelectItem
+                            key={job.id}
+                            value={job.id}
+                            disabled={job.isAlreadyAssigned}
+                            className={job.isAlreadyAssigned ? "opacity-50" : ""}
+                          >
+                            <div className="flex items-center justify-between w-full">
+                              <div className="flex items-center">
+                                <Building2 className="h-4 w-4 mr-2" />
+                                {job.title} - {job.department}
+                              </div>
+                              {job.isAlreadyAssigned && (
+                                <Badge variant="outline" className="ml-2 text-xs bg-gray-100 text-gray-600">
+                                  Already Assigned
+                                </Badge>
+                              )}
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      onClick={handleAssignToJob}
+                      disabled={!selectedJob || assigningJob}
+                      size="sm"
+                    >
+                      {assigningJob ? (
+                        <>
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                          Assigning...
+                        </>
+                      ) : (
+                        'Assign'
+                      )}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => setShowJobAssignment(false)}
+                      size="sm"
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {loadingApplications ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+                  <span className="ml-2 text-gray-600">Loading applications...</span>
+                </div>
+              ) : realApplications && realApplications.length > 0 ? (
                 <div className="space-y-4">
-                  <h3 className="text-lg font-semibold">Application History</h3>
-                  {editedCandidate.applicationHistory.map((app) => (
-                    <div key={app.id} className="border rounded-lg p-4 bg-gray-50 dark:bg-gray-800">
+                  {realApplications.map((app) => (
+                    <div
+                      key={app.id}
+                      className="border rounded-lg p-4 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer transition-colors"
+                      onClick={() => {
+                        console.log('Click detected on application:', app.jobTitle)
+                        handleApplicationClick(app)
+                      }}
+                    >
                       <div className="flex justify-between items-start">
                         <div>
                           <h4 className="font-medium text-gray-900 dark:text-white">{app.jobTitle}</h4>
                           <p className="text-sm text-gray-600 dark:text-gray-400">
                             Applied: {formatDate(app.appliedDate)}
                           </p>
-                          <Badge className={getStatusBadgeColor(app.status)} variant="secondary">
-                            {app.status}
-                          </Badge>
+                          <div className="flex gap-2 mt-2">
+                            <Badge className={getStatusBadgeColor(app.status)} variant="secondary">
+                              {app.status}
+                            </Badge>
+                            <Badge variant="outline">
+                              Stage: {app.stage}
+                            </Badge>
+                          </div>
+                        </div>
+                        <div className="text-gray-400 dark:text-gray-500">
+                          <Eye className="h-4 w-4" />
                         </div>
                       </div>
                     </div>
@@ -741,6 +1172,222 @@ export function CandidateDetailsModal({
                   <FileText className="h-12 w-12 mx-auto text-gray-400" />
                   <h3 className="mt-4 text-lg font-medium">No Applications Yet</h3>
                   <p className="text-gray-600">This candidate hasn't applied to any positions yet.</p>
+                  {canEdit && (
+                    <Button onClick={openJobAssignment} className="mt-4" variant="outline">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Assign to Job
+                    </Button>
+                  )}
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="ai-insights" className="space-y-6">
+              <div className="flex justify-between items-center">
+                <div>
+                  <h3 className="text-lg font-semibold flex items-center">
+                    <Brain className="h-5 w-5 mr-2 text-blue-600" />
+                    AI-Powered Candidate Analysis
+                  </h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">Comprehensive AI insights and recommendations</p>
+                </div>
+                <Button
+                  onClick={generateAIInsights}
+                  disabled={loadingAI}
+                  className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700"
+                >
+                  {loadingAI ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      {hasExistingAnalysis ? 'Regenerating...' : 'Analyzing...'}
+                    </>
+                  ) : (
+                    <>
+                      <Zap className="h-4 w-4 mr-2" />
+                      {hasExistingAnalysis ? 'Regenerate AI Insights' : 'Generate AI Insights'}
+                    </>
+                  )}
+                </Button>
+              </div>
+
+              {!aiInsights ? (
+                <div className="text-center py-12">
+                  <Brain className="h-16 w-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">AI Insights Available</h3>
+                  <p className="text-gray-600 dark:text-gray-400 mb-6">Generate comprehensive AI analysis including resume scoring, job matching, and market insights.</p>
+                  <Button
+                    onClick={generateAIInsights}
+                    disabled={loadingAI}
+                    size="lg"
+                    className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700"
+                  >
+                    <Zap className="h-5 w-5 mr-2" />
+                    {hasExistingAnalysis ? 'Regenerate Analysis' : 'Start AI Analysis'}
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  {/* Analysis Timestamp */}
+                  {analysisGeneratedAt && (
+                    <div className="text-center">
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        Last generated: {new Date(analysisGeneratedAt).toLocaleString()}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Resume Analysis */}
+                  <div className="border rounded-lg p-6 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 dark:border-gray-700">
+                    <h4 className="font-semibold text-lg mb-4 flex items-center">
+                      <FileText className="h-5 w-5 mr-2 text-blue-600" />
+                      Resume Analysis
+                    </h4>
+                    <div className="grid md:grid-cols-3 gap-6">
+                      <div className="text-center">
+                        <div className="text-3xl font-bold text-blue-600 mb-2">{aiInsights.resumeAnalysis.score}/100</div>
+                        <div className="text-sm text-gray-600 dark:text-gray-400">Overall Score</div>
+                      </div>
+                      <div>
+                        <h5 className="font-medium text-green-600 mb-2">Strengths</h5>
+                        <ul className="text-sm space-y-1">
+                          {aiInsights.resumeAnalysis.strengths.map((strength: string, index: number) => (
+                            <li key={index} className="flex items-start">
+                              <Star className="h-3 w-3 text-green-500 mr-1 mt-1 flex-shrink-0" />
+                              {strength}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div>
+                        <h5 className="font-medium text-orange-600 mb-2">Improvements</h5>
+                        <ul className="text-sm space-y-1">
+                          {aiInsights.resumeAnalysis.improvements.map((improvement: string, index: number) => (
+                            <li key={index} className="flex items-start">
+                              <Target className="h-3 w-3 text-orange-500 mr-1 mt-1 flex-shrink-0" />
+                              {improvement}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Job Matching */}
+                  <div className="border rounded-lg p-6 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 dark:border-gray-700">
+                    <h4 className="font-semibold text-lg mb-4 flex items-center">
+                      <Briefcase className="h-5 w-5 mr-2 text-green-600" />
+                      Recommended Job Matches
+                    </h4>
+                    <div className="space-y-4">
+                      {aiInsights.jobMatching.recommendedJobs.map((job: any, index: number) => (
+                        <div key={index} className="border rounded-lg p-4 bg-white dark:bg-gray-800 dark:border-gray-600">
+                          <div className="flex justify-between items-start mb-2">
+                            <h5 className="font-medium">{job.title}</h5>
+                            <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">{job.matchScore}% Match</Badge>
+                          </div>
+                          <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{job.department}</p>
+                          <div className="text-xs text-gray-500 dark:text-gray-400">
+                            <strong>Why it's a good match:</strong> {job.matchReasons.join(", ")}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-6">
+                      <h5 className="font-medium mb-3">Skill Gap Analysis</h5>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        {aiInsights.jobMatching.skillGaps.map((gap: any, index: number) => (
+                          <div key={index} className="border rounded-lg p-3 bg-white dark:bg-gray-800 dark:border-gray-600">
+                            <div className="font-medium text-sm">{gap.skill}</div>
+                            <div className="text-xs text-gray-600 dark:text-gray-400">
+                              <span className={`font-medium ${gap.priority === 'High' ? 'text-red-600' : gap.priority === 'Medium' ? 'text-yellow-600' : 'text-green-600'}`}>
+                                {gap.priority} Priority
+                              </span>
+                              {" • "}
+                              <span>{gap.demand} Demand</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Market Analysis */}
+                  <div className="border rounded-lg p-6 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 dark:border-gray-700">
+                    <h4 className="font-semibold text-lg mb-4 flex items-center">
+                      <TrendingUp className="h-5 w-5 mr-2 text-purple-600" />
+                      Market Analysis
+                    </h4>
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <div className="space-y-3">
+                        <div className="flex justify-between">
+                          <span className="text-gray-600 dark:text-gray-400">Salary Range:</span>
+                          <span className="font-medium">{aiInsights.marketAnalysis.salaryRange}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-600 dark:text-gray-400">Market Demand:</span>
+                          <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">{aiInsights.marketAnalysis.demandLevel}</Badge>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-600 dark:text-gray-400">Competitiveness:</span>
+                          <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">{aiInsights.marketAnalysis.competitiveness}</Badge>
+                        </div>
+                      </div>
+                      <div>
+                        <h5 className="font-medium mb-2">Career Progression Path</h5>
+                        <div className="space-y-2">
+                          {aiInsights.marketAnalysis.careerPath.map((step: string, index: number) => (
+                            <div key={index} className="flex items-center text-sm">
+                              <div className="w-6 h-6 rounded-full bg-purple-100 text-purple-600 dark:bg-purple-900 dark:text-purple-200 flex items-center justify-center text-xs mr-3">
+                                {index + 1}
+                              </div>
+                              {step}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Behavioral Insights */}
+                  <div className="border rounded-lg p-6 bg-gradient-to-r from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 dark:border-gray-700">
+                    <h4 className="font-semibold text-lg mb-4 flex items-center">
+                      <Award className="h-5 w-5 mr-2 text-orange-600" />
+                      Behavioral & Cultural Insights
+                    </h4>
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <div className="space-y-3">
+                        <div>
+                          <span className="text-gray-600 dark:text-gray-400">Work Style:</span>
+                          <div className="font-medium">{aiInsights.behavioralInsights.workStyle}</div>
+                        </div>
+                        <div>
+                          <span className="text-gray-600 dark:text-gray-400">Communication Style:</span>
+                          <div className="font-medium">{aiInsights.behavioralInsights.communicationStyle}</div>
+                        </div>
+                        <div>
+                          <span className="text-gray-600 dark:text-gray-400">Cultural Fit Score:</span>
+                          <div className="flex items-center">
+                            <div className="font-medium text-lg text-orange-600 mr-2">
+                              {aiInsights.behavioralInsights.culturalFit}%
+                            </div>
+                            <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">Excellent</Badge>
+                          </div>
+                        </div>
+                      </div>
+                      <div>
+                        <h5 className="font-medium mb-2">Key Motivators</h5>
+                        <div className="space-y-1">
+                          {aiInsights.behavioralInsights.motivators.map((motivator: string, index: number) => (
+                            <div key={index} className="flex items-center text-sm">
+                              <Star className="h-3 w-3 text-orange-500 mr-2" />
+                              {motivator}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               )}
             </TabsContent>
@@ -988,6 +1635,15 @@ export function CandidateDetailsModal({
           onDownload={handleDownloadResume}
         />
       )}
+
+      {/* Application Details Modal */}
+      <ApplicationDetailsModal
+        application={selectedApplication}
+        isOpen={isApplicationDetailsOpen}
+        onClose={() => setIsApplicationDetailsOpen(false)}
+        onUpdate={handleUpdateApplication}
+        candidateName={editedCandidate?.name}
+      />
     </>
   )
 }

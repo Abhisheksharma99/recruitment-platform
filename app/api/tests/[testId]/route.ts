@@ -11,7 +11,7 @@ export async function GET(request: NextRequest, { params }: { params: { testId: 
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    let whereClause = "WHERE ta.id = $1"
+    let whereClause = "WHERE ta.uuid = $1"
     const queryParams: any[] = [testId]
     let paramIndex = 2
 
@@ -37,12 +37,12 @@ export async function GET(request: NextRequest, { params }: { params: { testId: 
     // Get test assignment details with questions
     const result = await executeQuery(`
       SELECT 
-        ta.id, ta.candidate_id as "candidateId", ta.candidate_name as "candidateName",
+        ta.id, ta.uuid, ta.candidate_id as "candidateId", ta.candidate_name as "candidateName",
         ta.candidate_email as "candidateEmail", ta.job_id as "jobId", ta.type, 
         ta.difficulty, ta.role, ta.questions, ta.duration, ta.status, 
         ta.test_link as "testLink", ta.assigned_by as "assignedBy",
         ta.assigned_by_name as "assignedByName", ta.expires_at as "expiresAt",
-        ta.created_at as "createdAt"
+        ta.created_at as "createdAt", ta.instructions
       FROM test_assignments ta
       ${whereClause}
     `, queryParams)
@@ -53,12 +53,19 @@ export async function GET(request: NextRequest, { params }: { params: { testId: 
 
     const testData = result.rows[0]
     
-    // Parse questions from JSON
+    // Parse questions from JSONB stored as JSON string
     let questions = []
     try {
-      questions = JSON.parse(testData.questions || '[]')
+      if (typeof testData.questions === 'string') {
+        questions = JSON.parse(testData.questions)
+      } else if (Array.isArray(testData.questions)) {
+        questions = testData.questions
+      } else {
+        questions = []
+      }
     } catch (e) {
-      console.error('Error parsing questions:', e)
+      console.error('Error parsing questions:', e, testData.questions)
+      questions = []
     }
 
     return NextResponse.json({

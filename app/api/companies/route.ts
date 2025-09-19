@@ -25,21 +25,16 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     if (user.role === "super_admin") {
       // Super admin can see all companies
       console.log('Super admin accessing all companies')
-    } else if (user.role === "admin") {
-      // Admin can only see their own company
-      if (user.companyId) {
-        whereClause += ` AND id = $${paramIndex}`
-        queryParams.push(user.companyId)
-        paramIndex++
-        console.log(`Admin accessing company: ${user.companyId}`)
-      } else {
-        // If admin has no company, return empty
-        whereClause += ` AND 1=0`
-      }
+    } else if (user.role === "admin" && user.tenantId) {
+      // Tenant admin can see companies in their tenant (client companies)
+      whereClause += ` AND tenant_id = $${paramIndex}`
+      queryParams.push(user.tenantId)
+      paramIndex++
+      console.log(`Tenant admin accessing companies for tenant: ${user.tenantId}`)
     } else {
       // Other roles cannot access company list
       whereClause += ` AND 1=0`
-      console.log('Non-admin user cannot access company list')
+      console.log('User cannot access company list - no tenant or insufficient permissions')
     }
 
     // Query to get companies
@@ -53,6 +48,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         description,
         size,
         founded,
+        company_size as "companySize",
+        tenant_id as "tenantId",
         created_at as "createdAt", 
         updated_at as "updatedAt"
       FROM companies 
@@ -90,8 +87,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     console.log('=== Companies API POST Started ===')
     
     const user = await getCurrentUser()
-    if (!user || user.role !== "super_admin") {
-      return NextResponse.json({ error: "Super admin access required" }, { status: 401 })
+    if (!user || (user.role !== "super_admin" && user.role !== "admin")) {
+      return NextResponse.json({ error: "Admin access required" }, { status: 401 })
+    }
+
+    // For tenant admins, ensure they have a tenant ID
+    if (user.role === "admin" && !user.tenantId) {
+      return NextResponse.json({ error: "No tenant association found" }, { status: 400 })
     }
 
     const companyData = await request.json()
@@ -120,17 +122,21 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     // Generate company ID
     const companyId = `company-${Date.now()}`
     const currentTimestamp = new Date().toISOString()
+    
+    // Determine tenant ID - super admin can set it, tenant admin uses their own
+    const tenantId = user.role === "super_admin" ? companyData.tenantId || null : user.tenantId
 
     // Insert new company
     const result = await executeQuery(`
       INSERT INTO companies (
         id, name, industry, location, website, description, 
-        size, founded, created_at, updated_at
+        size, founded, company_size, tenant_id, created_at, updated_at
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
       RETURNING 
         id, name, industry, location, website, description,
-        size, founded, created_at as "createdAt", updated_at as "updatedAt"
+        size, founded, company_size as "companySize", tenant_id as "tenantId", 
+        created_at as "createdAt", updated_at as "updatedAt"
     `, [
       companyId,
       companyData.name,
@@ -140,6 +146,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       companyData.description || null,
       companyData.size || null,
       companyData.founded || null,
+      companyData.size || null, // Use size for company_size as well
+      tenantId,
       currentTimestamp,
       currentTimestamp
     ])

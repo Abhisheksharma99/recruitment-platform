@@ -1,6 +1,7 @@
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { Tool } from "@langchain/core/tools";
 import { Client } from "langsmith";
+import { contextProtection } from "./context-protection";
 
 export interface SimpleAgentConfig {
   model: ChatGoogleGenerativeAI;
@@ -45,15 +46,17 @@ export class SimpleAgent {
 
   constructor(config: SimpleAgentConfig) {
     this.model = config.model;
-    this.tools = config.tools;
+    this.tools = config.tools || [];
     this.systemPrompt = config.systemPrompt;
     this.tenantId = config.tenantId;
     this.userId = config.userId;
 
     // Create tool map for easy lookup
     this.toolMap = new Map();
-    this.tools.forEach(tool => {
-      this.toolMap.set(tool.name, tool);
+    this.tools?.forEach(tool => {
+      if (tool && tool.name) {
+        this.toolMap.set(tool.name, tool);
+      }
     });
 
     // Initialize LangSmith client if API key is provided
@@ -69,7 +72,21 @@ export class SimpleAgent {
     const toolsUsed: string[] = [];
 
     try {
-      // Step 1: Determine what tools to use and their parameters
+      // First, validate the query context
+      const validation = await contextProtection.validateQuery(input);
+      
+      if (!validation.isValid) {
+        console.log(`❌ Query blocked by context protection: ${input}`);
+        return {
+          success: false,
+          output: contextProtection.createRejectionResponse(validation.reason, validation.suggestion),
+          error: "Query outside of HR/business context"
+        };
+      }
+      // Step 1: Determine what tools to use and their parameters  
+      // Add contextual framing to the user input
+      const contextualInput = contextProtection.addContextualPrompt(input, this.constructor.name);
+      
       const planningPrompt = `
         ${this.systemPrompt}
         
@@ -129,7 +146,7 @@ export class SimpleAgent {
              "sortOrder": "string (optional) - Sort order: 'asc' or 'desc'"
            }
         
-        User Query: "${input}"
+        User Query: "${contextualInput}"
         
         Based on the user query, determine which tools to use and their parameters. 
         Make sure the parameters exactly match the expected schema for each tool.
@@ -187,8 +204,12 @@ export class SimpleAgent {
 
       // Step 2: Execute tools if needed
       let toolResults = [];
-      if (plan.actions && plan.actions.length > 0) {
+      if (plan.actions && Array.isArray(plan.actions) && plan.actions.length > 0) {
         for (const action of plan.actions) {
+          if (!action || !action.tool) {
+            console.warn('Skipping invalid action:', action);
+            continue;
+          }
           const tool = this.toolMap.get(action.tool);
           if (tool) {
             try {
@@ -249,10 +270,10 @@ export class SimpleAgent {
         const responsePrompt = `
           ${this.systemPrompt}
           
-          User Query: "${input}"
+          User Query: "${contextualInput}"
           
           Tool Results:
-          ${toolResults.map(r => `${r.tool}: ${r.result}`).join('\n\n')}
+          ${toolResults?.map(r => r ? `${r.tool || 'unknown'}: ${r.result || 'no result'}` : 'invalid result').join('\n\n') || 'No tool results'}
           
           Based on the tool results above, provide a helpful and informative response to the user.
           Be specific and include relevant details from the results.
@@ -292,11 +313,14 @@ export class SimpleAgent {
         }
       }
 
+      // Sanitize the response before returning
+      const sanitizedResponse = contextProtection.sanitizeResponse(finalResponse, this.constructor.name);
+      
       return {
         success: true,
-        output: finalResponse,
+        output: sanitizedResponse,
         toolsUsed,
-        tokensUsed: this.estimateTokenUsage(input, finalResponse + JSON.stringify(plan)),
+        tokensUsed: this.estimateTokenUsage(input, sanitizedResponse + JSON.stringify(plan)),
         uiActions,
       };
 
@@ -315,13 +339,20 @@ export class SimpleAgent {
     const uiActions: UIAction[] = [];
     const timestamp = new Date();
 
+    if (!toolResults || !Array.isArray(toolResults)) {
+      return uiActions;
+    }
+
     for (const toolResult of toolResults) {
+      if (!toolResult || !toolResult.tool || !toolResult.result) {
+        continue;
+      }
       if (toolResult.tool === 'candidate_search' && toolResult.result) {
         try {
           // Parse the candidate search results
           const candidateData = JSON.parse(toolResult.result);
           
-          if (candidateData.success && candidateData.candidates && Array.isArray(candidateData.candidates) && candidateData.candidates.length > 0) {
+          if (candidateData?.success && candidateData?.candidates && Array.isArray(candidateData.candidates) && candidateData.candidates.length > 0) {
             // Extract search terms and filters from the user input
             const searchQuery = this.extractSearchQueryFromInput(userInput);
             const filters = this.extractFiltersFromInput(userInput, candidateData.candidates);

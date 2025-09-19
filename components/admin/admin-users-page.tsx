@@ -22,6 +22,15 @@ import {
   Shield,
   Eye
 } from "lucide-react"
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogDescription, 
+  DialogHeader, 
+  DialogTitle,
+  DialogFooter 
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
 
 interface User {
   id: string
@@ -69,6 +78,11 @@ export default function AdminUsersPage() {
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [editingUser, setEditingUser] = useState<User | null>(null)
   const [showEditModal, setShowEditModal] = useState(false)
+  
+  // Delete modal state
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [userToDelete, setUserToDelete] = useState<User | null>(null)
+  const [deleteLoading, setDeleteLoading] = useState(false)
 
   // Success/error state
   const [successMessage, setSuccessMessage] = useState("")
@@ -194,14 +208,21 @@ export default function AdminUsersPage() {
     setEditingUser(null)
   }
 
-  const handleDeleteUser = async (userId: string) => {
-    if (!confirm("Are you sure you want to delete this user? This action cannot be undone.")) {
-      return
-    }
+  // Open delete modal
+  const openDeleteModal = (user: User) => {
+    setUserToDelete(user)
+    setShowDeleteModal(true)
+  }
+
+  // Handle delete confirmation
+  const handleDeleteUser = async () => {
+    if (!userToDelete) return
+
+    setDeleteLoading(true)
 
     try {
-      console.log('Deleting user:', userId)
-      const response = await fetch(`/api/users/${userId}`, {
+      console.log('Deleting user:', userToDelete.id)
+      const response = await fetch(`/api/users/${userToDelete.id}`, {
         method: 'DELETE',
         credentials: 'include'
       })
@@ -210,7 +231,9 @@ export default function AdminUsersPage() {
       console.log('Delete response:', data)
 
       if (response.ok) {
-        setSuccessMessage("User deleted successfully!")
+        setSuccessMessage(`User ${userToDelete.name} deleted successfully!`)
+        setShowDeleteModal(false)
+        setUserToDelete(null)
         fetchUsers() // Refresh the list
         setTimeout(() => setSuccessMessage(""), 5000)
       } else {
@@ -221,6 +244,8 @@ export default function AdminUsersPage() {
       console.error('Failed to delete user:', error)
       setError("Failed to delete user")
       setTimeout(() => setError(""), 5000)
+    } finally {
+      setDeleteLoading(false)
     }
   }
 
@@ -296,17 +321,17 @@ export default function AdminUsersPage() {
   // Cool loading component
   const LoadingSpinner = () => (
     <div className="flex items-center justify-center py-12">
-      <div className="relative">
+     
+      <div className="ml-4">
+        <div className="flex space-x-1">
+         
+         <div className="relative">
         <div className="w-12 h-12 rounded-full border-4 border-gray-200 dark:border-gray-700"></div>
         <div className="absolute top-0 left-0 w-12 h-12 rounded-full border-4 border-blue-500 border-t-transparent animate-spin"></div>
       </div>
-      <div className="ml-4">
-        <div className="flex space-x-1">
-          <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-          <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-          <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
-        </div>
+      <br/>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">Loading users...</p>
+        </div>
       </div>
     </div>
   )
@@ -565,7 +590,7 @@ export default function AdminUsersPage() {
                             <Edit className="h-4 w-4" />
                           </button>
                           <button
-                            onClick={() => handleDeleteUser(user.id)}
+                            onClick={() => openDeleteModal(user)}
                             className="p-2 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
                             title="Delete user"
                           >
@@ -605,6 +630,57 @@ export default function AdminUsersPage() {
           currentUserTenant={currentUser.tenantId}
           currentUserCompany={currentUser.companyId}
         />
+
+        {/* Delete Confirmation Modal */}
+        <Dialog open={showDeleteModal} onOpenChange={setShowDeleteModal}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center space-x-2 text-red-600">
+                <Trash2 className="h-5 w-5" />
+                <span>Delete User</span>
+              </DialogTitle>
+              <DialogDescription>
+                Are you sure you want to delete {userToDelete?.name} ({userToDelete?.email})?
+                This action cannot be undone.
+              </DialogDescription>
+            </DialogHeader>
+            
+            <div className="space-y-4">
+              <div className="p-4 bg-red-50 dark:bg-red-950 rounded-lg border border-red-200 dark:border-red-800">
+                <div className="flex items-start space-x-2">
+                  <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <h4 className="font-medium text-red-800 dark:text-red-200">Warning</h4>
+                    <p className="text-sm text-red-700 dark:text-red-300 mt-1">
+                      This will permanently delete the user account and all associated data. 
+                      The user will lose access to the platform immediately.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <DialogFooter className="flex space-x-2">
+                <Button 
+                  variant="destructive"
+                  onClick={handleDeleteUser}
+                  disabled={deleteLoading}
+                  className="flex-1"
+                >
+                  {deleteLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {deleteLoading ? "Deleting..." : "Delete User"}
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setShowDeleteModal(false)}
+                  disabled={deleteLoading}
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+              </DialogFooter>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   )

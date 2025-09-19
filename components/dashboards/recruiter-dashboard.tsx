@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Briefcase, FileText, Users, Calendar, Clock, CheckCircle, Plus, Eye, MessageSquare } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
+import { TimeClockWidget } from "@/components/hrm/time-clock-widget"
 
 interface RecruiterStats {
   activeJobs: number
@@ -117,6 +118,16 @@ export function RecruiterDashboard() {
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Recruiter Dashboard</h1>
           <p className="text-gray-600 dark:text-gray-400">Manage your recruitment pipeline and track your progress.</p>
         </div>
+
+        {/* Time Clock Widget */}
+        <div className="flex items-center space-x-4">
+          <TimeClockWidget />
+        </div>
+      </div>
+
+      {/* Post Job Button */}
+      <div className="flex justify-between items-center">
+        <div></div>
         <Button asChild>
           <Link href="/recruiter/jobs/new">
             <Plus className="mr-2 h-4 w-4" />

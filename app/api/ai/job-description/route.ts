@@ -160,143 +160,247 @@ async function getTenantTokenInfo(tenantId: string) {
 }
 
 export async function POST(request: NextRequest) {
-  try {
-    const user = await getCurrentUser()
-    if (!user || !user.tenantId) {
-      return NextResponse.json({ error: "Unauthorized or no tenant" }, { status: 401 })
-    }
+  const encoder = new TextEncoder()
+  
+  // Create streaming response
+  const stream = new ReadableStream({
+    async start(controller) {
+      try {
+        const user = await getCurrentUser()
+        if (!user || !user.tenantId) {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+            type: 'error',
+            message: 'Unauthorized or no tenant'
+          })}\n\n`))
+          controller.close()
+          return
+        }
 
-    const jobData: JobGenerationRequest = await request.json()
+        const jobData: JobGenerationRequest = await request.json()
 
-    if (!jobData.title || !jobData.department) {
-      return NextResponse.json({ 
-        error: "Job title and department are required" 
-      }, { status: 400 })
-    }
+        if (!jobData.title || !jobData.department) {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+            type: 'error',
+            message: 'Job title and department are required'
+          })}\n\n`))
+          controller.close()
+          return
+        }
 
-    // Check tenant token balance first
-    const tokenInfo = await getTenantTokenInfo(user.tenantId)
-    
-    if (tokenInfo.remainingTokens <= 0) {
-      return NextResponse.json({ 
-        error: "No AI tokens remaining. Please contact support to upgrade your plan or wait for monthly reset.",
-        tokenInfo,
-        resetDate: tokenInfo.resetDate
-      }, { status: 402 })
-    }
-    
-    if (tokenInfo.remainingTokens < 100) { // Minimum tokens needed for job description generation
-      return NextResponse.json({ 
-        error: "Insufficient tokens for job description generation (minimum 100 tokens required). Please contact support to upgrade your plan.",
-        tokenInfo,
-        resetDate: tokenInfo.resetDate
-      }, { status: 402 })
-    }
+        // Send initial progress
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+          type: 'progress',
+          data: {
+            stage: 'Checking token balance...',
+            progress: 5,
+            completed: false
+          }
+        })}\n\n`))
 
-    const startTime = Date.now()
+        // Check tenant token balance first
+        const tokenInfo = await getTenantTokenInfo(user.tenantId)
+        
+        if (tokenInfo.remainingTokens <= 0) {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+            type: 'error',
+            message: 'No AI tokens remaining. Please contact support to upgrade your plan or wait for monthly reset.',
+            tokenInfo,
+            resetDate: tokenInfo.resetDate
+          })}\n\n`))
+          controller.close()
+          return
+        }
+        
+        if (tokenInfo.remainingTokens < 100) {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+            type: 'error',
+            message: 'Insufficient tokens for job description generation (minimum 100 tokens required).',
+            tokenInfo,
+            resetDate: tokenInfo.resetDate
+          })}\n\n`))
+          controller.close()
+          return
+        }
 
-    // Initialize Gemini AI
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
-    const model = genAI.getGenerativeModel({ 
-      model: "gemini-2.0-flash-exp",
-      generationConfig: {
-        temperature: 0.7, // Some creativity for job descriptions
-        topP: 0.95,
-        topK: 20,
-        maxOutputTokens: 1024,
+        // Send progress update
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+          type: 'progress',
+          data: {
+            stage: 'Initializing AI model...',
+            progress: 15,
+            completed: false
+          }
+        })}\n\n`))
+
+        const startTime = Date.now()
+
+        // Initialize Gemini AI
+        const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
+        const model = genAI.getGenerativeModel({ 
+          model: "gemini-2.0-flash-exp",
+          generationConfig: {
+            temperature: 0.7,
+            topP: 0.95,
+            topK: 20,
+            maxOutputTokens: 1024,
+          }
+        })
+
+        const prompt = createJobDescriptionPrompt(jobData)
+        
+        // Send progress update
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+          type: 'progress',
+          data: {
+            stage: `Generating job description for ${jobData.title}...`,
+            progress: 40,
+            completed: false
+          }
+        })}\n\n`))
+
+        // Generate content
+        const result = await model.generateContent(prompt)
+        const response = await result.response
+        const text = response.text()
+
+        // Send progress update
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+          type: 'progress',
+          data: {
+            stage: 'Processing AI response...',
+            progress: 70,
+            completed: false
+          }
+        })}\n\n`))
+
+        // Estimate tokens used
+        const promptTokens = Math.ceil(prompt.length / 4)
+        const responseTokens = Math.ceil(text.length / 4)
+        const totalTokensUsed = promptTokens + responseTokens
+
+        // Parse response
+        let jsonText = text.trim()
+        if (jsonText.startsWith('```json')) {
+          jsonText = jsonText.replace(/^```json\n?/, '').replace(/\n?```$/, '')
+        } else if (jsonText.startsWith('```')) {
+          jsonText = jsonText.replace(/^```\n?/, '').replace(/\n?```$/, '')
+        }
+
+        let generatedContent
+        try {
+          generatedContent = JSON.parse(jsonText)
+        } catch (parseError) {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+            type: 'error',
+            message: 'Failed to parse AI response. Please try again.'
+          })}\n\n`))
+          controller.close()
+          return
+        }
+
+        // Double-check token usage
+        if (totalTokensUsed > tokenInfo.remainingTokens) {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+            type: 'error',
+            message: 'Estimated token usage exceeds available tokens.',
+            estimatedTokens: totalTokensUsed,
+            availableTokens: tokenInfo.remainingTokens
+          })}\n\n`))
+          controller.close()
+          return
+        }
+
+        // Send progress update
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+          type: 'progress',
+          data: {
+            stage: 'Updating token usage...',
+            progress: 85,
+            completed: false
+          }
+        })}\n\n`))
+
+        // Update tenant token usage
+        const tokenUsageDetails = {
+          jobTitle: jobData.title,
+          department: jobData.department,
+          promptTokens,
+          responseTokens,
+          processingTime: Date.now() - startTime
+        }
+
+        const tokenUpdateResult = await updateTenantTokenUsage(
+          user.tenantId,
+          totalTokensUsed,
+          'job_description_generation',
+          tokenUsageDetails
+        )
+
+        if (!tokenUpdateResult.success) {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+            type: 'error',
+            message: 'Failed to update token usage. Please try again.'
+          })}\n\n`))
+          controller.close()
+          return
+        }
+
+        // Validate and clean up the result
+        const cleanedResult = {
+          jobDescription: generatedContent.jobDescription || '',
+          requirements: Array.isArray(generatedContent.requirements) ? 
+            generatedContent.requirements.slice(0, 8) : [],
+          responsibilities: Array.isArray(generatedContent.responsibilities) ? 
+            generatedContent.responsibilities.slice(0, 6) : [],
+          preferredQualifications: Array.isArray(generatedContent.preferredQualifications) ? 
+            generatedContent.preferredQualifications.slice(0, 5) : []
+        }
+
+        // Send final result
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+          type: 'result',
+          data: {
+            success: true,
+            data: cleanedResult,
+            tokensUsed: totalTokensUsed,
+            processingTime: Date.now() - startTime,
+            tokenInfo: {
+              remainingTokens: tokenUpdateResult.remainingTokens,
+              usedThisMonth: tokenUpdateResult.usedThisMonth,
+              monthlyLimit: tokenUpdateResult.monthlyLimit
+            }
+          }
+        })}\n\n`))
+
+        // Send completion
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+          type: 'progress',
+          data: {
+            stage: 'Job description generated successfully!',
+            progress: 100,
+            completed: true
+          }
+        })}\n\n`))
+
+      } catch (error) {
+        console.error('Job description streaming error:', error)
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+          type: 'error',
+          message: error instanceof Error ? error.message : 'Failed to generate job description'
+        })}\n\n`))
+      } finally {
+        controller.close()
       }
-    })
-
-    const prompt = createJobDescriptionPrompt(jobData)
-    
-    // Generate content
-    const result = await model.generateContent(prompt)
-    const response = await result.response
-    const text = response.text()
-
-    // Estimate tokens used (rough calculation: ~4 chars per token)
-    const promptTokens = Math.ceil(prompt.length / 4)
-    const responseTokens = Math.ceil(text.length / 4)
-    const totalTokensUsed = promptTokens + responseTokens
-
-    // Parse response
-    let jsonText = text.trim()
-    if (jsonText.startsWith('```json')) {
-      jsonText = jsonText.replace(/^```json\n?/, '').replace(/\n?```$/, '')
-    } else if (jsonText.startsWith('```')) {
-      jsonText = jsonText.replace(/^```\n?/, '').replace(/\n?```$/, '')
     }
+  })
 
-    const generatedContent = JSON.parse(jsonText)
-
-    // Double-check we have enough tokens before deduction
-    if (totalTokensUsed > tokenInfo.remainingTokens) {
-      return NextResponse.json({ 
-        error: "Estimated token usage exceeds available tokens. Operation cancelled.",
-        estimatedTokens: totalTokensUsed,
-        availableTokens: tokenInfo.remainingTokens
-      }, { status: 402 })
-    }
-
-    // Update tenant token usage
-    const tokenUsageDetails = {
-      jobTitle: jobData.title,
-      department: jobData.department,
-      promptTokens,
-      responseTokens,
-      processingTime: Date.now() - startTime
-    }
-
-    const tokenUpdateResult = await updateTenantTokenUsage(
-      user.tenantId,
-      totalTokensUsed,
-      'job_description_generation',
-      tokenUsageDetails
-    )
-
-    // Verify the update was successful
-    if (!tokenUpdateResult.success) {
-      return NextResponse.json({ 
-        error: "Failed to update token usage. Please try again." 
-      }, { status: 500 })
-    }
-
-    // Validate and clean up the result
-    const cleanedResult = {
-      jobDescription: generatedContent.jobDescription || '',
-      requirements: Array.isArray(generatedContent.requirements) ? 
-        generatedContent.requirements.slice(0, 8) : [],
-      responsibilities: Array.isArray(generatedContent.responsibilities) ? 
-        generatedContent.responsibilities.slice(0, 6) : [],
-      preferredQualifications: Array.isArray(generatedContent.preferredQualifications) ? 
-        generatedContent.preferredQualifications.slice(0, 5) : []
-    }
-
-    return NextResponse.json({
-      success: true,
-      data: cleanedResult,
-      tokensUsed: totalTokensUsed,
-      processingTime: Date.now() - startTime,
-      tokenInfo: {
-        remainingTokens: tokenUpdateResult.remainingTokens,
-        usedThisMonth: tokenUpdateResult.usedThisMonth,
-        monthlyLimit: tokenUpdateResult.monthlyLimit
-      }
-    })
-
-  } catch (error) {
-    console.error("Job description generation error:", error)
-    
-    if (error instanceof SyntaxError) {
-      return NextResponse.json({ 
-        error: "Failed to parse AI response. Please try again." 
-      }, { status: 500 })
-    }
-    
-    return NextResponse.json({ 
-      error: "Failed to generate job description. Please try again." 
-    }, { status: 500 })
-  }
+  return new Response(stream, {
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-cache',
+      'Connection': 'keep-alive',
+    },
+  })
 }
 
 export async function GET(request: NextRequest) {

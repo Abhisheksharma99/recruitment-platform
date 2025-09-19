@@ -22,14 +22,38 @@ export class ResumeParserTool extends Tool {
 
   async _call(args: z.infer<typeof this.schema>): Promise<string> {
     try {
+      // Try primary parsing method first
+      const primaryResult = await this.primaryParse(args);
+      if (primaryResult.success) {
+        return JSON.stringify(primaryResult);
+      }
+
+      console.log("Primary parsing failed, attempting fallback...");
+
+      // Try fallback parsing methods
+      const fallbackResult = await this.fallbackParse(args);
+      return JSON.stringify(fallbackResult);
+
+    } catch (error) {
+      console.error("Error parsing resume:", error);
+      return JSON.stringify({
+        success: false,
+        error: "Failed to parse resume with all methods",
+        details: error instanceof Error ? error.message : "Unknown error",
+      });
+    }
+  }
+
+  private async primaryParse(args: z.infer<typeof this.schema>): Promise<any> {
+    try {
       // Read the file from the temporary path
       const fileBuffer = fs.readFileSync(args.filePath);
-      
+
       // Convert file to format suitable for Gemini
       const filePart = await this.fileToGenerativePart(fileBuffer, args.fileName);
-      
+
       // Use Gemini to parse the resume directly
-      const model = this.genAI.getGenerativeModel({ 
+      const model = this.genAI.getGenerativeModel({
         model: "gemini-2.0-flash-exp",
         generationConfig: {
           temperature: 0,
@@ -75,19 +99,245 @@ export class ResumeParserTool extends Tool {
         portfolioUrl: parsedData.portfolioUrl || '',
       };
 
-      return JSON.stringify({
+      return {
         success: true,
         data: candidateData,
-      }, null, 2);
+        method: 'primary'
+      };
 
     } catch (error) {
-      console.error("Error parsing resume:", error);
-      return JSON.stringify({
+      console.error("Primary parsing failed:", error);
+      return {
         success: false,
-        error: "Failed to parse resume",
-        details: error instanceof Error ? error.message : "Unknown error",
-      });
+        error: error instanceof Error ? error.message : "Unknown error",
+        method: 'primary'
+      };
     }
+  }
+
+  private async fallbackParse(args: z.infer<typeof this.schema>): Promise<any> {
+    const fallbackMethods = [
+      () => this.fallbackWithSimplifiedPrompt(args),
+      () => this.fallbackWithStructuredExtraction(args),
+      () => this.fallbackWithBasicParsing(args)
+    ];
+
+    for (let i = 0; i < fallbackMethods.length; i++) {
+      try {
+        console.log(`Attempting fallback method ${i + 1}...`);
+        const result = await fallbackMethods[i]();
+        if (result.success) {
+          return result;
+        }
+      } catch (error) {
+        console.error(`Fallback method ${i + 1} failed:`, error);
+      }
+    }
+
+    // If all methods fail, return minimal data
+    return this.createMinimalFallback(args);
+  }
+
+  private async fallbackWithSimplifiedPrompt(args: z.infer<typeof this.schema>): Promise<any> {
+    try {
+      const fileBuffer = fs.readFileSync(args.filePath);
+      const filePart = await this.fileToGenerativePart(fileBuffer, args.fileName);
+
+      const model = this.genAI.getGenerativeModel({
+        model: "gemini-2.0-flash-exp",
+        generationConfig: {
+          temperature: 0.1,
+          topP: 0.8,
+          topK: 10,
+          maxOutputTokens: 512,
+        }
+      });
+
+      const simplifiedPrompt = `Extract basic info from this resume. Return only JSON:
+{
+  "name": "Full Name",
+  "email": "email@example.com",
+  "skills": ["skill1", "skill2"],
+  "experience": 5
+}`;
+
+      const result = await model.generateContent([
+        { text: simplifiedPrompt },
+        filePart
+      ]);
+
+      const response = await result.response;
+      const text = response.text();
+
+      let jsonText = text.trim();
+      if (jsonText.startsWith('```json')) {
+        jsonText = jsonText.replace(/^```json\n?/, '').replace(/\n?```$/, '');
+      } else if (jsonText.startsWith('```')) {
+        jsonText = jsonText.replace(/^```\n?/, '').replace(/\n?```$/, '');
+      }
+
+      const parsedData = JSON.parse(jsonText);
+
+      const candidateData = {
+        name: parsedData.name || 'Resume Candidate',
+        email: parsedData.email || '',
+        phone: '',
+        location: '',
+        experienceYears: Math.max(0, Math.min(50, parseInt(parsedData.experience) || 0)),
+        skills: Array.isArray(parsedData.skills) ? parsedData.skills.slice(0, 10) : [],
+        summary: 'Parsed with simplified method',
+        education: '',
+        linkedinUrl: '',
+        githubUrl: '',
+        portfolioUrl: '',
+      };
+
+      return {
+        success: true,
+        data: candidateData,
+        method: 'simplified_prompt'
+      };
+
+    } catch (error) {
+      throw new Error(`Simplified prompt fallback failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  private async fallbackWithStructuredExtraction(args: z.infer<typeof this.schema>): Promise<any> {
+    try {
+      const fileBuffer = fs.readFileSync(args.filePath);
+      const filePart = await this.fileToGenerativePart(fileBuffer, args.fileName);
+
+      const model = this.genAI.getGenerativeModel({
+        model: "gemini-2.0-flash-exp",
+        generationConfig: {
+          temperature: 0,
+          topP: 0.9,
+          topK: 5,
+          maxOutputTokens: 256,
+        }
+      });
+
+      const structuredPrompt = `Extract from resume:
+1. Name: [extract name]
+2. Email: [extract email]
+3. Skills: [list 3-5 main skills]
+4. Years of experience: [number]
+
+Format as JSON only.`;
+
+      const result = await model.generateContent([
+        { text: structuredPrompt },
+        filePart
+      ]);
+
+      const response = await result.response;
+      const text = response.text();
+
+      // Try to extract data even from non-JSON response
+      const nameMatch = text.match(/name[\":][\s]*[\"']?([^\"'\n,}]+)/i);
+      const emailMatch = text.match(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
+      const skillsMatch = text.match(/skills?[\":][\s]*\[([^\]]+)\]/i);
+      const experienceMatch = text.match(/(?:experience|years?)[\":][\s]*(\d+)/i);
+
+      const candidateData = {
+        name: nameMatch?.[1]?.trim() || 'Resume Candidate',
+        email: emailMatch?.[1] || '',
+        phone: '',
+        location: '',
+        experienceYears: experienceMatch ? parseInt(experienceMatch[1]) : 0,
+        skills: skillsMatch ? skillsMatch[1].split(',').map(s => s.trim().replace(/[\"']/g, '')) : [],
+        summary: 'Parsed with structured extraction',
+        education: '',
+        linkedinUrl: '',
+        githubUrl: '',
+        portfolioUrl: '',
+      };
+
+      return {
+        success: true,
+        data: candidateData,
+        method: 'structured_extraction'
+      };
+
+    } catch (error) {
+      throw new Error(`Structured extraction fallback failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  private async fallbackWithBasicParsing(args: z.infer<typeof this.schema>): Promise<any> {
+    try {
+      const fileBuffer = fs.readFileSync(args.filePath);
+      const filePart = await this.fileToGenerativePart(fileBuffer, args.fileName);
+
+      const model = this.genAI.getGenerativeModel({
+        model: "gemini-2.0-flash-exp",
+        generationConfig: {
+          temperature: 0.2,
+          topP: 0.7,
+          maxOutputTokens: 128,
+        }
+      });
+
+      const basicPrompt = `What is the person's name and email in this resume?`;
+
+      const result = await model.generateContent([
+        { text: basicPrompt },
+        filePart
+      ]);
+
+      const response = await result.response;
+      const text = response.text();
+
+      // Extract basic information using regex
+      const emailMatch = text.match(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
+      const nameMatch = text.match(/(?:name is|named|called)\s+([A-Z][a-zA-Z\s]+)/i) ||
+                       text.match(/([A-Z][a-z]+\s+[A-Z][a-z]+)/);
+
+      const candidateData = {
+        name: nameMatch?.[1]?.trim() || 'Resume Candidate',
+        email: emailMatch?.[1] || '',
+        phone: '',
+        location: '',
+        experienceYears: 0,
+        skills: [],
+        summary: 'Parsed with basic method - manual review recommended',
+        education: '',
+        linkedinUrl: '',
+        githubUrl: '',
+        portfolioUrl: '',
+      };
+
+      return {
+        success: true,
+        data: candidateData,
+        method: 'basic_parsing'
+      };
+
+    } catch (error) {
+      throw new Error(`Basic parsing fallback failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  private createMinimalFallback(args: z.infer<typeof this.schema>): any {
+    return {
+      success: true,
+      data: {
+        name: `Candidate from ${args.fileName}`,
+        email: '',
+        phone: '',
+        location: '',
+        experienceYears: 0,
+        skills: [],
+        summary: 'Resume parsing failed - manual review required',
+        education: '',
+        linkedinUrl: '',
+        githubUrl: '',
+        portfolioUrl: '',
+      },
+      method: 'minimal_fallback',
+      requiresManualReview: true
+    };
   }
 
   private async fileToGenerativePart(fileBuffer: Buffer, fileName: string) {

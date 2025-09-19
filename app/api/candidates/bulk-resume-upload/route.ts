@@ -144,7 +144,10 @@ Return JSON only:
   "location": "<city, state/country>",
   "experience": <years of experience as number>,
   "skills": ["<skill1>", "<skill2>", ...],
-  "education": "<highest education>"
+  "education": "<highest education>",
+  "linkedinUrl": "<LinkedIn profile URL or null>",
+  "githubUrl": "<GitHub profile URL or null>",
+  "portfolioUrl": "<Portfolio/website URL or null>"
 }
 
 Guidelines:
@@ -316,6 +319,19 @@ export async function POST(request: NextRequest) {
                 throw new Error('Failed to parse resume data from AI response')
               }
 
+              // Helper function to validate and clean URLs
+              const cleanUrl = (url: string | null): string | null => {
+                if (!url || url === 'null' || url.trim() === '') return null
+                const cleaned = url.trim()
+                // Check if it looks like a valid URL
+                try {
+                  new URL(cleaned.startsWith('http') ? cleaned : `https://${cleaned}`)
+                  return cleaned.startsWith('http') ? cleaned : `https://${cleaned}`
+                } catch {
+                  return null
+                }
+              }
+
               // Clean and validate the parsed data
               const candidateData = {
                 name: parsedData.name || 'Unknown',
@@ -325,13 +341,17 @@ export async function POST(request: NextRequest) {
                 experience: Math.max(0, Math.min(50, parseInt(parsedData.experience) || 0)),
                 skills: Array.isArray(parsedData.skills) ? parsedData.skills.slice(0, 20) : [],
                 education: parsedData.education || 'Not specified',
+                linkedinUrl: cleanUrl(parsedData.linkedinUrl),
+                githubUrl: cleanUrl(parsedData.githubUrl),
+                portfolioUrl: cleanUrl(parsedData.portfolioUrl),
                 originalFileName: file.name,
                 fileSize: file.size,
                 processingTime: (Date.now() - fileStartTime) / 1000
               }
 
               // Upload resume to Cloudinary and create candidate if data is valid
-              if (candidateData.name !== 'Unknown' && candidateData.email) {
+              // Be more lenient with validation - allow candidates with name only if email is missing
+              if (candidateData.name && candidateData.name !== 'Unknown' && candidateData.name.trim().length > 1) {
                 try {
                   console.log(`Processing candidate: ${candidateData.name} (${candidateData.email})`)
                   
@@ -346,12 +366,15 @@ export async function POST(request: NextRequest) {
                   candidateData.resumeUrl = uploadResult.url
                   console.log(`File uploaded successfully: ${uploadResult.url}`)
 
-                  // Check for existing candidate with same email in tenant
-                  console.log(`Checking for existing candidate with email: ${candidateData.email}`)
-                  const existingCandidate = await executeQuery(
-                    `SELECT id FROM candidates WHERE email = $1 AND tenant_id = $2`,
-                    [candidateData.email.toLowerCase().trim(), user.tenantId]
-                  )
+                  // Check for existing candidate with same email in tenant (only if email exists)
+                  let existingCandidate = { rows: [] }
+                  if (candidateData.email && candidateData.email.trim()) {
+                    console.log(`Checking for existing candidate with email: ${candidateData.email}`)
+                    existingCandidate = await executeQuery(
+                      `SELECT id FROM candidates WHERE email = $1 AND tenant_id = $2`,
+                      [candidateData.email.toLowerCase().trim(), user.tenantId]
+                    )
+                  }
 
                   if (existingCandidate.rows.length > 0) {
                     console.log(`Candidate already exists: ${candidateData.email}`)
@@ -366,10 +389,10 @@ export async function POST(request: NextRequest) {
                     // Create candidate in database
                     const candidateResult = await executeQuery(`
                       INSERT INTO candidates (
-                        id, user_id, tenant_id, name, email, phone, location, experience, 
+                        id, user_id, tenant_id, name, email, phone, location, experience,
                         skills, resume_url, linkedin_url, github_url, portfolio_url,
                         created_at, updated_at
-                      ) 
+                      )
                       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
                       RETURNING id
                     `, [
@@ -377,15 +400,15 @@ export async function POST(request: NextRequest) {
                       null, // user_id is null for AI-created candidates
                       user.tenantId,
                       candidateData.name.trim(),
-                      candidateData.email.toLowerCase().trim(),
+                      candidateData.email ? candidateData.email.toLowerCase().trim() : null,
                       candidateData.phone || null,
                       candidateData.location || null,
                       candidateData.experience,
                       JSON.stringify(candidateData.skills),
                       candidateData.resumeUrl,
-                      null, // linkedin_url
-                      null, // github_url  
-                      null  // portfolio_url
+                      candidateData.linkedinUrl,
+                      candidateData.githubUrl,
+                      candidateData.portfolioUrl
                     ])
 
                     console.log(`Candidate created successfully: ${candidateId}`)

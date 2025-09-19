@@ -126,7 +126,7 @@ export async function POST(request: NextRequest) {
     }
     
     const body = await request.json()
-    const { role, difficulty, type, count = 5, candidateLevel, specificSkills, useAI = true } = body
+    const { role, difficulty, type, count = 5, mcqCount, codingCount, candidateLevel, specificSkills, useAI = true } = body
 
     // Check tenant token balance if using AI
     if (useAI) {
@@ -157,8 +157,8 @@ export async function POST(request: NextRequest) {
     let totalTokensUsed = 0
 
     if (useAI) {
-      // Use AI to generate questions
-      questions = await generateAIQuestions(role, difficulty, type, count, candidateLevel, specificSkills)
+      // Use AI to generate questions with specific counts
+      questions = await generateAIQuestions(role, difficulty, type, count, candidateLevel, specificSkills, mcqCount, codingCount)
       
       // Estimate tokens used (rough calculation: ~4 chars per token)
       const promptLength = 500 + (specificSkills?.length || 0) * 20 // Base prompt + skills
@@ -200,7 +200,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-async function generateAIQuestions(role: string, difficulty: string, type: string, count: number, candidateLevel?: string, specificSkills?: string[]) {
+async function generateAIQuestions(role: string, difficulty: string, type: string, count: number, candidateLevel?: string, specificSkills?: string[], mcqCount?: number, codingCount?: number) {
   try {
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
     const model = genAI.getGenerativeModel({ 
@@ -224,7 +224,8 @@ async function generateAIQuestions(role: string, difficulty: string, type: strin
     let prompt = ''
 
     if (type === 'mcq' || type === 'both') {
-      prompt = `Generate ${type === 'both' ? Math.ceil(count/2) : count} multiple choice questions for a ${role} position.
+      const actualMcqCount = mcqCount || (type === 'both' ? Math.ceil(count/2) : count)
+      prompt = `Generate ${actualMcqCount} multiple choice questions for a ${role} position.
 
 Role: ${role}
 Difficulty: ${difficulty}
@@ -250,7 +251,8 @@ Return JSON array only:
     }
 
     if (type === 'coding') {
-      prompt = `Generate ${count} coding challenge questions for a ${role} position.
+      const actualCodingCount = codingCount || count
+      prompt = `Generate ${actualCodingCount} coding challenge questions for a ${role} position.
 
 Role: ${role}
 Difficulty: ${difficulty}
@@ -278,7 +280,9 @@ Return JSON array only:
     }
 
     if (type === 'both') {
-      prompt = `Generate ${Math.ceil(count/2)} multiple choice and ${Math.floor(count/2)} coding questions for a ${role} position.
+      const actualMcqCount = mcqCount || Math.ceil(count/2)
+      const actualCodingCount = codingCount || Math.floor(count/2)
+      prompt = `Generate ${actualMcqCount} multiple choice and ${actualCodingCount} coding questions for a ${role} position.
 
 Role: ${role}
 Difficulty: ${difficulty}
@@ -325,7 +329,8 @@ Return JSON array with mixed question types:
       question: q.question || '',
       options: q.type === 'mcq' ? (q.options || []).slice(0, 4) : undefined,
       correctAnswer: q.type === 'mcq' ? (q.correctAnswer || 0) : undefined,
-      testCases: q.type === 'coding' ? (q.testCases || []).slice(0, 3) : undefined
+      testCases: q.type === 'coding' ? (q.testCases || []).slice(0, 3) : undefined,
+      points: q.type === 'coding' ? 10 : 5 // Coding questions worth more points
     })).slice(0, count)
 
   } catch (error) {
@@ -397,6 +402,7 @@ async function generateTemplateQuestions(role: string, difficulty: string, type:
     return templates.slice(0, count).map((template, index) => ({
       id: `template_q_${Date.now()}_${index}`,
       type: "mcq",
+      points: 5,
       ...template,
     }))
   }
@@ -436,6 +442,7 @@ async function generateTemplateQuestions(role: string, difficulty: string, type:
     return templates.slice(0, count).map((template, index) => ({
       id: `template_c_${Date.now()}_${index}`,
       type: "coding",
+      points: 10,
       ...template,
     }))
   }

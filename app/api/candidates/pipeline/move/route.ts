@@ -57,8 +57,8 @@ export async function POST(request: NextRequest) {
 
     // First, verify the candidate exists and user has access
     let candidateCheckQuery = `
-      SELECT c.id, c.name, c.email, c.tenant_id
-      FROM candidates c 
+      SELECT c.id, c.name, c.email, c.tenant_id, c.user_id
+      FROM candidates c
       WHERE c.id = $1
     `
     const candidateCheckParams = [candidateId]
@@ -90,6 +90,35 @@ export async function POST(request: NextRequest) {
 
     const candidate = candidateResult.rows[0]
 
+    // Determine the user ID to use for the application
+    // The applications.candidate_id foreign key references users.id, not candidates.id
+    let userIdForApplication = candidate.user_id
+
+    // If the candidate doesn't have a linked user account, create one
+    if (!userIdForApplication) {
+      const userId = `user_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`
+
+      try {
+        await executeQuery(`
+          INSERT INTO users (id, name, email, role, tenant_id, created_at, updated_at)
+          VALUES ($1, $2, $3, 'candidate', $4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+        `, [userId, candidate.name, candidate.email, candidate.tenant_id])
+
+        // Update the candidate record to link to the new user
+        await executeQuery(`
+          UPDATE candidates SET user_id = $1 WHERE id = $2
+        `, [userId, candidateId])
+
+        userIdForApplication = userId
+        console.log(`Created user account ${userId} for candidate ${candidateId}`)
+      } catch (userCreationError) {
+        console.error('Failed to create user account for candidate:', userCreationError)
+        return NextResponse.json({
+          error: "Failed to create user account for candidate"
+        }, { status: 500 })
+      }
+    }
+
     // Check if candidate has any applications
     const existingApplicationQuery = `
       SELECT a.id, a.job_id, a.status, j.title as job_title
@@ -99,8 +128,8 @@ export async function POST(request: NextRequest) {
       ORDER BY a.updated_at DESC
       LIMIT 1
     `
-    
-    const applicationResult = await executeQuery(existingApplicationQuery, [candidateId])
+
+    const applicationResult = await executeQuery(existingApplicationQuery, [userIdForApplication])
 
     let applicationId: string
     let targetJobId: string
@@ -165,14 +194,17 @@ export async function POST(request: NextRequest) {
           }, { status: 404 })
         }
 
+        // Generate unique application ID
+        const applicationIdGenerated = `app_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`
+
         // Create new application
         const createApplicationQuery = `
-          INSERT INTO applications (candidate_id, job_id, status, applied_at, updated_at)
-          VALUES ($1, $2, $3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+          INSERT INTO applications (id, candidate_id, job_id, tenant_id, status, applied_at, updated_at)
+          VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
           RETURNING id, status, applied_at
         `
-        
-        const newAppResult = await executeQuery(createApplicationQuery, [candidateId, jobId, newStatus])
+
+        const newAppResult = await executeQuery(createApplicationQuery, [applicationIdGenerated, userIdForApplication, jobId, candidate.tenant_id || user.tenantId, newStatus])
         applicationId = newAppResult.rows[0].id
         targetJobId = jobId
 

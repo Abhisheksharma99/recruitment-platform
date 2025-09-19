@@ -34,7 +34,11 @@ import {
   RefreshCw,
   GripVertical,
   Briefcase,
-  MapPin
+  MapPin,
+  Brain,
+  TrendingUp,
+  Award,
+  Target
 } from "lucide-react"
 
 // Import only the pure utilities from rbac.ts
@@ -1068,11 +1072,24 @@ function PipelinePage() {
     <div className="space-y-6 p-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center">
+            <Users className="h-8 w-8 mr-3 text-blue-600" />
             Recruitment Pipeline
+            <Button
+              variant="outline"
+              size="sm"
+              className="ml-4 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 border-blue-200 dark:border-blue-800 hover:from-blue-100 hover:to-purple-100 dark:hover:from-blue-900/30 dark:hover:to-purple-900/30"
+              onClick={() => {
+                // Generate AI insights for pipeline
+                toast.success('AI Pipeline insights coming soon!')
+              }}
+            >
+              <Brain className="h-4 w-4 mr-2 text-blue-600" />
+              AI Insights
+            </Button>
           </h1>
           <p className="text-gray-600 dark:text-gray-400">
-            Track candidates through your hiring process with drag & drop
+            Track candidates through your hiring process with AI-powered insights and drag & drop
           </p>
         </div>
         <div className="flex flex-col sm:flex-row items-center gap-3">

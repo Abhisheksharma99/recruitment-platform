@@ -13,9 +13,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
-import { Brain, Upload, FileText, CheckCircle, XCircle, AlertCircle, RefreshCw, File, Trash2, Eye, Clock, Zap, Target, TrendingUp, Plus, Briefcase, Users, Database, Search, Bot, Settings, ArrowRight, Sparkles, Trophy, Award } from "lucide-react"
-import { motion, AnimatePresence } from "framer-motion"
+import { Input } from "@/components/ui/input"
+import { Brain, Upload, FileText, CheckCircle, XCircle, AlertCircle, RefreshCw, File, Trash2, Eye, Clock, Zap, Target, TrendingUp, Plus, Users, Database, Bot, Settings, Filter, MapPin, Building, Loader2 } from "lucide-react"
 import { toast } from "sonner"
+import { AISuggestionsBanner } from "@/components/ai/ai-suggestions-banner"
 
 interface DetailedAnalysis {
   techSkillsMatch: number
@@ -82,7 +83,12 @@ interface Candidate {
   email: string
   skills?: string[]
   location?: string
-  experience?: string
+  experience?: number
+  department?: string
+  resumeUrl?: string
+  linkedinUrl?: string
+  githubUrl?: string
+  portfolioUrl?: string
 }
 
 type MatchingMode = 'job_description' | 'existing_job' | 'candidate_database'
@@ -132,6 +138,24 @@ export function ResumeMatchingPage() {
   const [loadingCandidates, setLoadingCandidates] = useState(false)
   const [activeTab, setActiveTab] = useState('setup')
 
+  // Candidate filtering state
+  const [candidateFilters, setCandidateFilters] = useState({
+    department: 'all',
+    skills: [] as string[],
+    minExperience: 0,
+    maxExperience: 20,
+    location: 'all',
+    searchTerm: '',
+    limit: 20
+  })
+  const [selectedCandidateIds, setSelectedCandidateIds] = useState<string[]>([])
+  const [selectAll, setSelectAll] = useState(false)
+  const [showFilters, setShowFilters] = useState(false)
+  const [availableDepartments, setAvailableDepartments] = useState<string[]>([])
+  const [availableSkills, setAvailableSkills] = useState<string[]>([])
+  const [availableLocations, setAvailableLocations] = useState<string[]>([])
+  const [filteredCandidates, setFilteredCandidates] = useState<Candidate[]>([])
+
   // Load previous analyses and initial data on component mount
   useEffect(() => {
     loadPreviousAnalyses()
@@ -143,10 +167,66 @@ export function ResumeMatchingPage() {
 
   // Load candidates when mode changes to candidate_database
   useEffect(() => {
-    if (matchingConfig.mode === 'candidate_database' && availableCandidates.length === 0) {
+    if (matchingConfig.mode === 'candidate_database' && availableCandidates?.length === 0) {
       loadAvailableCandidates()
     }
   }, [matchingConfig.mode])
+
+  // Filter candidates based on current filters
+  useEffect(() => {
+    if (matchingConfig.mode === 'candidate_database') {
+      let filtered = [...availableCandidates]
+
+      // Department filter
+      if (candidateFilters.department && candidateFilters.department !== 'all') {
+        filtered = filtered.filter(c => c.department === candidateFilters.department)
+      }
+
+      // Skills filter
+      if (candidateFilters.skills?.length > 0) {
+        filtered = filtered.filter(c => 
+          candidateFilters.skills.some(skill => 
+            c.skills?.some(candidateSkill => 
+              candidateSkill.toLowerCase().includes(skill.toLowerCase())
+            )
+          )
+        )
+      }
+
+      // Experience range filter
+      filtered = filtered.filter(c => {
+        const exp = c.experience || 0
+        return exp >= candidateFilters.minExperience && exp <= candidateFilters.maxExperience
+      })
+
+      // Location filter
+      if (candidateFilters.location && candidateFilters.location !== 'all') {
+        filtered = filtered.filter(c => 
+          c.location?.toLowerCase().includes(candidateFilters.location.toLowerCase())
+        )
+      }
+
+      // Search term filter
+      if (candidateFilters.searchTerm) {
+        const searchLower = candidateFilters.searchTerm.toLowerCase()
+        filtered = filtered.filter(c =>
+          c.name.toLowerCase().includes(searchLower) ||
+          c.email.toLowerCase().includes(searchLower) ||
+          c.skills?.some(skill => skill.toLowerCase().includes(searchLower)) ||
+          c.location?.toLowerCase().includes(searchLower)
+        )
+      }
+
+      // Apply limit
+      filtered = filtered.slice(0, candidateFilters.limit)
+      
+      setFilteredCandidates(filtered)
+      
+      // Reset selection when filters change
+      setSelectedCandidateIds([])
+      setSelectAll(false)
+    }
+  }, [availableCandidates, candidateFilters, matchingConfig.mode])
 
   const loadPreviousAnalyses = async () => {
     try {
@@ -187,16 +267,45 @@ export function ResumeMatchingPage() {
   const loadAvailableCandidates = async () => {
     try {
       setLoadingCandidates(true)
-      const response = await fetch('/api/candidates?limit=100')
+      const response = await fetch('/api/candidates?limit=500&include_all_fields=true')
       
       if (response.ok) {
         const data = await response.json()
-        setAvailableCandidates(data.candidates || [])
+        const candidates = data.candidates || []
+        
+        // Process candidates to ensure skills are arrays
+        const processedCandidates = candidates.map((candidate: any) => ({
+          ...candidate,
+          skills: Array.isArray(candidate.skills) 
+            ? candidate.skills 
+            : typeof candidate.skills === 'string' 
+              ? candidate.skills.split(',').map((s: string) => s.trim()).filter(Boolean)
+              : [],
+          experience: typeof candidate.experience === 'string' 
+            ? parseInt(candidate.experience) || 0 
+            : candidate.experience || 0
+        }))
+        
+        setAvailableCandidates(processedCandidates)
+        
+        // Extract unique filter options
+        const departments = [...new Set(processedCandidates.map((c: Candidate) => c.department).filter(Boolean))] as string[]
+        const locations = [...new Set(processedCandidates.map((c: Candidate) => c.location).filter(Boolean))] as string[]
+        const allSkills = processedCandidates.flatMap((c: Candidate) => c.skills || [])
+        const skills = [...new Set(allSkills)].sort() as string[]
+        
+        setAvailableDepartments(departments)
+        setAvailableLocations(locations)
+        setAvailableSkills(skills)
+        
+        console.log('Loaded candidates:', processedCandidates?.length, 'Departments:', departments?.length, 'Skills:', skills?.length)
       } else {
         console.error('Failed to load candidates')
+        toast.error('Failed to load candidates')
       }
     } catch (error) {
       console.error('Error loading candidates:', error)
+      toast.error('Error loading candidates')
     } finally {
       setLoadingCandidates(false)
     }
@@ -212,7 +321,31 @@ export function ResumeMatchingPage() {
         const selectedJob = availableJobs.find(job => job.id === matchingConfig.selectedJobId)
         if (selectedJob) {
           jobTitle = selectedJob.title
-          jobDescriptionToSave = `${selectedJob.title}\n\n${selectedJob.description}\n\nRequired Skills: ${selectedJob.requiredSkills ? JSON.parse(selectedJob.requiredSkills).join(', ') : 'Not specified'}\n\nLocation: ${selectedJob.location || 'Not specified'}\n\nDepartment: ${selectedJob.department || 'Not specified'}`
+          const requiredSkills = (() => {
+            try {
+              if (!selectedJob.requiredSkills) {
+                return 'Not specified'
+              }
+              // If it's already an array, just join it
+              if (Array.isArray(selectedJob.requiredSkills)) {
+                return selectedJob.requiredSkills.join(', ')
+              }
+              // If it's a string, try to parse it
+              const skillsValue = selectedJob.requiredSkills as any
+              if (typeof skillsValue === 'string') {
+                if (skillsValue.trim() === '') {
+                  return 'Not specified'
+                }
+                const parsed = JSON.parse(skillsValue) as string[]
+                return Array.isArray(parsed) ? parsed.join(', ') : 'Not specified'
+              }
+              return 'Not specified'
+            } catch (error) {
+              console.warn('Failed to parse requiredSkills JSON:', selectedJob.requiredSkills, error)
+              return 'Not specified'
+            }
+          })()
+          jobDescriptionToSave = `${selectedJob.title}\n\n${selectedJob.description}\n\nRequired Skills: ${requiredSkills}\n\nLocation: ${selectedJob.location || 'Not specified'}\n\nDepartment: ${selectedJob.department || 'Not specified'}`
         }
       }
 
@@ -239,14 +372,13 @@ export function ResumeMatchingPage() {
         jobDescription: jobDescriptionToSave,
         resumeFiles: resumeFilesToSave,
         analysisResults: analysisData,
-        totalResumes: analysisData.resumeResults.length,
-        averageScore: analysisData.overallAnalysis.averageScore,
-        bestMatch: analysisData.overallAnalysis.bestMatch,
+        totalResumes: analysisData.resumeResults?.length || 0,
+        averageScore: analysisData.overallAnalysis?.averageScore || 0,
+        bestMatch: analysisData.overallAnalysis?.bestMatch || null,
         tokensUsed: analysisData.tokensUsed || 0,
         processingTime: analysisData.totalProcessingTime || 0
       }
 
-      console.log('Saving analysis to database:', saveData)
       
       const response = await fetch('/api/analyses', {
         method: 'POST',
@@ -320,7 +452,7 @@ export function ResumeMatchingPage() {
     // Mode-specific validation
     switch (matchingConfig.mode) {
       case 'job_description':
-        if (uploadedFiles.length === 0) {
+        if (uploadedFiles?.length === 0) {
           toast.error("Please upload at least one resume")
           return false
         }
@@ -335,7 +467,7 @@ export function ResumeMatchingPage() {
         break
         
       case 'existing_job':
-        if (uploadedFiles.length === 0) {
+        if (uploadedFiles?.length === 0) {
           toast.error("Please upload at least one resume")
           return false
         }
@@ -350,10 +482,22 @@ export function ResumeMatchingPage() {
           toast.error("Please select a job to find candidates for")
           return false
         }
-        if (availableCandidates.length === 0) {
-          toast.error("No candidates available in the database")
+        const candidatesToCheck = selectedCandidateIds?.length > 0 
+          ? availableCandidates.filter(c => selectedCandidateIds.includes(c.id))
+          : filteredCandidates
+        
+        if (candidatesToCheck?.length === 0) {
+          toast.error("No candidates selected. Please select candidates or adjust filters.")
           return false
         }
+        
+        // Check if candidates have valid IDs
+        const validCandidateIds = candidatesToCheck.filter(c => c?.id)?.length
+        if (validCandidateIds === 0) {
+          toast.error("No candidates with valid IDs found. Please check candidate data.")
+          return false
+        }
+        console.log('Valid candidates for analysis:', validCandidateIds, 'out of', candidatesToCheck?.length)
         break
     }
     
@@ -368,7 +512,11 @@ export function ResumeMatchingPage() {
     setError(null)
     setResult(null)
     
-    const totalItems = matchingConfig.mode === 'candidate_database' ? availableCandidates.length : uploadedFiles.length
+    const totalItems = matchingConfig.mode === 'candidate_database' 
+      ? (selectedCandidateIds?.length > 0 
+          ? selectedCandidateIds?.length 
+          : filteredCandidates?.length)
+      : uploadedFiles?.length
     setAnalysisProgress({
       currentFile: "Initializing...",
       currentFileIndex: 0,
@@ -386,13 +534,25 @@ export function ResumeMatchingPage() {
       console.log('Matching config:', matchingConfig)
       
       if (matchingConfig.mode === 'candidate_database') {
+        // Use selected candidates or filtered candidates
+        const candidatesToAnalyze = selectedCandidateIds?.length > 0 
+          ? availableCandidates.filter(c => selectedCandidateIds.includes(c.id))
+          : filteredCandidates
+        
+        console.log('Candidates to analyze:', candidatesToAnalyze?.length)
+        console.log('Selected IDs:', selectedCandidateIds)
+        console.log('Filtered candidates:', filteredCandidates?.length)
+        
         // Use enhanced API for candidate database matching
         endpoint = "/api/ai/resume-match-enhanced"
+        const candidateIds = candidatesToAnalyze.map(c => c.id).filter(id => id != null)
+        console.log('Final candidate IDs to send:', candidateIds)
+        
         requestBody = JSON.stringify({
           mode: matchingConfig.mode,
           jobId: matchingConfig.selectedJobId,
           config: matchingConfig,
-          candidateIds: availableCandidates.slice(0, 20).map(c => c.id) // Limit to 20 candidates
+          candidateIds: candidateIds
         })
         console.log('Using enhanced API with request:', requestBody)
       } else {
@@ -408,12 +568,36 @@ export function ResumeMatchingPage() {
         if (matchingConfig.mode === 'existing_job' && matchingConfig.selectedJobId) {
           const selectedJob = availableJobs.find(job => job.id === matchingConfig.selectedJobId)
           if (selectedJob) {
-            jobDescriptionToUse = `${selectedJob.title}\n\n${selectedJob.description}\n\nRequired Skills: ${selectedJob.requiredSkills ? JSON.parse(selectedJob.requiredSkills).join(', ') : 'Not specified'}\n\nLocation: ${selectedJob.location || 'Not specified'}\n\nDepartment: ${selectedJob.department || 'Not specified'}`
+            const requiredSkills = (() => {
+              try {
+                if (!selectedJob.requiredSkills) {
+                  return 'Not specified'
+                }
+                // If it's already an array, just join it
+                if (Array.isArray(selectedJob.requiredSkills)) {
+                  return selectedJob.requiredSkills.join(', ')
+                }
+                // If it's a string, try to parse it
+                const skillsValue = selectedJob.requiredSkills as any
+                if (typeof skillsValue === 'string') {
+                  if (skillsValue.trim() === '') {
+                    return 'Not specified'
+                  }
+                  const parsed = JSON.parse(skillsValue) as string[]
+                  return Array.isArray(parsed) ? parsed.join(', ') : 'Not specified'
+                }
+                return 'Not specified'
+              } catch (error) {
+                console.warn('Failed to parse requiredSkills JSON:', selectedJob.requiredSkills, error)
+                return 'Not specified'
+              }
+            })()
+            jobDescriptionToUse = `${selectedJob.title}\n\n${selectedJob.description}\n\nRequired Skills: ${requiredSkills}\n\nLocation: ${selectedJob.location || 'Not specified'}\n\nDepartment: ${selectedJob.department || 'Not specified'}`
           }
         }
         
         formData.append('jobDescription', jobDescriptionToUse)
-        formData.append('fileCount', uploadedFiles.length.toString())
+        formData.append('fileCount', uploadedFiles?.length.toString())
         formData.append('matchingMode', matchingConfig.mode)
         formData.append('config', JSON.stringify(matchingConfig))
         
@@ -467,11 +651,16 @@ export function ResumeMatchingPage() {
         }
 
         let buffer = ''
+        let progressUpdates = 0
+        let resultReceived = false
 
         while (true) {
           const { done, value } = await reader.read()
           
-          if (done) break
+          if (done) {
+            console.log('Stream finished. Progress updates received:', progressUpdates, 'Result received:', resultReceived)
+            break
+          }
 
           buffer += decoder.decode(value, { stream: true })
           const lines = buffer.split('\n')
@@ -482,27 +671,51 @@ export function ResumeMatchingPage() {
           for (const line of lines) {
             if (line.trim() === '') continue
             
+            console.log('Processing line:', line)
+            
             if (line.startsWith('data: ')) {
               try {
                 const jsonStr = line.substring(6).trim()
-                if (jsonStr === '') continue
+                if (jsonStr === '' || jsonStr === '[DONE]') continue
+                
+                console.log('Parsing JSON:', jsonStr)
+                
+                // Additional validation before parsing
+                if (!jsonStr.startsWith('{') && !jsonStr.startsWith('[')) {
+                  console.warn('Skipping non-JSON data:', jsonStr)
+                  continue
+                }
                 
                 const data = JSON.parse(jsonStr)
+                console.log('Parsed data type:', data.type)
                 
                 if (data.type === 'progress') {
+                  progressUpdates++
+                  console.log('Progress update #', progressUpdates, ':', data.data)
                   setAnalysisProgress(data.data)
                 } else if (data.type === 'result') {
+                  resultReceived = true
                   finalResult = data.data
-                  console.log('Received final result:', finalResult)
+                  console.log('✅ Received final result:', JSON.stringify(finalResult, null, 2))
                 } else if (data.type === 'error') {
+                  console.error('Received error from stream:', data.message)
                   throw new Error(data.message)
+                } else {
+                  console.warn('Unknown data type:', data.type)
                 }
               } catch (parseError) {
                 console.warn('Failed to parse SSE data:', parseError, 'Line:', line)
               }
+            } else {
+              console.log('Non-SSE line (ignored):', line)
             }
           }
         }
+        
+        console.log('Final streaming summary:')
+        console.log('- Progress updates received:', progressUpdates)
+        console.log('- Result received:', resultReceived)
+        console.log('- Final result object:', finalResult)
       }
 
       if (finalResult) {
@@ -524,15 +737,11 @@ export function ResumeMatchingPage() {
         const cost = finalResult.tokensUsed ? (finalResult.tokensUsed * 0.00001).toFixed(4) : '0.0000'
         toast.success(`Analysis complete! Used ${finalResult.tokensUsed?.toLocaleString() || 0} tokens (~$${cost}).`)
       } else {
-        console.error('No final result received. Buffer content:', buffer)
+        console.error('No final result received from analysis')
         console.error('Response status:', response.status)
         console.error('Response headers:', Object.fromEntries(response.headers.entries()))
         
-        // Log buffer content for debugging
-        console.log('Buffer content at end:', buffer)
-        console.log('Lines in buffer:', buffer.split('\n'))
-        
-        throw new Error("No result received from analysis. Check console for details.")
+        throw new Error("No result received from analysis. Please check the server response.")
       }
 
     } catch (error) {
@@ -552,8 +761,64 @@ export function ResumeMatchingPage() {
     handleAnalyze()
   }
 
+  // Candidate selection handlers
+  const handleCandidateSelect = (candidateId: string, checked: boolean) => {
+    if (checked) {
+      setSelectedCandidateIds(prev => [...prev, candidateId])
+    } else {
+      setSelectedCandidateIds(prev => prev.filter(id => id !== candidateId))
+      setSelectAll(false)
+    }
+  }
+
+  const handleSelectAll = (checked: boolean) => {
+    setSelectAll(checked)
+    if (checked) {
+      setSelectedCandidateIds(filteredCandidates.map(c => c.id))
+    } else {
+      setSelectedCandidateIds([])
+    }
+  }
+
+  const handleFilterChange = (filterType: string, value: any) => {
+    setCandidateFilters(prev => ({
+      ...prev,
+      [filterType]: value
+    }))
+  }
+
+  const handleSkillAdd = (skill: string) => {
+    if (skill && !candidateFilters.skills.includes(skill)) {
+      setCandidateFilters(prev => ({
+        ...prev,
+        skills: [...prev.skills, skill]
+      }))
+    }
+  }
+
+  const handleSkillRemove = (skillToRemove: string) => {
+    setCandidateFilters(prev => ({
+      ...prev,
+      skills: prev.skills.filter(skill => skill !== skillToRemove)
+    }))
+  }
+
+  const resetFilters = () => {
+    setCandidateFilters({
+      department: 'all',
+      skills: [],
+      minExperience: 0,
+      maxExperience: 20,
+      location: 'all',
+      searchTerm: '',
+      limit: 20
+    })
+    setSelectedCandidateIds([])
+    setSelectAll(false)
+  }
+
   const handleFileUpload = (file: File) => {
-    if (uploadedFiles.length >= 10) {
+    if (uploadedFiles?.length >= 10) {
       toast.error("Maximum 10 resumes allowed")
       return
     }
@@ -676,6 +941,18 @@ export function ResumeMatchingPage() {
           </div>
         </div>
 
+        {/* AI Suggestions Banner */}
+        <AISuggestionsBanner 
+          featureType="resume-matching"
+          onSuggestionClick={(suggestion) => {
+            // For resume matching, suggestions could populate job description
+            if (suggestion.includes('React') || suggestion.includes('position') || suggestion.includes('requirements')) {
+              setJobDescription(suggestion)
+            }
+            toast.success('Suggestion applied to job description')
+          }}
+        />
+
         {/* Main Content */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Input Section */}
@@ -716,7 +993,7 @@ export function ResumeMatchingPage() {
                         <SelectContent>
                           {loadingJobs ? (
                             <SelectItem value="loading" disabled>Loading jobs...</SelectItem>
-                          ) : availableJobs.length > 0 ? (
+                          ) : availableJobs?.length > 0 ? (
                             availableJobs.map((job) => (
                               <SelectItem key={job.id} value={job.id}>
                                 {job.title} - {job.companyName || 'No Company'}
@@ -734,37 +1011,209 @@ export function ResumeMatchingPage() {
                   </TabsContent>
                   
                   <TabsContent value="candidate_database" className="space-y-4">
-                    <div className="space-y-3">
-                      <Label htmlFor="candidate-job-select">Select Job</Label>
-                      <Select 
-                        value={matchingConfig.selectedJobId || ""} 
-                        onValueChange={(value) => setMatchingConfig(prev => ({ ...prev, selectedJobId: value }))}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Choose a job to find candidates for" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {loadingJobs ? (
-                            <SelectItem value="loading" disabled>Loading jobs...</SelectItem>
-                          ) : availableJobs.length > 0 ? (
-                            availableJobs.map((job) => (
-                              <SelectItem key={job.id} value={job.id}>
-                                {job.title} - {job.companyName || 'No Company'}
-                              </SelectItem>
-                            ))
-                          ) : (
-                            <SelectItem value="no-jobs" disabled>No jobs available</SelectItem>
-                          )}
-                        </SelectContent>
-                      </Select>
-                      <div className="text-sm text-gray-600 dark:text-gray-400">
-                        Find and analyze candidates from your database for this job
+                    <div className="space-y-4">
+                      {/* Job Selection */}
+                      <div className="space-y-2">
+                        <Label htmlFor="candidate-job-select">Select Job</Label>
+                        <Select 
+                          value={matchingConfig.selectedJobId || ""} 
+                          onValueChange={(value) => setMatchingConfig(prev => ({ ...prev, selectedJobId: value }))}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Choose a job to find candidates for" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {loadingJobs ? (
+                              <SelectItem value="loading" disabled>Loading jobs...</SelectItem>
+                            ) : availableJobs?.length > 0 ? (
+                              availableJobs.map((job) => (
+                                <SelectItem key={job.id} value={job.id}>
+                                  {job.title} - {job.companyName || 'No Company'}
+                                </SelectItem>
+                              ))
+                            ) : (
+                              <SelectItem value="no-jobs" disabled>No jobs available</SelectItem>
+                            )}
+                          </SelectContent>
+                        </Select>
                       </div>
-                      {availableCandidates.length > 0 && (
-                        <div className="text-xs text-blue-600 dark:text-blue-400">
-                          {availableCandidates.length} candidates available for analysis
+
+                      {/* Candidate Filtering */}
+                      <div className="border rounded-lg p-4 bg-gray-50 dark:bg-gray-800/50">
+                        <div className="flex items-center justify-between mb-3">
+                          <h3 className="font-medium flex items-center gap-2">
+                            <Filter className="h-4 w-4" />
+                            Candidate Filters
+                          </h3>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setShowFilters(!showFilters)}
+                            >
+                              {showFilters ? 'Hide Filters' : 'Show Filters'}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={resetFilters}
+                              className="text-red-600"
+                            >
+                              Reset
+                            </Button>
+                          </div>
                         </div>
-                      )}
+
+                        {showFilters && (
+                          <div className="space-y-4">
+                            {/* Search */}
+                            <div className="space-y-2">
+                              <Label>Search Candidates</Label>
+                              <Input
+                                placeholder="Search by name, email, skills, or location..."
+                                value={candidateFilters.searchTerm}
+                                onChange={(e) => handleFilterChange('searchTerm', e.target.value)}
+                              />
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              {/* Department Filter */}
+                              <div className="space-y-2">
+                                <Label>Department</Label>
+                                <Select
+                                  value={candidateFilters.department}
+                                  onValueChange={(value) => handleFilterChange('department', value)}
+                                >
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="All departments" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="all">All departments</SelectItem>
+                                    {availableDepartments.map((dept) => (
+                                      <SelectItem key={dept} value={dept}>{dept}</SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              </div>
+
+                              {/* Location Filter */}
+                              <div className="space-y-2">
+                                <Label>Location</Label>
+                                <Select
+                                  value={candidateFilters.location}
+                                  onValueChange={(value) => handleFilterChange('location', value)}
+                                >
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="All locations" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="all">All locations</SelectItem>
+                                    {availableLocations.map((loc) => (
+                                      <SelectItem key={loc} value={loc}>{loc}</SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                            </div>
+
+                            {/* Experience Range */}
+                            <div className="space-y-3">
+                              <Label>Experience Range ({candidateFilters.minExperience} - {candidateFilters.maxExperience} years)</Label>
+                              <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                  <Label className="text-sm">Min Years</Label>
+                                  <Input
+                                    type="number"
+                                    min="0"
+                                    max="20"
+                                    value={candidateFilters.minExperience}
+                                    onChange={(e) => handleFilterChange('minExperience', parseInt(e.target.value) || 0)}
+                                  />
+                                </div>
+                                <div>
+                                  <Label className="text-sm">Max Years</Label>
+                                  <Input
+                                    type="number"
+                                    min="0"
+                                    max="20"
+                                    value={candidateFilters.maxExperience}
+                                    onChange={(e) => handleFilterChange('maxExperience', parseInt(e.target.value) || 20)}
+                                  />
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Skills Filter */}
+                            <div className="space-y-2">
+                              <Label>Required Skills</Label>
+                              <div className="flex flex-wrap gap-2 mb-2">
+                                {candidateFilters.skills.map((skill) => (
+                                  <Badge
+                                    key={skill}
+                                    variant="secondary"
+                                    className="cursor-pointer"
+                                    onClick={() => handleSkillRemove(skill)}
+                                  >
+                                    {skill} ×
+                                  </Badge>
+                                ))}
+                              </div>
+                              <Select onValueChange={handleSkillAdd}>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Add skill filter" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {availableSkills
+                                    .filter(skill => !candidateFilters.skills.includes(skill))
+                                    .map((skill) => (
+                                    <SelectItem key={skill} value={skill}>{skill}</SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+
+                            {/* Limit */}
+                            <div className="space-y-2">
+                              <Label>Maximum Candidates to Analyze</Label>
+                              <Select
+                                value={candidateFilters.limit.toString()}
+                                onValueChange={(value) => handleFilterChange('limit', parseInt(value))}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="10">10 candidates</SelectItem>
+                                  <SelectItem value="20">20 candidates</SelectItem>
+                                  <SelectItem value="50">50 candidates</SelectItem>
+                                  <SelectItem value="100">100 candidates</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Filter Summary */}
+                        <div className="flex items-center justify-between pt-3 border-t mt-3 text-sm">
+                          <div className="text-gray-600 dark:text-gray-400">
+                            {loadingCandidates ? (
+                              <span className="flex items-center gap-2">
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                                Loading candidates...
+                              </span>
+                            ) : (
+                              <>
+                                Showing {filteredCandidates?.length} of {availableCandidates?.length} candidates
+                                {selectedCandidateIds?.length > 0 && (
+                                  <span className="ml-2 text-blue-600">
+                                    ({selectedCandidateIds?.length} selected)
+                                  </span>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </TabsContent>
                 </Tabs>
@@ -833,12 +1282,12 @@ export function ResumeMatchingPage() {
                 <CardHeader className="pb-4">
                   <CardTitle className="flex items-center gap-2 text-xl">
                     <FileText className="h-5 w-5 text-blue-600" />
-                    Resumes ({uploadedFiles.length}/10)
+                    Resumes ({uploadedFiles?.length}/10)
                   </CardTitle>
                   <CardDescription>Upload up to 10 resume files for comparison</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {uploadedFiles.length < 10 && (
+                  {uploadedFiles?.length < 10 && (
                     <FileUpload 
                       onUpload={handleFileUpload} 
                       accept=".pdf,.doc,.docx,.txt" 
@@ -852,7 +1301,7 @@ export function ResumeMatchingPage() {
                     </FileUpload>
                   )}
 
-                  {uploadedFiles.length > 0 && (
+                  {uploadedFiles?.length > 0 && (
                     <div className="space-y-3">
                       <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Uploaded Files:</h4>
                       <ScrollArea className="h-48">
@@ -879,7 +1328,7 @@ export function ResumeMatchingPage() {
                     </div>
                   )}
 
-                  {uploadedFiles.length >= 10 && (
+                  {uploadedFiles?.length >= 10 && (
                     <div className="text-center p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
                       <p className="text-sm font-medium text-amber-800 dark:text-amber-200">Maximum of 10 resumes reached</p>
                     </div>
@@ -888,15 +1337,20 @@ export function ResumeMatchingPage() {
               </Card>
             )}
 
-            {/* Candidate Database Info - Only show for candidate_database mode */}
+            {/* Candidate Selection - Only show for candidate_database mode */}
             {matchingConfig.mode === 'candidate_database' && (
               <Card className="border-0 shadow-lg bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm">
                 <CardHeader className="pb-4">
                   <CardTitle className="flex items-center gap-2 text-xl">
                     <Database className="h-5 w-5 text-green-600" />
-                    Candidate Database
+                    Select Candidates
+                    {selectedCandidateIds?.length > 0 && (
+                      <Badge variant="secondary" className="ml-2">
+                        {selectedCandidateIds?.length} selected
+                      </Badge>
+                    )}
                   </CardTitle>
-                  <CardDescription>Analyze candidates from your database</CardDescription>
+                  <CardDescription>Choose specific candidates to analyze or use filtered results</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {loadingCandidates ? (
@@ -904,41 +1358,123 @@ export function ResumeMatchingPage() {
                       <div className="w-5 h-5 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
                       <span className="text-sm text-blue-600 dark:text-blue-400">Loading candidates...</span>
                     </div>
-                  ) : availableCandidates.length > 0 ? (
-                    <div className="space-y-3">
-                      <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-                        <div className="flex items-center gap-2 mb-2">
-                          <CheckCircle className="h-5 w-5 text-green-600" />
-                          <span className="font-medium text-green-800 dark:text-green-200">
-                            {availableCandidates.length} candidates available
-                          </span>
+                  ) : filteredCandidates?.length > 0 ? (
+                    <div className="space-y-4">
+                      {/* Selection Controls */}
+                      <div className="flex items-center justify-between pb-2 border-b">
+                        <div className="flex items-center gap-4">
+                          <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={selectAll}
+                              onChange={(e) => handleSelectAll(e.target.checked)}
+                              className="rounded"
+                            />
+                            <span className="text-sm font-medium">
+                              Select All ({filteredCandidates?.length})
+                            </span>
+                          </label>
                         </div>
-                        <p className="text-sm text-green-600 dark:text-green-400">
-                          AI will analyze the top 20 candidates for the selected job
-                        </p>
+                        <div className="text-sm text-gray-600 dark:text-gray-400">
+                          {selectedCandidateIds?.length} of {filteredCandidates?.length} selected
+                        </div>
                       </div>
+
+                      {/* Candidate List */}
+                      <ScrollArea className="h-64">
+                        <div className="space-y-2 pr-4">
+                          {filteredCandidates.map((candidate) => (
+                            <div
+                              key={candidate.id}
+                              className={`flex items-center gap-3 p-3 rounded-lg border transition-colors ${
+                                selectedCandidateIds.includes(candidate.id)
+                                  ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800'
+                                  : 'bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800'
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={selectedCandidateIds.includes(candidate.id)}
+                                onChange={(e) => handleCandidateSelect(candidate.id, e.target.checked)}
+                                className="rounded"
+                              />
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2 mb-1">
+                                  <Users className="h-4 w-4 text-gray-500 flex-shrink-0" />
+                                  <span className="font-medium truncate">{candidate.name}</span>
+                                  {candidate.experience !== undefined && (
+                                    <Badge variant="outline" className="text-xs">
+                                      {candidate.experience}y exp
+                                    </Badge>
+                                  )}
+                                </div>
+                                <div className="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                                  <div className="truncate">{candidate.email}</div>
+                                  {candidate.location && (
+                                    <div className="flex items-center gap-1">
+                                      <MapPin className="h-3 w-3" />
+                                      <span className="truncate">{candidate.location}</span>
+                                    </div>
+                                  )}
+                                  {candidate.department && (
+                                    <div className="flex items-center gap-1">
+                                      <Building className="h-3 w-3" />
+                                      <span className="truncate">{candidate.department}</span>
+                                    </div>
+                                  )}
+                                  {candidate.skills && candidate.skills?.length > 0 && (
+                                    <div className="flex flex-wrap gap-1 mt-1">
+                                      {candidate.skills.slice(0, 3).map((skill) => (
+                                        <Badge key={skill} variant="secondary" className="text-xs">
+                                          {skill}
+                                        </Badge>
+                                      ))}
+                                      {candidate.skills?.length > 3 && (
+                                        <Badge variant="secondary" className="text-xs">
+                                          +{candidate.skills?.length - 3} more
+                                        </Badge>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </ScrollArea>
                       
-                      <div className="space-y-2">
-                        <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Sample Candidates:</h4>
-                        <ScrollArea className="h-32">
-                          <div className="space-y-1 pr-4">
-                            {availableCandidates.slice(0, 5).map((candidate) => (
-                              <div key={candidate.id} className="flex items-center gap-2 p-2 bg-gray-50 dark:bg-gray-800 rounded text-sm">
-                                <Users className="h-4 w-4 text-gray-500" />
-                                <span className="truncate">{candidate.name}</span>
-                                <span className="text-xs text-gray-500">
-                                  {candidate.experience || 0}y exp
-                                </span>
-                              </div>
-                            ))}
-                            {availableCandidates.length > 5 && (
-                              <div className="text-xs text-gray-500 text-center py-1">
-                                +{availableCandidates.length - 5} more candidates
-                              </div>
-                            )}
-                          </div>
-                        </ScrollArea>
+                      {/* Quick Actions */}
+                      <div className="flex items-center justify-between pt-2 border-t">
+                        <div className="text-sm text-gray-600 dark:text-gray-400">
+                          {selectedCandidateIds?.length > 0 
+                            ? `Will analyze ${selectedCandidateIds?.length} selected candidates`
+                            : `Will analyze all ${filteredCandidates?.length} filtered candidates`
+                          }
+                        </div>
+                        {selectedCandidateIds?.length > 0 && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              setSelectedCandidateIds([])
+                              setSelectAll(false)
+                            }}
+                            className="text-red-600"
+                          >
+                            Clear Selection
+                          </Button>
+                        )}
                       </div>
+                    </div>
+                  ) : availableCandidates?.length > 0 ? (
+                    <div className="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
+                      <div className="flex items-center gap-2 mb-2">
+                        <AlertCircle className="h-5 w-5 text-amber-600" />
+                        <span className="font-medium text-amber-800 dark:text-amber-200">No candidates match filters</span>
+                      </div>
+                      <p className="text-sm text-amber-600 dark:text-amber-400">
+                        Adjust your filters or search criteria to find candidates
+                      </p>
                     </div>
                   ) : (
                     <div className="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
@@ -973,7 +1509,7 @@ export function ResumeMatchingPage() {
                   {jobDescription && (
                     <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
                       <Clock className="h-3 w-3" />
-                      {jobDescription.length} characters
+                      {jobDescription?.length} characters
                     </p>
                   )}
                 </CardContent>
@@ -985,9 +1521,9 @@ export function ResumeMatchingPage() {
               onClick={handleAnalyze}
               disabled={
                 analyzing || 
-                (matchingConfig.mode === 'job_description' && (uploadedFiles.length === 0 || !jobDescription.trim())) ||
-                (matchingConfig.mode === 'existing_job' && (uploadedFiles.length === 0 || !matchingConfig.selectedJobId)) ||
-                (matchingConfig.mode === 'candidate_database' && (!matchingConfig.selectedJobId || availableCandidates.length === 0))
+                (matchingConfig.mode === 'job_description' && (uploadedFiles?.length === 0 || !jobDescription.trim())) ||
+                (matchingConfig.mode === 'existing_job' && (uploadedFiles?.length === 0 || !matchingConfig.selectedJobId)) ||
+                (matchingConfig.mode === 'candidate_database' && (!matchingConfig.selectedJobId || (selectedCandidateIds?.length === 0 && filteredCandidates?.length === 0)))
               }
               className="w-full h-12 text-lg font-semibold bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 shadow-lg"
               size="lg"
@@ -999,16 +1535,18 @@ export function ResumeMatchingPage() {
                       <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     </div>
                     {matchingConfig.mode === 'candidate_database' ? (
-                      <>Analyzing {availableCandidates.length} Candidates...</>
+                      <>Analyzing {selectedCandidateIds?.length > 0 ? selectedCandidateIds?.length : filteredCandidates?.length} Candidates...</>
                     ) : (
-                      <>Analyzing {uploadedFiles.length} Resume{uploadedFiles.length > 1 ? 's' : ''}...</>
+                      <>Analyzing {uploadedFiles?.length} Resume{uploadedFiles?.length > 1 ? 's' : ''}...</>
                     )}
                   </div>
                 </>
               ) : (
                 <>
                   <Brain className="h-5 w-5 mr-2" />
-                  {matchingConfig.mode === 'candidate_database' ? 'Analyze Candidates' : 'Analyze with AI'}
+                  {matchingConfig.mode === 'candidate_database' 
+                    ? `Analyze ${selectedCandidateIds?.length > 0 ? selectedCandidateIds?.length : filteredCandidates?.length} Candidates`
+                    : 'Analyze with AI'}
                 </>
               )}
             </Button>
@@ -1096,7 +1634,7 @@ export function ResumeMatchingPage() {
                       </span>
                     </CardTitle>
                     <CardDescription className="text-base">
-                      Analyzed {result.resumeResults.length} resume{result.resumeResults.length > 1 ? 's' : ''} in {formatTime(result.totalProcessingTime)}
+                      Analyzed {result.resumeResults?.length} resume{result.resumeResults?.length > 1 ? 's' : ''} in {formatTime(result.totalProcessingTime)}
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -1109,7 +1647,7 @@ export function ResumeMatchingPage() {
                       </div>
                       <div className="text-center">
                         <div className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1 truncate">
-                          {result.overallAnalysis.bestMatch.split('.')[0]}
+                          {result.overallAnalysis.bestMatch?.split('.')[0]}
                         </div>
                         <p className="text-sm text-gray-600 dark:text-gray-400">Best Match</p>
                       </div>
@@ -1134,7 +1672,7 @@ export function ResumeMatchingPage() {
                         <div className="flex flex-wrap gap-2">
                           {result.overallAnalysis.topCandidates.map((candidate, index) => (
                             <Badge key={index} variant={index === 0 ? "default" : "secondary"} className="text-sm py-1">
-                              #{index + 1} {candidate.split('.')[0]}
+                              #{index + 1} {candidate?.split('.')[0]}
                             </Badge>
                           ))}
                         </div>
@@ -1156,7 +1694,7 @@ export function ResumeMatchingPage() {
                         <Card key={index} className={`border-0 shadow-lg ${getMatchScoreBg(resumeResult.matchScore)} hover:shadow-xl transition-all duration-200 cursor-pointer group`}>
                           <CardHeader className="pb-3">
                             <CardTitle className="flex items-center justify-between">
-                              <span className="truncate flex-1 text-lg">{resumeResult.fileName.split('.')[0]}</span>
+                              <span className="truncate flex-1 text-lg">{resumeResult.fileName?.split('.')[0]}</span>
                               <div className="flex items-center gap-3">
                                 <span className={`text-2xl font-bold ${getMatchScoreColor(resumeResult.matchScore)}`}>
                                   {resumeResult.matchScore}%
@@ -1200,7 +1738,7 @@ export function ResumeMatchingPage() {
 
                                 <div>
                                   <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                                    Keywords ({resumeResult.keywordMatches.filter(k => k.found).length}/{resumeResult.keywordMatches.length})
+                                    Keywords ({resumeResult.keywordMatches.filter(k => k.found)?.length}/{resumeResult.keywordMatches?.length})
                                   </h4>
                                   <div className="flex flex-wrap gap-1">
                                     {resumeResult.keywordMatches.slice(0, 4).map((keyword, idx) => (
@@ -1215,9 +1753,9 @@ export function ResumeMatchingPage() {
                                         {keyword.keyword}
                                       </Badge>
                                     ))}
-                                    {resumeResult.keywordMatches.length > 4 && (
+                                    {resumeResult.keywordMatches?.length > 4 && (
                                       <Badge variant="outline" className="text-xs">
-                                        +{resumeResult.keywordMatches.length - 4}
+                                        +{resumeResult.keywordMatches?.length - 4}
                                       </Badge>
                                     )}
                                   </div>
@@ -1247,7 +1785,7 @@ export function ResumeMatchingPage() {
             {!result && !error && !analyzing && !isLoading && (
               <div className="space-y-6">
                 {/* Previous Analyses */}
-                {previousAnalyses.length > 0 ? (
+                {previousAnalyses?.length > 0 ? (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <h3 className="text-xl font-semibold text-gray-900 dark:text-white">Previous Analyses</h3>
@@ -1318,7 +1856,7 @@ export function ResumeMatchingPage() {
                                   <div className="flex items-center justify-between text-sm">
                                     <span className="text-gray-600 dark:text-gray-400">Best Match:</span>
                                     <span className="font-medium text-gray-900 dark:text-gray-100 truncate max-w-32">
-                                      {analysis.bestMatch.split('.')[0]}
+                                      {analysis.bestMatch?.split('.')[0]}
                                     </span>
                                   </div>
                                   
@@ -1489,7 +2027,7 @@ export function ResumeMatchingPage() {
                           </div>
                         </div>
                         
-                        {selectedResume.detailedAnalysis?.keyStrengths && selectedResume.detailedAnalysis.keyStrengths.length > 0 && (
+                        {selectedResume.detailedAnalysis?.keyStrengths && selectedResume.detailedAnalysis.keyStrengths?.length > 0 && (
                           <div>
                             <h4 className="font-semibold text-gray-900 dark:text-gray-100 mb-3">Additional Highlights</h4>
                             <div className="space-y-2">
@@ -1528,7 +2066,7 @@ export function ResumeMatchingPage() {
                           </div>
                         </div>
                         
-                        {selectedResume.detailedAnalysis?.majorGaps && selectedResume.detailedAnalysis.majorGaps.length > 0 && (
+                        {selectedResume.detailedAnalysis?.majorGaps && selectedResume.detailedAnalysis.majorGaps?.length > 0 && (
                           <div>
                             <h4 className="font-semibold text-gray-900 dark:text-gray-100 mb-3">Critical Missing Elements</h4>
                             <div className="space-y-2">
@@ -1559,19 +2097,19 @@ export function ResumeMatchingPage() {
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <div className="text-center">
                           <div className="text-2xl font-bold text-blue-600 mb-1">
-                            {selectedResume.keywordMatches.filter(k => k.found).length}
+                            {selectedResume.keywordMatches.filter(k => k.found)?.length}
                           </div>
                           <div className="text-sm text-gray-600 dark:text-gray-400">Keywords Found</div>
                         </div>
                         <div className="text-center">
                           <div className="text-2xl font-bold text-gray-400 mb-1">
-                            {selectedResume.keywordMatches.filter(k => !k.found).length}
+                            {selectedResume.keywordMatches.filter(k => !k.found)?.length}
                           </div>
                           <div className="text-sm text-gray-600 dark:text-gray-400">Keywords Missing</div>
                         </div>
                         <div className="text-center">
                           <div className="text-2xl font-bold text-green-600 mb-1">
-                            {Math.round((selectedResume.keywordMatches.filter(k => k.found).length / selectedResume.keywordMatches.length) * 100)}%
+                            {Math.round((selectedResume.keywordMatches.filter(k => k.found)?.length / selectedResume.keywordMatches?.length) * 100)}%
                           </div>
                           <div className="text-sm text-gray-600 dark:text-gray-400">Match Rate</div>
                         </div>
@@ -1629,7 +2167,7 @@ export function ResumeMatchingPage() {
                     </CardHeader>
                     <CardContent className="p-6">
                       <div className="space-y-4">
-                        {selectedResume.detailedAnalysis?.interviewFocus && selectedResume.detailedAnalysis.interviewFocus.length > 0 ? (
+                        {selectedResume.detailedAnalysis?.interviewFocus && selectedResume.detailedAnalysis.interviewFocus?.length > 0 ? (
                           <>
                             <h4 className="font-semibold text-gray-900 dark:text-gray-100 mb-3">Focus Areas</h4>
                             <div className="space-y-3">

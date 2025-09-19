@@ -18,6 +18,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
+import { TimeClockWidget } from "@/components/hrm/time-clock-widget"
 
 interface DashboardStats {
   totalUsers: number
@@ -235,6 +236,11 @@ export function AdminDashboard() {
         </p>
       </div>
 
+      {/* Time Clock Widget */}
+      <div className="flex justify-end">
+        <TimeClockWidget />
+      </div>
+
       {/* Stats Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {statCards.map((stat, index) => (
@@ -266,7 +272,12 @@ export function AdminDashboard() {
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {quickActions.map((action, index) => (
               <Link key={index} href={action.href}>
-                <Card className="hover:shadow-md transition-shadow cursor-pointer">
+                <Card
+                  className="hover:shadow-md transition-shadow cursor-pointer"
+                  data-action="navigate"
+                  data-route={action.href}
+                  data-description={`Navigate to ${action.title}`}
+                >
                   <CardContent className="p-4">
                     <div className="flex items-center space-x-3">
                       <div className={`p-2 rounded-lg ${action.color}`}>

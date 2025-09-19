@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Briefcase, User, Calendar, Search, Upload, MessageSquare, Award } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
+import { TimeClockWidget } from "@/components/hrm/time-clock-widget"
 
 interface CandidateStats {
   appliedJobs: number
@@ -103,6 +104,16 @@ export function CandidateDashboard() {
             Track your job applications and discover new opportunities.
           </p>
         </div>
+
+        {/* Time Clock Widget */}
+        <div className="flex items-center space-x-4">
+          <TimeClockWidget />
+        </div>
+      </div>
+
+      {/* Search Jobs Button Section */}
+      <div className="flex justify-between items-center">
+        <div></div>
         <Button asChild>
           <Link href="/candidate/jobs">
             <Search className="mr-2 h-4 w-4" />
