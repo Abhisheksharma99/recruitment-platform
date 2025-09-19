@@ -88,6 +88,7 @@
     "react-resizable-panels": "^2.1.7",
     "recharts": "latest",
     "remark-gfm": "^4.0.1",
+    "resend": "^6.1.0",
     "sonner": "latest",
     "tailwind-merge": "^2.5.5",
     "tailwindcss-animate": "^1.0.7",
