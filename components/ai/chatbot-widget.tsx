@@ -7,18 +7,19 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { 
-  Bot, 
-  User, 
-  Upload, 
-  Send, 
-  FileText, 
-  X, 
-  MessageCircle, 
+import {
+  Bot,
+  User,
+  Upload,
+  Send,
+  FileText,
+  X,
+  MessageCircle,
   Minimize2,
   Maximize2,
   Loader2,
-  Trash2 
+  Trash2,
+  Sparkles
 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
@@ -144,6 +145,13 @@ export function ChatbotWidget() {
     }
   }, [isOpen, isInitialized, messages.length]);
 
+  // Load token info when widget opens (even if already initialized)
+  useEffect(() => {
+    if (isOpen) {
+      loadTokenInfo();
+    }
+  }, [isOpen]);
+
   // Clear chat function
   const clearChat = () => {
     setMessages([])
@@ -160,22 +168,55 @@ export function ChatbotWidget() {
     }
   }
 
-  const initializeChat = async () => {
-    // Load token info only if not already loaded
-    if (!tokenInfo) {
-      try {
-        const response = await fetch('/api/ai/agent-chat', {
-          method: 'GET',
-        });
-        
-        if (response.ok) {
-          const data = await response.json();
-          setTokenInfo(data.tokenInfo);
-        }
-      } catch (error) {
-        console.error('Error loading agent info:', error);
+  const initializeAITokens = async () => {
+    try {
+      console.log('🔧 Initializing AI tokens database...');
+      const response = await fetch('/api/admin/migrate-ai-tokens', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+
+      if (response.ok) {
+        console.log('✅ AI tokens database initialized');
+      } else {
+        console.log('⚠️  AI tokens migration failed or already complete');
       }
+    } catch (error) {
+      console.log('AI tokens initialization error:', error);
     }
+  };
+
+  const loadTokenInfo = async () => {
+    try {
+      console.log('🔄 Loading token information...');
+
+      // First, ensure the database is initialized
+      await initializeAITokens();
+
+      const response = await fetch('/api/ai/agent-chat', {
+        method: 'GET',
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        console.log('💰 Token info loaded:', data.tokenInfo);
+        setTokenInfo(data.tokenInfo);
+
+        // Save to localStorage
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(TOKEN_INFO_KEY, JSON.stringify(data.tokenInfo));
+        }
+      } else {
+        console.error('Failed to load token info:', response.status, await response.text());
+      }
+    } catch (error) {
+      console.error('Error loading token info:', error);
+    }
+  };
+
+  const initializeChat = async () => {
+    // Always load fresh token info when initializing
+    await loadTokenInfo();
 
     // Add welcome message
     const welcomeMessage: ChatMessage = {
@@ -184,14 +225,18 @@ export function ChatbotWidget() {
       content: `👋 Hi! I'm your AI Recruitment Assistant. I can help you with:
 
 • **Find Candidates**: "Find React developers with 5+ years experience"
-• **Process Resumes**: Upload a resume file and I'll add the candidate
+• **Process Resumes**: Upload a resume file and I'll add the candidate to your database
 • **Match Jobs**: "Who would be good for Senior Developer role?"
+• **Skill Analysis**: "What skills are trending in tech?"
+• **Interview Prep**: "Generate interview questions for a frontend role"
+
+💡 **Tips**: Be specific with your requests for better results. Upload resumes directly for instant processing!
 
 What can I help you with today?`,
       timestamp: new Date(),
       agent: 'system'
     };
-    
+
     setMessages([welcomeMessage]);
   };
 
@@ -468,9 +513,9 @@ What can I help you with today?`,
             exit={{ opacity: 0, scale: 0.8, y: 20 }}
             transition={{ duration: 0.2 }}
             className={`fixed z-50 ${
-              isMinimized 
-                ? 'bottom-20 right-4 w-80 h-16' 
-                : 'bottom-20 right-4 w-96 h-[500px]'
+              isMinimized
+                ? 'bottom-20 right-4 w-80 h-16'
+                : 'bottom-20 right-4 w-[480px] h-[700px]'
             }`}
           >
             <Card className="w-full h-full flex flex-col shadow-2xl border-2">
@@ -483,9 +528,21 @@ What can I help you with today?`,
                     </div>
                     <div>
                       <CardTitle className="text-sm">AI Recruitment Assistant</CardTitle>
-                      {tokenInfo && (
+                      {tokenInfo ? (
+                        <div className="flex items-center gap-2">
+                          <div className="text-xs text-muted-foreground">
+                            {tokenInfo.remainingTokens.toLocaleString()} tokens left
+                          </div>
+                          <Badge
+                            variant={tokenInfo.remainingTokens <= 1000 ? "destructive" : tokenInfo.remainingTokens <= 5000 ? "secondary" : "outline"}
+                            className="text-xs h-4"
+                          >
+                            {Math.round((tokenInfo.remainingTokens / tokenInfo.monthlyLimit) * 100)}%
+                          </Badge>
+                        </div>
+                      ) : (
                         <div className="text-xs text-muted-foreground">
-                          {tokenInfo.remainingTokens.toLocaleString()} tokens remaining
+                          Loading token info...
                         </div>
                       )}
                     </div>
@@ -594,7 +651,7 @@ What can I help you with today?`,
                     </ScrollArea>
 
                     {/* Quick Actions */}
-                    <div className="mt-2 space-y-1">
+                    <div className="mt-2 space-y-2">
                       <div className="text-xs font-medium">Quick Actions:</div>
                       <div className="flex flex-wrap gap-1">
                         {quickActions.map((action, index) => (
@@ -609,6 +666,20 @@ What can I help you with today?`,
                             {action}
                           </Button>
                         ))}
+                      </div>
+
+                      {/* Tips Section */}
+                      <div className="bg-muted/50 rounded-lg p-2 space-y-1">
+                        <div className="text-xs font-medium flex items-center gap-1">
+                          <Sparkles className="h-3 w-3" />
+                          Pro Tips:
+                        </div>
+                        <div className="text-xs text-muted-foreground space-y-1">
+                          <div>• Be specific: "Find React developers with 5+ years"</div>
+                          <div>• Upload resumes for instant candidate addition</div>
+                          <div>• Ask about job matches: "Who fits Senior Dev role?"</div>
+                          <div>• Use keywords for better search results</div>
+                        </div>
                       </div>
                     </div>
                   </CardContent>

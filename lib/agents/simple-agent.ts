@@ -500,4 +500,40 @@ export class SimpleAgent {
   getName(): string {
     return this.constructor.name;
   }
+
+  getDescription(): string {
+    // Extract description from system prompt or provide a generic one
+    const className = this.constructor.name;
+
+    // Create a description based on the class name
+    const descriptions: Record<string, string> = {
+      'CandidateSearchAgent': 'Search and find candidates based on skills, experience, and other criteria',
+      'ResumeProcessorAgent': 'Process and parse resume files to extract candidate information',
+      'ResumeMatchingAgent': 'Match resumes with job requirements and rank candidates',
+      'GeneralAgent': 'Handle general queries and provide assistance with various tasks',
+      'JobManagementAgent': 'Manage job postings, requirements, and job-related operations',
+      'HRMManagementAgent': 'Handle HR management tasks including employee data and processes',
+      'ApplicationPipelineAgent': 'Manage application workflows and candidate pipeline',
+      'AnalyticsInsightsAgent': 'Provide analytics and insights on recruitment data',
+      'TestingAssessmentAgent': 'Handle testing and assessment related operations',
+      'MultiModalAgent': 'Process multiple types of content including text, documents, and media',
+      'SemanticSearchAgent': 'Perform semantic search across candidates and jobs',
+      'WorkflowAutomationAgent': 'Automate workflows and repetitive tasks',
+      'PredictiveAnalyticsAgent': 'Provide predictive analytics and forecasting',
+      'IntentUnderstandingAgent': 'Understand user intent and classify requests',
+      'AdminManagementAgent': 'Handle administrative tasks and system management',
+      'SchedulingAgent': 'Manage scheduling and calendar operations',
+      'CommunicationAgent': 'Handle communications and messaging',
+      'WellbeingAgent': 'Support employee wellbeing and health initiatives',
+      'PerformanceManagementAgent': 'Manage performance reviews and evaluations',
+      'PayrollManagementAgent': 'Handle payroll processing and calculations',
+      'VROnboardingAgent': 'Manage VR-based onboarding experiences',
+      'CredentialVaultAgent': 'Manage credentials and secure information',
+      'TimeAttendanceAgent': 'Handle time tracking and attendance management',
+      'OrgChartBuilderAgent': 'Build and manage organizational charts',
+      'CompanyDataAgent': 'Manage company data and information'
+    };
+
+    return descriptions[className] || `AI agent specialized in ${className.replace('Agent', '').toLowerCase()} operations`;
+  }
 }

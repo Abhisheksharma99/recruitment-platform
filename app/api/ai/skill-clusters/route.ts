@@ -2,11 +2,12 @@ import { type NextRequest, NextResponse } from "next/server"
 import { getCurrentUser } from "@/lib/auth"
 import { executeQuery } from "@/lib/db"
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai"
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 export async function GET(request: NextRequest) {
   try {
     const user = await getCurrentUser()
-    if (!user) {
+    if (!user || !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -14,11 +15,25 @@ export async function GET(request: NextRequest) {
     return NextResponse.json([])
   } catch (error) {
     console.error("Skill clusters fetch error:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    return NextResponse.json({ error: "Failed to fetch skill clusters" }, { status: 500 })
   }
 }
 
 export async function POST(request: NextRequest) {
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'skill-clusters',
+    estimatedTokens: 400,
+    maxRequestsPerMinute: 20
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
+  try {
   const encoder = new TextEncoder()
   
   // Create streaming response
@@ -260,6 +275,15 @@ Provide a comprehensive analysis in JSON format:
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'no-cache',
       'Connection': 'keep-alive',
-    },
-  })
+    }})
+
+  } catch (error) {
+    console.error("Skill clusters generation error:", error)
+        // Consume tokens for failed operation
+    await consumeTokens(tokenUsage.estimatedTokens, {
+      operationType: 'skill-clusters',
+      success: false
+    })
+    return NextResponse.json({ error: "Failed to generate skill clusters" }, { status: 500 })
+  }
 }

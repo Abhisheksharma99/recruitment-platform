@@ -104,13 +104,16 @@ function determineTierFromFeatures(userFeatures: string[]): "free" | "pro" | "en
   const enterpriseFeatures = [
     "org_chart_builder", "compensation_modeling", "automated_onboarding",
     "vr_onboarding", "wellbeing_pulse", "credential_vault", "smart_scheduler",
-    "custom_integrations", "white_label_branding", "sso_integration", 
-    "bulk_operations", "video_interviews"
+    "custom_integrations", "white_label_branding", "sso_integration",
+    "bulk_operations", "video_interviews", "lead_automation", "lead_campaigns",
+    "phantombuster_integration"
   ]
-  
+
   const proFeatures = [
     "ai_resume_matching", "next_best_action", "advanced_analytics",
-    "culture_fit_scoring", "skill_gap_analysis", "bias_detection", "advanced_testing"
+    "culture_fit_scoring", "skill_gap_analysis", "bias_detection", "advanced_testing",
+    "lead_generation", "lead_discovery", "lead_management", "lead_ai_scoring",
+    "lead_outreach", "lead_analytics", "lead_sources"
   ]
   
   // Check if user has any enterprise-only features

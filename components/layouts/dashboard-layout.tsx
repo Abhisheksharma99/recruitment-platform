@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { UserNav } from "@/components/user-nav"
 import { ThemeToggle } from "@/components/theme-toggle"
-import { ChatbotWidget } from "@/components/ai/chatbot-widget"
+import { EnhancedChatbotWidget } from "@/components/ai/enhanced-chatbot-widget"
+import { GlobalTokenWarning } from "@/components/tokens/global-token-warning"
 import { useAuth } from "@/components/providers/auth-provider"
 import { useSubscription } from "@/components/providers/subscription-provider"
 import { ROUTE_TO_FEATURE } from "@/lib/features"
@@ -57,6 +58,11 @@ import {
   Target,
   DollarSign,
   Calculator,
+  Search,
+  Mail,
+  Send,
+  Globe,
+  TrendingUp,
 } from "lucide-react"
 
 interface NavItem {
@@ -113,6 +119,22 @@ const navigationGroups: NavGroup[] = [
     ]
   },
   {
+    title: "Lead Generation",
+    icon: Target,
+    roles: ["admin", "recruiter"],
+    items: [
+      { title: "Lead Dashboard", href: "/leads/dashboard", icon: BarChart3, roles: ["admin", "recruiter"] },
+      { title: "Lead Discovery", href: "/leads/discovery", icon: Search, roles: ["admin", "recruiter"] },
+      { title: "Lead Management", href: "/leads/management", icon: Users, roles: ["admin", "recruiter"] },
+      { title: "AI Lead Scoring", href: "/leads/ai-scoring", icon: Brain, roles: ["admin", "recruiter"] },
+      { title: "Campaign Management", href: "/leads/campaigns", icon: Mail, roles: ["admin", "recruiter"] },
+      { title: "Cold Outreach", href: "/leads/outreach", icon: Send, roles: ["admin", "recruiter"] },
+      { title: "Lead Sources", href: "/leads/sources", icon: Globe, roles: ["admin", "recruiter"] },
+      { title: "Lead Analytics", href: "/leads/analytics", icon: TrendingUp, roles: ["admin", "recruiter"] },
+      { title: "Automation", href: "/leads/automation", icon: Zap, roles: ["admin", "recruiter"] },
+    ]
+  },
+  {
     title: "AI & Analytics",
     icon: Brain,
     roles: ["admin", "recruiter", "super_admin"],
@@ -121,7 +143,9 @@ const navigationGroups: NavGroup[] = [
       { title: "Next Best Action", href: "/ai/next-best-action", icon: Zap, roles: ["admin", "recruiter"] },
       { title: "Culture Fit Scoring", href: "/ai/culture-fit-scoring", icon: Heart, roles: ["admin", "recruiter"] },
       { title: "Analytics", href: "/admin/analytics", icon: BarChart3, roles: ["admin"] },
+      { title: "AI Usage", href: "/admin/ai-usage", icon: Activity, roles: ["admin"] },
       { title: "Analytics", href: "/super-admin/analytics", icon: BarChart3, roles: ["super_admin"] },
+      { title: "AI Usage", href: "/admin/ai-usage", icon: Activity, roles: ["super_admin"] },
     ]
   },
   {
@@ -196,8 +220,42 @@ const navigationGroups: NavGroup[] = [
 function AppSidebar() {
   const pathname = usePathname()
   const { user } = useAuth()
-  const { hasFeature } = useSubscription()
+  const [subscriptionError, setSubscriptionError] = useState<string | null>(null)
   const [manuallyOpenedGroups, setManuallyOpenedGroups] = useState<string[]>([])
+
+  // Add error handling for subscription provider
+  let hasFeature: (feature: string) => boolean
+  let subscriptionLoading: boolean
+
+  try {
+    const subscription = useSubscription()
+    hasFeature = subscription.hasFeature
+    subscriptionLoading = subscription.loading
+
+  } catch (error: any) {
+    console.error('❌ Subscription provider error:', error)
+    setSubscriptionError(error?.message || 'Unknown subscription error')
+    hasFeature = () => false
+    subscriptionLoading = false
+  }
+
+  // Don't render navigation during subscription loading to prevent flickering
+  if (subscriptionLoading) {
+    return (
+      <Sidebar>
+        <SidebarContent>
+          <div className="p-4 text-center text-muted-foreground">
+            Loading...
+          </div>
+        </SidebarContent>
+      </Sidebar>
+    )
+  }
+
+  // Show error state but still render sidebar
+  if (subscriptionError) {
+    console.warn('⚠️ Subscription error, falling back to basic navigation:', subscriptionError)
+  }
 
   // Helper function to check if a navigation item should be shown
   const shouldShowNavItem = (item: NavItem): boolean => {
@@ -205,13 +263,33 @@ function AppSidebar() {
     if (!user?.role || !item.roles.includes(user.role)) {
       return false
     }
-    
+
+    // Special handling for lead generation routes
+    if (item.href.includes('/leads/')) {
+      // If user has any lead generation feature, show basic lead routes
+      const hasAnyLeadFeature = hasFeature('lead_generation') ||
+                                hasFeature('lead_discovery') ||
+                                hasFeature('lead_management') ||
+                                hasFeature('lead_ai_scoring') ||
+                                hasFeature('lead_outreach') ||
+                                hasFeature('lead_analytics') ||
+                                hasFeature('lead_sources')
+
+
+      // For advanced features, check specific requirements
+      if (item.href.includes('/automation') || item.href.includes('/campaigns')) {
+        return hasFeature('lead_automation') || hasFeature('lead_campaigns')
+      }
+
+      return hasAnyLeadFeature
+    }
+
     // Check if the route requires a specific feature
     const requiredFeature = ROUTE_TO_FEATURE[item.href]
     if (requiredFeature) {
       return hasFeature(requiredFeature)
     }
-    
+
     // If no feature requirement, show the item (role check passed)
     return true
   }
@@ -239,11 +317,14 @@ function AppSidebar() {
   const filteredCoreItems = coreNavItems.filter(shouldShowNavItem)
 
   const filteredGroups = navigationGroups
-    .map(group => ({
-      ...group,
-      items: group.items.filter(shouldShowNavItem)
-    }))
-    .filter(group => 
+    .map(group => {
+      const filteredItems = group.items.filter(shouldShowNavItem)
+      return {
+        ...group,
+        items: filteredItems
+      }
+    })
+    .filter(group =>
       group.items.length > 0 && (user?.role ? group.roles.includes(user.role) : false)
     )
 
@@ -372,13 +453,20 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             </div>
           </header>
 
+          {/* Global Token Warning - Only show on route navigation when tokens are below 5000 */}
+          {user && (user.role === 'admin' || user.role === 'recruiter' || user.role === 'super_admin') && (
+            <GlobalTokenWarning
+              className="m-4 mb-0"
+            />
+          )}
+
           {/* Page Content */}
           <main className="flex-1 overflow-auto p-6">{children}</main>
         </div>
         
         {/* AI Chatbot Widget - Only show for admin and recruiter roles */}
         {user && (user.role === 'admin' || user.role === 'recruiter') && (
-          <ChatbotWidget />
+          <EnhancedChatbotWidget />
         )}
       </div>
     </SidebarProvider>

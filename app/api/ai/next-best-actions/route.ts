@@ -1,12 +1,16 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 export async function GET(request: NextRequest) {
   try {
     const user = await getCurrentUser()
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+      return NextResponse.json({
+        error: "Unauthorized",
+        code: "UNAUTHORIZED"
+      }, { status: 401 })
     }
 
     // Get query parameters
@@ -83,16 +87,25 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(result.rows)
   } catch (error) {
     console.error("Next best actions fetch error:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    return NextResponse.json({ error: "Failed to fetch next best actions" }, { status: 500 })
   }
 }
 
 export async function POST(request: NextRequest) {
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'next-best-actions',
+    estimatedTokens: 500,
+    maxRequestsPerMinute: 20
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
   try {
-    const user = await getCurrentUser()
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
 
     const body = await request.json()
     const {
@@ -109,7 +122,11 @@ export async function POST(request: NextRequest) {
 
     // Validate required fields
     if (!type || !priority || !title || !description || !suggestedAction || !reasoning) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
+      return NextResponse.json({
+        error: "Missing required fields",
+        code: "INVALID_REQUEST",
+        details: "All fields (type, priority, title, description, suggestedAction, reasoning) are required"
+      }, { status: 400 })
     }
 
     // Validate enum values
@@ -117,11 +134,19 @@ export async function POST(request: NextRequest) {
     const validPriorities = ['high', 'medium', 'low']
 
     if (!validTypes.includes(type)) {
-      return NextResponse.json({ error: "Invalid action type" }, { status: 400 })
+      return NextResponse.json({
+        error: "Invalid action type",
+        code: "INVALID_TYPE",
+        details: `Type must be one of: ${validTypes.join(', ')}`
+      }, { status: 400 })
     }
 
     if (!validPriorities.includes(priority)) {
-      return NextResponse.json({ error: "Invalid priority level" }, { status: 400 })
+      return NextResponse.json({
+        error: "Invalid priority",
+        code: "INVALID_PRIORITY",
+        details: `Priority must be one of: ${validPriorities.join(', ')}`
+      }, { status: 400 })
     }
 
     const query = `
@@ -158,9 +183,26 @@ export async function POST(request: NextRequest) {
     ]
 
     const result = await executeQuery(query, params)
-    return NextResponse.json(result.rows[0], { status: 201 })
+    
+    // Consume tokens after successful creation
+    await consumeTokens(500, {
+      operationType: 'next-best-actions',
+      description: `Created next best action: ${title}`,
+      metadata: { actionType: type, priority }
+    })
+
+    return NextResponse.json({
+      success: true,
+      action: result.rows[0],
+      tokenUsage
+    })
+
   } catch (error) {
     console.error("Next best actions create error:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    return NextResponse.json({
+      error: "Failed to create next best action",
+      code: "CREATION_ERROR",
+      details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined
+    }, { status: 500 })
   }
 }

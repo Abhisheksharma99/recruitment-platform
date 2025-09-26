@@ -5,7 +5,7 @@ import { verifyJWT } from "./lib/jwt"
 // Define protected routes and their required roles
 const protectedRoutes = {
   "/dashboard/admin": ["admin"],
-  "/dashboard/recruiter": ["recruiter"], 
+  "/dashboard/recruiter": ["recruiter"],
   "/dashboard/candidate": ["candidate"],
   "/super-admin/tenants": ["super_admin"],
   "/super-admin/subscriptions": ["super_admin"],
@@ -22,6 +22,7 @@ const protectedRoutes = {
   "/wellbeing": ["admin", "recruiter"],
   "/credentials": ["candidate"],
   "/scheduling": ["admin", "recruiter"],
+  "/leads": ["admin", "recruiter"],
   "/dashboard": ["admin", "recruiter", "candidate", "super_admin"],
 }
 

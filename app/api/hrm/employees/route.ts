@@ -104,7 +104,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       LEFT JOIN departments d ON ep.department_id = d.id
       LEFT JOIN users mu ON ep.manager_id = mu.id
       LEFT JOIN companies c ON u.company_id = c.id
-      WHERE 1=1
+      WHERE u.role IN ('admin', 'recruiter', 'hr_manager', 'employee')
+      AND u.role != 'candidate'
     `
 
     const queryParams: any[] = []
@@ -272,7 +273,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
             ROUND(AVG(EXTRACT(YEAR FROM AGE(CURRENT_DATE, COALESCE(ep.hire_date, u.created_at::date)))), 1) as avg_tenure_years
           FROM users u
           LEFT JOIN employee_profiles ep ON u.id = ep.user_id
-          WHERE u.role IN ('admin', 'recruiter', 'candidate') 
+          WHERE u.role IN ('admin', 'recruiter', 'hr_manager', 'employee')
+          AND u.role != 'candidate'
           ${user.role === 'admin' ? 'AND u.tenant_id = $1' : ''}
         `
         
@@ -371,6 +373,29 @@ async function createEmployeeProfileHandler(request: NextRequest): Promise<NextR
     // Set defaults and validate tenant
     const tenantId = user.role === 'super_admin' ? (employeeData.tenantId || user.tenantId) : user.tenantId
 
+    // Auto-generate unique employee ID for this tenant
+    let employeeId = employeeData.employeeId
+    if (!employeeId) {
+      // Get the highest employee number for this tenant
+      const maxEmployeeResult = await executeQuery(`
+        SELECT employee_id
+        FROM employee_profiles
+        WHERE tenant_id = $1 AND employee_id ~ '^EMP[0-9]+$'
+        ORDER BY CAST(SUBSTRING(employee_id FROM 4) AS INTEGER) DESC
+        LIMIT 1
+      `, [tenantId])
+
+      let nextNumber = 1
+      if (maxEmployeeResult.rows.length > 0) {
+        const lastId = maxEmployeeResult.rows[0].employee_id
+        const lastNumber = parseInt(lastId.substring(3)) // Remove 'EMP' prefix
+        nextNumber = lastNumber + 1
+      }
+
+      // Format with leading zeros (EMP001, EMP002, etc.)
+      employeeId = `EMP${nextNumber.toString().padStart(3, '0')}`
+    }
+
     // Create employee profile
     const insertResult = await executeQuery(`
       INSERT INTO employee_profiles (
@@ -384,7 +409,7 @@ async function createEmployeeProfileHandler(request: NextRequest): Promise<NextR
     `, [
       profileId,
       employeeData.userId,
-      employeeData.employeeId || null,
+      employeeId,
       employeeData.departmentId || null,
       employeeData.jobTitle || null,
       employeeData.jobLevel || 'junior',

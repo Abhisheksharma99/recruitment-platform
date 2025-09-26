@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth"
 import { executeQuery } from "@/lib/db"
 import { GoogleGenerativeAI } from "@google/generative-ai"
 import cloudinaryUploader from "@/lib/cloudinary-upload"
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 interface TokenUsage {
   operation: string
@@ -160,43 +161,72 @@ Guidelines:
 }
 
 export async function POST(request: NextRequest) {
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'resume_parsing',
+    estimatedTokens: 1500, // Resume parsing typically uses 1500 tokens
+    maxRequestsPerMinute: 10 // Limit to 10 resume uploads per minute
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
   try {
-    const user = await getCurrentUser()
-    if (!user || !user.tenantId || !['admin', 'super_admin'].includes(user.role)) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    // Additional role check for resume parsing
+    if (!['admin', 'super_admin'].includes(user.role)) {
+      return NextResponse.json({
+        error: "Unauthorized - Admin access required for resume parsing"
+      }, { status: 403 })
     }
 
     const formData = await request.formData()
     const file = formData.get('resume') as File
 
     if (!file) {
-      return NextResponse.json({ error: "No resume file provided" }, { status: 400 })
+      return NextResponse.json({
+        error: "No resume file provided"
+      }, { status: 400 })
     }
 
-    // Validate file type
+    // Enhanced file validation
     const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain']
     if (!allowedTypes.includes(file.type)) {
-      return NextResponse.json({ 
-        error: "Invalid file type. Only PDF, DOC, DOCX, and TXT files are allowed." 
+      await consumeTokens(0, {
+        operationType: 'resume_parsing',
+        success: false
+      })
+
+      return NextResponse.json({
+        error: "Invalid file type. Only PDF, DOC, DOCX, and TXT files are allowed."
       }, { status: 400 })
     }
 
-    // Validate file size (10MB for parsing)
-    if (file.size > 10 * 1024 * 1024) {
-      return NextResponse.json({ 
-        error: "File too large. Maximum size is 10MB." 
+    // Enhanced file size validation (5MB for security)
+    if (file.size > 5 * 1024 * 1024) {
+      await consumeTokens(0, {
+        operationType: 'resume_parsing',
+        success: false
+      })
+
+      return NextResponse.json({
+        error: "File too large. Maximum size is 5MB."
       }, { status: 400 })
     }
 
-    // Check tenant token balance
-    const tokenInfo = await getTenantTokenInfo(user.tenantId)
-    
-    if (tokenInfo.remainingTokens <= 0) {
-      return NextResponse.json({ 
-        error: "No AI tokens remaining. Please contact support to upgrade your plan or wait for monthly reset.",
-        tokenInfo,
-        resetDate: tokenInfo.resetDate
-      }, { status: 402 })
+    // Validate file name for security
+    const fileName = file.name
+    if (!/^[a-zA-Z0-9._\-\s]+\.(pdf|doc|docx|txt)$/i.test(fileName)) {
+      await consumeTokens(0, {
+        operationType: 'resume_parsing',
+        success: false
+      })
+
+      return NextResponse.json({
+        error: "Invalid file name. Use only alphanumeric characters, spaces, dots, and dashes."
+      }, { status: 400 })
     }
     
     // Estimate tokens needed for parsing (roughly 300-500 tokens per resume)
@@ -208,7 +238,7 @@ export async function POST(request: NextRequest) {
         tokenInfo,
         resetDate: tokenInfo.resetDate,
         estimatedTokensNeeded
-      }, { status: 402 })
+      }, { status: 429 })
     }
 
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
@@ -325,13 +355,13 @@ export async function POST(request: NextRequest) {
     console.error("Resume parsing error:", error)
     
     if (error instanceof SyntaxError) {
-      return NextResponse.json({ 
-        error: "Failed to parse AI response. Please try again." 
-      }, { status: 500 })
+      return NextResponse.json({
+        error: "Failed to parse AI response. Please try again."
+      }, { status: 400 })
     }
-    
-    return NextResponse.json({ 
-      error: error instanceof Error ? error.message : "Resume parsing failed. Please try again." 
+
+    return NextResponse.json({
+      error: error instanceof Error ? error.message : "Resume parsing failed. Please try again."
     }, { status: 500 })
   }
 }

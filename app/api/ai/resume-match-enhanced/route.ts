@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getCurrentUser } from '@/lib/auth'
 import { executeQuery } from '@/lib/db'
 import { AgentCoordinator } from '@/lib/agents/agent-coordinator'
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 interface MatchingConfig {
   mode: 'candidate_database'
@@ -19,6 +20,18 @@ interface EnhancedMatchRequest {
 }
 
 export async function POST(request: NextRequest) {
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'resume-match-enhanced',
+    estimatedTokens: 500,
+    maxRequestsPerMinute: 20
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
   try {
     console.log('Enhanced API: Request received')
     const user = await getCurrentUser()
@@ -34,6 +47,7 @@ export async function POST(request: NextRequest) {
           controller.close()
         }
       })
+
       return new Response(errorStream, {
         headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', 'Connection': 'keep-alive' },
         status: 401
@@ -42,7 +56,6 @@ export async function POST(request: NextRequest) {
 
     const requestData: EnhancedMatchRequest = await request.json()
     const { mode, jobId, config, candidateIds } = requestData
-    console.log('Enhanced API: Request data:', { mode, jobId, candidateIds: candidateIds?.length, candidateIdsArray: candidateIds })
     console.log('Enhanced API: CandidateIds type:', typeof candidateIds, 'Array?', Array.isArray(candidateIds))
 
     if (mode !== 'candidate_database') {
@@ -57,6 +70,7 @@ export async function POST(request: NextRequest) {
           controller.close()
         }
       })
+
       return new Response(errorStream, {
         headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', 'Connection': 'keep-alive' },
         status: 400
@@ -64,12 +78,13 @@ export async function POST(request: NextRequest) {
     }
 
     if (!jobId || !candidateIds || !Array.isArray(candidateIds) || candidateIds.length === 0) {
-      console.log('Enhanced API: Missing required data:', { 
-        jobId: !!jobId, 
-        candidateIds: candidateIds?.length, 
+      console.log('Enhanced API: Missing required data:', {
+        jobId: !!jobId,
+        candidateIds: candidateIds?.length,
         isArray: Array.isArray(candidateIds),
-        candidateIdsValue: candidateIds 
+        candidateIdsValue: candidateIds
       })
+
       const encoder = new TextEncoder()
       const errorStream = new ReadableStream({
         start(controller) {
@@ -80,6 +95,7 @@ export async function POST(request: NextRequest) {
           controller.close()
         }
       })
+
       return new Response(errorStream, {
         headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', 'Connection': 'keep-alive' },
         status: 400
@@ -108,6 +124,7 @@ export async function POST(request: NextRequest) {
           controller.close()
         }
       })
+
       return new Response(errorStream, {
         headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', 'Connection': 'keep-alive' },
         status: 404
@@ -143,6 +160,7 @@ export async function POST(request: NextRequest) {
           controller.close()
         }
       })
+
       return new Response(errorStream, {
         headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', 'Connection': 'keep-alive' },
         status: 404
@@ -201,17 +219,17 @@ export async function POST(request: NextRequest) {
               let candidateSkills = []
               if (candidate.skills) {
                 if (Array.isArray(candidate.skills)) {
-                  candidateSkills = candidate.skills.filter(skill => skill != null && typeof skill === 'string')
+                  candidateSkills = candidate.skills.filter((skill: string) => skill != null && typeof skill === 'string')
                 } else if (typeof candidate.skills === 'string') {
                   try {
                     const parsed = JSON.parse(candidate.skills)
                     if (Array.isArray(parsed)) {
-                      candidateSkills = parsed.filter(skill => skill != null && typeof skill === 'string')
+                      candidateSkills = parsed.filter((skill: string) => skill != null && typeof skill === 'string')
                     } else {
-                      candidateSkills = candidate.skills.split(',').map(s => s?.trim()).filter(s => s)
+                      candidateSkills = candidate.skills.split(',').map((s: string) => s?.trim()).filter((s: string) => s)
                     }
                   } catch {
-                    candidateSkills = candidate.skills.split(',').map(s => s?.trim()).filter(s => s)
+                    candidateSkills = candidate.skills.split(',').map((s: string) => s?.trim()).filter((s: string) => s)
                   }
                 }
               }

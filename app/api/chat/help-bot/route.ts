@@ -1,10 +1,24 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getCurrentUser } from "@/lib/auth"
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 export async function POST(request: NextRequest) {
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'help-bot',
+    estimatedTokens: 500,
+    maxRequestsPerMinute: 20
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+  let tokensUsed: number | null = null
   try {
     const user = await getCurrentUser()
-    if (!user) {
+    if (!user || !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -58,6 +72,14 @@ export async function POST(request: NextRequest) {
     })
   } catch (error) {
     console.error("Help bot error:", error)
-    return NextResponse.json({ error: "Chat failed" }, { status: 500 })
+        // Consume tokens for successful operation
+    await consumeTokens(tokensUsed || 0, {
+      operationType: 'help-bot',
+      success: true
+    })
+    return NextResponse.json({
+      error: "Failed to process help request",
+      details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined
+    }, { status: 500 })
   }
 }

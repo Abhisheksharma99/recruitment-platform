@@ -1,8 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { CompanyDataAgent } from "@/lib/agents/company-data-agent";
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 export async function POST(request: NextRequest) {
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'extract-data',
+    estimatedTokens: 500,
+    maxRequestsPerMinute: 20
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
   try {
     const user = await getCurrentUser();
     if (!user || !user.tenantId) {
@@ -51,6 +65,13 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error("Error extracting company data:", error);
+
+    // Consume tokens for failed operation
+    await consumeTokens(0, {
+      operationType: 'extract-data',
+      success: false
+    })
+
     return NextResponse.json(
       { error: "Failed to extract company data" },
       { status: 500 }

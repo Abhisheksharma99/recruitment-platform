@@ -10,7 +10,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     console.log('=== Attendance API GET Started ===')
     
     const user = await getCurrentUser()
-    if (!user) {
+    if (!user || !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -27,35 +27,27 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const limit = parseInt(searchParams.get('limit') || '100')
     const offset = parseInt(searchParams.get('offset') || '0')
 
-    // Build query with role-based access control - fetch from time_entries instead of daily_time_records
+    // Build query with role-based access control - use existing time_entries table since daily_time_records might not have data
     let baseQuery = `
-      SELECT
+      SELECT DISTINCT
         te.id,
         te.employee_id as "employeeId",
+        u.id as "userId",
         te.entry_date as "workDate",
         te.entry_type as "entryType",
         te.entry_time as "entryTime",
         te.notes,
         te.approval_status as "approvalStatus",
-        te.approved_by as "approvedBy",
-        te.approved_at as "approvedAt",
-        te.gps_location as "gpsLocation",
         te.location_verified as "locationVerified",
         te.is_manual_entry as "isManualEntry",
-        te.requires_approval as "requiresApproval",
-        te.is_overtime as "isOvertime",
 
         -- Employee information
         u.name as "employeeName",
-        ep.employee_id as "employeeNumber",
-
-        -- Manager information
-        mu.name as "managerName"
+        ep.employee_id as "employeeNumber"
 
       FROM time_entries te
       LEFT JOIN employee_profiles ep ON te.employee_id = ep.id
       LEFT JOIN users u ON ep.user_id = u.id
-      LEFT JOIN users mu ON te.approved_by = mu.id
       WHERE te.tenant_id = $1
     `
 
@@ -83,7 +75,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     // Apply filters
     if (employeeId && employeeId !== 'all') {
       if (user.role === 'candidate' && employeeId !== user.id) {
-        return NextResponse.json({ error: "Access denied" }, { status: 403 })
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
       }
       baseQuery += ` AND ep.user_id = $${paramIndex}`
       queryParams.push(employeeId)
@@ -114,33 +106,109 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     console.log('Executing attendance query...')
     const result = await executeQuery(baseQuery, queryParams)
 
-    // Transform the data - convert time_entries to attendance record format
-    const attendanceRecords: any[] = result.rows.map(row => ({
-      id: row.id,
-      employeeId: row.employeeId,
-      workDate: row.workDate,
-      entryType: row.entryType,
-      entryTime: row.entryTime,
-      notes: row.notes,
-      approvalStatus: row.approvalStatus,
-      approvedBy: row.approvedBy,
-      approvedAt: row.approvedAt,
-      requiresApproval: row.requiresApproval,
-      isManualEntry: row.isManualEntry,
-      isOvertime: row.isOvertime,
-      locationVerified: row.locationVerified,
-      tenantId: user.tenantId || '',
-      createdAt: row.createdAt,
+    // Group time entries by employee and date to create daily attendance records
+    const groupedData = new Map<string, any>()
 
-      // Related data
-      employee: {
-        name: row.employeeName,
-        employeeNumber: row.employeeNumber
-      },
+    result.rows.forEach(row => {
+      const key = `${row.employeeId}_${row.workDate}`
 
-      // Manager information
-      managerName: row.managerName
-    }))
+      if (!groupedData.has(key)) {
+        groupedData.set(key, {
+          id: `daily_${row.employeeId}_${row.workDate}`,
+          employeeId: row.employeeId,
+          userId: row.userId,
+          workDate: row.workDate,
+          employee: {
+            name: row.employeeName,
+            employeeNumber: row.employeeNumber,
+            employeeId: row.employeeNumber,
+            userId: row.userId
+          },
+          timeEntries: [],
+          clockInTime: null,
+          clockOutTime: null,
+          totalBreakDuration: 0,
+          hoursWorked: 0,
+          attendanceStatus: 'absent',
+          hasLocationVerification: false,
+          requiresApproval: false,
+          entryCount: 0
+        })
+      }
+
+      const dayRecord = groupedData.get(key)
+      dayRecord.timeEntries.push({
+        id: row.id,
+        entryType: row.entryType,
+        entryTime: row.entryTime,
+        notes: row.notes,
+        approvalStatus: row.approvalStatus,
+        locationVerified: row.locationVerified,
+        isManualEntry: row.isManualEntry
+      })
+
+      // Calculate daily summary
+      if (row.entryType === 'clock_in' && !dayRecord.clockInTime) {
+        dayRecord.clockInTime = row.entryTime
+        dayRecord.attendanceStatus = 'present'
+      }
+      if (row.entryType === 'clock_out') {
+        dayRecord.clockOutTime = row.entryTime
+      }
+      if (row.locationVerified) {
+        dayRecord.hasLocationVerification = true
+      }
+      if (row.approvalStatus === 'pending') {
+        dayRecord.requiresApproval = true
+      }
+
+      dayRecord.entryCount++
+    })
+
+    // Calculate hours worked and determine attendance status for each day
+    groupedData.forEach(dayRecord => {
+      if (dayRecord.clockInTime && dayRecord.clockOutTime) {
+        const clockIn = new Date(dayRecord.clockInTime)
+        const clockOut = new Date(dayRecord.clockOutTime)
+        dayRecord.hoursWorked = (clockOut.getTime() - clockIn.getTime()) / (1000 * 60 * 60)
+
+        // Determine attendance status based on hours worked
+        // Present: 8+ hours, Half Day: 5-8 hours, Partial: 4-5 hours, Absent: <4 hours
+        if (dayRecord.hoursWorked >= 8) {
+          dayRecord.attendanceStatus = 'present'
+        } else if (dayRecord.hoursWorked >= 5) {
+          dayRecord.attendanceStatus = 'half_day'
+        } else if (dayRecord.hoursWorked >= 4) {
+          dayRecord.attendanceStatus = 'partial'
+        } else {
+          dayRecord.attendanceStatus = 'absent'
+        }
+      } else if (dayRecord.clockInTime && !dayRecord.clockOutTime) {
+        // If clocked in but not out, calculate based on current time
+        const clockIn = new Date(dayRecord.clockInTime)
+        const now = new Date()
+        const currentHours = (now.getTime() - clockIn.getTime()) / (1000 * 60 * 60)
+        dayRecord.hoursWorked = currentHours
+
+        if (currentHours >= 4) {
+          dayRecord.attendanceStatus = 'partial' // In progress
+        } else {
+          dayRecord.attendanceStatus = 'absent'
+        }
+      } else {
+        // No clock in or incomplete data
+        dayRecord.attendanceStatus = 'absent'
+        dayRecord.hoursWorked = 0
+      }
+
+      // Sort time entries by time
+      dayRecord.timeEntries.sort((a, b) => new Date(a.entryTime).getTime() - new Date(b.entryTime).getTime())
+    })
+
+    // Convert to array and sort by date
+    const attendanceRecords = Array.from(groupedData.values()).sort((a, b) =>
+      new Date(b.workDate).getTime() - new Date(a.workDate).getTime()
+    )
 
     // Get statistics if requested (only for admin/super_admin)
     let stats: AttendanceStats | undefined
@@ -223,6 +291,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         employeeId
       },
       currentUser: {
+        id: user.id,
         role: user.role,
         tenantId: user.tenantId
       }
@@ -245,7 +314,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 export async function PUT(request: NextRequest): Promise<NextResponse> {
   try {
     const user = await getCurrentUser()
-    if (!user || (user.role !== "admin" && user.role !== "super_admin")) {
+    if (!user || !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 

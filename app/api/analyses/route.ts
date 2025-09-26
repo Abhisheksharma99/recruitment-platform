@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getCurrentUser } from "@/lib/auth"
 import { Pool } from 'pg'
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 // Database connection
 const pool = new Pool({
@@ -28,7 +29,7 @@ interface AnalysisData {
 export async function GET(request: NextRequest) {
   try {
     const user = await getCurrentUser()
-    if (!user) {
+    if (!user || !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -93,8 +94,7 @@ export async function GET(request: NextRequest) {
           page,
           limit,
           pages: Math.ceil(total / limit)
-        }
-      })
+            }        })
 
     } finally {
       client.release()
@@ -110,11 +110,20 @@ export async function GET(request: NextRequest) {
 
 // POST - Create a new analysis
 export async function POST(request: NextRequest) {
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'analyses',
+    estimatedTokens: 500,
+    maxRequestsPerMinute: 20
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
   try {
-    const user = await getCurrentUser()
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
 
     const data: AnalysisData = await request.json()
     
@@ -178,10 +187,11 @@ export async function POST(request: NextRequest) {
     }
 
   } catch (error) {
-    console.error("Error saving analysis:", error)
-    return NextResponse.json({ 
-      error: "Failed to save analysis" 
-    }, { status: 500 })
+    console.error('Analysis API error:', error)
+    return NextResponse.json(
+      { error: 'Failed to process analysis request' },
+      { status: 500 }
+    )
   }
 }
 
@@ -189,7 +199,7 @@ export async function POST(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   try {
     const user = await getCurrentUser()
-    if (!user) {
+    if (!user || !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -263,8 +273,17 @@ export async function PUT(request: NextRequest) {
 
   } catch (error) {
     console.error("Error updating analysis:", error)
+        // Consume tokens for successful operation
+     consumeTokens(tokenUsage || 0, {
+      operationType: 'analyses',
+      success: true
+    })
     return NextResponse.json({ 
       error: "Failed to update analysis" 
     }, { status: 500 })
   }
 }
+
+function consumeTokens(arg0: any, arg1: { operationType: string; success: boolean }) {
+    throw new Error("Function not implemented.")
+  }

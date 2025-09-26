@@ -524,24 +524,6 @@ export function AdminJobsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Token Warning Banner */}
-      {showTokenWarning && tokenInfo && (
-        <Alert className="border-amber-200 bg-amber-50 dark:bg-amber-900/20">
-          <AlertTriangle className="h-4 w-4 text-amber-600" />
-          <AlertDescription className="text-amber-800 dark:text-amber-200">
-            <div className="flex items-center justify-between">
-              <div>
-                <strong>Low AI Token Warning:</strong> Only {tokenInfo.remainingTokens.toLocaleString()} tokens remaining out of {tokenInfo.monthlyLimit.toLocaleString()}.
-                AI features may be limited.
-              </div>
-              <div className="flex items-center gap-2 text-sm">
-                <TrendingDown className="h-4 w-4" />
-                {tokenInfo.usedThisMonth.toLocaleString()} used this month
-              </div>
-            </div>
-          </AlertDescription>
-        </Alert>
-      )}
 
       <div>
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Jobs Management</h1>

@@ -2,6 +2,9 @@ import { type NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { AgentCoordinator } from "@/lib/agents/agent-coordinator";
 import { executeQuery } from "@/lib/db";
+import { AIUsageLogger } from "@/lib/ai-usage-logger";
+import { TokenManager } from "@/lib/token-manager";
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware";
 import formidable from "formidable";
 import { promises as fs } from "fs";
 import path from "path";
@@ -12,6 +15,23 @@ interface TokenUsage {
   tokensUsed: number;
   timestamp: string;
   details: Record<string, any>;
+}
+
+function getClientIP(request: NextRequest): string {
+  const forwarded = request.headers.get("x-forwarded-for")
+  const realIP = request.headers.get("x-real-ip")
+  const remoteAddress = request.headers.get("remote-addr")
+
+  if (forwarded) {
+    return forwarded.split(",")[0].trim()
+  }
+  if (realIP) {
+    return realIP
+  }
+  if (remoteAddress) {
+    return remoteAddress
+  }
+  return "unknown"
 }
 
 async function updateTenantTokenUsage(
@@ -129,25 +149,41 @@ async function getTenantTokenInfo(tenantId: string) {
 }
 
 export async function POST(request: NextRequest) {
-  try {
-    const user = await getCurrentUser();
-    if (!user || !user.tenantId) {
-      return NextResponse.json({ error: "Unauthorized or no tenant" }, { status: 401 });
-    }
+  const startTime = Date.now()
+  let operationType = 'agent_chat'
+  let agentType: string | undefined
+  let message: string = ''
 
-    // Check token balance
-    const tokenInfo = await getTenantTokenInfo(user.tenantId);
-    if (tokenInfo.remainingTokens <= 0) {
-      return NextResponse.json({ 
-        error: "No AI tokens remaining. Please contact support to upgrade your plan.",
-        tokenInfo
-      }, { status: 402 });
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'agent_chat',
+    maxRequestsPerMinute: 30 // Limit to 30 requests per minute per user
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
+  try {
+    // Initialize AI usage tracking database
+    try {
+      const migrationResponse = await fetch(`${request.nextUrl.origin}/api/admin/migrate-ai-usage-tracking`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      })
+
+      if (!migrationResponse.ok) {
+        console.log('AI usage tracking migration failed or already complete')
+      }
+    } catch (migrationError) {
+      console.log('AI usage tracking initialization error:', migrationError)
     }
 
     const contentType = request.headers.get("content-type") || "";
     let message: string;
     let sessionId: string | undefined;
-    let agentType: string | undefined;
     let resumeFile: { path: string; name: string } | undefined;
 
     if (contentType.includes("multipart/form-data")) {
@@ -178,7 +214,17 @@ export async function POST(request: NextRequest) {
       message = body.message;
       sessionId = body.sessionId;
       agentType = body.agentType;
+      operationType = resumeFile ? 'resume_processing' : 'agent_chat';
     }
+
+    // Capture request data for logging
+    requestData = {
+      message: message?.substring(0, 500), // Truncate long messages
+      sessionId,
+      agentType,
+      hasFile: !!resumeFile,
+      contentType
+    };
 
     if (!message) {
       return NextResponse.json({ error: "Message is required" }, { status: 400 });
@@ -195,24 +241,40 @@ export async function POST(request: NextRequest) {
       response = await coordinator.processMessage(message, sessionId);
     }
 
-    // Update token usage if successful
+    // Extract response data for logging
+    tokensUsed = response?.tokensUsed || 0
+    success = response?.success || false
+    responseData = {
+      success: response?.success,
+      outputLength: response?.output?.length || 0,
+      toolsUsed: response?.toolsUsed || [],
+      hasUIActions: !!(response as any)?.uiActions?.length
+    }
+
+    if (!success) {
+      errorMessage = response?.error || 'Unknown error occurred'
+    }
+
+    // Consume tokens using secure middleware
     if (response?.success && response?.tokensUsed) {
-      try {
-        await updateTenantTokenUsage(
-          user.tenantId,
-          response.tokensUsed,
-          'agent_chat',
-          {
-            toolsUsed: response.toolsUsed || [],
-            messageLength: message?.length || 0,
-            sessionId: sessionId || 'none',
-            hasFile: !!resumeFile,
-          }
-        );
-      } catch (tokenError) {
-        console.error('Error updating token usage:', tokenError);
-        // Continue with response even if token update fails
-      }
+      await consumeTokens(response.tokensUsed, {
+        toolsUsed: response.toolsUsed || [],
+        messageLength: message?.length || 0,
+        sessionId: sessionId || 'none',
+        hasFile: !!resumeFile,
+        agentType: agentType || coordinator.getSelectedAgentType?.() || 'auto-selected',
+        responseLength: response.output?.length || 0,
+        success: true
+      })
+    } else {
+      // Log failed request
+      await consumeTokens(0, {
+        messageLength: message?.length || 0,
+        sessionId: sessionId || 'none',
+        hasFile: !!resumeFile,
+        error: response?.error || 'Unknown error',
+        success: false
+      })
     }
 
     // Clean up temporary file
@@ -220,8 +282,8 @@ export async function POST(request: NextRequest) {
       try {
         await fs.unlink(resumeFile.path);
       } catch (error) {
-        console.error('Error cleaning up temp file:', error);
-      }
+            console.error('Error cleaning up temp file:', error);
+  }
     }
 
     // For file uploads, return JSON response (non-streaming)
@@ -369,9 +431,34 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error("Agent chat error:", error);
-    return NextResponse.json({ 
-      error: "Agent processing failed. Please try again." 
-    }, { status: 500 });
+
+    // Log error usage
+    try {
+      const user = await getCurrentUser();
+      if (user) {
+        await AIUsageLogger.logUsage({
+          tenantId: user.tenantId,
+          userId: user.id,
+          sessionId: requestData.sessionId,
+          operationType,
+          agentType,
+          requestData,
+          responseData: { error: (error as Error).message },
+          tokensUsed: 0,
+          processingTimeMs: Date.now() - startTime,
+          success: false,
+          errorMessage: (error as Error).message,
+          ipAddress: getClientIP(request),
+          userAgent: request.headers.get("user-agent") || undefined,
+      })
+      }
+    } catch (loggingError) {
+      console.error('Error logging AI usage error:', loggingError)
+    }
+
+    return NextResponse.json({
+      error: "Agent processing failed. Please try again."
+    }, { status: 500 })
   }
 }
 
@@ -387,20 +474,27 @@ export async function GET(request: NextRequest) {
     const capabilities = await coordinator.getAgentCapabilities();
     const availableAgents = coordinator.getAvailableAgents();
 
-    // Get token info
-    const tokenInfo = await getTenantTokenInfo(user.tenantId);
+    // Get token info using TokenManager
+    const tokenUsage = await TokenManager.getTokenUsage(user.tenantId);
 
     return NextResponse.json({
       capabilities,
       availableAgents,
-      tokenInfo,
+      tokenInfo: {
+        remainingTokens: tokenUsage.remainingTokens,
+        usedThisMonth: tokenUsage.usedThisMonth,
+        monthlyLimit: tokenUsage.monthlyLimit,
+        resetDate: tokenUsage.resetDate,
+        plan: tokenUsage.plan,
+        customTokens: tokenUsage.customTokens
+      },
     });
 
   } catch (error) {
     console.error("Error getting agent info:", error);
-    return NextResponse.json({ 
-      error: "Failed to get agent information" 
-    }, { status: 500 });
+    return NextResponse.json({
+      error: "Failed to get agent information"
+    }, { status: 500 })
   }
 }
 

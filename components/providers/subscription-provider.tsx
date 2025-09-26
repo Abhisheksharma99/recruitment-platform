@@ -24,11 +24,52 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   const { user } = useAuth()
 
   useEffect(() => {
-    console.log('🔍 Subscription Provider - checking user:', user?.email)
-    console.log('🔍 Raw subscription data:', user?.subscription)
-    console.log('🔍 Subscription type:', typeof user?.subscription)
-    
-    if (user?.subscription) {
+
+    const fetchTenantFeatures = async () => {
+      if (!user?.tenantId) {
+        setFeatures(TIER_FEATURES.free)
+        setLoading(false)
+        return
+      }
+
+      try {
+        const response = await fetch(`/api/tenants/${user.tenantId}`, {
+          credentials: 'include'
+        })
+
+        if (response.ok) {
+          const tenantData = await response.json()
+
+          if (tenantData.settings?.featuresEnabled && Array.isArray(tenantData.settings.featuresEnabled)) {
+            setFeatures(tenantData.settings.featuresEnabled)
+
+            // Determine tier from plan or features
+            let tenantTier: "free" | "pro" | "enterprise" = "free"
+            if (tenantData.plan === 'enterprise') {
+              tenantTier = 'enterprise'
+            } else if (tenantData.plan === 'pro') {
+              tenantTier = 'pro'
+            } else {
+              // Fallback: determine from features
+              tenantTier = determineTierFromFeatures(tenantData.settings.featuresEnabled)
+            }
+
+            setTier(tenantTier)
+          } else {
+            fallbackToUserSubscription()
+          }
+        } else {
+          fallbackToUserSubscription()
+        }
+      } catch (error) {
+        fallbackToUserSubscription()
+      }
+
+      setLoading(false)
+    }
+
+    const fallbackToUserSubscription = () => {
+      if (user?.subscription) {
       let subscription = user.subscription
       
       // If subscription is a string, parse it
@@ -45,49 +86,48 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       if (subscription) {
         // Check for individual features first
         if (subscription.features && Array.isArray(subscription.features)) {
-          console.log('✅ Using individual features:', subscription.features)
           setFeatures(subscription.features)
           
           // Handle free_trial tier specially - treat as pro tier for feature access
           let userTier: "free" | "pro" | "enterprise"
           if (subscription.tier === "free_trial") {
             userTier = "pro" // Free trial gets pro-level access
-            console.log('✅ Free trial detected, treating as pro tier')
           } else {
             userTier = subscription.tier as "free" | "pro" | "enterprise" || determineTierFromFeatures(subscription.features)
           }
-          console.log('✅ Setting tier to:', userTier)
           setTier(userTier)
         } else if (subscription.tier) {
           // Fallback to tier-based features
           let userTier: "free" | "pro" | "enterprise"
           if (subscription.tier === "free_trial") {
             userTier = "pro" // Free trial gets pro-level access
-            console.log('✅ Free trial detected, treating as pro tier')
           } else {
             userTier = subscription.tier as "free" | "pro" | "enterprise"
           }
-          console.log('✅ Using tier-based features for tier:', userTier)
-          console.log('✅ Features for tier:', TIER_FEATURES[userTier])
           setTier(userTier)
           setFeatures(TIER_FEATURES[userTier] || TIER_FEATURES.free)
         } else {
-          console.log('⚠️ No valid tier or features found in subscription, defaulting to free')
           setTier("free")
           setFeatures(TIER_FEATURES.free)
         }
       } else {
-        console.log('⚠️ Invalid subscription data, defaulting to free')
         setTier("free")
         setFeatures(TIER_FEATURES.free)
       }
+      } else {
+        // Default to free tier if no user or subscription
+        setTier("free")
+        setFeatures(TIER_FEATURES.free)
+      }
+    }
+
+    if (user) {
+      fetchTenantFeatures()
     } else {
-      // Default to free tier if no user or subscription
-      console.log('⚠️ No subscription found, defaulting to free tier')
       setTier("free")
       setFeatures(TIER_FEATURES.free)
+      setLoading(false)
     }
-    setLoading(false)
   }, [user])
 
   // Helper function to determine tier based on features
@@ -113,7 +153,14 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   }
 
   const hasFeature = (feature: string) => {
-    return features.includes(feature)
+    // Safety check for features array
+    if (!Array.isArray(features)) {
+      console.warn('⚠️ Features is not an array:', features)
+      return false
+    }
+
+    const result = features.includes(feature)
+    return result
   }
 
   const getUserFeatures = (): Feature[] => {

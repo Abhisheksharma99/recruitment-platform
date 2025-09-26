@@ -18,7 +18,6 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import { TimeClockWidget } from "@/components/hrm/time-clock-widget"
 
 interface DashboardStats {
   totalUsers: number
@@ -52,12 +51,22 @@ interface NewUser {
   time: string
 }
 
+interface TodaysActivity {
+  type: string
+  description: string
+  details: string
+  time: string
+  color: string
+  timestamp: string
+}
+
 interface DashboardData {
   stats: DashboardStats
   recentData: {
     applications: RecentApplication[]
     activeJobs: ActiveJob[]
     newUsers: NewUser[]
+    todaysActivity: TodaysActivity[]
   }
 }
 
@@ -236,10 +245,6 @@ export function AdminDashboard() {
         </p>
       </div>
 
-      {/* Time Clock Widget */}
-      <div className="flex justify-end">
-        <TimeClockWidget />
-      </div>
 
       {/* Stats Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -296,13 +301,16 @@ export function AdminDashboard() {
         </CardContent>
       </Card>
 
-      {/* Recent Activity */}
-      <Tabs defaultValue="applications" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="applications">Recent Applications</TabsTrigger>
-          <TabsTrigger value="jobs">Active Jobs</TabsTrigger>
-          <TabsTrigger value="users">New Users</TabsTrigger>
-        </TabsList>
+      {/* Dashboard Grid Layout */}
+      <div className="grid gap-6 md:grid-cols-3">
+        {/* Main Content - 2/3 */}
+        <div className="md:col-span-2">
+          <Tabs defaultValue="applications" className="space-y-4">
+            <TabsList>
+              <TabsTrigger value="applications">Recent Applications</TabsTrigger>
+              <TabsTrigger value="jobs">Active Jobs</TabsTrigger>
+              <TabsTrigger value="users">New Users</TabsTrigger>
+            </TabsList>
 
         <TabsContent value="applications" className="space-y-4">
           <Card>
@@ -390,7 +398,39 @@ export function AdminDashboard() {
             </CardContent>
           </Card>
         </TabsContent>
-      </Tabs>
+          </Tabs>
+        </div>
+
+        {/* Today's Activity Sidebar - 1/3 */}
+        <div className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Clock className="h-5 w-5" />
+                Today's Activity
+              </CardTitle>
+              <CardDescription>Recent system activities</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {dashboardData.recentData.todaysActivity && dashboardData.recentData.todaysActivity.length > 0 ? (
+                  dashboardData.recentData.todaysActivity.map((activity, index) => (
+                    <div key={index} className="flex items-center justify-between p-2 rounded-lg bg-muted/50 dark:bg-muted/20">
+                      <div className="flex items-center space-x-2">
+                        <div className={`h-2 w-2 bg-${activity.color}-500 rounded-full`}></div>
+                        <span className="text-sm text-foreground">{activity.description}</span>
+                      </div>
+                      <span className="text-xs text-muted-foreground">{activity.time}</span>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-muted-foreground text-center py-4">No recent activity today</p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
     </div>
   )
 }

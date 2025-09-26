@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { getCurrentUser } from "@/lib/auth"
 import { executeQuery } from "@/lib/db"
 import { GoogleGenerativeAI } from "@google/generative-ai"
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 interface TokenUsage {
   operation: string
@@ -113,16 +114,25 @@ async function getTenantTokenInfo(tenantId: string) {
 }
 
 export async function POST(request: NextRequest) {
-  try {
-    // CRITICAL SECURITY: Only authenticated users with proper roles can generate tests
-    const user = await getCurrentUser()
-    if (!user || !user.tenantId) {
-      return NextResponse.json({ error: "Unauthorized or no tenant" }, { status: 401 })
-    }
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'generate',
+    estimatedTokens: 1200,
+    maxRequestsPerMinute: 10
+  })
 
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
+  try {
     // Only admins, recruiters, and super_admins can generate test questions
     if (!["admin", "recruiter", "super_admin"].includes(user.role)) {
-      return NextResponse.json({ error: "Forbidden - Insufficient permissions" }, { status: 403 })
+      return NextResponse.json({
+        error: "Unauthorized - Only admins, recruiters, and super_admins can generate test questions"
+      }, { status: 403 })
     }
     
     const body = await request.json()
@@ -133,23 +143,23 @@ export async function POST(request: NextRequest) {
       const tokenInfo = await getTenantTokenInfo(user.tenantId)
       
       if (tokenInfo.remainingTokens <= 0) {
-        return NextResponse.json({ 
+        return NextResponse.json({
           error: "No AI tokens remaining. Please contact support to upgrade your plan or wait for monthly reset.",
           tokenInfo,
           resetDate: tokenInfo.resetDate
-        }, { status: 402 })
+        }, { status: 429 })
       }
       
       // Estimate tokens needed (roughly 200 tokens per question)
       const estimatedTokensNeeded = count * 200
       
       if (tokenInfo.remainingTokens < estimatedTokensNeeded) {
-        return NextResponse.json({ 
+        return NextResponse.json({
           error: `Insufficient tokens for AI question generation. Estimated ${estimatedTokensNeeded} tokens needed, only ${tokenInfo.remainingTokens} remaining.`,
           tokenInfo,
           resetDate: tokenInfo.resetDate,
           estimatedTokensNeeded
-        }, { status: 402 })
+        }, { status: 429 })
       }
     }
 
@@ -189,14 +199,18 @@ export async function POST(request: NextRequest) {
       questions = await generateTemplateQuestions(role, difficulty, type, count)
     }
 
-    return NextResponse.json({ 
+    return NextResponse.json({
       questions,
       tokensUsed: totalTokensUsed,
       aiGenerated: useAI
     })
+
   } catch (error) {
     console.error("Error generating questions:", error)
-    return NextResponse.json({ error: "Failed to generate questions" }, { status: 500 })
+
+    return NextResponse.json({
+      error: "Failed to generate questions"
+    }, { status: 500 })
   }
 }
 

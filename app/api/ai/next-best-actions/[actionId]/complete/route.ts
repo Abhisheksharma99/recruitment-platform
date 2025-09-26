@@ -8,7 +8,7 @@ export async function POST(
 ) {
   try {
     const user = await getCurrentUser()
-    if (!user) {
+    if (!user && !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -22,7 +22,6 @@ export async function POST(
     const checkResult = await executeQuery(checkQuery, [actionId, user.id])
 
     if (checkResult.rows.length === 0) {
-      return NextResponse.json({ error: "Action not found" }, { status: 404 })
     }
 
     // Complete the action
@@ -42,6 +41,5 @@ export async function POST(
     return NextResponse.json(result.rows[0])
   } catch (error) {
     console.error("Complete action error:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
 }

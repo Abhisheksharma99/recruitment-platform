@@ -2,12 +2,16 @@ import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai"
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 export async function GET(request: NextRequest) {
   try {
     const user = await getCurrentUser()
     if (!user || (user.role !== "admin" && user.role !== "super_admin")) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+      return NextResponse.json({
+        error: "Unauthorized. Admin access required.",
+        code: "UNAUTHORIZED"
+    }, { status: 403 })
     }
 
     const { searchParams } = new URL(request.url)
@@ -108,7 +112,7 @@ export async function GET(request: NextRequest) {
       acc[row.status] = parseInt(row.count)
       return acc
     }, {})
-    
+
     const totalApplications = applicationsResult.rows.reduce((sum, row) => sum + parseInt(row.count), 0)
     const totalHires = parseInt(hiresResult.rows[0]?.total || 0)
     const recentHires = parseInt(hiresResult.rows[0]?.recent || 0)
@@ -118,7 +122,7 @@ export async function GET(request: NextRequest) {
 
     // Get monthly application and hire trends
     const monthlyData = applicationsResult.rows.reduce((acc, row) => {
-      const month = new Date(row.month).toLocaleDateString('en-US', { month: 'short' })
+      const month = row.month
       if (!acc[month]) {
         acc[month] = { applications: 0, hired: 0 }
       }
@@ -227,7 +231,7 @@ export async function GET(request: NextRequest) {
 
   } catch (error) {
     console.error('Admin analytics error:', error)
-    return NextResponse.json({ 
+    return NextResponse.json({
       error: "Failed to fetch analytics",
       details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined
     }, { status: 500 })
@@ -235,11 +239,20 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'analytics',
+    estimatedTokens: 500,
+    maxRequestsPerMinute: 20
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
   try {
-    const user = await getCurrentUser()
-    if (!user || (user.role !== "admin" && user.role !== "super_admin")) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
 
     const { action, prompt } = await request.json()
 
@@ -248,7 +261,7 @@ export async function POST(request: NextRequest) {
       const model = new ChatGoogleGenerativeAI({
         model: "gemini-2.0-flash-exp",
         temperature: 0.7,
-        apiKey: process.env.GEMINI_API_KEY,
+        apiKey: process.env.GEMINI_API_KEY
       })
 
       // Get current analytics data
@@ -273,21 +286,33 @@ export async function POST(request: NextRequest) {
       `
 
       const result = await model.invoke(aiPrompt)
-      
+
+      // Consume tokens after successful generation
+      await consumeTokens(500, {
+        operationType: 'analytics',
+        description: 'Generated AI insights for analytics data',
+        metadata: { prompt }
+      })
+
       return NextResponse.json({
         insights: result.content,
         timestamp: new Date().toISOString(),
-        dataSnapshot: analyticsData
+        dataSnapshot: analyticsData,
+        tokenUsage
       })
     }
 
-    return NextResponse.json({ error: "Invalid action" }, { status: 400 })
+    // Return error for unknown actions
+    return NextResponse.json({
+      error: "Invalid action",
+      code: "INVALID_ACTION"
+    }, { status: 400 })
 
   } catch (error) {
     console.error('AI insights error:', error)
-    return NextResponse.json({ 
+    return NextResponse.json({
       error: "Failed to generate AI insights",
-      details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined  
+      details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined
     }, { status: 500 })
   }
 }

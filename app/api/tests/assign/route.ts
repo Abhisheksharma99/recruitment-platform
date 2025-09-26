@@ -3,11 +3,12 @@ import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
 import { SMTPEmailService } from "@/lib/smtp-email"
 import { randomUUID } from "crypto"
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 export async function GET(request: NextRequest) {
   try {
     const user = await getCurrentUser()
-    if (!user) {
+    if (!user && !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -22,9 +23,9 @@ export async function GET(request: NextRequest) {
       paramIndex++
     } else if (user.role === "admin" || user.role === "recruiter") {
       // For admin/recruiter, only show assignments for candidates in their tenant
-      if (!user.tenantId) {
-        return NextResponse.json({ error: "No tenant associated" }, { status: 403 })
-      }
+      if (!user && !user.tenantId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
       whereClause += ` AND EXISTS (
         SELECT 1 FROM candidates c 
         WHERE c.id = ta.candidate_id AND c.tenant_id = $${paramIndex}
@@ -32,7 +33,6 @@ export async function GET(request: NextRequest) {
       queryParams.push(user.tenantId)
       paramIndex++
     } else if (user.role !== "super_admin") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
     }
 
     const result = await executeQuery(`
@@ -51,24 +51,32 @@ export async function GET(request: NextRequest) {
       ORDER BY ta.created_at DESC
     `, queryParams)
 
-    return NextResponse.json({ assignments: result.rows })
   } catch (error) {
-    console.error("Test assignments fetch error:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+        console.error("Test assignments fetch error:", error)
   }
 }
 
 export async function POST(request: NextRequest) {
-  try {
-    const user = await getCurrentUser()
-    if (!user || !user.tenantId || (user.role !== "admin" && user.role !== "recruiter")) {
-      return NextResponse.json({ error: "Unauthorized or no tenant" }, { status: 401 })
-    }
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'assign',
+    estimatedTokens: 500,
+    maxRequestsPerMinute: 20
+  })
 
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
+  try {
     const assignmentData = await request.json()
-    
+
     if (!assignmentData.candidateId) {
-      return NextResponse.json({ error: "candidateId is required" }, { status: 400 })
+      return NextResponse.json({
+        error: "candidateId is required"
+      }, { status: 400 })
     }
 
     // Verify candidate exists and belongs to the user's tenant
@@ -79,8 +87,8 @@ export async function POST(request: NextRequest) {
     `, [assignmentData.candidateId, user.tenantId])
 
     if (candidateCheck.rows.length === 0) {
-      return NextResponse.json({ 
-        error: "Candidate not found or access denied" 
+      return NextResponse.json({
+        error: "Candidate not found or access denied"
       }, { status: 404 })
     }
 
@@ -182,9 +190,19 @@ export async function POST(request: NextRequest) {
       ...createdTest,
       emailSent: true,
       jobInfo: jobInfo
-    }, { status: 201 })
+    })
+
   } catch (error) {
     console.error("Test assignment creation error:", error)
-    return NextResponse.json({ error: "Failed to create test assignment" }, { status: 500 })
+
+    // Consume tokens for failed operation
+    await consumeTokens(0, {
+      operationType: 'assign',
+      success: false
+    })
+
+    return NextResponse.json({
+      error: "Failed to create test assignment"
+    }, { status: 500 })
   }
 }

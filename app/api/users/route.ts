@@ -12,7 +12,7 @@ interface User {
   id: string
   email: string
   name: string
-  role: "admin" | "recruiter" | "candidate"
+  role: "admin" | "recruiter" | "candidate" | "employee"
   status: string
   tenantId?: string | null
   companyId?: string | null
@@ -42,7 +42,7 @@ interface User {
 interface CreateUserData {
   name: string
   email: string
-  role: "admin" | "recruiter" | "candidate"
+  role: "admin" | "recruiter" | "candidate" | "employee"
   status?: string
   tenantId?: string
   companyId?: string

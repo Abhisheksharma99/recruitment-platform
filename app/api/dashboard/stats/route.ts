@@ -3,12 +3,26 @@ import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
 
+// Helper function to format time ago
+function formatTimeAgo(date: Date): string {
+  const now = new Date()
+  const diffMs = now.getTime() - date.getTime()
+  const diffMins = Math.floor(diffMs / (1000 * 60))
+  const diffHours = Math.floor(diffMs / (1000 * 60 * 60))
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24))
+
+  if (diffMins < 1) return 'Just now'
+  if (diffMins < 60) return `${diffMins}m ago`
+  if (diffHours < 24) return `${diffHours}h ago`
+  return `${diffDays}d ago`
+}
+
 export async function GET(request: NextRequest) {
   try {
     console.log('=== Dashboard Stats API GET Started ===')
     
     const user = await getCurrentUser()
-    if (!user) {
+    if (!user && !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -34,6 +48,7 @@ export async function GET(request: NextRequest) {
     let recentApplications: any[] = []
     let activeJobsData: any[] = []
     let newUsersData: any[] = []
+    let todaysActivity: any[] = []
 
     try {
       // 1. Get total users count
@@ -52,8 +67,8 @@ export async function GET(request: NextRequest) {
       stats.totalUsers = parseInt(totalUsersResult.rows[0]?.count || '0')
 
     } catch (error) {
-      console.error('Error fetching total users:', error)
-    }
+          console.error('Error fetching total users:', error)
+  }
 
     try {
       // 2. Get active jobs count
@@ -72,8 +87,8 @@ export async function GET(request: NextRequest) {
       stats.activeJobs = parseInt(activeJobsResult.rows[0]?.count || '0')
 
     } catch (error) {
-      console.error('Error fetching active jobs:', error)
-    }
+          console.error('Error fetching active jobs:', error)
+  }
 
     try {
       // 3. Get total applications count
@@ -89,8 +104,8 @@ export async function GET(request: NextRequest) {
       stats.totalApplications = parseInt(totalApplicationsResult.rows[0]?.count || '0')
 
     } catch (error) {
-      console.error('Error fetching total applications:', error)
-    }
+          console.error('Error fetching total applications:', error)
+  }
 
     try {
       // 4. Get hired this month count
@@ -106,8 +121,8 @@ export async function GET(request: NextRequest) {
       stats.hiredThisMonth = parseInt(hiredThisMonthResult.rows[0]?.count || '0')
 
     } catch (error) {
-      console.error('Error fetching hired this month:', error)
-    }
+          console.error('Error fetching hired this month:', error)
+  }
 
     try {
       // 5. Calculate revenue (from tenant subscription/billing data)
@@ -122,8 +137,8 @@ export async function GET(request: NextRequest) {
         stats.revenue = parseFloat(revenueResult.rows[0]?.revenue || '0')
       }
     } catch (error) {
-      console.error('Error fetching revenue:', error)
-    }
+          console.error('Error fetching revenue:', error)
+  }
 
     try {
       // 6. Calculate average time to hire (in days) - only from actual hired candidates
@@ -211,8 +226,8 @@ export async function GET(request: NextRequest) {
       }))
 
     } catch (error) {
-      console.error('Error fetching recent applications:', error)
-    }
+          console.error('Error fetching recent applications:', error)
+  }
 
     try {
       // 8. Get active jobs with application counts
@@ -253,8 +268,8 @@ export async function GET(request: NextRequest) {
       }))
 
     } catch (error) {
-      console.error('Error fetching active jobs detail:', error)
-    }
+          console.error('Error fetching active jobs detail:', error)
+  }
 
     try {
       // 9. Get new users
@@ -297,15 +312,117 @@ export async function GET(request: NextRequest) {
       }))
 
     } catch (error) {
-      console.error('Error fetching new users:', error)
-    }
+          console.error('Error fetching new users:', error)
+  }
+
+    try {
+      // 10. Get today's activity - recent time entries and actions
+      const today = new Date().toISOString().split('T')[0]
+
+      let todaysActivityQuery = `
+        WITH recent_activities AS (
+          -- Recent applications
+          SELECT
+            'application' as activity_type,
+            'New application received' as description,
+            a.applied_at as activity_time,
+            u.name || ' applied for ' || j.title as details,
+            'green' as color
+          FROM applications a
+          LEFT JOIN users u ON a.candidate_id = u.id
+          LEFT JOIN jobs j ON a.job_id = j.id
+          WHERE DATE(a.applied_at) = $1
+          ${user.tenantId ? 'AND a.tenant_id = $2' : ''}
+
+          UNION ALL
+
+          -- Time clock entries
+          SELECT
+            'time_entry' as activity_type,
+            CASE
+              WHEN te.entry_type = 'clock_in' THEN 'Employee clocked in'
+              WHEN te.entry_type = 'clock_out' THEN 'Employee clocked out'
+              WHEN te.entry_type = 'break_start' THEN 'Break started'
+              WHEN te.entry_type = 'break_end' THEN 'Break ended'
+              ELSE 'Time entry made'
+            END as description,
+            te.entry_time as activity_time,
+            u.name || ' - ' ||
+            CASE
+              WHEN te.entry_type = 'clock_in' THEN 'Started work'
+              WHEN te.entry_type = 'clock_out' THEN 'Finished work'
+              ELSE 'Time activity'
+            END as details,
+            CASE
+              WHEN te.entry_type = 'clock_in' THEN 'green'
+              WHEN te.entry_type = 'clock_out' THEN 'red'
+              WHEN te.entry_type IN ('break_start', 'break_end') THEN 'yellow'
+              ELSE 'blue'
+            END as color
+          FROM time_entries te
+          LEFT JOIN employee_profiles ep ON te.employee_id = ep.id
+          LEFT JOIN users u ON ep.user_id = u.id
+          WHERE DATE(te.entry_time) = $1
+          ${user.tenantId ? 'AND te.tenant_id = $2' : ''}
+
+          UNION ALL
+
+          -- New job postings
+          SELECT
+            'job_posting' as activity_type,
+            'Job posting updated' as description,
+            j.updated_at as activity_time,
+            j.title || ' - Job updated' as details,
+            'purple' as color
+          FROM jobs j
+          WHERE DATE(j.updated_at) = $1
+          ${user.tenantId ? 'AND j.tenant_id = $2' : ''}
+
+          UNION ALL
+
+          -- New user registrations
+          SELECT
+            'user_registration' as activity_type,
+            'User registered' as description,
+            u.created_at as activity_time,
+            u.name || ' joined as ' || u.role as details,
+            'orange' as color
+          FROM users u
+          WHERE DATE(u.created_at) = $1
+          ${user.tenantId ? 'AND u.tenant_id = $2' : ''}
+        )
+        SELECT * FROM recent_activities
+        ORDER BY activity_time DESC
+        LIMIT 10
+      `
+
+      let todaysActivityParams = [today]
+      if (user.tenantId) {
+        todaysActivityParams.push(user.tenantId)
+      }
+
+      const todaysActivityResult = await executeQuery(todaysActivityQuery, todaysActivityParams)
+
+      todaysActivity = todaysActivityResult.rows.map(activity => ({
+        type: activity.activity_type,
+        description: activity.description,
+        details: activity.details,
+        time: formatTimeAgo(new Date(activity.activity_time)),
+        color: activity.color,
+        timestamp: activity.activity_time
+      }))
+
+    } catch (error) {
+          console.error('Error fetching today\'s activity:', error)
+  }
 
     const responseData = {
       stats,
       recentData: {
         applications: recentApplications,
         activeJobs: activeJobsData,
-        newUsers: newUsersData
+        newUsers: newUsersData,
+        todaysActivity: todaysActivity
       }
     }
 
@@ -332,7 +449,8 @@ export async function GET(request: NextRequest) {
       recentData: {
         applications: [],
         activeJobs: [],
-        newUsers: []
+        newUsers: [],
+        todaysActivity: []
       }
     }
     

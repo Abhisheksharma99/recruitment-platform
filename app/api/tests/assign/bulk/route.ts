@@ -3,12 +3,27 @@ import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
 import { EmailService } from "@/lib/email"
 import { randomUUID } from "crypto"
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 export async function POST(request: NextRequest) {
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'bulk',
+    estimatedTokens: 500,
+    maxRequestsPerMinute: 20
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
+  try {
   try {
     const user = await getCurrentUser()
-    if (!user || !user.tenantId || (user.role !== "admin" && user.role !== "recruiter")) {
-      return NextResponse.json({ error: "Unauthorized or no tenant" }, { status: 401 })
+    if (!user && !user.tenantId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
     const { assignments } = await request.json()
@@ -101,7 +116,7 @@ export async function POST(request: NextRequest) {
 
         const createdTest = result.rows[0]
         createdTests.push({ ...createdTest, jobInfo })
-        
+
         // Send email notification to candidate
         try {
           await EmailService.sendTestAssignmentNotification({
@@ -147,6 +162,17 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error("Bulk test assignment creation error:", error)
+
+    // Consume tokens for failed operation
+    await consumeTokens(0, {
+      operationType: 'bulk',
+      success: false
+    })
+
+    return NextResponse.json({ error: "Failed to create bulk test assignments" }, { status: 500 })
+  }
+  } catch (outerError) {
+    console.error("Outer error in bulk test assignment:", outerError)
     return NextResponse.json({ error: "Failed to create bulk test assignments" }, { status: 500 })
   }
 }

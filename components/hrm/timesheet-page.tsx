@@ -1,7 +1,7 @@
 "use client"
 
-import React, { useState, useEffect } from 'react'
-import { Calendar, Clock, FileText, Download, Plus, Eye, CheckCircle, XCircle, AlertTriangle } from 'lucide-react'
+import React, { useState, useEffect, useRef } from 'react'
+import { Calendar, Clock, FileText, Download, Plus, Eye, CheckCircle, XCircle, AlertTriangle, Search, Filter, RefreshCw, Users } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -11,6 +11,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+import { Switch } from '@/components/ui/switch'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useToast } from '@/components/ui/use-toast'
 import type { EmployeeTimesheet, TimesheetPeriod, DailyTimeRecord } from '@/types/time-attendance'
 
@@ -27,47 +30,160 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
   const [selectedTimesheet, setSelectedTimesheet] = useState<EmployeeTimesheet | null>(null)
   const [viewDetailsOpen, setViewDetailsOpen] = useState(false)
   const [managerNotes, setManagerNotes] = useState('')
+  const [searchTerm, setSearchTerm] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [currentUser, setCurrentUser] = useState<any>(null)
+  const [showAllEmployees, setShowAllEmployees] = useState(true)
+  const [newPeriodDialogOpen, setNewPeriodDialogOpen] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
 
-  const fetchTimesheetData = async () => {
+  const initializeDatabase = async () => {
     try {
-      setLoading(true)
-      
+      console.log('Initializing timesheet database...')
+      const response = await fetch('/api/admin/migrate-timesheets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      })
+
+      if (response.ok) {
+        console.log('Timesheet database initialized successfully')
+      } else {
+        console.log('Database initialization failed or already complete')
+      }
+    } catch (error) {
+      console.log('Database initialization error:', error)
+    }
+  }
+
+  const fetchTimesheetData = async (showRefreshToast = false) => {
+    try {
+      if (showRefreshToast) {
+        setRefreshing(true)
+      } else {
+        setLoading(true)
+      }
+
+      // Initialize database tables if needed
+      await initializeDatabase()
+
       // Fetch periods
       const periodsResponse = await fetch('/api/hrm/timesheets/periods')
       if (periodsResponse.ok) {
         const periodsData = await periodsResponse.json()
         setPeriods(periodsData.periods || [])
-        
+
+        // Store current user info
+        if (periodsData.currentUser) {
+          setCurrentUser(periodsData.currentUser)
+        }
+
         // Set current period if none selected
         if (!selectedPeriod && periodsData.periods.length > 0) {
           const currentPeriod = periodsData.periods.find((p: TimesheetPeriod) => p.status === 'open') || periodsData.periods[0]
           setSelectedPeriod(currentPeriod.id)
         }
+      } else {
+        const error = await periodsResponse.json()
+        throw new Error(error.error || 'Failed to fetch periods')
       }
 
       // Fetch timesheets for selected period
       if (selectedPeriod) {
-        const timesheetsResponse = await fetch(`/api/hrm/timesheets?periodId=${selectedPeriod}`)
+        const params = new URLSearchParams({
+          periodId: selectedPeriod,
+          status: statusFilter
+        })
+
+        const timesheetsResponse = await fetch(`/api/hrm/timesheets?${params}`)
         if (timesheetsResponse.ok) {
           const timesheetsData = await timesheetsResponse.json()
           setTimesheets(timesheetsData.timesheets || [])
+        } else {
+          const error = await timesheetsResponse.json()
+          throw new Error(error.error || 'Failed to fetch timesheets')
         }
+      }
+
+      if (showRefreshToast) {
+        toast({
+          title: "Success",
+          description: "Timesheet data refreshed successfully"
+        })
       }
     } catch (error: any) {
       console.error('Error fetching timesheet data:', error)
       toast({
         title: "Error",
-        description: "Failed to load timesheet data",
+        description: error.message || "Failed to load timesheet data",
         variant: "destructive"
       })
     } finally {
       setLoading(false)
+      setRefreshing(false)
     }
   }
 
   useEffect(() => {
     fetchTimesheetData()
-  }, [selectedPeriod])
+  }, [selectedPeriod, statusFilter])
+
+  const exportToCSV = () => {
+    try {
+      const headers = [
+        'Employee Name',
+        'Employee ID',
+        'Department',
+        'Period',
+        'Regular Hours',
+        'Overtime Hours',
+        'Total Hours',
+        'Total Pay',
+        'Status',
+        'Submitted Date',
+        'Approved Date'
+      ]
+
+      const rows = filteredTimesheets.map(timesheet => [
+        timesheet.employee?.name || 'Unknown',
+        timesheet.employee?.employeeId || 'N/A',
+        timesheet.employee?.departmentName || 'N/A',
+        currentPeriod?.periodName || 'N/A',
+        formatDuration(timesheet.totalRegularHours),
+        formatDuration(timesheet.totalOvertimeHours),
+        formatDuration(timesheet.totalHoursWorked),
+        formatCurrency(timesheet.totalGrossPay || 0),
+        timesheet.submissionStatus,
+        timesheet.submittedDate ? new Date(timesheet.submittedDate).toLocaleDateString() : 'Not submitted',
+        timesheet.approvedDate ? new Date(timesheet.approvedDate).toLocaleDateString() : 'Not approved'
+      ])
+
+      const csvContent = [headers, ...rows]
+        .map(row => row.map(field => `"${field}"`).join(','))
+        .join('\n')
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+      const link = document.createElement('a')
+      const url = URL.createObjectURL(blob)
+      link.setAttribute('href', url)
+      link.setAttribute('download', `timesheets_${currentPeriod?.periodName || 'export'}_${new Date().toISOString().split('T')[0]}.csv`)
+      link.style.visibility = 'hidden'
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+
+      toast({
+        title: "Export Successful",
+        description: `${rows.length} timesheet records exported to CSV`
+      })
+    } catch (error) {
+      console.error('Export error:', error)
+      toast({
+        title: "Export Failed",
+        description: "Failed to export timesheet data",
+        variant: "destructive"
+      })
+    }
+  }
 
   const handleTimesheetAction = async (timesheetId: string, action: 'approve' | 'reject', notes?: string) => {
     try {
@@ -131,10 +247,22 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
     }).format(amount)
   }
 
+  // Filter timesheets based on search and status
+  const filteredTimesheets = timesheets.filter(timesheet => {
+    const matchesSearch = timesheet.employee?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         timesheet.employee?.employeeId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         timesheet.employee?.departmentName?.toLowerCase().includes(searchTerm.toLowerCase())
+
+    const matchesStatus = statusFilter === 'all' || timesheet.submissionStatus === statusFilter
+
+    return matchesSearch && matchesStatus
+  })
+
   const currentPeriod = periods.find(p => p.id === selectedPeriod)
   const pendingApprovals = timesheets.filter(t => t.submissionStatus === 'submitted').length
   const totalTimesheets = timesheets.length
   const approvedTimesheets = timesheets.filter(t => t.submissionStatus === 'approved').length
+  const draftTimesheets = timesheets.filter(t => t.submissionStatus === 'draft').length
 
   if (loading) {
     return (
@@ -147,22 +275,60 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
   return (
     <div className={`space-y-6 ${className}`}>
       {/* Header */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold">Timesheets</h1>
           <p className="text-muted-foreground">
-            Manage employee timesheets and payroll periods
+            {showAllEmployees && currentUser?.role === 'admin'
+              ? 'Manage employee timesheets and payroll periods'
+              : 'View and manage your timesheets'
+            }
           </p>
         </div>
-        <div className="flex space-x-2">
-          <Button variant="outline" size="sm">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Admin Toggle */}
+          {currentUser?.role === 'admin' && (
+            <div className="flex items-center space-x-2">
+              <Label htmlFor="employee-toggle" className="text-sm font-medium">
+                {showAllEmployees ? 'All Employees' : 'My Timesheets'}
+              </Label>
+              <Switch
+                id="employee-toggle"
+                checked={showAllEmployees}
+                onCheckedChange={setShowAllEmployees}
+              />
+            </div>
+          )}
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => fetchTimesheetData(true)}
+            disabled={refreshing}
+          >
+            <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={exportToCSV}
+            disabled={filteredTimesheets.length === 0}
+          >
             <Download className="h-4 w-4 mr-2" />
-            Export
+            Export ({filteredTimesheets.length})
           </Button>
-          <Button size="sm">
-            <Plus className="h-4 w-4 mr-2" />
-            New Period
-          </Button>
+
+          {currentUser?.role === 'admin' && (
+            <Button
+              size="sm"
+              onClick={() => setNewPeriodDialogOpen(true)}
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              New Period
+            </Button>
+          )}
         </div>
       </div>
 
@@ -233,12 +399,51 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
         </Card>
       </div>
 
+      {/* Search and Filters */}
+      <Card>
+        <CardContent className="pt-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+              <Input
+                placeholder="Search employees, IDs, or departments..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger>
+                <SelectValue placeholder="Filter by status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="draft">Draft</SelectItem>
+                <SelectItem value="submitted">Submitted</SelectItem>
+                <SelectItem value="approved">Approved</SelectItem>
+                <SelectItem value="rejected">Rejected</SelectItem>
+                <SelectItem value="processed">Processed</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <div className="text-sm text-muted-foreground flex items-center">
+              <Users className="h-4 w-4 mr-2" />
+              Showing {filteredTimesheets.length} of {totalTimesheets} timesheets
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Timesheets Table */}
       <Card>
         <CardHeader>
           <CardTitle>Employee Timesheets</CardTitle>
           <CardDescription>
-            Review and approve employee timesheets for the selected period
+            {filteredTimesheets.length > 0
+              ? `Review and approve employee timesheets for the selected period`
+              : 'No timesheets found for the current filters'
+            }
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -256,7 +461,7 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {timesheets.map((timesheet) => (
+              {filteredTimesheets.map((timesheet) => (
                 <TableRow key={timesheet.id}>
                   <TableCell>
                     <div>
@@ -316,9 +521,35 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
             </TableBody>
           </Table>
 
-          {timesheets.length === 0 && (
-            <div className="text-center py-8 text-muted-foreground">
-              No timesheets found for the selected period.
+          {filteredTimesheets.length === 0 && (
+            <div className="text-center py-12">
+              {timesheets.length === 0 ? (
+                <div className="text-muted-foreground">
+                  <FileText className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
+                  <h3 className="text-lg font-medium mb-2">No timesheets found</h3>
+                  <p>No timesheets have been created for the selected period.</p>
+                  {currentUser?.role === 'admin' && (
+                    <p className="text-sm mt-2">Timesheets are automatically generated when employees clock in.</p>
+                  )}
+                </div>
+              ) : (
+                <div className="text-muted-foreground">
+                  <Search className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
+                  <h3 className="text-lg font-medium mb-2">No results found</h3>
+                  <p>Try adjusting your search terms or filters.</p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-4"
+                    onClick={() => {
+                      setSearchTerm('')
+                      setStatusFilter('all')
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                </div>
+              )}
             </div>
           )}
         </CardContent>

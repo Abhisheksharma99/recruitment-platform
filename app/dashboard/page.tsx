@@ -1,6 +1,9 @@
 import { getCurrentUser } from "@/lib/auth"
 import { redirect } from "next/navigation"
 
+// Force dynamic rendering since we use cookies
+export const dynamic = 'force-dynamic'
+
 export default async function DashboardPage() {
   console.log("📊 Dashboard page: Checking authentication...")
   

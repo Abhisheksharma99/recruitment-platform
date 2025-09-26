@@ -1,11 +1,12 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 export async function GET(request: NextRequest) {
   try {
     const user = await getCurrentUser()
-    if (!user) {
+    if (!user || !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -80,14 +81,27 @@ export async function GET(request: NextRequest) {
     })
   } catch (error) {
     console.error('Applications fetch error:', error)
-    return NextResponse.json({ error: "Failed to fetch applications" }, { status: 500 })
+    return NextResponse.json({ error: "Server error" }, { status: 500 })
   }
 }
 
 export async function POST(request: NextRequest) {
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'applications',
+    estimatedTokens: 500,
+    maxRequestsPerMinute: 20
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
   try {
     const user = await getCurrentUser()
-    if (!user) {
+    if (!user || !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -166,6 +180,12 @@ export async function POST(request: NextRequest) {
     }, { status: 201 })
   } catch (error) {
     console.error('Application creation error:', error)
+        // Consume tokens for successful operation
+    await consumeTokens(tokenUsage || 0, {
+      operationType: 'applications',
+      success: true
+    })
+
     return NextResponse.json({
       error: "Failed to assign candidate to job",
       code: "INTERNAL_ERROR",

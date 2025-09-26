@@ -293,6 +293,87 @@ export const FEATURES: Feature[] = [
     description: "Integrated video interview scheduling and recording",
     category: "Communication",
     requiredTier: "enterprise"
+  },
+
+  // Lead Generation Features
+  {
+    id: "lead_generation",
+    name: "Lead Generation",
+    description: "Complete lead generation and management system",
+    category: "Lead Generation",
+    routePath: "/leads/dashboard",
+    requiredTier: "pro"
+  },
+  {
+    id: "lead_discovery",
+    name: "Lead Discovery",
+    description: "Multi-source lead discovery with AI integration",
+    category: "Lead Generation",
+    routePath: "/leads/discovery",
+    requiredTier: "pro"
+  },
+  {
+    id: "lead_management",
+    name: "Lead Management",
+    description: "Comprehensive lead database and CRM",
+    category: "Lead Generation",
+    routePath: "/leads/management",
+    requiredTier: "pro"
+  },
+  {
+    id: "lead_ai_scoring",
+    name: "AI Lead Scoring",
+    description: "AI-powered lead scoring and qualification",
+    category: "Lead Generation",
+    routePath: "/leads/ai-scoring",
+    requiredTier: "pro"
+  },
+  {
+    id: "lead_outreach",
+    name: "Cold Outreach",
+    description: "Automated cold outreach campaigns",
+    category: "Lead Generation",
+    routePath: "/leads/outreach",
+    requiredTier: "pro"
+  },
+  {
+    id: "lead_automation",
+    name: "Lead Automation",
+    description: "Automated lead nurturing workflows",
+    category: "Lead Generation",
+    routePath: "/leads/automation",
+    requiredTier: "enterprise"
+  },
+  {
+    id: "lead_campaigns",
+    name: "Campaign Management",
+    description: "Multi-channel campaign management",
+    category: "Lead Generation",
+    routePath: "/leads/campaigns",
+    requiredTier: "enterprise"
+  },
+  {
+    id: "lead_analytics",
+    name: "Lead Analytics",
+    description: "Advanced lead analytics and forecasting",
+    category: "Lead Generation",
+    routePath: "/leads/analytics",
+    requiredTier: "pro"
+  },
+  {
+    id: "lead_sources",
+    name: "Lead Sources",
+    description: "Lead source management and integration",
+    category: "Lead Generation",
+    routePath: "/leads/sources",
+    requiredTier: "pro"
+  },
+  {
+    id: "custom_crawler_integration",
+    name: "Custom Web Crawler",
+    description: "Advanced web crawling for lead discovery",
+    category: "Lead Generation",
+    requiredTier: "pro"
   }
 ]
 

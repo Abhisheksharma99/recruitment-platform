@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth"
 import { executeQuery } from "@/lib/db"
 import { GoogleGenerativeAI } from "@google/generative-ai"
 import cloudinaryUploader from "@/lib/cloudinary-upload"
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 interface TokenUsage {
   operation: string
@@ -160,9 +161,22 @@ Guidelines:
 }
 
 export async function POST(request: NextRequest) {
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'bulk-resume-upload',
+    estimatedTokens: 500,
+    maxRequestsPerMinute: 20
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+  
   try {
     const user = await getCurrentUser()
-    if (!user || !user.tenantId || !['admin', 'recruiter', 'super_admin'].includes(user.role)) {
+    if (!user || !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -177,11 +191,11 @@ export async function POST(request: NextRequest) {
     }
 
     if (files.length === 0) {
-      return NextResponse.json({ error: "No resume files provided" }, { status: 400 })
+      return NextResponse.json({ error: "No resume files found" }, { status: 400 })
     }
 
     if (files.length > 20) {
-      return NextResponse.json({ error: "Maximum 20 resumes allowed for bulk upload" }, { status: 400 })
+      return NextResponse.json({ error: "Too many files. Maximum is 20." }, { status: 400 })
     }
 
     // Validate file types and sizes
@@ -517,8 +531,14 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error("Bulk resume upload error:", error)
-    return NextResponse.json({ 
-      error: error instanceof Error ? error.message : "Bulk processing failed. Please try again." 
+        // Consume tokens for successful operation
+    await consumeTokens(tokensUsage || 0, {
+      operationType: 'bulk-resume-upload',
+      success: true
+    })
+
+    return NextResponse.json({
+      error: error instanceof Error ? error.message : "Bulk processing failed. Please try again."
     }, { status: 500 })
   }
 }

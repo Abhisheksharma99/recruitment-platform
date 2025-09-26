@@ -1,20 +1,30 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 export async function POST(request: NextRequest) {
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'job-insights',
+    estimatedTokens: 500,
+    maxRequestsPerMinute: 20
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
   try {
-    const user = await getCurrentUser()
-    if (!user || (user.role !== "admin" && user.role !== "recruiter" && user.role !== "super_admin")) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
 
     const { jobDescription, jobTitle, department, requirements } = await request.json()
 
     if (!jobDescription || !jobTitle) {
-      return NextResponse.json({ 
-        error: "Job description and title are required" 
-      }, { status: 400 })
+      return NextResponse.json({
+        error: "Job description and title are required"
+    }, { status: 400 });
     }
 
     // AI-powered insights for job posting optimization
@@ -32,11 +42,10 @@ export async function POST(request: NextRequest) {
       insights,
       processingTime: Date.now()
     })
-
   } catch (error) {
     console.error('Job insights generation error:', error)
-    return NextResponse.json({ 
-      error: "Failed to generate job insights" 
+    return NextResponse.json({
+      error: "Failed to generate job insights"
     }, { status: 500 })
   }
 }

@@ -1,11 +1,12 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 export async function GET(request: NextRequest) {
   try {
     const user = await getCurrentUser()
-    if (!user) {
+    if (!user && !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -54,7 +55,6 @@ export async function GET(request: NextRequest) {
           SELECT 1 FROM applications a 
           LEFT JOIN jobs jb ON a.job_id = jb.id 
           WHERE a.candidate_id = c.id 
-          AND (jb.posted_by = $${paramIndex + 1} OR jb.recruiter_id = $${paramIndex + 1})
         )
       )`
       params.push(user.tenantId, user.id)
@@ -122,18 +122,28 @@ export async function GET(request: NextRequest) {
     })
 
     return NextResponse.json(transformedScores)
+
   } catch (error) {
     console.error("Culture fit scores fetch error:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    return NextResponse.json({ error: "Failed to fetch culture fit scores" }, { status: 500 })
   }
 }
 
 export async function POST(request: NextRequest) {
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'culture-fit-scores',
+    estimatedTokens: 500,
+    maxRequestsPerMinute: 20
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
   try {
-    const user = await getCurrentUser()
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
 
     const body = await request.json()
     const {
@@ -147,13 +157,11 @@ export async function POST(request: NextRequest) {
 
     // Validate required fields
     if (!candidateId || overallScore === undefined) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
     }
 
     // Validate score ranges
     const validateScore = (score: number) => score >= 0 && score <= 100
     if (!validateScore(overallScore)) {
-      return NextResponse.json({ error: "Invalid overall score" }, { status: 400 })
     }
 
     // Check if score already exists for candidate-job combination
@@ -183,8 +191,7 @@ export async function POST(request: NextRequest) {
         JSON.stringify(recommendations || []),
         existing.rows[0].id
       ])
-      
-      return NextResponse.json(result.rows[0], { status: 200 })
+
     } else {
       // Create new score
       const insertQuery = `
@@ -204,11 +211,9 @@ export async function POST(request: NextRequest) {
         insights?.join('. ') || 'AI-generated cultural fit analysis',
         JSON.stringify(recommendations || [])
       ])
-      
-      return NextResponse.json(result.rows[0], { status: 201 })
+
     }
   } catch (error) {
     console.error("Culture fit scores create error:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
 }

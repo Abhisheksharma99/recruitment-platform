@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { getCurrentUser } from "@/lib/auth"
 import { executeQuery } from "@/lib/db"
 import { GoogleGenerativeAI } from "@google/generative-ai"
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 interface JobGenerationRequest {
   title: string
@@ -160,7 +161,21 @@ async function getTenantTokenInfo(tenantId: string) {
 }
 
 export async function POST(request: NextRequest) {
-  const encoder = new TextEncoder()
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'job-description',
+    estimatedTokens: 800,
+    maxRequestsPerMinute: 15
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
+  try {
+    const encoder = new TextEncoder()
   
   // Create streaming response
   const stream = new ReadableStream({
@@ -399,15 +414,23 @@ export async function POST(request: NextRequest) {
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'no-cache',
       'Connection': 'keep-alive',
-    },
+    }
   })
+
+  } catch (error) {
+    console.error('Job description API error:', error)
+    return NextResponse.json(
+      { error: 'Failed to generate job description' },
+      { status: 500 }
+    )
+  }
 }
 
 export async function GET(request: NextRequest) {
   try {
     const user = await getCurrentUser()
-    if (!user || !user.tenantId) {
-      return NextResponse.json({ error: "Unauthorized or no tenant" }, { status: 401 })
+    if (!user && !user.tenantId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
     const tokenInfo = await getTenantTokenInfo(user.tenantId)
@@ -419,8 +442,9 @@ export async function GET(request: NextRequest) {
 
   } catch (error) {
     console.error("Error getting token info:", error)
-    return NextResponse.json({ 
-      error: "Failed to get token information" 
+
+    return NextResponse.json({
+      error: "Failed to get token information"
     }, { status: 500 })
   }
 }

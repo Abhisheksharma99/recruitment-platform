@@ -204,30 +204,6 @@ export function TimeClockWidget() {
     }
   }
 
-  const getEntryTypeLabel = (entryType: string) => {
-    const labels = {
-      clock_in: 'Clock In',
-      clock_out: 'Clock Out',
-      break_start: 'Break Start',
-      break_end: 'Break End'
-    }
-    return labels[entryType as keyof typeof labels] || entryType
-  }
-
-  const getEntryTypeIcon = (entryType: string) => {
-    switch (entryType) {
-      case 'clock_in':
-        return <Play className="h-3 w-3 text-green-600" />
-      case 'clock_out':
-        return <Square className="h-3 w-3 text-red-600" />
-      case 'break_start':
-        return <Coffee className="h-3 w-3 text-yellow-600" />
-      case 'break_end':
-        return <Timer className="h-3 w-3 text-blue-600" />
-      default:
-        return <Clock className="h-3 w-3" />
-    }
-  }
 
   if (loading) {
     return (
@@ -351,39 +327,6 @@ export function TimeClockWidget() {
           </>
         )}
 
-        {/* Today's Activity */}
-        {todayEntries.length > 0 && (
-          <>
-            <Separator />
-            <div className="space-y-2">
-              <h4 className="text-sm font-semibold">Today's Activity</h4>
-              <div className="space-y-2 max-h-32 overflow-y-auto">
-                {todayEntries.map((entry) => (
-                  <div key={entry.id} className="flex items-center justify-between text-xs p-2 bg-gray-50 rounded">
-                    <div className="flex items-center space-x-2">
-                      {getEntryTypeIcon(entry.entryType)}
-                      <span className="font-medium">{getEntryTypeLabel(entry.entryType)}</span>
-                    </div>
-                    <div className="text-right">
-                      <div className="font-medium">
-                        {new Date(entry.entryTime).toLocaleTimeString('en-US', {
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        })}
-                      </div>
-                      {entry.locationVerified && (
-                        <div className="text-green-600 flex items-center">
-                          <MapPin className="h-2 w-2 mr-1" />
-                          <span className="text-xs">Verified</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </>
-        )}
 
         <Separator />
 

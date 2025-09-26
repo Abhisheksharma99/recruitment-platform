@@ -2,11 +2,24 @@ import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { SMTPEmailService } from "@/lib/smtp-email"
 import { randomInt } from "crypto"
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ testId: string }> }) {
-  const { testId } = await params
-  
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'verify-email',
+    estimatedTokens: 500,
+    maxRequestsPerMinute: 20
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
   try {
+    const { testId } = await params
     const { email } = await request.json()
     
     if (!email) {
@@ -27,8 +40,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     `, [testId, email])
 
     if (testResult.rows.length === 0) {
-      return NextResponse.json({ 
-        error: "Test not found or email doesn't match" 
+      return NextResponse.json({
+        error: "Test not found or email doesn't match"
       }, { status: 404 })
     }
 
@@ -36,8 +49,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     
     // Check if test has expired
     if (new Date(test.expires_at) < new Date()) {
-      return NextResponse.json({ 
-        error: "Test has expired" 
+      return NextResponse.json({
+        error: "Test has expired"
       }, { status: 410 })
     }
 
@@ -170,6 +183,16 @@ ${test.companyName || 'Recruitment Team'}`
 
   } catch (error) {
     console.error("Error sending OTP:", error)
-    return NextResponse.json({ error: "Failed to send OTP" }, { status: 500 })
+    // Consume tokens for failed operation
+    await consumeTokens(0, {
+      operationType: 'verify-email',
+      success: false
+    })
+
+    return NextResponse.json({
+      error: "Failed to send OTP. Please try again.",
+      code: "INTERNAL_ERROR",
+      details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined
+    }, { status: 500 })
   }
 }

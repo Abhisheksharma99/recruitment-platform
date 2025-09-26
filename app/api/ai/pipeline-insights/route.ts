@@ -1,14 +1,23 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 export async function POST(request: NextRequest) {
-  try {
-    const user = await getCurrentUser()
-    if (!user || (user.role !== "admin" && user.role !== "recruiter" && user.role !== "super_admin")) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'pipeline-insights',
+    estimatedTokens: 500,
+    maxRequestsPerMinute: 20
+  })
 
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
+  try {
     const { jobId, candidateId, applicationId } = await request.json()
 
     if (!jobId && !candidateId && !applicationId) {
@@ -36,6 +45,7 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error('Pipeline insights generation error:', error)
+
     return NextResponse.json({
       error: "Failed to generate pipeline insights"
     }, { status: 500 })

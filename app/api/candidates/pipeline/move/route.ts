@@ -2,26 +2,42 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 export async function POST(request: NextRequest) {
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'move',
+    estimatedTokens: 500,
+    maxRequestsPerMinute: 20
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
   try {
     console.log('=== Pipeline Move API POST Started ===')
     
     const user = await getCurrentUser()
-    if (!user) {
+    if (!user && !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
     // Check permissions
     if (!['admin', 'recruiter', 'super_admin', 'hiring_manager'].includes(user.role)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+      return NextResponse.json({
+        error: "Unauthorized - Insufficient permissions"
+      }, { status: 403 })
     }
 
     const { candidateId, fromStage, toStage, jobId } = await request.json()
 
     if (!candidateId || !toStage) {
-      return NextResponse.json({ 
-        error: "candidateId and toStage are required" 
+      return NextResponse.json({
+        error: "candidateId and toStage are required"
       }, { status: 400 })
     }
 
@@ -41,16 +57,16 @@ export async function POST(request: NextRequest) {
 
     const newStatus = stageToStatus[toStage]
     if (!newStatus) {
-      return NextResponse.json({ 
-        error: `Invalid stage: ${toStage}` 
+      return NextResponse.json({
+        error: `Invalid stage: ${toStage}`
       }, { status: 400 })
     }
 
     // Special handling for moving from unassigned stage
     if (fromStage === 'unassigned' && toStage !== 'unassigned') {
       if (!jobId) {
-        return NextResponse.json({ 
-          error: "jobId is required when moving candidates from unassigned stage" 
+        return NextResponse.json({
+          error: "jobId is required when moving candidates from unassigned stage"
         }, { status: 400 })
       }
     }
@@ -83,8 +99,8 @@ export async function POST(request: NextRequest) {
     const candidateResult = await executeQuery(candidateCheckQuery, candidateCheckParams)
     
     if (candidateResult.rows.length === 0) {
-      return NextResponse.json({ 
-        error: "Candidate not found or access denied" 
+      return NextResponse.json({
+        error: "Candidate not found or access denied"
       }, { status: 404 })
     }
 
@@ -142,8 +158,8 @@ export async function POST(request: NextRequest) {
 
       // If moving to unassigned, we don't update the application status
       if (toStage === 'unassigned') {
-        return NextResponse.json({ 
-          error: "Cannot move candidates with applications to unassigned stage" 
+        return NextResponse.json({
+          error: "Cannot move candidates with applications to unassigned stage"
         }, { status: 400 })
       }
 
@@ -167,8 +183,8 @@ export async function POST(request: NextRequest) {
       } else {
         // Create new application when moving from unassigned to any other stage
         if (!jobId) {
-          return NextResponse.json({ 
-            error: "jobId is required when moving unassigned candidates to pipeline stages" 
+          return NextResponse.json({
+            error: "jobId is required when moving unassigned candidates to pipeline stages"
           }, { status: 400 })
         }
 
@@ -189,8 +205,8 @@ export async function POST(request: NextRequest) {
         const jobResult = await executeQuery(jobCheckQuery, jobCheckParams)
         
         if (jobResult.rows.length === 0) {
-          return NextResponse.json({ 
-            error: "Job not found or access denied" 
+          return NextResponse.json({
+            error: "Job not found or access denied"
           }, { status: 404 })
         }
 
@@ -265,7 +281,7 @@ export async function POST(request: NextRequest) {
         }
       }
       return []
-    }
+    };
 
     const responseData = {
       id: updatedCandidate.id,
@@ -279,8 +295,8 @@ export async function POST(request: NextRequest) {
       stage: updatedCandidate.application_status,
       rating: 3.0, // Could be calculated based on feedback
       notes: `Professional with ${updatedCandidate.experience || 0} years of experience.`,
-      nextAction: getNextAction(updatedCandidate.application_status),
-      nextActionDate: getNextActionDate(updatedCandidate.status_updated_at),
+      nextAction: "Review application", // getNextAction(updatedCandidate.application_status),
+      nextActionDate: new Date().toISOString(), // getNextActionDate(updatedCandidate.status_updated_at),
       resumeUrl: updatedCandidate.resume_url,
       status: updatedCandidate.application_status,
       skills: safeJsonParse(updatedCandidate.skills),
@@ -298,7 +314,7 @@ export async function POST(request: NextRequest) {
       candidate: responseData,
       previousStage: fromStage,
       newStage: toStage
-    })
+    });
 
   } catch (error) {
     console.error('=== Pipeline Move API Error ===')
@@ -306,9 +322,15 @@ export async function POST(request: NextRequest) {
     console.error('Error message:', dbError.message)
     console.error('Stack trace:', dbError.stack)
     
-    return NextResponse.json({ 
+    // Consume tokens for failed operation
+    await consumeTokens(0, {
+      operationType: 'move',
+      success: false
+    })
+
+    return NextResponse.json({
       error: "Failed to move candidate",
-      code: "INTERNAL_ERROR", 
+      code: "INTERNAL_ERROR",
       details: process.env.NODE_ENV === 'development' ? dbError.message : undefined
     }, { status: 500 })
   }

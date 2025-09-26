@@ -109,17 +109,20 @@ export interface DailyTimeRecord {
   id: string
   employeeId: string
   workDate: string
-  
+
   // Scheduled
   scheduledStartTime?: string
   scheduledEndTime?: string
   scheduledHours?: number
   scheduledBreakDuration?: number
-  
-  // Actual
+
+  // Actual - API returns both formats
   actualClockInTime?: string
   actualClockOutTime?: string
+  clockInTime?: string  // Alternative format returned by API
+  clockOutTime?: string // Alternative format returned by API
   actualHoursWorked?: number
+  hoursWorked?: number  // Alternative format returned by API
   actualBreakDuration?: number
   
   // Calculated
@@ -150,9 +153,17 @@ export interface DailyTimeRecord {
   employee?: {
     name: string
     employeeId?: string
+    employeeNumber?: string
+    userId?: string
     departmentName?: string
   }
   timeEntries?: TimeEntry[]
+
+  // Additional fields returned by API
+  hasLocationVerification?: boolean
+  requiresApproval?: boolean
+  entryCount?: number
+  totalBreakDuration?: number
 }
 
 export interface TimesheetPeriod {

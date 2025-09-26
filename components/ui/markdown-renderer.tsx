@@ -10,16 +10,30 @@ interface MarkdownRendererProps {
   variant?: 'default' | 'compact' | 'chat'
 }
 
-export function MarkdownRenderer({ 
-  content, 
+// Function to preprocess content and convert URLs to "link" text
+function preprocessUrls(content: string): string {
+  // Regular expression to match URLs
+  const urlRegex = /(https?:\/\/[^\s\)]+)/g;
+
+  // Replace URLs with markdown link format showing "link" as text
+  return content.replace(urlRegex, (url) => {
+    return `[link](${url})`;
+  });
+}
+
+export function MarkdownRenderer({
+  content,
   className,
-  variant = 'default' 
+  variant = 'default'
 }: MarkdownRendererProps) {
   const baseStyles = {
     default: "prose prose-gray max-w-none dark:prose-invert prose-headings:text-foreground prose-p:text-foreground prose-strong:text-foreground prose-code:text-foreground prose-pre:bg-muted prose-pre:text-foreground",
     compact: "prose prose-sm prose-gray max-w-none dark:prose-invert prose-headings:text-foreground prose-p:text-foreground prose-strong:text-foreground prose-p:my-2 prose-headings:my-3 prose-ul:my-2 prose-ol:my-2",
     chat: "prose prose-sm prose-gray max-w-none dark:prose-invert prose-headings:text-foreground prose-p:text-foreground prose-strong:text-foreground prose-p:my-1 prose-headings:my-2 prose-ul:my-1 prose-ol:my-1 prose-li:my-0"
   }
+
+  // Preprocess content to convert URLs to "link" text
+  const processedContent = preprocessUrls(content);
 
   return (
     <div className={cn(baseStyles[variant], className)}>
@@ -138,10 +152,13 @@ export function MarkdownRenderer({
               {children}
             </td>
           ),
-          // Custom link styling
-          a: ({ children, ...props }) => (
-            <a 
-              className="text-primary hover:text-primary/80 underline underline-offset-2" 
+          // Custom link styling with external link handling
+          a: ({ children, href, ...props }) => (
+            <a
+              className="text-primary hover:text-primary/80 underline underline-offset-2"
+              href={href}
+              target={href?.startsWith('http') ? '_blank' : undefined}
+              rel={href?.startsWith('http') ? 'noopener noreferrer' : undefined}
               {...props}
             >
               {children}
@@ -153,7 +170,7 @@ export function MarkdownRenderer({
           ),
         }}
       >
-        {content}
+        {processedContent}
       </ReactMarkdown>
     </div>
   )

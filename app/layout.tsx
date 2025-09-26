@@ -8,10 +8,13 @@ import { TenantProvider } from "@/components/providers/tenant-provider"
 import { AuthProvider } from "@/components/providers/auth-provider"
 import { SubscriptionProvider } from "@/components/providers/subscription-provider"
 import { QueryProvider } from "@/components/providers/query-provider"
+import { TokenProvider } from "@/components/tokens/token-provider"
+import { DiscoveryProgressWidget } from "@/components/leads/discovery-progress-widget"
 
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://nchrecruitpro.com'),
   title: "NCHRecruitPro - AI-Powered ATS & HRM Software | Recruitment Platform 2024",
   description: "Revolutionary AI-powered Applicant Tracking System (ATS) and Human Resource Management (HRM) platform. Streamline hiring with resume matching, smart scheduling, payroll management, and performance tracking. Free trial available.",
   keywords: [
@@ -99,8 +102,11 @@ export default function RootLayout({
             <TenantProvider>
               <AuthProvider>
                 <SubscriptionProvider>
-                  {children}
-                  <Toaster />
+                  <TokenProvider>
+                    {children}
+                    <DiscoveryProgressWidget />
+                    <Toaster />
+                  </TokenProvider>
                 </SubscriptionProvider>
               </AuthProvider>
             </TenantProvider>

@@ -2,25 +2,32 @@ import { type NextRequest, NextResponse } from "next/server"
 import { getCurrentUser } from "@/lib/auth"
 import { CultureFitAgent } from "@/lib/agents/culture-fit-agent"
 import { executeQuery } from "@/lib/db"
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 export async function POST(request: NextRequest) {
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'culture-fit-analysis',
+    estimatedTokens: 500,
+    maxRequestsPerMinute: 20
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
+  try {
   const encoder = new TextEncoder()
   
   // Create streaming response
   const stream = new ReadableStream({
     async start(controller) {
       try {
-        const user = await getCurrentUser()
-        if (!user || !user.tenantId) {
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
-            type: 'error',
-            message: 'Unauthorized or no tenant'
-          })}\n\n`))
-          controller.close()
-          return
-        }
 
-        const { query, candidateId, jobId } = await request.json()
+        const requestData = await request.json();
+        const { query, candidateId, jobId } = requestData
 
         if (!query) {
           controller.enqueue(encoder.encode(`data: ${JSON.stringify({
@@ -128,6 +135,7 @@ export async function POST(request: NextRequest) {
             completed: true
           }
         })}\n\n`))
+        controller.close()
 
       } catch (error) {
         console.error('Culture fit analysis streaming error:', error)
@@ -146,6 +154,14 @@ export async function POST(request: NextRequest) {
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'no-cache',
       'Connection': 'keep-alive',
-    },
+    }
   })
+
+  } catch (error) {
+    console.error('Culture fit analysis API error:', error)
+    return NextResponse.json(
+      { error: 'Failed to analyze culture fit' },
+      { status: 500 }
+    )
+  }
 }

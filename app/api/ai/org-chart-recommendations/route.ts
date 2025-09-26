@@ -1,10 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getCurrentUser } from "@/lib/auth"
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 export async function GET(request: NextRequest) {
   try {
     const user = await getCurrentUser()
-    if (!user) {
+    if (!user && !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -12,27 +13,30 @@ export async function GET(request: NextRequest) {
     return NextResponse.json([])
   } catch (error) {
     console.error("Org chart recommendations fetch error:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
 }
 
 export async function POST(request: NextRequest) {
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'org-chart-recommendations',
+    estimatedTokens: 500,
+    maxRequestsPerMinute: 20
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
+  try {
   const encoder = new TextEncoder()
   
   // Create streaming response
   const stream = new ReadableStream({
     async start(controller) {
       try {
-        const user = await getCurrentUser()
-        if (!user || !user.tenantId) {
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
-            type: 'error',
-            message: 'Unauthorized or no tenant'
-          })}\n\n`))
-          controller.close()
-          return
-        }
-
         const body = await request.json()
         const { query } = body
 
@@ -129,6 +133,14 @@ export async function POST(request: NextRequest) {
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'no-cache',
       'Connection': 'keep-alive',
-    },
+    }
   })
+
+  } catch (error) {
+    console.error('Org chart recommendations API error:', error)
+    return NextResponse.json(
+      { error: 'Failed to generate org chart recommendations' },
+      { status: 500 }
+    )
+  }
 }

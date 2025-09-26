@@ -1,16 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { executeQuery } from "@/lib/db";
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 export async function POST(request: NextRequest) {
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'setup-time-clock',
+    estimatedTokens: 500,
+    maxRequestsPerMinute: 20
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
   try {
-    const user = await getCurrentUser();
-
-    // Only admins can set up the database
-    if (!user || user.role !== 'admin') {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
     console.log('🕒 Setting up Time Clock tables...');
 
     // Create time_entries table
@@ -166,13 +173,15 @@ export async function POST(request: NextRequest) {
       message: "Time Clock tables created successfully",
       tables: ['time_entries', 'daily_time_records', 'work_schedules', 'employee_schedules', 'employee_profiles'],
       defaultScheduleId: scheduleId
-    });
+    })
 
   } catch (error) {
     console.error('❌ Error setting up Time Clock tables:', error);
+
+
     return NextResponse.json({
       error: "Failed to set up Time Clock tables",
       details: error instanceof Error ? error.message : "Unknown error"
-    }, { status: 500 });
+    }, { status: 500 })
   }
 }

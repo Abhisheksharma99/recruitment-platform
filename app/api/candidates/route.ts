@@ -2,13 +2,14 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 export async function GET(request: NextRequest) {
   try {
     console.log('=== Candidates API GET Started ===')
     
     const user = await getCurrentUser()
-    if (!user) {
+    if (!user || !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -104,7 +105,7 @@ export async function GET(request: NextRequest) {
       paramIndex++
     } else if (user.role !== "super_admin") {
       // Other roles can't access candidates list
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+      return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
     }
 
     // Apply search filter
@@ -112,7 +113,7 @@ export async function GET(request: NextRequest) {
       baseQuery += ` AND (
         LOWER(c.name) LIKE LOWER($${paramIndex}) OR
         LOWER(c.email) LIKE LOWER($${paramIndex}) OR
-        LOWER(c.location) LIKE LOWER($${paramIndex})
+        LOWER(c.location) LIKE LOWER($${paramIndex}
       )`
       queryParams.push(`%${search}%`)
       paramIndex++
@@ -243,9 +244,22 @@ export async function GET(request: NextRequest) {
 
 // POST endpoint to star/unstar candidates
 export async function POST(request: NextRequest) {
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'candidates',
+    estimatedTokens: 500,
+    maxRequestsPerMinute: 20
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
   try {
     const user = await getCurrentUser()
-    if (!user || (user.role !== "recruiter" && user.role !== "admin" && user.role !== "super_admin")) {
+    if (!user || !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -283,7 +297,7 @@ export async function POST(request: NextRequest) {
     const checkResult = await executeQuery(checkQuery, checkParams)
     
     if (checkResult.rows.length === 0) {
-      return NextResponse.json({ error: "Candidate not found or access denied" }, { status: 404 })
+      return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
     }
 
     if (action === 'star') {
@@ -308,6 +322,12 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error('Candidate star/unstar error:', error)
+        // Consume tokens for successful operation
+    await consumeTokens(tokenUsage || 0, {
+      operationType: 'candidates',
+      success: true
+    })
+
     return NextResponse.json({ 
       error: "Failed to update candidate status",
       details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined

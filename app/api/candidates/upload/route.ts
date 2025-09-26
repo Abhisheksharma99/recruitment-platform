@@ -3,13 +3,27 @@ import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
 import { v4 as uuidv4 } from 'uuid'
+import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 
 export async function POST(request: NextRequest) {
+  // Apply comprehensive security middleware
+  const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
+    operationType: 'upload',
+    estimatedTokens: 500,
+    maxRequestsPerMinute: 20
+  })
+
+  if (!securityResult.success) {
+    return securityResult.errorResponse
+  }
+
+  const { user, tokenUsage, consumeTokens } = securityResult
+
   try {
     console.log('=== CSV Upload API Started ===')
     
     const user = await getCurrentUser()
-    if (!user) {
+    if (!user || !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -76,10 +90,16 @@ export async function POST(request: NextRequest) {
       console.error(`Failed to process CSV job ${jobId}:`, error)
       // Update job status to failed
       executeQuery(`
-        UPDATE candidate_upload_jobs 
+        UPDATE candidate_upload_jobs
         SET status = 'failed', error_message = $1, updated_at = $2
         WHERE id = $3
       `, [error.message, new Date().toISOString(), jobId])
+    })
+
+    // Consume tokens for successful operation
+    await consumeTokens(tokenUsage || 0, {
+      operationType: 'upload',
+      success: true
     })
 
     return NextResponse.json({
