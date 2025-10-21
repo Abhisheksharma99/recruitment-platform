@@ -27,7 +27,21 @@ import {
   RefreshCw,
   Eye,
   Plus,
-  Loader2
+  Loader2,
+  MessageSquare,
+  Github,
+  Linkedin,
+  Brain,
+  Zap,
+  Shield,
+  Rss,
+  Twitter,
+  Home,
+  ChartBar,
+  Rocket,
+  Network,
+  Coffee,
+  Monitor
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -55,10 +69,40 @@ interface ComprehensiveLeadCriteria {
 
 interface DiscoveryConfiguration {
   criteria: ComprehensiveLeadCriteria
+  timeFrame: 'today' | 'week' | 'month' | 'all'
   sources: {
+    // Global Job Platforms
+    reddit_jobs: boolean
+    github_jobs: boolean
+    linkedin_jobs: boolean
+    stackoverflow_jobs: boolean
+    indeed_jobs: boolean
+    glassdoor_jobs: boolean
+    angellist_jobs: boolean
+    remote_ok: boolean
+    we_work_remotely: boolean
+
+    // Indian Job Platforms
+    naukri_jobs: boolean
+    instahyre_jobs: boolean
+    hirist_jobs: boolean
+    foundit_jobs: boolean
+    apna_jobs: boolean
+
+    // Tech & Startup Sources
+    hackernews_hiring: boolean
+    ycombinator_jobs: boolean
+    startup_jobs: boolean
+    dice_jobs: boolean
+    cyberseek_jobs: boolean
+
+    // Social & Other Sources
+    twitter_hiring: boolean
+    crunchbase_hiring: boolean
+    rss_feeds: boolean
+
+    // AI & Advanced Sources
     custom_crawler: boolean
-    jobspy: boolean
-    crawl4ai: boolean
     ai_search: boolean
   }
   limits: {
@@ -165,10 +209,40 @@ const defaultConfiguration: DiscoveryConfiguration = {
     jobTitles: [],
     technologies: []
   },
+  timeFrame: 'week',
   sources: {
+    // Global Job Platforms (enabled by default for best results)
+    reddit_jobs: true,
+    github_jobs: true,
+    linkedin_jobs: true,
+    stackoverflow_jobs: true,
+    indeed_jobs: true,
+    glassdoor_jobs: true,
+    angellist_jobs: true,
+    remote_ok: true,
+    we_work_remotely: true,
+
+    // Indian Job Platforms (enabled by default for Indian market)
+    naukri_jobs: true,
+    instahyre_jobs: true,
+    hirist_jobs: true,
+    foundit_jobs: true,
+    apna_jobs: false, // disabled by default (blue-collar focus)
+
+    // Tech & Startup Sources
+    hackernews_hiring: true,
+    ycombinator_jobs: true,
+    startup_jobs: true,
+    dice_jobs: false, // disabled by default (specific tech roles)
+    cyberseek_jobs: false, // disabled by default (cybersecurity focus)
+
+    // Social & Other Sources
+    twitter_hiring: true,
+    crunchbase_hiring: true,
+    rss_feeds: true,
+
+    // AI & Advanced Sources
     custom_crawler: true,
-    jobspy: true,
-    crawl4ai: true,
     ai_search: true
   },
   limits: {
@@ -190,9 +264,30 @@ export default function LeadDiscoveryEnhanced() {
   const [selectedLead, setSelectedLead] = useState<DiscoveredCompany | null>(null)
   const [showLeadDetail, setShowLeadDetail] = useState(false)
   const [discoveryResults, setDiscoveryResults] = useState<any>(null)
+  const [availableSources, setAvailableSources] = useState<any[]>([])
+  const [loadingSources, setLoadingSources] = useState(true)
 
   const { hasActiveTasks } = useLeadDiscoveryQueue()
   const { addTask, updateTask } = useLeadDiscoveryActions()
+
+  // Fetch available sources from database
+  useEffect(() => {
+    const fetchSources = async () => {
+      try {
+        setLoadingSources(true)
+        const response = await fetch('/api/leads/sources')
+        if (response.ok) {
+          const data = await response.json()
+          setAvailableSources(data.sources || [])
+        }
+      } catch (error) {
+        console.error('Error fetching sources:', error)
+      } finally {
+        setLoadingSources(false)
+      }
+    }
+    fetchSources()
+  }, [])
 
   const industries = [
     'Technology', 'Healthcare', 'Finance', 'Manufacturing', 'Retail', 'Education',
@@ -308,29 +403,221 @@ export default function LeadDiscoveryEnhanced() {
   ]
 
   const sourceInfo = {
+    // Global Job Platforms
+    reddit_jobs: {
+      name: 'Reddit Jobs',
+      icon: MessageSquare,
+      description: 'r/forhire, r/hiring, and job-related subreddits',
+      reliability: 85,
+      speed: 'Fast',
+      cost: 'Free',
+      category: 'Global'
+    },
+    github_jobs: {
+      name: 'GitHub Jobs',
+      icon: Github,
+      description: 'Developer jobs from GitHub community',
+      reliability: 90,
+      speed: 'Fast',
+      cost: 'Free',
+      category: 'Global'
+    },
+    linkedin_jobs: {
+      name: 'LinkedIn Jobs',
+      icon: Linkedin,
+      description: 'Professional network job postings',
+      reliability: 95,
+      speed: 'Medium',
+      cost: 'Free',
+      category: 'Global'
+    },
+    stackoverflow_jobs: {
+      name: 'Stack Overflow Jobs',
+      icon: Code,
+      description: 'Developer-focused job board',
+      reliability: 88,
+      speed: 'Fast',
+      cost: 'Free',
+      category: 'Global'
+    },
+    indeed_jobs: {
+      name: 'Indeed',
+      icon: Briefcase,
+      description: 'World\'s largest job search engine',
+      reliability: 95,
+      speed: 'Fast',
+      cost: 'Free',
+      category: 'Global'
+    },
+    glassdoor_jobs: {
+      name: 'Glassdoor',
+      icon: Building,
+      description: 'Company reviews and job listings',
+      reliability: 85,
+      speed: 'Medium',
+      cost: 'Free',
+      category: 'Global'
+    },
+    angellist_jobs: {
+      name: 'AngelList',
+      icon: Rocket,
+      description: 'Startup and tech company jobs',
+      reliability: 82,
+      speed: 'Fast',
+      cost: 'Free',
+      category: 'Global'
+    },
+    remote_ok: {
+      name: 'Remote OK',
+      icon: Globe,
+      description: 'Remote work opportunities worldwide',
+      reliability: 80,
+      speed: 'Fast',
+      cost: 'Free',
+      category: 'Global'
+    },
+    we_work_remotely: {
+      name: 'We Work Remotely',
+      icon: Home,
+      description: 'Remote-first job board',
+      reliability: 78,
+      speed: 'Fast',
+      cost: 'Free',
+      category: 'Global'
+    },
+
+    // Indian Job Platforms
+    naukri_jobs: {
+      name: 'Naukri.com',
+      icon: Users,
+      description: 'India\'s #1 job portal',
+      reliability: 95,
+      speed: 'Fast',
+      cost: 'Free',
+      category: 'Indian'
+    },
+    instahyre_jobs: {
+      name: 'Instahyre',
+      icon: Zap,
+      description: 'Tech jobs for Indian professionals',
+      reliability: 88,
+      speed: 'Fast',
+      cost: 'Free',
+      category: 'Indian'
+    },
+    hirist_jobs: {
+      name: 'Hirist',
+      icon: Monitor,
+      description: 'IT jobs and tech talent in India',
+      reliability: 85,
+      speed: 'Fast',
+      cost: 'Free',
+      category: 'Indian'
+    },
+    foundit_jobs: {
+      name: 'Foundit',
+      icon: Search,
+      description: 'Professional jobs (formerly Monster India)',
+      reliability: 82,
+      speed: 'Medium',
+      cost: 'Free',
+      category: 'Indian'
+    },
+    apna_jobs: {
+      name: 'Apna',
+      icon: Coffee,
+      description: 'Local and blue-collar jobs in India',
+      reliability: 75,
+      speed: 'Fast',
+      cost: 'Free',
+      category: 'Indian'
+    },
+
+    // Tech & Startup Sources
+    hackernews_hiring: {
+      name: 'Hacker News Hiring',
+      icon: Brain,
+      description: 'Monthly "Who\'s Hiring" threads',
+      reliability: 85,
+      speed: 'Medium',
+      cost: 'Free',
+      category: 'Tech'
+    },
+    ycombinator_jobs: {
+      name: 'Y Combinator Jobs',
+      icon: Target,
+      description: 'YC startup job opportunities',
+      reliability: 90,
+      speed: 'Fast',
+      cost: 'Free',
+      category: 'Tech'
+    },
+    startup_jobs: {
+      name: 'Startup Jobs',
+      icon: TrendingUp,
+      description: 'Early-stage startup opportunities',
+      reliability: 80,
+      speed: 'Fast',
+      cost: 'Free',
+      category: 'Tech'
+    },
+    dice_jobs: {
+      name: 'Dice',
+      icon: Database,
+      description: 'Technology professionals job board',
+      reliability: 85,
+      speed: 'Medium',
+      cost: 'Free',
+      category: 'Tech'
+    },
+    cyberseek_jobs: {
+      name: 'CyberSeek',
+      icon: Shield,
+      description: 'Cybersecurity job market data',
+      reliability: 82,
+      speed: 'Medium',
+      cost: 'Free',
+      category: 'Tech'
+    },
+
+    // Social & Other Sources
+    twitter_hiring: {
+      name: 'Twitter Hiring',
+      icon: Twitter,
+      description: 'Job posts from Twitter/X',
+      reliability: 70,
+      speed: 'Fast',
+      cost: 'Free',
+      category: 'Social'
+    },
+    crunchbase_hiring: {
+      name: 'Crunchbase',
+      icon: ChartBar,
+      description: 'Startup and funding data',
+      reliability: 88,
+      speed: 'Medium',
+      cost: 'Free',
+      category: 'Social'
+    },
+    rss_feeds: {
+      name: 'RSS Job Feeds',
+      icon: Rss,
+      description: 'Aggregated job feeds from multiple sources',
+      reliability: 85,
+      speed: 'Fast',
+      cost: 'Free',
+      category: 'Social'
+    },
+
+    // AI & Advanced Sources
     custom_crawler: {
       name: 'Custom Web Crawler',
       icon: Bot,
       description: 'Advanced web crawling with real company data',
       reliability: 90,
       speed: 'Medium',
-      cost: 'Free'
-    },
-    jobspy: {
-      name: 'JobSpy',
-      icon: Briefcase,
-      description: 'Job site scraping (LinkedIn, Indeed, Naukri)',
-      reliability: 90,
-      speed: 'Fast',
-      cost: 'Free'
-    },
-    crawl4ai: {
-      name: 'Crawl4AI',
-      icon: Globe,
-      description: 'Advanced web crawling and data extraction',
-      reliability: 85,
-      speed: 'Medium',
-      cost: 'Free'
+      cost: 'Free',
+      category: 'Advanced'
     },
     ai_search: {
       name: 'AI Search',
@@ -338,7 +625,8 @@ export default function LeadDiscoveryEnhanced() {
       description: 'Intelligent search using Google Gemini',
       reliability: 80,
       speed: 'Fast',
-      cost: 'Tokens'
+      cost: 'Tokens',
+      category: 'Advanced'
     }
   }
 
@@ -416,20 +704,187 @@ export default function LeadDiscoveryEnhanced() {
         results: []
       })
 
-      const response = await fetch('/api/leads/discover-companies', {
+      // Try the enhanced Python API first, fallback to original API
+      let response
+      let data
+
+      try {
+        // Use the new enhanced Python API endpoints
+        const pythonApiUrl = 'http://localhost:5001/search-all-sources'
+
+        const pythonResponse = await fetch(pythonApiUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            criteria: {
+              keywords: [...configuration.criteria.keywords, ...configuration.criteria.jobTitles],
+              locations: configuration.criteria.locations,
+              industries: configuration.criteria.industries,
+              technologies: configuration.criteria.technologies,
+              companySizes: configuration.criteria.companySizes,
+              time_filter: configuration.timeFrame
+            },
+            enabled_sources: enabledSources,
+            limits: configuration.limits,
+            enrichment: configuration.enrichment
+          })
+        })
+
+        if (pythonResponse.ok) {
+          const pythonData = await pythonResponse.json()
+
+          // Handle both successful results and 0 results with errors
+          if (pythonData.leads && pythonData.leads.length > 0) {
+            // Transform Python API response to match UI format
+            const transformedLeads = pythonData.leads.map((lead: any) => ({
+              id: lead.lead_id || lead.id || `lead_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+              companyName: lead.company_name || lead.companyName,
+              industry: lead.industry || 'Technology',
+              location: lead.location || 'Remote',
+              companySize: lead.company_size || '51-200',
+              website: lead.company_website || lead.website || '',
+              companyWebsite: lead.company_website || lead.website || '',
+              companyDomain: lead.company_domain || lead.domain || '',
+              activeJobPostings: lead.hiring_posts?.map((post: any) => ({
+                title: post.post_title || 'Open Position',
+                location: post.location || lead.location,
+                jobUrl: post.post_url || '',
+                datePosted: post.posted_date || new Date().toISOString(),
+                jobType: 'Full-time',
+                remote: post.location?.toLowerCase().includes('remote') || false,
+                skills: post.tech_stack || [],
+                experienceLevel: 'Mid-level',
+                description: post.post_content || ''
+              })) || [],
+              contacts: lead.contacts?.map((contact: any) => ({
+                email: contact.value || contact.email,
+                type: contact.type || 'email',
+                name: contact.name || '',
+                title: contact.title || '',
+                linkedin: contact.linkedin || ''
+              })) || [],
+              hiringManager: {
+                name: lead.contacts?.[0]?.name || 'Hiring Manager',
+                title: lead.contacts?.[0]?.title || 'HR Manager',
+                email: lead.contacts?.[0]?.value || lead.contacts?.[0]?.email || '',
+                likely_contacts: []
+              },
+              hiringSignals: {
+                totalJobPostings: lead.hiring_signals?.total_posts || lead.hiring_posts?.length || 0,
+                recentJobPostings: lead.hiring_signals?.total_posts || lead.hiring_posts?.length || 0,
+                urgentPositions: lead.hiring_signals?.urgency === 'high' ? ['Multiple Openings'] : [],
+                growthIndicators: [],
+                technicalRoles: lead.tech_stack || []
+              },
+              intelligence: {
+                technologies: lead.tech_stack || [],
+                competitors: [],
+                recentNews: [],
+                socialPresence: {},
+                keyPeople: []
+              },
+              quality: {
+                score: Math.round((lead.lead_score || lead.confidence_score || 0.75) * 100),
+                confidence: lead.confidence_score || lead.lead_score || 0.75,
+                completeness: 0.8,
+                freshness: 0.9,
+                relevance: 0.8
+              },
+              sources: {
+                primary: lead.data_sources?.[0] || 'python_api',
+                secondary: lead.data_sources?.slice(1) || [],
+                lastUpdated: {},
+                verificationStatus: 'verified' as const
+              },
+              metadata: {
+                createdAt: lead.created_at || new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+                processedBy: lead.data_sources || ['python_api'],
+                errors: []
+              }
+            }))
+
+            setDiscoveredLeads(transformedLeads)
+            setDiscoveryResults({
+              success: true,
+              summary: {
+                totalLeads: transformedLeads.length,
+                avgConfidence: Math.round((transformedLeads.reduce((sum: number, lead: any) => sum + lead.quality.score, 0) / transformedLeads.length) || 0),
+                highQualityLeads: transformedLeads.filter((lead: any) => lead.quality.score >= 80).length,
+                enrichedLeads: transformedLeads.filter((lead: any) => lead.contacts.length > 0).length
+              },
+              processingTime: 5000,
+              tokensUsed: 0,
+              companies: transformedLeads,
+              sources_used: pythonData.sources_used || ['Python API'],
+              message: pythonData.message || `Found ${transformedLeads.length} companies`
+            })
+
+            updateTask(taskId, {
+              status: 'completed',
+              progress: 100,
+              message: `Discovery completed! Found ${transformedLeads.length} companies from Python API`,
+              results: transformedLeads
+            })
+
+            toast.success(`Successfully discovered ${transformedLeads.length} companies using enhanced API!`)
+            return
+          } else {
+            // Handle 0 results case - show errors if available
+            const errorMessage = pythonData.errors && pythonData.errors.length > 0
+              ? `No leads found. Sources attempted: ${pythonData.sources_attempted?.join(', ') || 'Unknown'}. Errors: ${pythonData.errors.slice(0, 3).join('; ')}`
+              : pythonData.message || 'No leads found from Python API'
+
+            setDiscoveredLeads([])
+            setDiscoveryResults({
+              success: false,
+              summary: {
+                totalLeads: 0,
+                avgConfidence: 0,
+                highQualityLeads: 0,
+                enrichedLeads: 0
+              },
+              processingTime: 3000,
+              tokensUsed: 0,
+              companies: [],
+              sources_used: pythonData.sources_attempted || [],
+              message: errorMessage,
+              errors: pythonData.errors || []
+            })
+
+            updateTask(taskId, {
+              status: 'completed',
+              progress: 100,
+              message: errorMessage,
+              results: []
+            })
+
+            toast.error(`${errorMessage}`)
+            return
+          }
+        }
+      } catch (pythonError) {
+        console.log('Python API not available, falling back to original API:', pythonError)
+      }
+
+      // Fallback to original API
+      response = await fetch('/api/leads/discover-companies', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           searchCriteria: configuration.criteria,
+          timeFrame: configuration.timeFrame,
           sources: configuration.sources,
           limits: configuration.limits,
           enrichment: configuration.enrichment
         })
       })
 
-      const data = await response.json()
+      data = await response.json()
 
       if (response.ok && data.success) {
         setDiscoveredLeads(data.companies || [])
@@ -453,6 +908,141 @@ export default function LeadDiscoveryEnhanced() {
     } catch (error) {
       console.error('Discovery error:', error)
       toast.error('Discovery failed. Please try again.')
+    } finally {
+      setIsDiscovering(false)
+    }
+  }
+
+  const quickTrendingSearch = async () => {
+    setIsDiscovering(true)
+    setDiscoveredLeads([])
+    setDiscoveryResults(null)
+
+    try {
+      // Try Python API trending endpoint first
+      try {
+        const response = await fetch('http://localhost:5001/get-trending-companies')
+
+        if (response.ok) {
+          const data = await response.json()
+
+          if (data.success && data.trending_companies) {
+            // Transform trending companies to lead format
+            const transformedLeads = data.trending_companies.map((lead: any) => ({
+              id: lead.lead_id || `trend_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+              companyName: lead.company_name || lead.companyName,
+              industry: lead.industry || 'Technology',
+              location: lead.location || 'Remote',
+              companySize: lead.company_size || '51-200',
+              website: lead.company_website || lead.website || '',
+              companyWebsite: lead.company_website || lead.website || '',
+              companyDomain: lead.company_domain || lead.domain || '',
+              activeJobPostings: lead.hiring_posts?.map((post: any) => ({
+                title: post.post_title || 'Open Position',
+                location: post.location || lead.location,
+                jobUrl: post.post_url || '',
+                datePosted: post.posted_date || new Date().toISOString(),
+                jobType: 'Full-time',
+                remote: post.location?.toLowerCase().includes('remote') || false,
+                skills: post.tech_stack || [],
+                experienceLevel: 'Mid-level',
+                description: post.post_content || ''
+              })) || [],
+              contacts: lead.contacts?.map((contact: any) => ({
+                email: contact.value || contact.email,
+                type: contact.type || 'email',
+                name: contact.name || '',
+                title: contact.title || '',
+                linkedin: contact.linkedin || ''
+              })) || [],
+              hiringManager: {
+                name: lead.contacts?.[0]?.name || 'Hiring Manager',
+                title: lead.contacts?.[0]?.title || 'HR Manager',
+                email: lead.contacts?.[0]?.value || lead.contacts?.[0]?.email || '',
+                likely_contacts: []
+              },
+              hiringSignals: {
+                totalJobPostings: lead.hiring_signals?.total_posts || lead.hiring_posts?.length || 0,
+                recentJobPostings: lead.hiring_signals?.total_posts || lead.hiring_posts?.length || 0,
+                urgentPositions: lead.hiring_signals?.urgency === 'high' ? ['Multiple Openings'] : [],
+                growthIndicators: ['Trending'],
+                technicalRoles: lead.tech_stack || []
+              },
+              intelligence: {
+                technologies: lead.tech_stack || [],
+                competitors: [],
+                recentNews: [],
+                socialPresence: {},
+                keyPeople: []
+              },
+              quality: {
+                score: Math.round((lead.lead_score || lead.confidence_score || 0.75) * 100),
+                confidence: lead.confidence_score || lead.lead_score || 0.75,
+                completeness: 0.8,
+                freshness: 0.9,
+                relevance: 0.8
+              },
+              sources: {
+                primary: 'trending_api',
+                secondary: lead.data_sources?.slice(1) || [],
+                lastUpdated: {},
+                verificationStatus: 'verified' as const
+              },
+              metadata: {
+                createdAt: lead.created_at || new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+                processedBy: ['trending_api'],
+                errors: []
+              }
+            }))
+
+            setDiscoveredLeads(transformedLeads)
+            setDiscoveryResults({
+              success: true,
+              summary: {
+                totalLeads: transformedLeads.length,
+                avgConfidence: Math.round((transformedLeads.reduce((sum: number, lead: any) => sum + lead.quality.score, 0) / transformedLeads.length) || 0),
+                highQualityLeads: transformedLeads.filter((lead: any) => lead.quality.score >= 80).length,
+                enrichedLeads: transformedLeads.filter((lead: any) => lead.contacts.length > 0).length
+              },
+              processingTime: 3000,
+              tokensUsed: 0,
+              companies: transformedLeads,
+              sources_used: data.sources || ['Trending API'],
+              message: `Found ${transformedLeads.length} trending companies`
+            })
+
+            toast.success(`Found ${transformedLeads.length} trending companies!`)
+            return
+          }
+        }
+      } catch (error) {
+        console.log('Trending API not available:', error)
+        toast.error('Trending companies API is not available')
+      }
+
+      // No fallback - return empty results with proper message
+      setDiscoveredLeads([])
+      setDiscoveryResults({
+        success: false,
+        summary: {
+          totalLeads: 0,
+          avgConfidence: 0,
+          highQualityLeads: 0,
+          enrichedLeads: 0
+        },
+        processingTime: 1000,
+        tokensUsed: 0,
+        companies: [],
+        sources_used: [],
+        message: 'No trending companies available - API service offline'
+      })
+
+      toast.error('No trending companies available - API service offline')
+
+    } catch (error) {
+      console.error('Trending search error:', error)
+      toast.error('Failed to load trending companies')
     } finally {
       setIsDiscovering(false)
     }
@@ -532,6 +1122,15 @@ export default function LeadDiscoveryEnhanced() {
             </p>
           </div>
           <div className="flex gap-3">
+            <Button
+              onClick={() => quickTrendingSearch()}
+              variant="secondary"
+              disabled={isDiscovering}
+              className="flex items-center gap-2"
+            >
+              <TrendingUp className="h-4 w-4" />
+              Trending Companies
+            </Button>
             <Button
               onClick={exportLeads}
               variant="outline"
@@ -785,55 +1384,96 @@ export default function LeadDiscoveryEnhanced() {
               <TabsContent value="sources" className="space-y-4">
                 <Card className="border-border">
                   <CardHeader>
-                    <CardTitle className="text-foreground">Discovery Sources</CardTitle>
+                    <CardTitle className="text-foreground flex items-center gap-2">
+                      <Network className="h-5 w-5" />
+                      Discovery Sources ({loadingSources ? '...' : availableSources.length} Available)
+                    </CardTitle>
                     <p className="text-sm text-muted-foreground">
-                      Select which data sources to use for lead discovery
+                      Select which job platforms and sources to crawl for leads. {loadingSources ? 'Loading sources...' : `${availableSources.filter(s => s.status === 'active').length} active sources available`}
                     </p>
+                    <div className="flex gap-2 mt-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          const allEnabled = Object.keys(sourceInfo).reduce((acc, key) => ({
+                            ...acc,
+                            [key]: true
+                          }), {} as any)
+                          setConfiguration(prev => ({ ...prev, sources: { ...prev.sources, ...allEnabled } }))
+                        }}
+                      >
+                        Enable All
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          const allDisabled = Object.keys(sourceInfo).reduce((acc, key) => ({
+                            ...acc,
+                            [key]: false
+                          }), {} as any)
+                          setConfiguration(prev => ({ ...prev, sources: { ...prev.sources, ...allDisabled } }))
+                        }}
+                      >
+                        Disable All
+                      </Button>
+                    </div>
                   </CardHeader>
-                  <CardContent className="space-y-4">
-                    {Object.entries(sourceInfo).map(([sourceKey, info]) => {
-                      const IconComponent = info.icon
-                      const isEnabled = configuration.sources[sourceKey as keyof typeof configuration.sources]
+                  <CardContent className="space-y-6">
+                    {loadingSources ? (
+                      <div className="text-center py-8 text-muted-foreground">Loading sources...</div>
+                    ) : availableSources.length === 0 ? (
+                      <div className="text-center py-8">
+                        <p className="text-muted-foreground">No sources available</p>
+                        <Button variant="link" onClick={() => window.location.href = '/leads/sources'}>
+                          Go to Sources Management
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                          {availableSources.filter(source => source.status === 'active').map((source) => {
+                            const isEnabled = configuration.sources[source.type as keyof typeof configuration.sources] || false
 
-                      return (
-                        <div
-                          key={sourceKey}
-                          className={`p-4 rounded-lg border-2 transition-all cursor-pointer ${
-                            isEnabled
-                              ? 'border-primary bg-primary/5'
-                              : 'border-border hover:border-primary/50'
-                          }`}
-                          onClick={() => handleSourceToggle(sourceKey as keyof typeof configuration.sources)}
-                        >
-                          <div className="flex items-start gap-3">
-                            <div className={`p-2 rounded-lg ${isEnabled ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
-                              <IconComponent className="h-5 w-5" />
-                            </div>
-                            <div className="flex-1">
-                              <div className="flex items-center justify-between">
-                                <h3 className="font-semibold text-foreground">{info.name}</h3>
-                                <Switch
-                                  checked={isEnabled}
-                                  onCheckedChange={() => handleSourceToggle(sourceKey as keyof typeof configuration.sources)}
-                                />
+                            return (
+                              <div
+                                key={source.id}
+                                className={`p-3 rounded-lg border-2 transition-all cursor-pointer ${
+                                  isEnabled
+                                    ? 'border-primary bg-primary/5'
+                                    : 'border-border hover:border-primary/50'
+                                }`}
+                                onClick={() => handleSourceToggle(source.type as keyof typeof configuration.sources)}
+                              >
+                                <div className="flex items-start gap-3">
+                                  <div className={`p-2 rounded-lg ${isEnabled ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+                                    <Globe className="h-4 w-4" />
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center justify-between">
+                                      <h4 className="font-medium text-foreground text-sm truncate">{source.name}</h4>
+                                      <Switch
+                                        checked={isEnabled}
+                                        onCheckedChange={() => handleSourceToggle(source.type as keyof typeof configuration.sources)}
+                                        className="ml-2 flex-shrink-0"
+                                      />
+                                    </div>
+                                    <p className="text-xs text-muted-foreground mt-1">{source.configuration?.description || source.type}</p>
+                                    <div className="flex gap-2 mt-2 text-xs text-muted-foreground">
+                                      <span>Type: {source.type}</span>
+                                      {source.totalLeadsCollected > 0 && (
+                                        <span className="text-green-600">• {source.totalLeadsCollected} leads</span>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
                               </div>
-                              <p className="text-sm text-muted-foreground mt-1">{info.description}</p>
-                              <div className="flex gap-4 mt-2">
-                                <span className="text-xs text-muted-foreground">
-                                  Reliability: {info.reliability}%
-                                </span>
-                                <span className="text-xs text-muted-foreground">
-                                  Speed: {info.speed}
-                                </span>
-                                <span className="text-xs text-muted-foreground">
-                                  Cost: {info.cost}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
+                            )
+                          })}
                         </div>
-                      )
-                    })}
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </TabsContent>
@@ -848,6 +1488,55 @@ export default function LeadDiscoveryEnhanced() {
                     </p>
                   </CardHeader>
                   <CardContent className="space-y-4">
+                    <div>
+                      <Label className="text-sm font-medium text-foreground flex items-center gap-2">
+                        <Clock className="h-4 w-4" />
+                        Time Frame
+                      </Label>
+                      <p className="text-xs text-muted-foreground mb-2">
+                        Filter job postings by how recently they were posted
+                      </p>
+                      <Select
+                        value={configuration.timeFrame}
+                        onValueChange={(value: 'today' | 'week' | 'month' | 'all') => setConfiguration(prev => ({
+                          ...prev,
+                          timeFrame: value
+                        }))}
+                      >
+                        <SelectTrigger className="border-border">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="today">
+                            <div className="flex items-center gap-2">
+                              <Clock className="h-4 w-4" />
+                              Today (Last 24 hours)
+                            </div>
+                          </SelectItem>
+                          <SelectItem value="week">
+                            <div className="flex items-center gap-2">
+                              <Clock className="h-4 w-4" />
+                              This Week (Last 7 days)
+                            </div>
+                          </SelectItem>
+                          <SelectItem value="month">
+                            <div className="flex items-center gap-2">
+                              <Clock className="h-4 w-4" />
+                              This Month (Last 30 days)
+                            </div>
+                          </SelectItem>
+                          <SelectItem value="all">
+                            <div className="flex items-center gap-2">
+                              <Globe className="h-4 w-4" />
+                              All Time (No filter)
+                            </div>
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <Separator />
+
                     <div>
                       <Label className="text-sm font-medium text-foreground">Maximum Results</Label>
                       <Select
@@ -1001,6 +1690,134 @@ export default function LeadDiscoveryEnhanced() {
                     <p>Processing Time: {Math.round((discoveryResults.processingTime || 0) / 1000)}s</p>
                     <p>Tokens Used: {discoveryResults.tokensUsed || 0}</p>
                   </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Source Performance Statistics */}
+            {discoveryResults && (
+              <Card className="border-border">
+                <CardHeader>
+                  <CardTitle className="text-foreground flex items-center gap-2">
+                    <BarChart3 className="h-5 w-5" />
+                    Source Performance
+                  </CardTitle>
+                  <p className="text-sm text-muted-foreground">
+                    Detailed breakdown of leads discovered from each source
+                  </p>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {/* Summary Stats */}
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+                      <div className="text-sm text-green-600 dark:text-green-400">Sources Used</div>
+                      <div className="text-xl font-bold text-green-700 dark:text-green-300">
+                        {discoveryResults.sources_used?.length || 0}
+                      </div>
+                    </div>
+                    <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                      <div className="text-sm text-blue-600 dark:text-blue-400">Sources Attempted</div>
+                      <div className="text-xl font-bold text-blue-700 dark:text-blue-300">
+                        {discoveryResults.sources_attempted?.length || 0}
+                      </div>
+                    </div>
+                    <div className="p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-200 dark:border-purple-800">
+                      <div className="text-sm text-purple-600 dark:text-purple-400">Total Leads</div>
+                      <div className="text-xl font-bold text-purple-700 dark:text-purple-300">
+                        {discoveryResults.total_companies || discoveredLeads.length}
+                      </div>
+                    </div>
+                    <div className="p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
+                      <div className="text-sm text-orange-600 dark:text-orange-400">Total Posts</div>
+                      <div className="text-xl font-bold text-orange-700 dark:text-orange-300">
+                        {discoveryResults.total_posts_found || 0}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Successful Sources */}
+                  {discoveryResults.sources_used && discoveryResults.sources_used.length > 0 && (
+                    <div>
+                      <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                        <CheckCircle className="h-4 w-4 text-green-500" />
+                        Successful Sources ({discoveryResults.sources_used.length})
+                      </h4>
+                      <div className="grid gap-2">
+                        {discoveryResults.sources_used.map((source: string) => {
+                          const sourceDetails = sourceInfo[source as keyof typeof sourceInfo]
+                          const IconComponent = sourceDetails?.icon || Briefcase
+                          return (
+                            <div key={source} className="flex items-center gap-3 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+                              <div className="p-2 bg-green-100 dark:bg-green-800 rounded-lg">
+                                <IconComponent className="h-4 w-4 text-green-600 dark:text-green-400" />
+                              </div>
+                              <div className="flex-1">
+                                <div className="font-medium text-green-700 dark:text-green-300">
+                                  {sourceDetails?.name || source}
+                                </div>
+                                <div className="text-sm text-green-600 dark:text-green-400">
+                                  Successfully returned leads
+                                </div>
+                              </div>
+                              <Badge variant="secondary" className="bg-green-100 dark:bg-green-800 text-green-700 dark:text-green-300">
+                                ✓ Active
+                              </Badge>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Failed Sources */}
+                  {discoveryResults.errors && discoveryResults.errors.length > 0 && (
+                    <div>
+                      <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                        <RefreshCw className="h-4 w-4 text-orange-500" />
+                        No Results ({discoveryResults.errors.length})
+                      </h4>
+                      <div className="grid gap-2">
+                        {discoveryResults.errors.map((error: string, index: number) => {
+                          const sourceName = error.split(':')[0]
+                          const sourceDetails = sourceInfo[sourceName.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z_]/g, '') as keyof typeof sourceInfo]
+                          const IconComponent = sourceDetails?.icon || RefreshCw
+                          return (
+                            <div key={index} className="flex items-center gap-3 p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
+                              <div className="p-2 bg-orange-100 dark:bg-orange-800 rounded-lg">
+                                <IconComponent className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+                              </div>
+                              <div className="flex-1">
+                                <div className="font-medium text-orange-700 dark:text-orange-300">
+                                  {sourceName}
+                                </div>
+                                <div className="text-sm text-orange-600 dark:text-orange-400">
+                                  {error.split(':').slice(1).join(':').trim() || 'No results found'}
+                                </div>
+                              </div>
+                              <Badge variant="outline" className="border-orange-300 dark:border-orange-700 text-orange-600 dark:text-orange-400">
+                                No Results
+                              </Badge>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Message */}
+                  {discoveryResults.message && (
+                    <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                      <div className="flex items-start gap-3">
+                        <Sparkles className="h-5 w-5 text-blue-500 mt-0.5" />
+                        <div>
+                          <div className="font-medium text-blue-700 dark:text-blue-300">Discovery Summary</div>
+                          <div className="text-sm text-blue-600 dark:text-blue-400 mt-1">
+                            {discoveryResults.message}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             )}

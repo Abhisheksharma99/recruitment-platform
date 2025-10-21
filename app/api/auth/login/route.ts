@@ -44,17 +44,27 @@ async function loginHandler(request: NextRequest): Promise<NextResponse> {
       if (existsResult.rows.length > 0) {
         userExists = true
         const foundUser = existsResult.rows[0]
-        console.log('✅ User found:', foundUser.email, foundUser.role, 'isActive:', foundUser.isActive)
-        
+        console.log('✅ User found:', foundUser.email, foundUser.role, 'isActive:', foundUser.isActive, 'status:', foundUser.status)
+
+        // Check if user needs email verification
+        if (!foundUser.emailVerified && foundUser.status === 'pending_verification') {
+          console.log('❌ FAIL: Email not verified')
+          return NextResponse.json({
+            error: "Please verify your email before logging in. Check your inbox for the verification link.",
+            code: 'EMAIL_NOT_VERIFIED'
+          }, { status: 403 })
+        }
+
         // Check if user is active
         if (!foundUser.isActive) {
           console.log('❌ FAIL: User account is suspended')
           // This will be logged by the middleware as a security event
-          return NextResponse.json({ 
-            error: "Your account has been suspended. Please reach out to administrator." 
+          return NextResponse.json({
+            error: "Your account has been suspended. Please contact support.",
+            code: 'ACCOUNT_SUSPENDED'
           }, { status: 403 })
         }
-        
+
         user = foundUser
       } else {
         console.log('❌ No user found for:', email)

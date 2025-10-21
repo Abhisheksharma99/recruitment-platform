@@ -105,13 +105,32 @@ export default function LeadSources() {
   })
 
   const sourceTypes = [
-    { id: 'linkedin', name: 'LinkedIn', description: 'Professional network search', icon: Users },
+    { id: 'reddit', name: 'Reddit Jobs', description: 'Job postings from Reddit communities', icon: Users },
+    { id: 'linkedin', name: 'LinkedIn', description: 'Professional network job search', icon: Users },
     { id: 'naukri', name: 'Naukri.com', description: 'Indian job portal', icon: Zap },
     { id: 'indeed', name: 'Indeed', description: 'Global job search platform', icon: Globe },
+    { id: 'github', name: 'GitHub Jobs', description: 'Developer job postings', icon: Settings },
+    { id: 'stackoverflow', name: 'Stack Overflow', description: 'Developer community jobs', icon: RefreshCw },
+    { id: 'angellist', name: 'AngelList', description: 'Startup job platform', icon: Activity },
+    { id: 'glassdoor', name: 'Glassdoor', description: 'Company reviews and jobs', icon: Eye },
+    { id: 'remote_ok', name: 'Remote OK', description: 'Remote job opportunities', icon: Globe },
+    { id: 'we_work_remotely', name: 'We Work Remotely', description: 'Remote-first job board', icon: Globe },
+    { id: 'instahyre', name: 'Instahyre', description: 'Indian tech job platform', icon: Zap },
+    { id: 'hirist', name: 'Hirist', description: 'IT job portal India', icon: Zap },
+    { id: 'foundit', name: 'Foundit (Monster)', description: 'Indian job search', icon: Globe },
+    { id: 'hackernews', name: 'Hacker News', description: 'Tech community hiring posts', icon: RefreshCw },
+    { id: 'ycombinator', name: 'Y Combinator', description: 'Startup job opportunities', icon: Activity },
+    { id: 'startup_jobs', name: 'Startup Jobs', description: 'Startup-focused job board', icon: Activity },
+    { id: 'twitter', name: 'Twitter Hiring', description: 'Job posts from Twitter', icon: RefreshCw },
+    { id: 'crunchbase', name: 'Crunchbase', description: 'Company hiring intelligence', icon: BarChart3 },
+    { id: 'rss_feeds', name: 'RSS Feeds', description: 'Custom RSS job feeds', icon: RefreshCw },
+    { id: 'custom_crawler', name: 'Custom Crawler', description: 'Custom web scraping', icon: RefreshCw },
+    { id: 'ai_search', name: 'AI Search', description: 'AI-powered job discovery', icon: Settings },
     { id: 'phantombuster', name: 'PhantomBuster', description: 'Automated data extraction', icon: Activity },
+    { id: 'crawl4ai', name: 'Crawl4AI', description: 'AI-powered web crawler', icon: Settings },
+    { id: 'jobspy', name: 'JobSpy', description: 'Job aggregation service', icon: Eye },
     { id: 'manual', name: 'Manual Entry', description: 'Manually added leads', icon: Edit },
-    { id: 'api', name: 'API Integration', description: 'Custom API connection', icon: Settings },
-    { id: 'web_scraping', name: 'Web Scraping', description: 'Automated web scraping', icon: RefreshCw }
+    { id: 'api', name: 'API Integration', description: 'Custom API connection', icon: Settings }
   ]
 
   useEffect(() => {
@@ -203,13 +222,12 @@ export default function LeadSources() {
     try {
       const newStatus = currentStatus === 'active' ? 'inactive' : 'active'
 
-      const response = await fetch('/api/leads/sources', {
+      const response = await fetch(`/api/leads/sources?sourceId=${sourceId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          sourceId,
           status: newStatus
         }),
       })
@@ -218,7 +236,8 @@ export default function LeadSources() {
         toast.success(`Source ${newStatus === 'active' ? 'activated' : 'deactivated'}`)
         fetchSources()
       } else {
-        toast.error('Failed to update source status')
+        const error = await response.json()
+        toast.error(error.error || 'Failed to update source status')
       }
     } catch (error) {
       console.error('Error toggling source status:', error)
@@ -228,17 +247,75 @@ export default function LeadSources() {
 
   const handleSyncSource = async (sourceId: string) => {
     try {
-      // Mock sync functionality - replace with actual API call
-      toast.info('Sync started...')
+      const source = sources.find(s => s.id === sourceId)
+      if (!source) return
 
-      // Simulate sync delay
-      setTimeout(() => {
-        toast.success('Source synced successfully!')
-        fetchSources()
-      }, 2000)
+      toast.info(`Starting ${source.name} sync...`)
+
+      // Use the lead discovery API endpoint instead of direct backend calls
+      const response = await fetch('/api/leads/discovery', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sourceId: sourceId,
+          sourceType: source.type,
+          keywords: source.configuration?.searchKeywords || ['hiring', 'recruitment'],
+          locations: source.configuration?.locations || [],
+          industries: source.configuration?.industries || [],
+          maxResults: source.rateLimits?.requestsPerDay || 50
+        })
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        const leadsFound = data.leads?.length || data.totalLeads || 0
+
+        // Update last sync time via PUT request
+        await fetch(`/api/leads/sources?sourceId=${sourceId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            lastSyncAt: new Date().toISOString(),
+            syncStatus: 'completed',
+            totalLeadsCollected: (source.totalLeadsCollected || 0) + leadsFound
+          })
+        })
+
+        toast.success(`${source.name} sync completed! Found ${leadsFound} new leads`)
+      } else {
+        const error = await response.json()
+        toast.error(error.error || `Failed to sync ${source.name}`)
+
+        // Update sync status to error
+        await fetch(`/api/leads/sources?sourceId=${sourceId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            syncStatus: 'error'
+          })
+        })
+      }
+
+      fetchSources()
     } catch (error) {
       console.error('Error syncing source:', error)
-      toast.error('Error syncing source')
+      toast.error('Error syncing source - please try again')
+
+      // Update sync status to error
+      try {
+        const source = sources.find(s => s.id === sourceId)
+        if (source) {
+          await fetch(`/api/leads/sources?sourceId=${sourceId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              syncStatus: 'error'
+            })
+          })
+        }
+      } catch (updateError) {
+        console.error('Failed to update source status:', updateError)
+      }
     }
   }
 

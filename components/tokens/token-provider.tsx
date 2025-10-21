@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react'
 import { TokenUsage, TokenPlan } from '@/lib/token-manager'
 import TokenExhaustionModal from './token-exhaustion-modal'
+import { toast } from 'sonner';
 
 interface TokenContextType {
   usage: TokenUsage | null
@@ -38,7 +39,8 @@ export const TokenProvider: React.FC<TokenProviderProps> = ({ children }) => {
       const response = await fetch('/api/tokens')
 
       if (!response.ok) {
-        throw new Error('Failed to fetch token data')
+        toast.error('Welcome back! Please log in to continue.')
+        return
       }
 
       const data = await response.json()

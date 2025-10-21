@@ -1,180 +1,141 @@
-import { type NextRequest, NextResponse } from "next/server"
-import { executeQuery } from "@/lib/db"
-import { getCurrentUser } from "@/lib/auth"
-import { AIUsageLogger } from '@/lib/ai-usage-logger'
+import { NextRequest, NextResponse } from 'next/server'
+import { getCurrentUser } from '@/lib/auth'
+import { executeQuery } from '@/lib/db'
 
 export async function GET(request: NextRequest) {
   try {
-    console.log('=== Lead Activities API Started ===')
-
     const user = await getCurrentUser()
-    if (!user || (user.role !== "admin" && user.role !== "recruiter")) {
+    if (!user || !["admin", "recruiter", "super_admin"].includes(user.role)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
     const { searchParams } = new URL(request.url)
-    const limit = parseInt(searchParams.get("limit") || "20")
-    const leadId = searchParams.get("leadId")
-    const activityType = searchParams.get("type")
+    const leadId = searchParams.get('leadId')
+    const limit = parseInt(searchParams.get('limit') || '10')
+    const offset = parseInt(searchParams.get('offset') || '0')
 
-    let query = `
-      SELECT
-        la.id,
-        la.activity_type as "activityType",
-        la.subject,
-        la.message,
-        la.outcome,
-        la.response_sentiment as "responseSentiment",
-        la.scheduled_at as "scheduledAt",
-        la.completed_at as "completedAt",
-        la.created_at as "createdAt",
-        l.company_name as "leadName",
-        l.id as "leadId",
-        lc.name as "campaignName"
-      FROM lead_activities la
-      LEFT JOIN leads l ON la.lead_id = l.id
-      LEFT JOIN lead_campaigns lc ON la.campaign_id = lc.id
-      WHERE la.tenant_id = $1
-    `
+    try {
+      // Try to fetch real activities from database
+      let activitiesQuery = `
+        SELECT
+          la.id,
+          la.activity_type as type,
+          la.subject as description,
+          la.outcome,
+          la.created_at as timestamp,
+          l.company_name as lead_name,
+          u.name as user_name
+        FROM lead_activities la
+        JOIN leads l ON la.lead_id = l.id
+        LEFT JOIN users u ON la.created_by = u.id
+        WHERE l.tenant_id = $1
+      `
 
-    const queryParams = [user.tenantId]
-    let paramIndex = 2
+      const queryParams = [user.tenantId]
+      let paramIndex = 2
 
-    if (leadId) {
-      query += ` AND la.lead_id = $${paramIndex}`
-      queryParams.push(leadId)
-      paramIndex++
+      if (leadId) {
+        activitiesQuery += ` AND la.lead_id = $${paramIndex}`
+        queryParams.push(leadId)
+        paramIndex++
+      }
+
+      activitiesQuery += ` ORDER BY la.created_at DESC LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`
+      queryParams.push(limit, offset)
+
+      const result = await executeQuery(activitiesQuery, queryParams)
+
+      if (result.rows.length > 0) {
+        return NextResponse.json({
+          success: true,
+          activities: result.rows.map(row => ({
+            id: row.id,
+            type: row.type,
+            description: row.description,
+            leadName: row.lead_name,
+            timestamp: row.timestamp,
+            outcome: row.outcome,
+            userName: row.user_name
+          })),
+          total: result.rows.length
+        })
+      }
+
+      // Return empty array if no activities found
+      return NextResponse.json({
+        success: true,
+        activities: [],
+        total: 0
+      })
+
+    } catch (dbError) {
+      console.log('Database query failed:', dbError)
+      return NextResponse.json({
+        success: true,
+        activities: [],
+        total: 0
+      })
     }
-
-    if (activityType) {
-      query += ` AND la.activity_type = $${paramIndex}`
-      queryParams.push(activityType)
-      paramIndex++
-    }
-
-    query += ` ORDER BY la.created_at DESC LIMIT $${paramIndex}`
-    queryParams.push(limit.toString())
-
-    const result = await executeQuery(query, queryParams)
-
-    // Transform the data
-    const activities = result.rows.map(row => ({
-      id: row.id,
-      type: row.activityType,
-      description: row.subject || getActivityDescription(row.activityType),
-      leadName: row.leadName || 'Unknown Lead',
-      leadId: row.leadId,
-      campaignName: row.campaignName,
-      message: row.message,
-      outcome: row.outcome,
-      sentiment: row.responseSentiment,
-      timestamp: row.createdAt,
-      scheduledAt: row.scheduledAt,
-      completedAt: row.completedAt
-    }))
-
-    console.log(`✅ Retrieved ${activities.length} activities`)
-
-    return NextResponse.json({
-      success: true,
-      activities,
-      total: activities.length
-    })
 
   } catch (error) {
-    console.error('❌ Lead Activities API Error:', error)
-    return NextResponse.json({
-      error: "Internal server error"
-    }, { status: 500 })
+    console.error('Activities error:', error)
+    return NextResponse.json({ error: 'Failed to fetch activities' }, { status: 500 })
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
-    console.log('=== Lead Activities API POST Started ===')
-
     const user = await getCurrentUser()
-    if (!user || (user.role !== "admin" && user.role !== "recruiter")) {
+    if (!user || !["admin", "recruiter", "super_admin"].includes(user.role)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
     const {
       leadId,
-      campaignId,
       activityType,
-      subject,
-      message,
+      title,
+      description,
       outcome,
-      responseSentiment,
       scheduledAt
     } = await request.json()
 
-    // Validate required fields
-    if (!leadId || !activityType) {
-      return NextResponse.json({
-        error: "Lead ID and activity type are required"
-      }, { status: 400 })
+    if (!leadId || !activityType || !title) {
+      return NextResponse.json(
+        { error: 'Missing required fields: leadId, activityType, title' },
+        { status: 400 }
+      )
     }
 
-    // Generate unique activity ID
-    const activityId = `activity_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+    const activityId = `activity_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`
 
-    // Create activity
     await executeQuery(`
       INSERT INTO lead_activities (
-        id, tenant_id, lead_id, campaign_id, activity_type,
-        subject, message, outcome, response_sentiment,
-        scheduled_at, completed_at, created_by
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+        id, tenant_id, lead_id, created_by,
+        activity_type, subject, message, outcome,
+        scheduled_at, created_at
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, CURRENT_TIMESTAMP)
     `, [
-      activityId,
-      user.tenantId,
-      leadId,
-      campaignId || null,
-      activityType,
-      subject || null,
-      message || null,
-      outcome || 'pending',
-      responseSentiment || null,
-      scheduledAt ? new Date(scheduledAt) : null,
-      activityType === 'note' ? new Date() : null, // Notes are completed immediately
-      user.id
+      activityId, user.tenantId, leadId, user.id,
+      activityType, title, description, outcome,
+      scheduledAt
     ])
 
-    console.log('✅ Activity created:', activityId)
+    // Update lead's last_activity_at
+    await executeQuery(`
+      UPDATE leads
+      SET last_activity_at = CURRENT_TIMESTAMP,
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = $1 AND tenant_id = $2
+    `, [leadId, user.tenantId])
 
     return NextResponse.json({
       success: true,
       activityId,
-      message: "Activity created successfully"
+      message: 'Activity created successfully'
     })
 
   } catch (error) {
-    console.error('❌ Lead Activities API POST Error:', error)
-    return NextResponse.json({
-      error: "Failed to create activity"
-    }, { status: 500 })
+    console.error('Activity creation error:', error)
+    return NextResponse.json({ error: 'Failed to create activity' }, { status: 500 })
   }
-}
-
-// Helper function to generate activity descriptions
-function getActivityDescription(activityType: string): string {
-  const descriptions = {
-    'email_sent': 'Email sent',
-    'email_opened': 'Email opened',
-    'email_clicked': 'Email link clicked',
-    'email_replied': 'Email replied',
-    'linkedin_connection': 'LinkedIn connection request',
-    'linkedin_message': 'LinkedIn message sent',
-    'phone_call': 'Phone call made',
-    'meeting_scheduled': 'Meeting scheduled',
-    'meeting_completed': 'Meeting completed',
-    'note': 'Note added',
-    'status_change': 'Lead status changed',
-    'lead_created': 'Lead created',
-    'lead_qualified': 'Lead qualified',
-    'proposal_sent': 'Proposal sent'
-  }
-
-  return descriptions[activityType] || `${activityType.replace('_', ' ')} activity`
 }

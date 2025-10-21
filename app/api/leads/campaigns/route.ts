@@ -43,6 +43,13 @@ interface CreateCampaignData {
     qualityScoreMin?: number
     priorityLevels?: string[]
     leadStatuses?: string[]
+    platforms?: string[]
+    sources?: string[]
+    techStack?: string[]
+    hiringUrgency?: string[]
+    leadScoreMin?: number
+    engagementScoreMin?: number
+    confidenceMin?: number
   }
   messageTemplates: {
     subject?: string
@@ -108,8 +115,14 @@ async function getCampaignsHandler(request: NextRequest): Promise<NextResponse> 
           WHERE l.tenant_id = lc.tenant_id
           AND (
             (lc.target_criteria->>'industries' IS NULL OR l.industry = ANY(string_to_array(lc.target_criteria->>'industries', ',')))
-            OR (lc.target_criteria->>'companySizes' IS NULL OR l.company_size = ANY(string_to_array(lc.target_criteria->>'companySizes', ',')))
-            OR (lc.target_criteria->>'locations' IS NULL OR l.location = ANY(string_to_array(lc.target_criteria->>'locations', ',')))
+            AND (lc.target_criteria->>'companySizes' IS NULL OR l.company_size = ANY(string_to_array(lc.target_criteria->>'companySizes', ',')))
+            AND (lc.target_criteria->>'locations' IS NULL OR l.location = ANY(string_to_array(lc.target_criteria->>'locations', ',')))
+            AND (lc.target_criteria->>'platforms' IS NULL OR l.platform = ANY(string_to_array(lc.target_criteria->>'platforms', ',')))
+            AND (lc.target_criteria->>'hiringUrgency' IS NULL OR l.hiring_urgency = ANY(string_to_array(lc.target_criteria->>'hiringUrgency', ',')))
+            AND (lc.target_criteria->>'qualityScoreMin' IS NULL OR l.quality_score >= CAST(lc.target_criteria->>'qualityScoreMin' AS DECIMAL))
+            AND (lc.target_criteria->>'leadScoreMin' IS NULL OR l.lead_score >= CAST(lc.target_criteria->>'leadScoreMin' AS DECIMAL))
+            AND (lc.target_criteria->>'engagementScoreMin' IS NULL OR l.engagement_score >= CAST(lc.target_criteria->>'engagementScoreMin' AS INTEGER))
+            AND (lc.target_criteria->>'confidenceMin' IS NULL OR l.confidence >= CAST(lc.target_criteria->>'confidenceMin' AS DECIMAL))
           )
         ) as eligible_leads,
         (
@@ -117,7 +130,27 @@ async function getCampaignsHandler(request: NextRequest): Promise<NextResponse> 
           FROM lead_activities la
           WHERE la.campaign_id = lc.id
           AND la.activity_type IN ('email_sent', 'linkedin_connection')
-        ) as activities_sent
+        ) as activities_sent,
+        (
+          SELECT COUNT(*)
+          FROM hiring_posts hp
+          JOIN leads l ON l.company_name = hp.company_name
+          WHERE l.tenant_id = lc.tenant_id
+          AND (
+            (lc.target_criteria->>'platforms' IS NULL OR hp.platform = ANY(string_to_array(lc.target_criteria->>'platforms', ',')))
+          )
+        ) as related_hiring_posts,
+        (
+          SELECT COUNT(DISTINCT l.platform)
+          FROM leads l
+          WHERE l.tenant_id = lc.tenant_id
+          AND (
+            (lc.target_criteria->>'industries' IS NULL OR l.industry = ANY(string_to_array(lc.target_criteria->>'industries', ',')))
+            AND (lc.target_criteria->>'companySizes' IS NULL OR l.company_size = ANY(string_to_array(lc.target_criteria->>'companySizes', ',')))
+            AND (lc.target_criteria->>'locations' IS NULL OR l.location = ANY(string_to_array(lc.target_criteria->>'locations', ',')))
+            AND (lc.target_criteria->>'platforms' IS NULL OR l.platform = ANY(string_to_array(lc.target_criteria->>'platforms', ',')))
+          )
+        ) as target_platforms_count
       FROM lead_campaigns lc
       LEFT JOIN users u ON lc.created_by = u.id
       ${whereClause}
@@ -197,6 +230,11 @@ TARGET CRITERIA:
 Industries: ${JSON.stringify(campaignData.targetCriteria.industries || [])}
 Company Sizes: ${JSON.stringify(campaignData.targetCriteria.companySizes || [])}
 Locations: ${JSON.stringify(campaignData.targetCriteria.locations || [])}
+Platforms: ${JSON.stringify(campaignData.targetCriteria.platforms || [])}
+Tech Stack: ${JSON.stringify(campaignData.targetCriteria.techStack || [])}
+Hiring Urgency: ${JSON.stringify(campaignData.targetCriteria.hiringUrgency || [])}
+Minimum Lead Score: ${campaignData.targetCriteria.leadScoreMin || 'Not specified'}
+Minimum Quality Score: ${campaignData.targetCriteria.qualityScoreMin || 'Not specified'}
 
 Please create personalized, professional templates that:
 1. Grab attention in the subject line
@@ -204,6 +242,9 @@ Please create personalized, professional templates that:
 3. Include a clear call-to-action
 4. Are concise and respectful
 5. Follow best practices for cold outreach
+6. Consider the target platforms and tech stack
+7. Address hiring urgency if specified
+8. Mention relevant technologies when targeting tech companies
 
 Return ONLY a JSON object with this structure:
 {
@@ -220,18 +261,17 @@ Return ONLY a JSON object with this structure:
 Make the templates specific to recruitment services and highly converting.
 `
 
-      const templateResponse = await AgentCoordinator.processRequest({
-        type: 'template_generation',
-        data: { prompt: templatePrompt },
-        user: user,
-        sessionId: `campaign_templates_${Date.now()}`
-      })
+      // Create agent coordinator instance
+      const coordinator = new AgentCoordinator(user.tenantId!, user.id)
 
-      if (templateResponse.success && templateResponse.data) {
+      // Process the template generation using the general agent
+      const templateResponse = await coordinator.processWithSpecificAgent('general', templatePrompt, `campaign_templates_${Date.now()}`)
+
+      if (templateResponse.success && templateResponse.output) {
         try {
-          const aiTemplates = typeof templateResponse.data === 'string'
-            ? JSON.parse(templateResponse.data)
-            : templateResponse.data
+          const aiTemplates = typeof templateResponse.output === 'string'
+            ? JSON.parse(templateResponse.output)
+            : templateResponse.output
 
           messageTemplates = {
             subject: aiTemplates.emailSubject || campaignData.messageTemplates.subject || "Partnership Opportunity - Recruitment Services",
@@ -291,7 +331,7 @@ Make the templates specific to recruitment services and highly converting.
     }
 
     // Log the activity
-    await AIUsageLogger.logAIUsage({
+    await AIUsageLogger.logUsage({
       tenantId: user.tenantId!,
       userId: user.id,
       operationType: 'campaign_creation',
@@ -317,7 +357,7 @@ Make the templates specific to recruitment services and highly converting.
   } catch (error) {
     console.error('Error creating campaign:', error)
 
-    await AIUsageLogger.logAIUsage({
+    await AIUsageLogger.logUsage({
       tenantId: user.tenantId!,
       userId: user.id,
       operationType: 'campaign_creation',

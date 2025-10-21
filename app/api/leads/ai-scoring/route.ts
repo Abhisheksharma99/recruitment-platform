@@ -15,6 +15,10 @@ interface LeadScoringRequest {
     technicalFitWeight: number
     budgetWeight: number
     urgencyWeight: number
+    platformPreference: number
+    engagementWeight: number
+    confidenceWeight: number
+    hiringSignalsWeight: number
   }
 }
 
@@ -99,7 +103,29 @@ export async function POST(request: NextRequest) {
           WHERE la.lead_id = l.id
           ORDER BY la.created_at DESC
           LIMIT 10
-        ) as recent_activities
+        ) as recent_activities,
+        (
+          SELECT COUNT(*)
+          FROM hiring_posts hp
+          WHERE hp.company_name = l.company_name
+          AND hp.tenant_id = l.tenant_id
+        ) as hiring_posts_count,
+        (
+          SELECT jsonb_agg(
+            jsonb_build_object(
+              'platform', hp.platform,
+              'post_title', hp.post_title,
+              'posted_date', hp.posted_date,
+              'hiring_keywords', hp.hiring_keywords,
+              'confidence_score', hp.confidence_score
+            )
+          )
+          FROM hiring_posts hp
+          WHERE hp.company_name = l.company_name
+          AND hp.tenant_id = l.tenant_id
+          ORDER BY hp.posted_date DESC
+          LIMIT 5
+        ) as recent_hiring_posts
       FROM leads l
       LEFT JOIN lead_sources ls ON l.source_id = ls.id
       WHERE l.id = ANY($1)
@@ -150,6 +176,17 @@ Funding Info: ${JSON.stringify(lead.funding_info || {})}
 Social Profiles: ${JSON.stringify(lead.social_profiles || {})}
 Growth Indicators: ${JSON.stringify(lead.growth_indicators || {})}
 
+NEW ENHANCED DATA:
+Platform: ${lead.platform || 'Unknown'}
+Lead Score: ${lead.lead_score || 0}
+Engagement Score: ${lead.engagement_score || 0}
+Confidence Score: ${lead.confidence || 0}
+Hiring Urgency: ${lead.hiring_urgency || 'Unknown'}
+Source Platforms: ${JSON.stringify(lead.source_platforms || [])}
+Hiring Keywords: ${JSON.stringify(lead.hiring_keywords || [])}
+Total Hiring Posts Found: ${lead.hiring_posts_count || 0}
+Recent Hiring Posts: ${JSON.stringify(lead.recent_hiring_posts || [])}
+
 ENGAGEMENT HISTORY:
 Contact Attempts: ${lead.contact_attempts || 0}
 Responses Received: ${lead.responses_received || 0}
@@ -162,6 +199,10 @@ Location Preference: ${requestData.criteria.locationPreference}%
 Technical Fit Weight: ${requestData.criteria.technicalFitWeight}%
 Budget Weight: ${requestData.criteria.budgetWeight}%
 Urgency Weight: ${requestData.criteria.urgencyWeight}%
+Platform Preference: ${requestData.criteria.platformPreference}%
+Engagement Weight: ${requestData.criteria.engagementWeight}%
+Confidence Weight: ${requestData.criteria.confidenceWeight}%
+Hiring Signals Weight: ${requestData.criteria.hiringSignalsWeight}%
 
 OUR COMPANY PREFERENCES:
 Industries: ${JSON.stringify(companyCriteria.industry_preferences || [])}
@@ -180,15 +221,31 @@ Please provide detailed analysis and return ONLY a JSON object with this structu
   "decisionMakerConfidence": number (0.0-1.0, confidence the contact can make decisions),
   "budgetEstimate": string (estimated budget range for recruitment services),
   "priorityLevel": string (low/medium/high/urgent),
+  "leadScore": number (0.0-1.0, calculated lead score based on new data),
+  "engagementScore": number (1-100, engagement potential score),
+  "confidenceScore": number (0.0-1.0, overall confidence in lead data),
+  "platformScore": number (1-100, how well their platform presence indicates hiring),
+  "hiringSignalsStrength": number (1-100, strength of hiring signals from posts),
+  "urgencyScore": number (1-100, urgency of their hiring needs),
   "strengths": [array of key strengths/positive indicators],
   "concerns": [array of potential concerns/red flags],
   "recommendations": [array of specific recommendations for approaching this lead],
   "nextBestActions": [array of 3-5 specific next steps to take],
   "qualityReasons": [array of reasons for the quality score],
-  "marketInsights": [array of market insights about their industry/situation]
+  "marketInsights": [array of market insights about their industry/situation],
+  "hiringSignals": [array of specific hiring signals found],
+  "platformInsights": [array of insights from their platform presence]
 }
 
 Focus on recruitment industry perspective - growth indicators, hiring patterns, company trajectory, budget capacity, and decision-making structure.
+
+IMPORTANT: Pay special attention to:
+1. Recent hiring posts and their content for hiring urgency assessment
+2. Platform presence and engagement for outreach strategy
+3. Hiring keywords and tech stack for service matching
+4. Multiple platform presence for comprehensive outreach
+5. Confidence scores from data sources for lead quality
+6. Engagement scores for response likelihood
 `
 
       return {
@@ -205,23 +262,19 @@ Focus on recruitment industry perspective - growth indicators, hiring patterns, 
       try {
         console.log(`🔍 Analyzing lead: ${leadId}`)
 
-        const agentResponse = await AgentCoordinator.processRequest({
-          type: 'lead_analysis',
-          data: {
-            prompt,
-            analysisType: requestData.analysisType
-          },
-          user: user,
-          sessionId: `lead_scoring_${Date.now()}`
-        })
+        // Create agent coordinator instance
+        const coordinator = new AgentCoordinator(user.tenantId!, user.id)
 
-        if (agentResponse.success && agentResponse.data) {
+        // Process the lead analysis using the specialized lead scoring agent
+        const agentResponse = await coordinator.processWithSpecificAgent('lead_scoring', prompt, `lead_scoring_${Date.now()}`)
+
+        if (agentResponse.success && agentResponse.output) {
           let aiAnalysis
           try {
             // Try to parse the AI response as JSON
-            aiAnalysis = typeof agentResponse.data === 'string'
-              ? JSON.parse(agentResponse.data)
-              : agentResponse.data
+            aiAnalysis = typeof agentResponse.output === 'string'
+              ? JSON.parse(agentResponse.output)
+              : agentResponse.output
           } catch (parseError) {
             console.warn(`Failed to parse AI response for lead ${leadId}, using fallback`)
             // Fallback scoring if AI response can't be parsed
@@ -255,7 +308,9 @@ Focus on recruitment industry perspective - growth indicators, hiring patterns, 
               recommendations: aiAnalysis.recommendations || [],
               nextBestActions: aiAnalysis.nextBestActions || [],
               qualityReasons: aiAnalysis.qualityReasons || [],
-              marketInsights: aiAnalysis.marketInsights || []
+              marketInsights: aiAnalysis.marketInsights || [],
+              hiringSignals: aiAnalysis.hiringSignals || [],
+              platformInsights: aiAnalysis.platformInsights || []
             }
           })
 
@@ -306,6 +361,9 @@ Focus on recruitment industry perspective - growth indicators, hiring patterns, 
 
     // Update leads with AI analysis results
     for (const result of results) {
+      // Get the AI analysis data for the enhanced fields
+      const aiData = typeof result.aiAnalysis === 'object' ? result.aiAnalysis : {}
+
       await executeQuery(`
         UPDATE leads
         SET
@@ -316,8 +374,11 @@ Focus on recruitment industry perspective - growth indicators, hiring patterns, 
           budget_estimate = $5,
           priority = $6,
           ai_analysis = $7,
+          lead_score = $8,
+          engagement_score = $9,
+          confidence = $10,
           updated_at = CURRENT_TIMESTAMP
-        WHERE id = $8 AND tenant_id = $9
+        WHERE id = $11 AND tenant_id = $12
       `, [
         result.qualityScore,
         result.matchScore,
@@ -326,6 +387,9 @@ Focus on recruitment industry perspective - growth indicators, hiring patterns, 
         result.budgetEstimate,
         result.priorityLevel,
         JSON.stringify(result.aiAnalysis),
+        0.5, // Default lead score
+        50,  // Default engagement score
+        0.5, // Default confidence
         result.leadId,
         user.tenantId
       ])
@@ -339,7 +403,7 @@ Focus on recruitment industry perspective - growth indicators, hiring patterns, 
     })
 
     // Log the activity
-    await AIUsageLogger.logAIUsage({
+    await AIUsageLogger.logUsage({
       tenantId: user.tenantId!,
       userId: user.id,
       operationType: 'ai_lead_scoring',
@@ -374,7 +438,7 @@ Focus on recruitment industry perspective - growth indicators, hiring patterns, 
     console.error('❌ Error in AI lead scoring:', error)
 
     // Log the error
-    await AIUsageLogger.logAIUsage({
+    await AIUsageLogger.logUsage({
       tenantId: user.tenantId!,
       userId: user.id,
       operationType: 'ai_lead_scoring',

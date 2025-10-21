@@ -168,59 +168,9 @@ export default function CampaignManagement() {
         const data = await response.json()
         setCampaigns(data.campaigns || [])
       } else {
-        // Mock campaigns for now
-        setCampaigns([
-          {
-            id: '1',
-            tenantId: 'tenant_1',
-            name: 'Q4 Tech Companies Outreach',
-            description: 'Targeting high-quality tech companies for recruitment services',
-            type: 'email',
-            status: 'active',
-            targetCriteria: { industries: ['Technology'], qualityScoreMin: 70 },
-            messageTemplates: { subject: 'Partnership Opportunity' },
-            sequenceConfig: { followUpDays: [3, 7], maxFollowUps: 2, autoStopOnReply: true },
-            scheduleConfig: { sendDays: ['monday', 'wednesday'], sendTimes: ['09:00'] },
-            totalLeads: 125,
-            contactedLeads: 89,
-            responsesReceived: 12,
-            meetingsScheduled: 5,
-            conversions: 2,
-            openRate: 68.5,
-            responseRate: 13.5,
-            conversionRate: 2.2,
-            startDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
-            createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
-            updatedAt: new Date().toISOString(),
-            createdBy: 'user_1',
-            createdByName: 'Admin User'
-          },
-          {
-            id: '2',
-            tenantId: 'tenant_1',
-            name: 'Healthcare Industry Focus',
-            description: 'Specialized outreach for healthcare companies',
-            type: 'multi_channel',
-            status: 'paused',
-            targetCriteria: { industries: ['Healthcare'], qualityScoreMin: 65 },
-            messageTemplates: { subject: 'Healthcare Recruitment Solutions' },
-            sequenceConfig: { followUpDays: [5, 10], maxFollowUps: 2, autoStopOnReply: true },
-            scheduleConfig: { sendDays: ['tuesday', 'thursday'], sendTimes: ['10:00'] },
-            totalLeads: 75,
-            contactedLeads: 45,
-            responsesReceived: 8,
-            meetingsScheduled: 3,
-            conversions: 1,
-            openRate: 72.2,
-            responseRate: 17.8,
-            conversionRate: 2.2,
-            startDate: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString(),
-            createdAt: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString(),
-            updatedAt: new Date().toISOString(),
-            createdBy: 'user_1',
-            createdByName: 'Admin User'
-          }
-        ])
+        console.error('Failed to fetch campaigns:', await response.text())
+        setCampaigns([])
+        toast.error('Failed to load campaigns')
       }
     } catch (error) {
       console.error('Error fetching campaigns:', error)

@@ -25,6 +25,7 @@ import { CredentialVaultAgent } from "./credential-vault-agent";
 import { TimeAttendanceAgent } from "./time-attendance-agent";
 import { OrgChartBuilderAgent } from "./org-chart-builder-agent";
 import { CompanyDataAgent } from "./company-data-agent";
+import { LeadScoringAgent } from "./lead-scoring-agent";
 
 export interface AgentMessage {
   role: 'user' | 'assistant' | 'system';
@@ -92,6 +93,7 @@ export class AgentCoordinator {
     const timeAttendanceAgent = new TimeAttendanceAgent(this.tenantId, this.userId);
     const orgChartBuilderAgent = new OrgChartBuilderAgent(this.tenantId, this.userId);
     const companyDataAgent = new CompanyDataAgent(this.tenantId, this.userId);
+    const leadScoringAgent = new LeadScoringAgent(this.tenantId, this.userId);
 
     this.agents.set('candidate_search', candidateSearchAgent);
     this.agents.set('resume_processor', resumeProcessorAgent);
@@ -117,6 +119,7 @@ export class AgentCoordinator {
     this.agents.set('time_attendance', timeAttendanceAgent);
     this.agents.set('org_chart_builder', orgChartBuilderAgent);
     this.agents.set('company_data', companyDataAgent);
+    this.agents.set('lead_scoring', leadScoringAgent);
   }
 
   async processMessage(message: string, sessionId?: string): Promise<SimpleAgentResponse> {

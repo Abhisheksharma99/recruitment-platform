@@ -46,8 +46,11 @@ interface LeadAnalytics {
     newLeadsThisMonth: number
     totalValue: number
     avgQualityScore: number
+    avgLeadScore: number
+    avgEngagementScore: number
     conversionRate: number
     responseRate: number
+    totalHiringPosts: number
   }
   pipeline: {
     new: number
@@ -64,12 +67,34 @@ interface LeadAnalytics {
     qualifiedLeads: number
     wonDeals: number
     totalValue: number
+    hiringPosts: number
   }[]
   sources: {
     source: string
     leads: number
     conversionRate: number
     avgQualityScore: number
+    avgLeadScore: number
+    hiringPosts: number
+    platforms: string[]
+  }[]
+  platforms: {
+    platform: string
+    leads: number
+    hiringPosts: number
+    avgConfidence: number
+    avgEngagement: number
+  }[]
+  urgency: {
+    urgent: number
+    high: number
+    medium: number
+    low: number
+  }
+  techStack: {
+    technology: string
+    occurrences: number
+    avgLeadScore: number
   }[]
   industries: {
     industry: string
@@ -215,7 +240,7 @@ export default function LeadAnalytics() {
       </div>
 
       {/* Overview KPIs */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-6">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-6 mb-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Leads</CardTitle>
@@ -263,6 +288,30 @@ export default function LeadAnalytics() {
             <Progress value={analytics.overview.avgQualityScore} className="h-2 mt-2" />
           </CardContent>
         </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Lead Score</CardTitle>
+            <Target className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{Math.round(analytics.overview.avgLeadScore * 100)}</div>
+            <Progress value={analytics.overview.avgLeadScore * 100} className="h-2 mt-2" />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Hiring Posts</CardTitle>
+            <Activity className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{analytics.overview.totalHiringPosts}</div>
+            <p className="text-xs text-muted-foreground">
+              Total posts found
+            </p>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Analytics Tabs */}
@@ -272,7 +321,10 @@ export default function LeadAnalytics() {
           <TabsTrigger value="pipeline">Pipeline</TabsTrigger>
           <TabsTrigger value="trends">Trends</TabsTrigger>
           <TabsTrigger value="sources">Sources</TabsTrigger>
+          <TabsTrigger value="platforms">Platforms</TabsTrigger>
           <TabsTrigger value="performance">Performance</TabsTrigger>
+          <TabsTrigger value="urgency">Urgency</TabsTrigger>
+          <TabsTrigger value="tech">Tech Stack</TabsTrigger>
           <TabsTrigger value="forecast">Forecast</TabsTrigger>
         </TabsList>
 
@@ -388,6 +440,7 @@ export default function LeadAnalytics() {
                   <Area type="monotone" dataKey="newLeads" stackId="1" stroke="#8884d8" fill="#8884d8" />
                   <Area type="monotone" dataKey="qualifiedLeads" stackId="1" stroke="#82ca9d" fill="#82ca9d" />
                   <Area type="monotone" dataKey="wonDeals" stackId="1" stroke="#ffc658" fill="#ffc658" />
+                  <Area type="monotone" dataKey="hiringPosts" stackId="2" stroke="#ff7300" fill="#ff7300" />
                 </AreaChart>
               </ResponsiveContainer>
             </CardContent>
@@ -431,10 +484,58 @@ export default function LeadAnalytics() {
                       </div>
                       <Progress value={source.conversionRate} className="h-2" />
                       <div className="text-xs text-muted-foreground">
-                        {source.leads} leads • Quality: {source.avgQualityScore.toFixed(1)}
+                        {source.leads} leads • Quality: {source.avgQualityScore.toFixed(1)} • Posts: {source.hiringPosts}
                       </div>
                     </div>
                   ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="platforms" className="space-y-6">
+          <div className="grid gap-6 md:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>Platform Performance</CardTitle>
+                <CardDescription>Leads and posts by platform</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={analytics.platforms}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="platform" />
+                    <YAxis />
+                    <Tooltip />
+                    <Bar dataKey="leads" fill="#8884d8" name="Leads" />
+                    <Bar dataKey="hiringPosts" fill="#82ca9d" name="Hiring Posts" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Platform Quality</CardTitle>
+                <CardDescription>Engagement and confidence scores</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {analytics.platforms?.map((platform, index) => (
+                    <div key={platform.platform} className="space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-sm font-medium">{platform.platform}</span>
+                        <span className="text-sm text-muted-foreground">
+                          Eng: {Math.round(platform.avgEngagement)} | Conf: {Math.round(platform.avgConfidence * 100)}%
+                        </span>
+                      </div>
+                      <Progress value={platform.avgEngagement} className="h-2" />
+                      <div className="text-xs text-muted-foreground">
+                        {platform.leads} leads • {platform.hiringPosts} posts
+                      </div>
+                    </div>
+                  )) || []}
                 </div>
               </CardContent>
             </Card>
@@ -504,6 +605,135 @@ export default function LeadAnalytics() {
                     <span className="text-sm">Top Performer</span>
                   </div>
                   <Badge variant="secondary">{analytics.performance.topPerformer}</Badge>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="urgency" className="space-y-6">
+          <div className="grid gap-6 md:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>Hiring Urgency Distribution</CardTitle>
+                <CardDescription>Leads categorized by hiring urgency</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={300}>
+                  <PieChart>
+                    <Pie
+                      data={[
+                        { name: 'Urgent', value: analytics.urgency?.urgent || 0, color: '#ef4444' },
+                        { name: 'High', value: analytics.urgency?.high || 0, color: '#f97316' },
+                        { name: 'Medium', value: analytics.urgency?.medium || 0, color: '#eab308' },
+                        { name: 'Low', value: analytics.urgency?.low || 0, color: '#22c55e' }
+                      ]}
+                      cx="50%"
+                      cy="50%"
+                      labelLine={false}
+                      label={({ name, value }) => `${name}: ${value}`}
+                      outerRadius={80}
+                      fill="#8884d8"
+                      dataKey="value"
+                    >
+                      {[
+                        { name: 'Urgent', value: analytics.urgency?.urgent || 0, color: '#ef4444' },
+                        { name: 'High', value: analytics.urgency?.high || 0, color: '#f97316' },
+                        { name: 'Medium', value: analytics.urgency?.medium || 0, color: '#eab308' },
+                        { name: 'Low', value: analytics.urgency?.low || 0, color: '#22c55e' }
+                      ].map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Urgency Insights</CardTitle>
+                <CardDescription>Action recommendations by urgency level</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="p-3 bg-red-50 rounded-lg border border-red-200">
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="font-medium text-red-900">Urgent ({analytics.urgency?.urgent || 0})</span>
+                    <Badge variant="destructive">Act Now</Badge>
+                  </div>
+                  <p className="text-xs text-red-700">Contact immediately - these companies need quick responses</p>
+                </div>
+
+                <div className="p-3 bg-orange-50 rounded-lg border border-orange-200">
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="font-medium text-orange-900">High ({analytics.urgency?.high || 0})</span>
+                    <Badge variant="secondary">Priority</Badge>
+                  </div>
+                  <p className="text-xs text-orange-700">Follow up within 24-48 hours for best results</p>
+                </div>
+
+                <div className="p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="font-medium text-yellow-900">Medium ({analytics.urgency?.medium || 0})</span>
+                    <Badge variant="outline">Schedule</Badge>
+                  </div>
+                  <p className="text-xs text-yellow-700">Include in regular outreach cycle</p>
+                </div>
+
+                <div className="p-3 bg-green-50 rounded-lg border border-green-200">
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="font-medium text-green-900">Low ({analytics.urgency?.low || 0})</span>
+                    <Badge variant="secondary">Nurture</Badge>
+                  </div>
+                  <p className="text-xs text-green-700">Long-term relationship building opportunities</p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="tech" className="space-y-6">
+          <div className="grid gap-6 md:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>Technology Stack Analysis</CardTitle>
+                <CardDescription>Most common technologies in leads</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={analytics.techStack?.slice(0, 10) || []}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="technology" angle={-45} textAnchor="end" height={100} />
+                    <YAxis />
+                    <Tooltip />
+                    <Bar dataKey="occurrences" fill="#8884d8" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Tech Stack Quality</CardTitle>
+                <CardDescription>Lead scores by technology</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {(analytics.techStack?.slice(0, 8) || []).map((tech, index) => (
+                    <div key={tech.technology} className="space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-sm font-medium">{tech.technology}</span>
+                        <span className="text-sm text-muted-foreground">
+                          Score: {Math.round(tech.avgLeadScore * 100)}
+                        </span>
+                      </div>
+                      <Progress value={tech.avgLeadScore * 100} className="h-2" />
+                      <div className="text-xs text-muted-foreground">
+                        Found in {tech.occurrences} companies
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>

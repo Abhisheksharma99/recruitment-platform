@@ -504,37 +504,57 @@ export class LeadDiscoveryManager {
     this.updateTaskProgress(taskId, 20, 'Generating AI search strategy')
 
     try {
-      const agentCoordinator = new AgentCoordinator(this.tenantId, this.userId)
+      // Import CompanyDataAgent here to avoid circular dependencies
+      const { CompanyDataAgent } = await import('./agents/company-data-agent')
+      const companyAgent = new CompanyDataAgent(this.tenantId, this.userId)
 
       const searchPrompt = this.buildAISearchPrompt(criteria, maxResults)
 
       this.updateTaskProgress(taskId, 50, 'Executing AI search')
 
-      const response = await agentCoordinator.processMessage(searchPrompt, `ai_search_${Date.now()}`)
+      const response = await companyAgent.execute(searchPrompt, `ai_search_${Date.now()}`)
 
       this.updateTaskProgress(taskId, 80, 'Processing AI search results')
 
       if (!response.success || !response.output) {
-        return { leads: [], tokensUsed: 0, errors: ['AI search failed'] }
+        console.error('AI search failed:', response.error)
+        return { leads: [], tokensUsed: response.tokensUsed || 0, errors: [response.error || 'AI search failed'] }
       }
 
       try {
-        const aiLeads = typeof response.output === 'string'
-          ? JSON.parse(response.output)
-          : response.output
+        // Try to extract JSON from the response
+        let aiLeads: any[] = []
 
-        if (!Array.isArray(aiLeads)) {
-          return { leads: [], tokensUsed: response.tokensUsed || 0, errors: ['Invalid AI response format'] }
+        if (typeof response.output === 'string') {
+          // Look for JSON array in the response
+          const jsonMatch = response.output.match(/\[[\s\S]*\]/)
+          if (jsonMatch) {
+            aiLeads = JSON.parse(jsonMatch[0])
+          } else {
+            // If no JSON array found, try parsing the entire response
+            aiLeads = JSON.parse(response.output)
+          }
+        } else {
+          aiLeads = response.output
         }
 
+        if (!Array.isArray(aiLeads)) {
+          console.error('AI response is not an array:', aiLeads)
+          return { leads: [], tokensUsed: response.tokensUsed || 0, errors: ['AI response format error: not an array'] }
+        }
+
+        console.log(`🔍 AI Search found ${aiLeads.length} potential leads`)
         const enhancedLeads = aiLeads.map(lead => this.enhanceAILead(lead))
         return { leads: enhancedLeads, tokensUsed: response.tokensUsed || 0, errors: [] }
 
       } catch (parseError) {
-        return { leads: [], tokensUsed: response.tokensUsed || 0, errors: ['Failed to parse AI results'] }
+        console.error('Failed to parse AI results:', parseError)
+        console.error('Raw response:', response.output)
+        return { leads: [], tokensUsed: response.tokensUsed || 0, errors: [`Failed to parse AI results: ${parseError instanceof Error ? parseError.message : 'Unknown parse error'}`] }
       }
 
     } catch (error) {
+      console.error('AI search error:', error)
       return { leads: [], tokensUsed: 0, errors: [error instanceof Error ? error.message : 'AI search error'] }
     }
   }
@@ -586,6 +606,10 @@ export class LeadDiscoveryManager {
   private generateDeduplicationKey(lead: EnhancedLead): string {
     if (lead.companyDomain) {
       return `domain:${lead.companyDomain.toLowerCase()}`
+    }
+
+    if (!lead.companyName) {
+      return `unknown:${Date.now()}`
     }
 
     const cleanName = lead.companyName.toLowerCase()
@@ -1130,9 +1154,9 @@ Finance: Goldman Sachs, JPMorgan Chase, Morgan Stanley, Citi, Bank of America, W
     }
 
     return `
-You are a recruitment research assistant. Find ${Math.min(maxResults, 10)} REAL, EXISTING companies that match these criteria:
+You are a lead generation assistant. I need you to return EXACTLY ${Math.min(maxResults, 10)} real companies that match these criteria.
 
-CRITERIA:
+SEARCH CRITERIA:
 - Industries: ${industries}
 - Locations: ${locations}
 - Technologies: ${criteria.technologies.join(', ')}
@@ -1140,40 +1164,34 @@ CRITERIA:
 
 ${exampleCompanies}
 
-RULES:
-1. ONLY use companies from the list above or other real companies you know exist
-2. DO NOT invent fictional companies
-3. Each company must have real headquarters/offices in the specified locations
-4. Companies must be actively hiring in the technology industry
-5. Return ONLY companies you are 100% certain exist
+MANDATORY REQUIREMENTS:
+1. You MUST return exactly ${Math.min(maxResults, 10)} companies
+2. Use ONLY real companies that exist
+3. Each company must actually be located in: ${locations}
+4. Companies must be in these industries: ${industries}
+5. Return results as a valid JSON array
 
-Return a JSON array with this structure:
-[{
-  "companyName": "[Real company name from list above]",
-  "companyWebsite": "[Real website URL]",
-  "companyDomain": "[Real domain]",
-  "industry": "Technology",
-  "location": "[Actual company location matching criteria]",
-  "companySize": "[Estimated size: startup/small/medium/large/enterprise]",
-  "contactEmail": "careers@[domain]",
-  "confidence": 0.9,
-  "reasonForMatch": "[Why this specific real company matches the criteria]"
-}]
+REQUIRED JSON STRUCTURE (return exactly this format):
+[
+  {
+    "companyName": "Tata Consultancy Services",
+    "companyWebsite": "https://www.tcs.com",
+    "companyDomain": "tcs.com",
+    "industry": "Technology",
+    "location": "Mumbai, India",
+    "companySize": "enterprise",
+    "contactEmail": "careers@tcs.com",
+    "confidence": 0.95,
+    "reasonForMatch": "Leading IT services company in India"
+  }
+]
 
-Example for India criteria:
-[{
-  "companyName": "Tata Consultancy Services",
-  "companyWebsite": "https://www.tcs.com",
-  "companyDomain": "tcs.com",
-  "industry": "Technology",
-  "location": "Mumbai, India",
-  "companySize": "enterprise",
-  "contactEmail": "careers@tcs.com",
-  "confidence": 0.95,
-  "reasonForMatch": "Major Indian IT services company actively hiring software engineers"
-}]
-
-IMPORTANT: Use ONLY real companies. Do not create any fictional names.
+IMPORTANT:
+- Return ONLY the JSON array, no additional text
+- Include exactly ${Math.min(maxResults, 10)} companies
+- Use real companies that actually exist
+- Ensure all companies match the location and industry criteria
+- Do not include any explanatory text before or after the JSON
 `
   }
 

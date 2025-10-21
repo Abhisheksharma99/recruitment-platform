@@ -9,11 +9,13 @@ interface Lead {
   tenantId: string
   sourceId?: string
   companyName: string
+  website?: string
   companyWebsite?: string
   companyDomain?: string
   companySize?: string
   industry?: string
   location?: string
+  description?: string
   country?: string
   contactName?: string
   contactTitle?: string
@@ -46,6 +48,41 @@ interface Lead {
   createdAt: string
   updatedAt: string
   createdBy: string
+  // New fields for enhanced lead tracking
+  platform?: string
+  postCount?: number
+  hiringUrgency?: string
+  sourcePlatforms?: any
+  hiringKeywords?: any
+  engagementScore?: number
+  leadScore?: number
+  confidence?: number
+}
+
+interface HiringPost {
+  id: string
+  tenantId: string
+  platform: string
+  postId: string
+  postUrl?: string
+  postTitle?: string
+  postContent?: string
+  postedDate?: string
+  companyName: string
+  companyDomain?: string
+  location?: string
+  techStack?: any
+  hiringKeywords?: any
+  contactInfo?: any
+  posterInfo?: any
+  jobDetails?: any
+  engagementMetrics?: any
+  verificationStatus?: string
+  confidenceScore?: number
+  sourceMethod?: string
+  extractedAt?: string
+  createdAt: string
+  updatedAt?: string
 }
 
 interface CreateLeadData {
@@ -93,14 +130,30 @@ async function getLeadsHandler(request: NextRequest): Promise<NextResponse> {
 
     console.log(`Fetching leads for user: ${user.email} with role: ${user.role}`)
 
-    // Build base query
+    // Build base query with shared leads support
+    const includeShared = searchParams.get('includeShared') !== 'false'
+
     let whereClause = 'WHERE l.tenant_id = $1'
     let queryParams: any[] = [user.tenantId]
     let paramIndex = 2
 
-    // Add role-based filtering
+    // Add role-based filtering with shared leads access
     if (user.role === "recruiter") {
-      whereClause += ` AND (l.assigned_to = $${paramIndex} OR l.assigned_to IS NULL)`
+      if (includeShared) {
+        whereClause += ` AND (
+          l.assigned_to = $${paramIndex} OR
+          l.assigned_to IS NULL OR
+          EXISTS (
+            SELECT 1 FROM lead_sharing ls
+            WHERE ls.lead_id = l.id
+            AND ls.shared_with = $${paramIndex}
+            AND ls.status = 'accepted'
+            AND (ls.expires_at IS NULL OR ls.expires_at > CURRENT_TIMESTAMP)
+          )
+        )`
+      } else {
+        whereClause += ` AND (l.assigned_to = $${paramIndex} OR l.assigned_to IS NULL)`
+      }
       queryParams.push(user.id)
       paramIndex++
     }
@@ -170,13 +223,16 @@ async function getLeadsHandler(request: NextRequest): Promise<NextResponse> {
 
     const dbSortColumn = columnMap[sortBy] || sortBy
 
-    // Build the main query
+    // Build the main query with sharing information
     const leadsQuery = `
       SELECT
         l.*,
         ls.name as source_name,
         ls.type as source_type,
         u.name as assigned_user_name,
+        sharing.shared_with_me,
+        sharing.sharing_permissions,
+        sharing.shared_by_name,
         (
           SELECT COUNT(*)
           FROM lead_activities la
@@ -191,6 +247,19 @@ async function getLeadsHandler(request: NextRequest): Promise<NextResponse> {
       FROM leads l
       LEFT JOIN lead_sources ls ON l.source_id = ls.id
       LEFT JOIN users u ON l.assigned_to = u.id
+      LEFT JOIN (
+        SELECT DISTINCT ON (lsh.lead_id)
+          lsh.lead_id,
+          CASE WHEN lsh.shared_with = '${user.id}' THEN true ELSE false END as shared_with_me,
+          lsh.permissions as sharing_permissions,
+          ush.name as shared_by_name
+        FROM lead_sharing lsh
+        JOIN users ush ON ush.id = lsh.shared_by
+        WHERE lsh.tenant_id = $1
+        AND lsh.status = 'accepted'
+        AND (lsh.expires_at IS NULL OR lsh.expires_at > CURRENT_TIMESTAMP)
+        ORDER BY lsh.lead_id, lsh.created_at DESC
+      ) sharing ON sharing.lead_id = l.id
       ${whereClause}
       ORDER BY l.${dbSortColumn} ${sortOrder.toUpperCase()}
       LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
@@ -205,11 +274,13 @@ async function getLeadsHandler(request: NextRequest): Promise<NextResponse> {
     const leads = rawLeads.map(lead => ({
       id: lead.id,
       companyName: lead.company_name,
+      website: lead.website,
       companyWebsite: lead.company_website,
       companyDomain: lead.company_domain,
       companySize: lead.company_size,
       industry: lead.industry,
       location: lead.location,
+      description: lead.description,
       country: lead.country,
       contactName: lead.contact_name,
       contactTitle: lead.contact_title,
@@ -245,7 +316,20 @@ async function getLeadsHandler(request: NextRequest): Promise<NextResponse> {
       lastActivityDate: lead.last_activity_date,
       createdAt: lead.created_at,
       updatedAt: lead.updated_at,
-      createdBy: lead.created_by
+      createdBy: lead.created_by,
+      // Sharing information
+      isSharedWithMe: lead.shared_with_me || false,
+      sharingPermissions: lead.sharing_permissions,
+      sharedByName: lead.shared_by_name,
+      // New enhanced fields
+      platform: lead.platform,
+      postCount: lead.post_count || 0,
+      hiringUrgency: lead.hiring_urgency,
+      sourcePlatforms: lead.source_platforms,
+      hiringKeywords: lead.hiring_keywords,
+      engagementScore: lead.engagement_score || 0,
+      leadScore: lead.lead_score || 0,
+      confidence: lead.confidence_score || 0
     }))
 
     // Get stats if requested
@@ -378,7 +462,7 @@ async function createLeadHandler(request: NextRequest): Promise<NextResponse> {
     const newLead = insertResult.rows[0]
 
     // Log the activity
-    await AIUsageLogger.logAIUsage({
+    await AIUsageLogger.logUsage({
       tenantId: user.tenantId!,
       userId: user.id,
       operationType: 'lead_creation',
@@ -400,7 +484,7 @@ async function createLeadHandler(request: NextRequest): Promise<NextResponse> {
     console.error('Error creating lead:', error)
 
     // Log the error
-    await AIUsageLogger.logAIUsage({
+    await AIUsageLogger.logUsage({
       tenantId: user.tenantId!,
       userId: user.id,
       operationType: 'lead_creation',

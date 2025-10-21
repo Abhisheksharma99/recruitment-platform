@@ -55,12 +55,12 @@ interface Tenant {
     maxJobs: number
     featuresEnabled: string[]
   }
-  billing: {
+  billing?: {
     monthlyPrice: number
     nextBillingDate: string
     paymentStatus: string
   }
-  usage: {
+  usage?: {
     activeUsers: number
     jobsPosted: number
     testsAssigned: number
@@ -424,15 +424,15 @@ export function SuperAdminTenantsPage() {
                     <div className="flex items-center space-x-4 text-sm text-gray-600">
                       <div className="flex items-center">
                         <Users className="h-4 w-4 mr-1" />
-                        {tenant.usage.activeUsers} users
+                        {tenant.usage?.activeUsers || 0} users
                       </div>
                       <div className="flex items-center">
                         <Briefcase className="h-4 w-4 mr-1" />
-                        {tenant.usage.jobsPosted} jobs
+                        {tenant.usage?.jobsPosted || 0} jobs
                       </div>
                       <div className="flex items-center">
                         <ClipboardList className="h-4 w-4 mr-1" />
-                        {tenant.usage.testsAssigned} tests
+                        {tenant.usage?.testsAssigned || 0} tests
                       </div>
                     </div>
                   </div>
@@ -445,8 +445,8 @@ export function SuperAdminTenantsPage() {
                       {getPlanBadge(tenant.plan)}
                     </div>
                     <div className="flex items-center mt-1 text-sm text-gray-600">
-                      {getPaymentStatusIcon(tenant.billing.paymentStatus)}
-                      <span className="ml-1">${tenant.billing.monthlyPrice}/mo</span>
+                      {tenant.billing && getPaymentStatusIcon(tenant.billing.paymentStatus)}
+                      <span className="ml-1">${tenant.billing?.monthlyPrice || 0}/mo</span>
                     </div>
                   </div>
 
@@ -485,19 +485,19 @@ export function SuperAdminTenantsPage() {
               <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                 <div>
                   <p className="text-gray-600">Storage Used</p>
-                  <p className="font-medium">{tenant.usage.storageUsed}</p>
+                  <p className="font-medium">{tenant.usage?.storageUsed || '0 MB'}</p>
                 </div>
                 <div>
                   <p className="text-gray-600">Last Active</p>
-                  <p className="font-medium">{new Date(tenant.lastActive).toLocaleDateString()}</p>
+                  <p className="font-medium">{tenant.lastActive ? new Date(tenant.lastActive).toLocaleDateString() : 'Never'}</p>
                 </div>
                 <div>
                   <p className="text-gray-600">Created</p>
-                  <p className="font-medium">{new Date(tenant.createdAt).toLocaleDateString()}</p>
+                  <p className="font-medium">{tenant.createdAt ? new Date(tenant.createdAt).toLocaleDateString() : 'Unknown'}</p>
                 </div>
                 <div>
                   <p className="text-gray-600">Next Billing</p>
-                  <p className="font-medium">{new Date(tenant.billing.nextBillingDate).toLocaleDateString()}</p>
+                  <p className="font-medium">{tenant.billing?.nextBillingDate ? new Date(tenant.billing.nextBillingDate).toLocaleDateString() : 'N/A'}</p>
                 </div>
               </div>
             </CardContent>

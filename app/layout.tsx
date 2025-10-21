@@ -17,6 +17,28 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://nchrecruitpro.com'),
   title: "NCHRecruitPro - AI-Powered ATS & HRM Software | Recruitment Platform 2024",
   description: "Revolutionary AI-powered Applicant Tracking System (ATS) and Human Resource Management (HRM) platform. Streamline hiring with resume matching, smart scheduling, payroll management, and performance tracking. Free trial available.",
+  icons: {
+    icon: [
+      { url: '/assets/Logo.png', sizes: '32x32', type: 'image/png' },
+      { url: '/assets/Logo.png', sizes: '16x16', type: 'image/png' },
+    ],
+    shortcut: '/assets/Logo.png',
+    apple: '/assets/Logo.png',
+    other: [
+      {
+        rel: 'icon',
+        type: 'image/png',
+        sizes: '192x192',
+        url: '/assets/Logo.png',
+      },
+      {
+        rel: 'icon',
+        type: 'image/png',
+        sizes: '512x512',
+        url: '/assets/Logo.png',
+      },
+    ],
+  },
   keywords: [
     "ATS software",
     "applicant tracking system", 
@@ -97,7 +119,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           <QueryProvider>
             <TenantProvider>
               <AuthProvider>

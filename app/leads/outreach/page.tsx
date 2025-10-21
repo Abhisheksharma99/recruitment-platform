@@ -104,6 +104,10 @@ export default function ColdOutreach() {
   const [isNewCampaignOpen, setIsNewCampaignOpen] = useState(false)
   const [isNewTemplateOpen, setIsNewTemplateOpen] = useState(false)
   const [isQuickSendOpen, setIsQuickSendOpen] = useState(false)
+  const [isViewTemplateOpen, setIsViewTemplateOpen] = useState(false)
+  const [isEditTemplateOpen, setIsEditTemplateOpen] = useState(false)
+  const [isDeleteTemplateOpen, setIsDeleteTemplateOpen] = useState(false)
+  const [selectedTemplate, setSelectedTemplate] = useState<OutreachTemplate | null>(null)
 
   // Form states
   const [newCampaign, setNewCampaign] = useState({
@@ -170,92 +174,35 @@ export default function ColdOutreach() {
   }
 
   const fetchTemplates = async () => {
-    // Mock templates - replace with actual API call
-    setTemplates([
-      {
-        id: '1',
-        name: 'Initial Outreach - Professional',
-        type: 'email',
-        subject: 'Partnership Opportunity with {{companyName}}',
-        content: `Hi {{contactName}},
-
-I hope this email finds you well. I came across {{companyName}} and was impressed by your work in the {{industry}} sector.
-
-We specialize in helping companies like yours find top talent efficiently. Our AI-powered recruitment platform has helped similar organizations reduce their hiring time by 40% while improving candidate quality.
-
-Would you be open to a brief 15-minute conversation to explore how we might support your hiring needs?
-
-Best regards,
-[Your Name]`,
-        personalizedFields: ['companyName', 'contactName', 'industry'],
-        isActive: true,
-        createdAt: new Date().toISOString()
-      },
-      {
-        id: '2',
-        name: 'LinkedIn Connection Request',
-        type: 'linkedin',
-        content: `Hi {{contactName}}, I'd love to connect! I help {{industry}} companies like {{companyName}} with their recruitment needs. Would be great to share insights on talent acquisition trends.`,
-        personalizedFields: ['contactName', 'companyName', 'industry'],
-        isActive: true,
-        createdAt: new Date().toISOString()
-      },
-      {
-        id: '3',
-        name: 'Follow-up Email',
-        type: 'email',
-        subject: 'Following up on our recruitment discussion',
-        content: `Hi {{contactName}},
-
-I wanted to follow up on my previous email about helping {{companyName}} with your recruitment needs.
-
-I understand you're probably busy, but I'd love to share a quick case study of how we helped a similar {{industry}} company reduce their time-to-hire by 45%.
-
-Would next week work for a brief call?
-
-Best,
-[Your Name]`,
-        personalizedFields: ['contactName', 'companyName', 'industry'],
-        isActive: true,
-        createdAt: new Date().toISOString()
+    try {
+      const response = await fetch('/api/leads/outreach/templates')
+      if (response.ok) {
+        const data = await response.json()
+        setTemplates(data.templates || [])
+      } else {
+        console.error('Failed to fetch outreach templates')
+        setTemplates([])
       }
-    ])
+    } catch (error) {
+      console.error('Error fetching templates:', error)
+      setTemplates([])
+    }
   }
 
   const fetchCampaigns = async () => {
-    // Mock campaigns - replace with actual API call
-    setCampaigns([
-      {
-        id: '1',
-        name: 'Q4 Tech Companies Outreach',
-        description: 'Targeting high-quality tech companies for recruitment services',
-        type: 'email',
-        status: 'active',
-        targetLeads: 125,
-        sentMessages: 89,
-        responses: 12,
-        meetings: 5,
-        openRate: 68.5,
-        responseRate: 13.5,
-        templateId: '1',
-        createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
-      },
-      {
-        id: '2',
-        name: 'Healthcare Industry Focus',
-        description: 'Specialized outreach for healthcare companies',
-        type: 'multi_channel',
-        status: 'paused',
-        targetLeads: 75,
-        sentMessages: 45,
-        responses: 8,
-        meetings: 3,
-        openRate: 72.2,
-        responseRate: 17.8,
-        templateId: '1',
-        createdAt: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString()
+    try {
+      const response = await fetch('/api/leads/outreach/campaigns')
+      if (response.ok) {
+        const data = await response.json()
+        setCampaigns(data.campaigns || [])
+      } else {
+        console.error('Failed to fetch outreach campaigns')
+        setCampaigns([])
       }
-    ])
+    } catch (error) {
+      console.error('Error fetching campaigns:', error)
+      setCampaigns([])
+    }
   }
 
   const handleCreateCampaign = async () => {
@@ -265,41 +212,45 @@ Best,
         return
       }
 
-      // Mock campaign creation - replace with actual API call
-      const campaign: OutreachCampaign = {
-        id: Date.now().toString(),
-        name: newCampaign.name,
-        description: newCampaign.description,
-        type: newCampaign.type,
-        status: 'draft',
-        targetLeads: selectedLeads.length,
-        sentMessages: 0,
-        responses: 0,
-        meetings: 0,
-        openRate: 0,
-        responseRate: 0,
-        templateId: newCampaign.templateId,
-        createdAt: new Date().toISOString()
-      }
-
-      setCampaigns(prev => [campaign, ...prev])
-      setIsNewCampaignOpen(false)
-      setNewCampaign({
-        name: '',
-        description: '',
-        type: 'email',
-        templateId: '',
-        targetCriteria: {
-          minQualityScore: 60,
-          statuses: ['new', 'qualified'],
-          priorities: ['high', 'medium']
+      const response = await fetch('/api/leads/outreach/campaigns', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
         },
-        schedule: {
-          startDate: '',
-          frequency: 'immediate'
-        }
+        body: JSON.stringify({
+          name: newCampaign.name,
+          description: newCampaign.description,
+          type: newCampaign.type,
+          templateId: newCampaign.templateId,
+          targetCriteria: newCampaign.targetCriteria,
+          scheduledAt: newCampaign.schedule?.startDate || null
+        }),
       })
-      toast.success('Campaign created successfully!')
+
+      if (response.ok) {
+        const data = await response.json()
+        setIsNewCampaignOpen(false)
+        setNewCampaign({
+          name: '',
+          description: '',
+          type: 'email',
+          templateId: '',
+          targetCriteria: {
+            minQualityScore: 60,
+            statuses: ['new', 'qualified'],
+            priorities: ['high', 'medium']
+          },
+          schedule: {
+            startDate: '',
+            frequency: 'immediate'
+          }
+        })
+        await fetchCampaigns() // Refresh the campaigns list
+        toast.success('Campaign created successfully!')
+      } else {
+        const error = await response.json()
+        toast.error(error.error || 'Failed to create campaign')
+      }
     } catch (error) {
       console.error('Error creating campaign:', error)
       toast.error('Failed to create campaign')
@@ -313,27 +264,37 @@ Best,
         return
       }
 
-      const template: OutreachTemplate = {
-        id: Date.now().toString(),
-        name: newTemplate.name,
-        type: newTemplate.type,
-        subject: newTemplate.subject,
-        content: newTemplate.content,
-        personalizedFields: newTemplate.personalizedFields,
-        isActive: true,
-        createdAt: new Date().toISOString()
-      }
-
-      setTemplates(prev => [template, ...prev])
-      setIsNewTemplateOpen(false)
-      setNewTemplate({
-        name: '',
-        type: 'email',
-        subject: '',
-        content: '',
-        personalizedFields: []
+      const response = await fetch('/api/leads/outreach/templates', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: newTemplate.name,
+          type: newTemplate.type,
+          subject: newTemplate.subject,
+          content: newTemplate.content,
+          personalizedFields: newTemplate.personalizedFields,
+          isActive: true
+        }),
       })
-      toast.success('Template created successfully!')
+
+      if (response.ok) {
+        const data = await response.json()
+        setIsNewTemplateOpen(false)
+        setNewTemplate({
+          name: '',
+          type: 'email',
+          subject: '',
+          content: '',
+          personalizedFields: []
+        })
+        await fetchTemplates() // Refresh the templates list
+        toast.success('Template created successfully!')
+      } else {
+        const error = await response.json()
+        toast.error(error.error || 'Failed to create template')
+      }
     } catch (error) {
       console.error('Error creating template:', error)
       toast.error('Failed to create template')
@@ -359,6 +320,89 @@ Best,
     } catch (error) {
       console.error('Error sending messages:', error)
       toast.error('Failed to send messages')
+    }
+  }
+
+  const handleViewTemplate = (template: OutreachTemplate) => {
+    setSelectedTemplate(template)
+    setIsViewTemplateOpen(true)
+  }
+
+  const handleEditTemplate = (template: OutreachTemplate) => {
+    setSelectedTemplate(template)
+    setNewTemplate({
+      name: template.name,
+      type: template.type,
+      subject: template.subject || '',
+      content: template.content,
+      personalizedFields: template.personalizedFields || []
+    })
+    setIsEditTemplateOpen(true)
+  }
+
+  const handleUpdateTemplate = async () => {
+    try {
+      if (!selectedTemplate || !newTemplate.name || !newTemplate.content) {
+        toast.error('Template name and content are required')
+        return
+      }
+
+      const response = await fetch(`/api/leads/outreach/templates?templateId=${selectedTemplate.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: newTemplate.name,
+          type: newTemplate.type,
+          subject: newTemplate.subject,
+          content: newTemplate.content,
+          personalizedFields: newTemplate.personalizedFields
+        }),
+      })
+
+      if (response.ok) {
+        setIsEditTemplateOpen(false)
+        setSelectedTemplate(null)
+        setNewTemplate({
+          name: '',
+          type: 'email',
+          subject: '',
+          content: '',
+          personalizedFields: []
+        })
+        await fetchTemplates()
+        toast.success('Template updated successfully!')
+      } else {
+        const error = await response.json()
+        toast.error(error.error || 'Failed to update template')
+      }
+    } catch (error) {
+      console.error('Error updating template:', error)
+      toast.error('Failed to update template')
+    }
+  }
+
+  const handleDeleteTemplate = async () => {
+    try {
+      if (!selectedTemplate) return
+
+      const response = await fetch(`/api/leads/outreach/templates?templateId=${selectedTemplate.id}`, {
+        method: 'DELETE'
+      })
+
+      if (response.ok) {
+        setIsDeleteTemplateOpen(false)
+        setSelectedTemplate(null)
+        await fetchTemplates()
+        toast.success('Template deleted successfully!')
+      } else {
+        const error = await response.json()
+        toast.error(error.error || 'Failed to delete template')
+      }
+    } catch (error) {
+      console.error('Error deleting template:', error)
+      toast.error('Failed to delete template')
     }
   }
 
@@ -767,6 +811,163 @@ Best,
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
+
+              {/* View Template Dialog */}
+              <Dialog open={isViewTemplateOpen} onOpenChange={setIsViewTemplateOpen}>
+                <DialogContent className="max-w-2xl">
+                  <DialogHeader>
+                    <DialogTitle>View Template</DialogTitle>
+                    <DialogDescription>Template details</DialogDescription>
+                  </DialogHeader>
+                  {selectedTemplate && (
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <Label className="text-muted-foreground">Template Name</Label>
+                          <p className="font-medium mt-1">{selectedTemplate.name}</p>
+                        </div>
+                        <div>
+                          <Label className="text-muted-foreground">Type</Label>
+                          <p className="font-medium mt-1 capitalize">{selectedTemplate.type}</p>
+                        </div>
+                      </div>
+                      {selectedTemplate.subject && (
+                        <div>
+                          <Label className="text-muted-foreground">Subject Line</Label>
+                          <p className="font-medium mt-1">{selectedTemplate.subject}</p>
+                        </div>
+                      )}
+                      <div>
+                        <Label className="text-muted-foreground">Message Content</Label>
+                        <div className="mt-1 p-4 border rounded-md bg-muted/50 whitespace-pre-wrap">
+                          {selectedTemplate.content}
+                        </div>
+                      </div>
+                      {selectedTemplate.personalizedFields && selectedTemplate.personalizedFields.length > 0 && (
+                        <div>
+                          <Label className="text-muted-foreground">Personalized Fields</Label>
+                          <div className="mt-1 flex flex-wrap gap-2">
+                            {selectedTemplate.personalizedFields.map((field, idx) => (
+                              <Badge key={idx} variant="secondary">{field}</Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setIsViewTemplateOpen(false)}>Close</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
+              {/* Edit Template Dialog */}
+              <Dialog open={isEditTemplateOpen} onOpenChange={setIsEditTemplateOpen}>
+                <DialogContent className="max-w-2xl">
+                  <DialogHeader>
+                    <DialogTitle>Edit Template</DialogTitle>
+                    <DialogDescription>Update your template details</DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label>Template Name</Label>
+                        <Input
+                          value={newTemplate.name}
+                          onChange={(e) => setNewTemplate(prev => ({ ...prev, name: e.target.value }))}
+                          placeholder="Template name"
+                        />
+                      </div>
+                      <div>
+                        <Label>Type</Label>
+                        <Select value={newTemplate.type} onValueChange={(value: any) => setNewTemplate(prev => ({ ...prev, type: value }))}>
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="email">Email</SelectItem>
+                            <SelectItem value="linkedin">LinkedIn</SelectItem>
+                            <SelectItem value="sms">SMS</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    {newTemplate.type === 'email' && (
+                      <div>
+                        <Label>Subject Line</Label>
+                        <Input
+                          value={newTemplate.subject}
+                          onChange={(e) => setNewTemplate(prev => ({ ...prev, subject: e.target.value }))}
+                          placeholder="Email subject"
+                        />
+                      </div>
+                    )}
+                    <div>
+                      <Label>Message Content</Label>
+                      <Textarea
+                        value={newTemplate.content}
+                        onChange={(e) => setNewTemplate(prev => ({ ...prev, content: e.target.value }))}
+                        placeholder="Use {{companyName}}, {{contactName}}, {{industry}} for personalization"
+                        rows={8}
+                      />
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      Available placeholders: {`{companyName}, {contactName}, {industry}, {location}`}
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => {
+                      setIsEditTemplateOpen(false)
+                      setSelectedTemplate(null)
+                      setNewTemplate({
+                        name: '',
+                        type: 'email',
+                        subject: '',
+                        content: '',
+                        personalizedFields: []
+                      })
+                    }}>Cancel</Button>
+                    <Button onClick={handleUpdateTemplate}>Update Template</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
+              {/* Delete Template Confirmation Dialog */}
+              <Dialog open={isDeleteTemplateOpen} onOpenChange={setIsDeleteTemplateOpen}>
+                <DialogContent className="max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>Delete Template</DialogTitle>
+                    <DialogDescription>
+                      Are you sure you want to delete this template? This action cannot be undone.
+                    </DialogDescription>
+                  </DialogHeader>
+                  {selectedTemplate && (
+                    <div className="py-4">
+                      <div className="p-4 bg-muted rounded-lg">
+                        <p className="font-medium">{selectedTemplate.name}</p>
+                        <p className="text-sm text-muted-foreground capitalize mt-1">{selectedTemplate.type} template</p>
+                      </div>
+                    </div>
+                  )}
+                  <DialogFooter>
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setIsDeleteTemplateOpen(false)
+                        setSelectedTemplate(null)
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      onClick={handleDeleteTemplate}
+                    >
+                      Delete Template
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
             </CardHeader>
             <CardContent>
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -800,14 +1001,39 @@ Best,
                         </div>
                         <div className="flex justify-between items-center pt-2">
                           <div className="text-xs text-muted-foreground">
-                            {template.personalizedFields.length} personalized fields
+                            {template?.personalizedFields?.length || 0} personalized fields
                           </div>
                           <div className="flex gap-1">
-                            <Button variant="ghost" size="sm">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                handleEditTemplate(template)
+                              }}
+                            >
                               <Edit className="h-3 w-3" />
                             </Button>
-                            <Button variant="ghost" size="sm">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                handleViewTemplate(template)
+                              }}
+                            >
                               <Eye className="h-3 w-3" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setSelectedTemplate(template)
+                                setIsDeleteTemplateOpen(true)
+                              }}
+                            >
+                              <Trash2 className="h-3 w-3" />
                             </Button>
                           </div>
                         </div>

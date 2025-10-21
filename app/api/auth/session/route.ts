@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
 
     if (!token) {
       console.log('❌ No auth token found')
-      return NextResponse.json({ error: "No token found" }, { status: 401 })
+      return NextResponse.json({ error: "No token found", message: "Please log in" }, { status: 401 })
     }
 
     console.log('🔍 Verifying JWT token...')

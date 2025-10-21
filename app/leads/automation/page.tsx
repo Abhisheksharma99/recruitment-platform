@@ -140,217 +140,134 @@ export default function LeadAutomation() {
   }
 
   const fetchAutomationRules = async () => {
-    // Mock data - replace with actual API call
-    setAutomationRules([
-      {
-        id: '1',
-        name: 'High Quality Lead Alert',
-        description: 'Notify team when a lead scores above 80%',
-        triggerConditions: {
-          type: 'score_threshold',
-          conditions: { qualityScore: 80 }
-        },
-        actions: [
-          {
-            type: 'send_email',
-            parameters: {
-              to: 'team@company.com',
-              subject: 'High Quality Lead Alert',
-              template: 'high_quality_lead'
-            }
-          },
-          {
-            type: 'assign_user',
-            parameters: { userId: 'senior_recruiter_1' }
-          }
-        ],
-        filters: {
-          priorities: ['high', 'urgent']
-        },
-        status: 'active',
-        priority: 90,
-        totalExecutions: 156,
-        successfulExecutions: 152,
-        lastExecutedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-        createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
-        createdBy: 'admin'
-      },
-      {
-        id: '2',
-        name: 'New Lead Welcome Sequence',
-        description: 'Automatically send welcome email to new leads',
-        triggerConditions: {
-          type: 'lead_created',
-          conditions: {}
-        },
-        actions: [
-          {
-            type: 'send_email',
-            parameters: {
-              template: 'welcome_sequence',
-              delay: 0
-            }
-          },
-          {
-            type: 'create_task',
-            parameters: {
-              title: 'Follow up with new lead',
-              dueDate: '+3 days',
-              assignee: 'auto'
-            }
-          }
-        ],
-        filters: {
-          industries: ['Technology', 'Healthcare']
-        },
-        status: 'active',
-        priority: 100,
-        totalExecutions: 342,
-        successfulExecutions: 338,
-        lastExecutedAt: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
-        createdAt: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000).toISOString(),
-        createdBy: 'admin'
-      },
-      {
-        id: '3',
-        name: 'Stale Lead Re-engagement',
-        description: 'Re-engage leads that have been inactive for 30 days',
-        triggerConditions: {
-          type: 'time_based',
-          conditions: { inactiveDays: 30 }
-        },
-        actions: [
-          {
-            type: 'send_email',
-            parameters: {
-              template: 'reengagement',
-              personalized: true
-            }
-          },
-          {
-            type: 'update_status',
-            parameters: { status: 'nurturing' }
-          }
-        ],
-        filters: {
-          qualityScoreMin: 50
-        },
-        status: 'active',
-        priority: 80,
-        totalExecutions: 89,
-        successfulExecutions: 76,
-        lastExecutedAt: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
-        createdAt: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(),
-        createdBy: 'admin'
+    try {
+      const response = await fetch('/api/leads/automation/rules')
+      if (response.ok) {
+        const data = await response.json()
+        setAutomationRules(data.rules || [])
+      } else {
+        console.error('Failed to fetch automation rules')
+        setAutomationRules([])
       }
-    ])
+    } catch (error) {
+      console.error('Error fetching automation rules:', error)
+      setAutomationRules([])
+    }
   }
 
   const fetchAutomationLogs = async () => {
-    // Mock data - replace with actual API call
-    setAutomationLogs([
+    // Fetch automation logs from API
+    try {
+      const response = await fetch('/api/leads/automation/logs')
+      if (response.ok) {
+        const data = await response.json()
+        setAutomationLogs(data.logs || [])
+      } else {
+        setAutomationLogs([])
+      }
+    } catch (error) {
+      console.error('Failed to fetch automation logs:', error)
+      setAutomationLogs([])
+    }
+
+    // Remove hardcoded sample data
+    /* setAutomationLogs([
       {
         id: '1',
         ruleId: '1',
         ruleName: 'High Quality Lead Alert',
         leadId: 'lead_1',
-        leadName: 'TechCorp Solutions',
+        leadName: 'Sample Company',
         triggerType: 'score_threshold',
         actionsTaken: ['send_email', 'assign_user'],
         status: 'success',
         executedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
         processingTime: 1200
       },
-      {
-        id: '2',
-        ruleId: '2',
-        ruleName: 'New Lead Welcome Sequence',
-        leadId: 'lead_2',
-        leadName: 'HealthTech Inc',
-        triggerType: 'lead_created',
-        actionsTaken: ['send_email', 'create_task'],
-        status: 'success',
-        executedAt: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
-        processingTime: 800
-      },
-      {
-        id: '3',
-        ruleId: '3',
-        ruleName: 'Stale Lead Re-engagement',
-        leadId: 'lead_3',
-        leadName: 'Finance Solutions Ltd',
-        triggerType: 'time_based',
-        actionsTaken: ['send_email'],
-        status: 'failed',
-        errorMessage: 'Email delivery failed',
-        executedAt: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
-        processingTime: 500
-      }
-    ])
+    ]) */
   }
 
   const fetchWorkflowTemplates = async () => {
-    // Mock data - replace with actual API call
-    setWorkflowTemplates([
-      {
-        id: '1',
-        name: 'Lead Qualification Workflow',
-        description: 'Automated lead qualification and scoring process',
-        category: 'qualification',
-        steps: [
-          {
-            stepNumber: 1,
-            name: 'Initial Scoring',
-            type: 'score_lead',
-            actions: [{ type: 'ai_scoring', parameters: { comprehensive: true } }]
-          },
-          {
-            stepNumber: 2,
-            name: 'Quality Check',
-            type: 'condition',
-            conditions: { qualityScore: { gte: 70 } },
-            actions: [{ type: 'update_status', parameters: { status: 'qualified' } }]
-          },
-          {
-            stepNumber: 3,
-            name: 'Assign to Recruiter',
-            type: 'assignment',
-            actions: [{ type: 'assign_user', parameters: { role: 'recruiter' } }]
-          }
-        ],
-        isActive: true
-      },
-      {
-        id: '2',
-        name: 'Lead Nurturing Sequence',
-        description: '7-day lead nurturing email sequence',
-        category: 'lead_nurturing',
-        steps: [
-          {
-            stepNumber: 1,
-            name: 'Welcome Email',
-            type: 'email',
-            delay: 0,
-            actions: [{ type: 'send_email', parameters: { template: 'welcome' } }]
-          },
-          {
-            stepNumber: 2,
-            name: 'Value Proposition',
-            type: 'email',
-            delay: 3,
-            actions: [{ type: 'send_email', parameters: { template: 'value_prop' } }]
-          },
-          {
-            stepNumber: 3,
-            name: 'Case Study',
-            type: 'email',
-            delay: 7,
-            actions: [{ type: 'send_email', parameters: { template: 'case_study' } }]
-          }
-        ],
-        isActive: true
+    try {
+      const response = await fetch('/api/leads/automation/workflow')
+      if (response.ok) {
+        const data = await response.json()
+        // Map workflow data to template format if needed
+        if (data.workflows) {
+          const templates = data.workflows.map((workflow: any) => ({
+            id: workflow.id,
+            name: workflow.workflow_type.replace('_', ' ').replace(/\b\w/g, (l: string) => l.toUpperCase()),
+            description: `Automated ${workflow.workflow_type.replace('_', ' ')} workflow`,
+            category: workflow.workflow_type.includes('discovery') ? 'lead_nurturing' : 'qualification',
+            steps: [
+              {
+                stepNumber: 1,
+                name: 'Process Setup',
+                type: 'initialization',
+                actions: [{ type: 'setup', parameters: workflow.config?.parameters || {} }]
+              }
+            ],
+            isActive: workflow.status === 'completed' || workflow.status === 'scheduled'
+          }))
+          setWorkflowTemplates(templates)
+        } else {
+          // Set default templates if no workflows exist
+          setWorkflowTemplates([
+            {
+              id: 'template_1',
+              name: 'Lead Qualification Workflow',
+              description: 'Automated lead qualification and scoring process',
+              category: 'qualification',
+              steps: [
+                {
+                  stepNumber: 1,
+                  name: 'Initial Scoring',
+                  type: 'score_lead',
+                  actions: [{ type: 'ai_scoring', parameters: { comprehensive: true } }]
+                },
+                {
+                  stepNumber: 2,
+                  name: 'Quality Check',
+                  type: 'condition',
+                  conditions: { qualityScore: { gte: 70 } },
+                  actions: [{ type: 'update_status', parameters: { status: 'qualified' } }]
+                }
+              ],
+              isActive: true
+            },
+            {
+              id: 'template_2',
+              name: 'Lead Nurturing Sequence',
+              description: '7-day lead nurturing email sequence',
+              category: 'lead_nurturing',
+              steps: [
+                {
+                  stepNumber: 1,
+                  name: 'Welcome Email',
+                  type: 'email',
+                  delay: 0,
+                  actions: [{ type: 'send_email', parameters: { template: 'welcome' } }]
+                },
+                {
+                  stepNumber: 2,
+                  name: 'Follow-up',
+                  type: 'email',
+                  delay: 3,
+                  actions: [{ type: 'send_email', parameters: { template: 'follow_up' } }]
+                }
+              ],
+              isActive: true
+            }
+          ])
+        }
+      } else {
+        console.error('Failed to fetch workflow templates')
+        setWorkflowTemplates([])
       }
-    ])
+    } catch (error) {
+      console.error('Error fetching workflow templates:', error)
+      setWorkflowTemplates([])
+    }
   }
 
   const handleCreateRule = async () => {
@@ -360,28 +277,35 @@ export default function LeadAutomation() {
         return
       }
 
-      const rule: AutomationRule = {
-        id: Date.now().toString(),
-        name: newRule.name,
-        description: newRule.description,
-        triggerConditions: {
-          type: newRule.triggerType,
-          conditions: newRule.triggerConditions
+      const response = await fetch('/api/leads/automation/rules', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
         },
-        actions: newRule.actions,
-        filters: newRule.filters,
-        status: 'draft',
-        priority: newRule.priority,
-        totalExecutions: 0,
-        successfulExecutions: 0,
-        createdAt: new Date().toISOString(),
-        createdBy: 'current_user'
-      }
+        body: JSON.stringify({
+          name: newRule.name,
+          description: newRule.description,
+          triggerConditions: {
+            type: newRule.triggerType,
+            conditions: newRule.triggerConditions
+          },
+          actions: newRule.actions,
+          filters: newRule.filters,
+          priority: newRule.priority,
+          status: 'draft'
+        }),
+      })
 
-      setAutomationRules(prev => [rule, ...prev])
-      setIsNewRuleOpen(false)
-      resetForm()
-      toast.success('Automation rule created successfully!')
+      if (response.ok) {
+        const data = await response.json()
+        toast.success('Automation rule created successfully!')
+        setIsNewRuleOpen(false)
+        resetForm()
+        fetchAutomationRules() // Refresh the list
+      } else {
+        const error = await response.json()
+        toast.error(error.error || 'Failed to create automation rule')
+      }
     } catch (error) {
       console.error('Error creating rule:', error)
       toast.error('Failed to create automation rule')
@@ -389,16 +313,50 @@ export default function LeadAutomation() {
   }
 
   const handleToggleRule = async (ruleId: string, currentStatus: string) => {
-    const newStatus = currentStatus === 'active' ? 'inactive' : 'active'
-    setAutomationRules(prev => prev.map(rule =>
-      rule.id === ruleId ? { ...rule, status: newStatus as any } : rule
-    ))
-    toast.success(`Rule ${newStatus === 'active' ? 'activated' : 'deactivated'}`)
+    try {
+      const newStatus = currentStatus === 'active' ? 'inactive' : 'active'
+
+      const response = await fetch('/api/leads/automation/rules', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ruleId,
+          status: newStatus
+        }),
+      })
+
+      if (response.ok) {
+        setAutomationRules(prev => prev.map(rule =>
+          rule.id === ruleId ? { ...rule, status: newStatus as any } : rule
+        ))
+        toast.success(`Rule ${newStatus === 'active' ? 'activated' : 'deactivated'}`)
+      } else {
+        toast.error('Failed to update rule status')
+      }
+    } catch (error) {
+      console.error('Error toggling rule:', error)
+      toast.error('Failed to update rule status')
+    }
   }
 
   const handleDeleteRule = async (ruleId: string) => {
-    setAutomationRules(prev => prev.filter(rule => rule.id !== ruleId))
-    toast.success('Rule deleted successfully')
+    try {
+      const response = await fetch(`/api/leads/automation/rules?ruleId=${ruleId}`, {
+        method: 'DELETE',
+      })
+
+      if (response.ok) {
+        setAutomationRules(prev => prev.filter(rule => rule.id !== ruleId))
+        toast.success('Rule deleted successfully')
+      } else {
+        toast.error('Failed to delete rule')
+      }
+    } catch (error) {
+      console.error('Error deleting rule:', error)
+      toast.error('Failed to delete rule')
+    }
   }
 
   const resetForm = () => {

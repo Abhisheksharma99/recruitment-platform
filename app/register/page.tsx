@@ -2,6 +2,7 @@
 
 import React from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { RegistrationForm } from "@/components/auth/registration-form"
 import { Building2, CheckCircle, Users, Zap, Shield, BarChart3 } from "lucide-react"
 
@@ -11,8 +12,14 @@ export default function RegisterPage() {
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2 text-2xl font-bold text-gray-900 dark:text-white hover:opacity-80 transition-opacity">
-            <Building2 className="w-8 h-8 text-blue-600" />
+          <Link href="/" className="inline-flex items-center gap-3 text-2xl font-bold text-gray-900 dark:text-white hover:opacity-80 transition-opacity">
+            <Image
+              src="/assets/nch_logo.png"
+              alt="NCHRecruitPro Logo"
+              width={32}
+              height={32}
+              className="rounded-md"
+            />
             NCHRecruitPro
           </Link>
           <p className="text-gray-600 dark:text-gray-300 mt-2">

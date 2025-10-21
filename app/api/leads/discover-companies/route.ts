@@ -12,11 +12,27 @@ interface CompanyDiscoveryRequest {
     keywords: string[]
     jobTitles: string[]
     technologies: string[]
+    platforms: string[]
+    hiringUrgency: string[]
+    budgetRange: string[]
+    companyStage: string[]
   }
   sources: {
+    reddit: boolean
+    linkedin: boolean
+    naukri: boolean
+    indeed: boolean
+    github: boolean
+    stackoverflow: boolean
+    angellist: boolean
+    glassdoor: boolean
+    hackernews: boolean
+    twitter: boolean
     jobspy: boolean
     custom_crawler: boolean
     ai_search: boolean
+    phantombuster: boolean
+    crawl4ai: boolean
   }
   limits: {
     maxResults: number
@@ -26,6 +42,10 @@ interface CompanyDiscoveryRequest {
     contactEnrichment: boolean
     companyIntelligence: boolean
     hiringSignalsAnalysis: boolean
+    platformPresenceAnalysis: boolean
+    techStackDetection: boolean
+    hiringPostsAggregation: boolean
+    socialSignalsAnalysis: boolean
   }
 }
 
@@ -84,7 +104,7 @@ export async function POST(request: NextRequest) {
     })
 
     // Log the activity
-    await AIUsageLogger.logAIUsage({
+    await AIUsageLogger.logUsage({
       tenantId: user.tenantId!,
       userId: user.id,
       operationType: 'company_discovery',
@@ -95,7 +115,11 @@ export async function POST(request: NextRequest) {
       },
       responseData: {
         companiesFound: discoveryResult.leads.length,
-        avgQualityScore: discoveryResult.leads.reduce((sum, c) => sum + c.quality.score, 0) / discoveryResult.leads.length || 0,
+        avgQualityScore: discoveryResult.leads.reduce((sum, c) => sum + (c.quality?.score || 0), 0) / discoveryResult.leads.length || 0,
+        avgLeadScore: discoveryResult.leads.reduce((sum, c) => sum + (c.leadScore || 0), 0) / discoveryResult.leads.length || 0,
+        avgEngagementScore: discoveryResult.leads.reduce((sum, c) => sum + (c.engagementScore || 0), 0) / discoveryResult.leads.length || 0,
+        totalHiringPosts: discoveryResult.leads.reduce((sum, c) => sum + (c.hiringPosts?.length || 0), 0),
+        platformsCovered: [...new Set(discoveryResult.leads.flatMap(c => c.platforms || []))].length,
         sourcesUsed: enabledSources
       },
       tokensUsed: discoveryResult.tokensUsed,
@@ -113,7 +137,17 @@ export async function POST(request: NextRequest) {
         processingTimeMs: processingTime,
         tokensUsed: discoveryResult.tokensUsed,
         sourcesUsed: enabledSources,
-        avgQualityScore: Math.round((discoveryResult.leads.reduce((sum, c) => sum + c.quality.score, 0) / discoveryResult.leads.length || 0) * 100) / 100,
+        avgQualityScore: Math.round((discoveryResult.leads.reduce((sum, c) => sum + (c.quality?.score || 0), 0) / discoveryResult.leads.length || 0) * 100) / 100,
+        avgLeadScore: Math.round((discoveryResult.leads.reduce((sum, c) => sum + (c.leadScore || 0), 0) / discoveryResult.leads.length || 0) * 100) / 100,
+        avgEngagementScore: Math.round((discoveryResult.leads.reduce((sum, c) => sum + (c.engagementScore || 0), 0) / discoveryResult.leads.length || 0) * 100) / 100,
+        totalHiringPosts: discoveryResult.leads.reduce((sum, c) => sum + (c.hiringPosts?.length || 0), 0),
+        platformsCovered: [...new Set(discoveryResult.leads.flatMap(c => c.platforms || []))].length,
+        hiringUrgencyBreakdown: {
+          urgent: discoveryResult.leads.filter(c => c.hiringUrgency === 'urgent').length,
+          high: discoveryResult.leads.filter(c => c.hiringUrgency === 'high').length,
+          medium: discoveryResult.leads.filter(c => c.hiringUrgency === 'medium').length,
+          low: discoveryResult.leads.filter(c => c.hiringUrgency === 'low').length
+        },
         sourceBreakdown: discoveryResult.sourceBreakdown,
         errors: discoveryResult.errors,
         warnings: discoveryResult.warnings
@@ -125,7 +159,7 @@ export async function POST(request: NextRequest) {
     console.error('❌ Error in company discovery:', error)
 
     // Log the error
-    await AIUsageLogger.logAIUsage({
+    await AIUsageLogger.logUsage({
       tenantId: user.tenantId!,
       userId: user.id,
       operationType: 'company_discovery',

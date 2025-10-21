@@ -3,6 +3,7 @@ import { getCurrentUser } from '@/lib/auth'
 import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 import { AIUsageLogger } from "@/lib/ai-usage-logger"
 import { LeadDiscoveryManager } from '@/lib/lead-discovery-manager'
+import { executeQuery } from '@/lib/db'
 
 interface ComprehensiveLeadCriteria {
   industries: string[]
@@ -38,6 +39,47 @@ interface LeadDiscoveryRequest {
   verifyContacts?: boolean
   aiAnalysis?: boolean
   socialProfiles?: boolean
+}
+
+// GET - Fetch available lead sources
+export async function GET(request: NextRequest) {
+  try {
+    const user = await getCurrentUser()
+    if (!user || !["admin", "recruiter", "super_admin"].includes(user.role)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
+    // Fetch all active sources for the tenant
+    const sourcesQuery = `
+      SELECT
+        id,
+        name,
+        type,
+        status,
+        configuration,
+        rate_limits,
+        total_leads_collected,
+        last_sync_at,
+        sync_status
+      FROM lead_sources
+      WHERE tenant_id = $1 AND status = 'active'
+      ORDER BY name ASC
+    `
+
+    const result = await executeQuery(sourcesQuery, [user.tenantId])
+
+    return NextResponse.json({
+      success: true,
+      sources: result.rows,
+      total: result.rows.length
+    })
+
+  } catch (error) {
+    console.error('Error fetching lead sources:', error)
+    return NextResponse.json({
+      error: "Failed to fetch lead sources"
+    }, { status: 500 })
+  }
 }
 
 export async function POST(request: NextRequest) {

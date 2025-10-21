@@ -75,9 +75,9 @@ const TEMP_EMAIL_PATTERNS = [
 
 export class EmailService {
   private static apiUrl = 'https://api.zeptomail.in/v1.1/email'
-  private static apiKey = process.env.ZEPTO_MAIL_API_KEY
-  private static fromEmail = process.env.ZEPTO_MAIL_FROM_EMAIL || 'noreply@nchrecruitpro.com'
-  private static fromName = process.env.ZEPTO_MAIL_FROM_NAME || 'NCHRecruitPro'
+  private static apiKey = process.env.ZEPTOMAIL_API_KEY
+  private static fromEmail = process.env.ZEPTOMAIL_FROM_EMAIL || 'noreply@nchrecruitpro.com'
+  private static fromName = process.env.ZEPTOMAIL_FROM_NAME || 'NCHRecruitPro'
 
   /**
    * Check if an email domain is from a temporary email service
@@ -455,8 +455,8 @@ export class EmailService {
 
       const emailData = {
         from: {
-          email: process.env.ZEPTO_MAIL_FROM_EMAIL!,
-          name: process.env.ZEPTO_MAIL_FROM_NAME!
+          email: process.env.ZEPTOMAIL_FROM_EMAIL!,
+          name: process.env.ZEPTOMAIL_FROM_NAME!
         },
         to: [{
           email: params.candidateEmail,
@@ -520,6 +520,7 @@ export class EmailService {
           .content { background: #f8f9fa; padding: 30px; border-radius: 0 0 8px 8px; }
           .button { display: inline-block; background: #10B981; color: white; padding: 12px 30px; text-decoration: none; border-radius: 6px; margin: 20px 0; }
           .feature-box { background: white; border: 2px solid #E5E7EB; border-radius: 8px; padding: 20px; margin: 15px 0; }
+          .credentials-box { background: #FEF3C7; border: 2px solid #F59E0B; border-radius: 8px; padding: 20px; margin: 15px 0; }
           .footer { text-align: center; margin-top: 30px; color: #666; font-size: 14px; }
         </style>
       </head>
@@ -531,15 +532,24 @@ export class EmailService {
           </div>
           <div class="content">
             <h2>Hi ${options.name}!</h2>
-            <p>Congratulations! Your email has been verified and your <strong>${options.companyName}</strong> account is now active.</p>
-            
+            <p>Congratulations! Your email has been verified and your <strong>${options.companyName}</strong> account is now active with a <strong>14-day free trial</strong>.</p>
+
+            <div class="credentials-box">
+              <h3>🔐 Your Account Details</h3>
+              <p><strong>Email:</strong> ${options.to}</p>
+              <p><strong>Login URL:</strong> <a href="${options.loginUrl}">${options.loginUrl}</a></p>
+              <p><strong>Trial Period:</strong> 14 days (full access to all features)</p>
+              <p><strong>Account Type:</strong> Admin (full access to manage your company's recruitment)</p>
+            </div>
+
             <div style="text-align: center;">
               <a href="${options.loginUrl}" class="button">🚀 Access Your Dashboard</a>
             </div>
-            
+
             <div class="feature-box">
               <h3>🚀 Quick Start Guide</h3>
               <ol>
+                <li><strong>Log in to your dashboard</strong> - Use your email and the password you created during registration</li>
                 <li><strong>Complete your profile</strong> - Add company details and preferences</li>
                 <li><strong>Post your first job</strong> - Use our AI-powered job description generator</li>
                 <li><strong>Upload candidate resumes</strong> - Try our bulk upload feature</li>
@@ -547,28 +557,41 @@ export class EmailService {
                 <li><strong>Schedule interviews</strong> - Use our smart scheduling system</li>
               </ol>
             </div>
-            
+
             <div class="feature-box">
-              <h3>🎯 Your Free Trial Includes:</h3>
+              <h3>🎯 Your Free Trial Includes (All Features):</h3>
               <ul>
                 <li>✅ Up to 10 active job postings</li>
+                <li>✅ Manage up to 100 candidates</li>
+                <li>✅ 5 team members with collaboration tools</li>
                 <li>✅ AI resume matching and scoring</li>
                 <li>✅ Advanced analytics dashboard</li>
                 <li>✅ Smart interview scheduling</li>
-                <li>✅ Team collaboration tools</li>
-                <li>✅ Email support</li>
+                <li>✅ Automated candidate screening</li>
+                <li>✅ Culture fit analysis</li>
+                <li>✅ Performance tracking & reports</li>
+                <li>✅ Email & chat support</li>
               </ul>
             </div>
-            
+
+            <div class="feature-box">
+              <h3>📱 Application Access</h3>
+              <p><strong>Web Application:</strong> <a href="${options.loginUrl}">${options.loginUrl}</a></p>
+              <p>Access your recruitment platform from any device with a modern web browser.</p>
+              <p><strong>Support Email:</strong> <a href="mailto:support@nchrecruitpro.com">support@nchrecruitpro.com</a></p>
+              <p>We're here to help Monday-Friday, 9 AM - 6 PM EST.</p>
+            </div>
+
             <p><strong>Need help getting started?</strong></p>
             <ul>
               <li>📖 Check our <a href="${process.env.NEXT_PUBLIC_APP_URL}/help">Help Center</a></li>
               <li>📧 Email us at <a href="mailto:support@nchrecruitpro.com">support@nchrecruitpro.com</a></li>
+              <li>💬 Live chat available in your dashboard</li>
               <li>📞 Schedule a demo call with our team</li>
             </ul>
-            
+
             <p>We're excited to help you transform your recruitment process!</p>
-            
+
             <p>Best regards,<br>The NCHRecruitPro Team</p>
           </div>
           <div class="footer">
@@ -582,26 +605,44 @@ export class EmailService {
 
     const text = `
       Welcome to NCHRecruitPro!
-      
+
       Hi ${options.name},
-      
-      Congratulations! Your email has been verified and your ${options.companyName} account is now active.
-      
+
+      Congratulations! Your email has been verified and your ${options.companyName} account is now active with a 14-day free trial.
+
+      YOUR ACCOUNT DETAILS:
+      - Email: ${options.to}
+      - Login URL: ${options.loginUrl}
+      - Trial Period: 14 days (full access to all features)
+      - Account Type: Admin
+
       Access your dashboard: ${options.loginUrl}
-      
-      Your free trial includes:
+
+      QUICK START:
+      1. Log in to your dashboard
+      2. Complete your profile
+      3. Post your first job
+      4. Upload candidate resumes
+      5. Experience AI matching
+      6. Schedule interviews
+
+      YOUR FREE TRIAL INCLUDES:
       - Up to 10 active job postings
+      - Manage up to 100 candidates
+      - 5 team members with collaboration tools
       - AI resume matching and scoring
       - Advanced analytics dashboard
       - Smart interview scheduling
-      - Team collaboration tools
-      - Email support
-      
+      - Automated candidate screening
+      - Culture fit analysis
+      - Performance tracking & reports
+      - Email & chat support
+
       Need help? Contact us at support@nchrecruitpro.com
-      
+
       Best regards,
       The NCHRecruitPro Team
-      
+
       © 2024 NCHRecruitPro - AI-Powered Recruitment Platform
     `
 

@@ -3,6 +3,7 @@
 import type React from "react"
 import { useState } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -331,11 +332,17 @@ function AppSidebar() {
   return (
     <Sidebar>
       <SidebarHeader className="border-b border-sidebar-border">
-        <div className="flex items-center gap-2 px-2 py-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <Activity className="h-4 w-4" />
+        <div className="flex items-center gap-3 px-2 py-2">
+          <div className="flex h-8 w-8 items-center justify-center">
+            <Image
+              src="/assets/nch_logo.png"
+              alt="NCHRecruitPro Logo"
+              width={32}
+              height={32}
+              className="rounded-md"
+            />
           </div>
-          <span className="text-lg font-semibold truncate">Recruitment Platform</span>
+          <span className="text-lg font-semibold truncate">NCHRecruitPro</span>
         </div>
       </SidebarHeader>
       
@@ -445,7 +452,16 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           <header className="flex h-16 items-center justify-between border-b bg-card px-6">
             <div className="flex items-center space-x-4">
               <SidebarTrigger />
-              <h2 className="text-lg font-semibold lg:hidden">Recruitment Platform</h2>
+              <div className="flex items-center gap-2 lg:hidden">
+                <Image
+                  src="/assets/nch_logo.png"
+                  alt="NCHRecruitPro Logo"
+                  width={24}
+                  height={24}
+                  className="rounded-md"
+                />
+                <h2 className="text-lg font-semibold">NCHRecruitPro</h2>
+              </div>
             </div>
             <div className="flex items-center space-x-4">
               <ThemeToggle />
