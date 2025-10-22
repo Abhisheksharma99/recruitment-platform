@@ -210,8 +210,8 @@ export class EmailService {
    * Send email verification email
    */
   static async sendVerificationEmail(options: VerificationEmailOptions): Promise<boolean> {
-    const verificationUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/verify-email?token=${options.verificationToken}&email=${encodeURIComponent(options.to)}`
-    
+    const verificationUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3001'}/verify-email?token=${options.verificationToken}&email=${encodeURIComponent(options.to)}`
+
     const html = `
       <!DOCTYPE html>
       <html lang="en">
@@ -219,75 +219,162 @@ export class EmailService {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Verify Your Email - NCHRecruitPro</title>
-        <style>
-          body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
-          .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-          .header { background: linear-gradient(135deg, #3B82F6, #6366F1); color: white; padding: 30px; text-align: center; border-radius: 8px 8px 0 0; }
-          .content { background: #f8f9fa; padding: 30px; border-radius: 0 0 8px 8px; }
-          .button { display: inline-block; background: #3B82F6; color: white; padding: 12px 30px; text-decoration: none; border-radius: 6px; margin: 20px 0; }
-          .footer { text-align: center; margin-top: 30px; color: #666; font-size: 14px; }
-          .security-notice { background: #FEF3C7; border: 1px solid #F59E0B; padding: 15px; border-radius: 6px; margin: 20px 0; }
-        </style>
       </head>
-      <body>
-        <div class="container">
-          <div class="header">
-            <h1>🚀 Welcome to NCHRecruitPro!</h1>
-            <p>Thank you for starting your free trial</p>
-          </div>
-          <div class="content">
-            <h2>Hi ${options.name}!</h2>
-            <p>Welcome to <strong>${options.companyName}</strong>'s recruitment journey with NCHRecruitPro!</p>
-            
-            <p>To complete your registration and activate your free trial, please verify your email address by clicking the button below:</p>
-            
-            <div style="text-align: center;">
-              <a href="${verificationUrl}" class="button">✅ Verify Email Address</a>
-            </div>
-            
-            <div class="security-notice">
-              <strong>🔒 Security Notice:</strong> This verification link will expire in 24 hours for security reasons. If you didn't create this account, please ignore this email.
-            </div>
-            
-            <p>Once verified, you'll have access to:</p>
-            <ul>
-              <li>🤖 AI-powered resume matching</li>
-              <li>📊 Advanced analytics dashboard</li>
-              <li>⚡ Smart interview scheduling</li>
-              <li>👥 Team collaboration tools</li>
-              <li>🎯 Culture fit scoring</li>
-              <li>📈 Performance tracking</li>
-            </ul>
-            
-            <p>If the button doesn't work, copy and paste this link into your browser:</p>
-            <p style="word-break: break-all; background: #e9ecef; padding: 10px; border-radius: 4px; font-family: monospace;">${verificationUrl}</p>
-            
-            <p>Need help? Our support team is here to assist you at <a href="mailto:support@nchrecruitpro.com">support@nchrecruitpro.com</a></p>
-          </div>
-          <div class="footer">
-            <p>© 2024 NCHRecruitPro. All rights reserved.</p>
-            <p>AI-Powered Recruitment Platform</p>
-          </div>
-        </div>
+      <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f4f4f5;">
+        <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color: #f4f4f5;">
+          <tr>
+            <td style="padding: 40px 20px;">
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+
+                <!-- Header -->
+                <tr>
+                  <td style="background: linear-gradient(135deg, #3B82F6 0%, #6366F1 100%); padding: 40px 30px; text-align: center; border-radius: 12px 12px 0 0;">
+                    <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 700; letter-spacing: -0.5px;">
+                      🚀 Welcome to NCHRecruitPro!
+                    </h1>
+                    <p style="margin: 12px 0 0 0; color: rgba(255, 255, 255, 0.95); font-size: 16px; font-weight: 400;">
+                      Start your 14-day free trial today
+                    </p>
+                  </td>
+                </tr>
+
+                <!-- Content -->
+                <tr>
+                  <td style="padding: 40px 30px;">
+                    <h2 style="margin: 0 0 16px 0; color: #18181b; font-size: 24px; font-weight: 600;">
+                      Hi ${options.name}! 👋
+                    </h2>
+                    <p style="margin: 0 0 24px 0; color: #52525b; font-size: 16px; line-height: 1.6;">
+                      Welcome to <strong style="color: #18181b;">${options.companyName}</strong>'s recruitment journey! We're excited to help you transform your hiring process with AI-powered tools.
+                    </p>
+
+                    <p style="margin: 0 0 32px 0; color: #52525b; font-size: 16px; line-height: 1.6;">
+                      To activate your free trial and access all features, please verify your email address:
+                    </p>
+
+                    <!-- CTA Button -->
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                      <tr>
+                        <td style="text-align: center; padding: 0 0 32px 0;">
+                          <a href="${verificationUrl}" style="display: inline-block; background: linear-gradient(135deg, #3B82F6 0%, #6366F1 100%); color: #ffffff; font-size: 16px; font-weight: 600; text-decoration: none; padding: 16px 40px; border-radius: 8px; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);">
+                            ✅ Verify Email Address
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <!-- Security Notice -->
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin: 0 0 32px 0;">
+                      <tr>
+                        <td style="background-color: #FEF3C7; border-left: 4px solid #F59E0B; padding: 16px 20px; border-radius: 6px;">
+                          <p style="margin: 0; color: #78350f; font-size: 14px; line-height: 1.5;">
+                            <strong style="font-weight: 600;">🔒 Security Notice:</strong> This verification link expires in 24 hours. If you didn't create this account, please ignore this email.
+                          </p>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <!-- Features List -->
+                    <p style="margin: 0 0 16px 0; color: #18181b; font-size: 16px; font-weight: 600;">
+                      Once verified, you'll unlock:
+                    </p>
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin: 0 0 32px 0;">
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: #22c55e; font-size: 16px; margin-right: 8px;">✓</span>
+                          <span style="color: #52525b; font-size: 15px;">AI-powered resume matching & scoring</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: #22c55e; font-size: 16px; margin-right: 8px;">✓</span>
+                          <span style="color: #52525b; font-size: 15px;">Advanced analytics dashboard</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: #22c55e; font-size: 16px; margin-right: 8px;">✓</span>
+                          <span style="color: #52525b; font-size: 15px;">Smart interview scheduling</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: #22c55e; font-size: 16px; margin-right: 8px;">✓</span>
+                          <span style="color: #52525b; font-size: 15px;">Team collaboration tools</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 8px 0;">
+                          <span style="color: #22c55e; font-size: 16px; margin-right: 8px;">✓</span>
+                          <span style="color: #52525b; font-size: 15px;">Culture fit scoring & bias detection</span>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <!-- Alternative Link -->
+                    <p style="margin: 0 0 12px 0; color: #71717a; font-size: 14px;">
+                      If the button doesn't work, copy and paste this link:
+                    </p>
+                    <p style="margin: 0 0 32px 0; padding: 12px 16px; background-color: #f4f4f5; border-radius: 6px; word-break: break-all; font-family: 'Courier New', monospace; font-size: 13px; color: #3B82F6;">
+                      ${verificationUrl}
+                    </p>
+
+                    <!-- Support -->
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border-top: 1px solid #e4e4e7; padding-top: 24px;">
+                      <tr>
+                        <td>
+                          <p style="margin: 0; color: #52525b; font-size: 14px; line-height: 1.6;">
+                            <strong style="color: #18181b;">Need help?</strong> Our support team is ready to assist you at
+                            <a href="mailto:support@nchrecruitpro.com" style="color: #3B82F6; text-decoration: none;">support@nchrecruitpro.com</a>
+                          </p>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <!-- Footer -->
+                <tr>
+                  <td style="background-color: #fafafa; padding: 30px; text-align: center; border-radius: 0 0 12px 12px;">
+                    <p style="margin: 0 0 8px 0; color: #71717a; font-size: 13px;">
+                      © 2024 NCHRecruitPro. All rights reserved.
+                    </p>
+                    <p style="margin: 0; color: #a1a1aa; font-size: 12px;">
+                      AI-Powered Recruitment Platform
+                    </p>
+                  </td>
+                </tr>
+
+              </table>
+            </td>
+          </tr>
+        </table>
       </body>
       </html>
     `
 
     const text = `
-      Welcome to NCHRecruitPro!
-      
-      Hi ${options.name},
-      
-      Thank you for starting your free trial with ${options.companyName}.
-      
-      To complete your registration, please verify your email address by visiting:
-      ${verificationUrl}
-      
-      This link will expire in 24 hours for security reasons.
-      
-      Need help? Contact us at support@nchrecruitpro.com
-      
-      © 2024 NCHRecruitPro - AI-Powered Recruitment Platform
+Welcome to NCHRecruitPro!
+
+Hi ${options.name},
+
+Thank you for starting your free trial with ${options.companyName}.
+
+To activate your account and access all features, please verify your email address by visiting:
+${verificationUrl}
+
+This link will expire in 24 hours for security reasons.
+
+Once verified, you'll unlock:
+✓ AI-powered resume matching & scoring
+✓ Advanced analytics dashboard
+✓ Smart interview scheduling
+✓ Team collaboration tools
+✓ Culture fit scoring & bias detection
+
+Need help? Contact us at support@nchrecruitpro.com
+
+© 2024 NCHRecruitPro - AI-Powered Recruitment Platform
     `
 
     return this.sendEmail({
