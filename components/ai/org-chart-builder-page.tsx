@@ -258,7 +258,7 @@ export function OrgChartBuilderPage() {
     }
   }
 
-  const departments = [...new Set(employees.map((emp) => emp.department))]
+  const departments = [...new Set(Array.isArray(employees) ? employees.map((emp) => emp.department) : [])]
   const filteredEmployees =
     selectedDepartment === "all" ? employees : employees.filter((emp) => emp.department === selectedDepartment)
 
@@ -511,7 +511,7 @@ export function OrgChartBuilderPage() {
                 <div className="relative h-96 border rounded-lg overflow-auto bg-gray-50">
                   {/* Simplified org chart visualization */}
                   <div className="p-4 space-y-4">
-                    {filteredEmployees.map((employee, index) => (
+                    {Array.isArray(filteredEmployees) && filteredEmployees.map((employee, index) => (
                       <motion.div
                         key={employee.id}
                         initial={{ opacity: 0, scale: 0.9 }}

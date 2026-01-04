@@ -8,7 +8,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Briefcase, User, Calendar, Search, Upload, MessageSquare, Award } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import { TimeClockWidget } from "@/components/hrm/time-clock-widget"
 
 interface CandidateStats {
   appliedJobs: number
@@ -18,58 +17,100 @@ interface CandidateStats {
   profileCompletion: number
 }
 
+interface Application {
+  id: string
+  job: string
+  company: string
+  status: string
+  applied: string
+  statusColor: "default" | "secondary" | "outline" | "destructive"
+}
+
+interface Interview {
+  id: string
+  job: string
+  company: string
+  time: string
+  type: string
+  interviewer: string
+}
+
+interface RecommendedJob {
+  id: string
+  job: string
+  company: string
+  location: string
+  salary: string
+  match: number
+  posted: string
+}
+
+interface CandidateDashboardData {
+  stats: CandidateStats
+  applications: Application[]
+  interviews: Interview[]
+  recommendedJobs: RecommendedJob[]
+}
+
 export function CandidateDashboard() {
-  const [stats, setStats] = useState<CandidateStats>({
-    appliedJobs: 0,
-    interviewsScheduled: 0,
-    profileViews: 0,
-    responseRate: 0,
-    profileCompletion: 0,
-  })
+  const [dashboardData, setDashboardData] = useState<CandidateDashboardData | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    // Simulate API call
-    setTimeout(() => {
-      setStats({
-        appliedJobs: 23,
-        interviewsScheduled: 3,
-        profileViews: 156,
-        responseRate: 65,
-        profileCompletion: 85,
-      })
-      setLoading(false)
-    }, 1000)
+    const fetchCandidateData = async () => {
+      try {
+        setLoading(true)
+        setError(null)
+
+        const response = await fetch('/api/candidate/dashboard', {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        })
+
+        if (!response.ok) {
+          throw new Error(`Failed to fetch candidate dashboard data: ${response.statusText}`)
+        }
+
+        const data = await response.json()
+        setDashboardData(data)
+      } catch (err) {
+        console.error('Candidate dashboard data fetch error:', err)
+        setError(err instanceof Error ? err.message : 'Failed to load dashboard data')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchCandidateData()
   }, [])
 
-  const statCards = [
+  const getStatCards = (stats: CandidateStats) => [
     {
       title: "Jobs Applied",
       value: stats.appliedJobs.toString(),
       icon: Briefcase,
-      change: "+5 this week",
-      changeType: "positive" as const,
+      description: "Total applications submitted"
     },
     {
       title: "Interviews Scheduled",
       value: stats.interviewsScheduled.toString(),
       icon: Calendar,
-      change: "1 today",
-      changeType: "neutral" as const,
+      description: "Upcoming interviews"
     },
     {
       title: "Profile Views",
       value: stats.profileViews.toString(),
       icon: User,
-      change: "+12 this week",
-      changeType: "positive" as const,
+      description: "Recruiter views"
     },
     {
       title: "Response Rate",
       value: `${stats.responseRate}%`,
       icon: MessageSquare,
-      change: "+8%",
-      changeType: "positive" as const,
+      description: "Application response rate"
     },
   ]
 
@@ -94,21 +135,44 @@ export function CandidateDashboard() {
     )
   }
 
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Welcome Back!</h1>
+          <p className="text-gray-600 dark:text-gray-400">Track your job applications and discover new opportunities.</p>
+        </div>
+        <Card>
+          <CardContent className="p-6">
+            <div className="text-center">
+              <p className="text-red-600 dark:text-red-400 mb-4">{error}</p>
+              <button
+                onClick={() => window.location.reload()}
+                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+              >
+                Retry
+              </button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  if (!dashboardData) {
+    return null
+  }
+
+  const statCards = getStatCards(dashboardData.stats)
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Welcome Back!</h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            Track your job applications and discover new opportunities.
-          </p>
-        </div>
-
-        {/* Time Clock Widget */}
-        <div className="flex items-center space-x-4">
-          <TimeClockWidget />
-        </div>
+      <div>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Welcome Back!</h1>
+        <p className="text-gray-600 dark:text-gray-400">
+          Track your job applications and discover new opportunities.
+        </p>
       </div>
 
       {/* Search Jobs Button Section */}
@@ -127,12 +191,12 @@ export function CandidateDashboard() {
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
             Profile Completion
-            <span className="text-sm font-normal">{stats.profileCompletion}%</span>
+            <span className="text-sm font-normal">{dashboardData.stats.profileCompletion}%</span>
           </CardTitle>
           <CardDescription>Complete your profile to get better job matches</CardDescription>
         </CardHeader>
         <CardContent>
-          <Progress value={stats.profileCompletion} className="mb-4" />
+          <Progress value={dashboardData.stats.profileCompletion} className="mb-4" />
           <div className="flex gap-2">
             <Button size="sm" variant="outline" asChild>
               <Link href="/candidate/profile">
@@ -160,19 +224,7 @@ export function CandidateDashboard() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stat.value}</div>
-              <p className="text-xs text-muted-foreground">
-                <span
-                  className={
-                    stat.changeType === "positive"
-                      ? "text-green-600"
-                      : stat.changeType === "negative"
-                        ? "text-red-600"
-                        : "text-gray-600"
-                  }
-                >
-                  {stat.change}
-                </span>
-              </p>
+              <p className="text-xs text-muted-foreground">{stat.description}</p>
             </CardContent>
           </Card>
         ))}
@@ -261,36 +313,8 @@ export function CandidateDashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {[
-                  {
-                    job: "Senior Frontend Developer",
-                    company: "TechCorp Inc.",
-                    status: "Interview Scheduled",
-                    applied: "3 days ago",
-                    statusColor: "default" as const,
-                  },
-                  {
-                    job: "Full Stack Developer",
-                    company: "StartupXYZ",
-                    status: "Under Review",
-                    applied: "1 week ago",
-                    statusColor: "secondary" as const,
-                  },
-                  {
-                    job: "React Developer",
-                    company: "BigTech Solutions",
-                    status: "Application Sent",
-                    applied: "2 weeks ago",
-                    statusColor: "outline" as const,
-                  },
-                  {
-                    job: "Software Engineer",
-                    company: "InnovateLab",
-                    status: "Rejected",
-                    applied: "3 weeks ago",
-                    statusColor: "destructive" as const,
-                  },
-                ].map((application, index) => (
+                {dashboardData.applications.length > 0 ? (
+                  dashboardData.applications.map((application, index) => (
                   <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
                     <div>
                       <p className="font-medium">{application.job}</p>
@@ -301,7 +325,10 @@ export function CandidateDashboard() {
                       <Badge variant={application.statusColor}>{application.status}</Badge>
                     </div>
                   </div>
-                ))}
+                  ))
+                ) : (
+                  <p className="text-gray-500 text-center py-4">No applications yet</p>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -315,29 +342,8 @@ export function CandidateDashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {[
-                  {
-                    job: "Senior Frontend Developer",
-                    company: "TechCorp Inc.",
-                    time: "Today, 2:00 PM",
-                    type: "Technical Interview",
-                    interviewer: "John Smith",
-                  },
-                  {
-                    job: "Product Manager",
-                    company: "GrowthCo",
-                    time: "Tomorrow, 10:00 AM",
-                    type: "Behavioral Interview",
-                    interviewer: "Sarah Johnson",
-                  },
-                  {
-                    job: "UX Designer",
-                    company: "DesignStudio",
-                    time: "Friday, 3:00 PM",
-                    type: "Portfolio Review",
-                    interviewer: "Mike Chen",
-                  },
-                ].map((interview, index) => (
+                {dashboardData.interviews.length > 0 ? (
+                  dashboardData.interviews.map((interview, index) => (
                   <div key={index} className="p-3 border rounded-lg">
                     <div className="flex justify-between items-start mb-2">
                       <div>
@@ -351,7 +357,10 @@ export function CandidateDashboard() {
                       <span>with {interview.interviewer}</span>
                     </div>
                   </div>
-                ))}
+                  ))
+                ) : (
+                  <p className="text-gray-500 text-center py-4">No upcoming interviews</p>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -365,32 +374,8 @@ export function CandidateDashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {[
-                  {
-                    job: "Senior React Developer",
-                    company: "TechFlow",
-                    location: "Remote",
-                    salary: "$120k - $150k",
-                    match: 95,
-                    posted: "2 days ago",
-                  },
-                  {
-                    job: "Frontend Engineer",
-                    company: "WebCraft",
-                    location: "San Francisco, CA",
-                    salary: "$110k - $140k",
-                    match: 88,
-                    posted: "4 days ago",
-                  },
-                  {
-                    job: "Full Stack Developer",
-                    company: "CodeBase",
-                    location: "New York, NY",
-                    salary: "$100k - $130k",
-                    match: 82,
-                    posted: "1 week ago",
-                  },
-                ].map((job, index) => (
+                {dashboardData.recommendedJobs.length > 0 ? (
+                  dashboardData.recommendedJobs.map((job, index) => (
                   <div key={index} className="p-3 border rounded-lg">
                     <div className="flex justify-between items-start mb-2">
                       <div>
@@ -411,7 +396,10 @@ export function CandidateDashboard() {
                       Apply Now
                     </Button>
                   </div>
-                ))}
+                  ))
+                ) : (
+                  <p className="text-gray-500 text-center py-4">No recommended jobs available</p>
+                )}
               </div>
             </CardContent>
           </Card>

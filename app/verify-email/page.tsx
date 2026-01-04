@@ -185,7 +185,7 @@ function VerifyEmailContent() {
 
                 {/* Trial Benefits */}
                 <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-                  <h4 className="font-semibold text-gray-900 dark:text-white mb-3">Your 14-Day Free Trial Includes:</h4>
+                  <h4 className="font-semibold text-gray-900 dark:text-white mb-3">Your Free Trial Includes:</h4>
                   <div className="grid grid-cols-1 gap-2 text-sm text-gray-600 dark:text-gray-300">
                     <div className="flex items-center gap-2">
                       <CheckCircle className="w-4 h-4 text-green-600" />

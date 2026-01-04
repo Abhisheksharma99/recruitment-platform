@@ -233,7 +233,7 @@ export class EmailService {
                       🚀 Welcome to NCHRecruitPro!
                     </h1>
                     <p style="margin: 12px 0 0 0; color: rgba(255, 255, 255, 0.95); font-size: 16px; font-weight: 400;">
-                      Start your 14-day free trial today
+                      Start your Free trial today
                     </p>
                   </td>
                 </tr>
@@ -619,7 +619,7 @@ Need help? Contact us at support@nchrecruitpro.com
           </div>
           <div class="content">
             <h2>Hi ${options.name}!</h2>
-            <p>Congratulations! Your email has been verified and your <strong>${options.companyName}</strong> account is now active with a <strong>14-day free trial</strong>.</p>
+            <p>Congratulations! Your email has been verified and your <strong>${options.companyName}</strong> account is now active with a <strong>Free trial</strong>.</p>
 
             <div class="credentials-box">
               <h3>🔐 Your Account Details</h3>
@@ -695,7 +695,7 @@ Need help? Contact us at support@nchrecruitpro.com
 
       Hi ${options.name},
 
-      Congratulations! Your email has been verified and your ${options.companyName} account is now active with a 14-day free trial.
+      Congratulations! Your email has been verified and your ${options.companyName} account is now active with a Free trial.
 
       YOUR ACCOUNT DETAILS:
       - Email: ${options.to}

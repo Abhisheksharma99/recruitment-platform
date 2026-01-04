@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth"
 import cloudinaryUploader from "@/lib/cloudinary-upload"
 
 // Helper function to extract public_id from Cloudinary URL
+// For raw resources, the extension is part of the public_id
 function extractCloudinaryPublicId(url: string): string | null {
   try {
     if (!url.includes('cloudinary.com')) {
@@ -13,25 +14,24 @@ function extractCloudinaryPublicId(url: string): string | null {
 
     const urlObj = new URL(url)
     const pathParts = urlObj.pathname.split('/')
-    
+
     // Find the 'upload' part and get everything after it
     const uploadIndex = pathParts.findIndex(part => part === 'upload')
     if (uploadIndex === -1) {
       return null
     }
-    
+
     let remainingParts = pathParts.slice(uploadIndex + 1)
-    
+
     // Skip version number if present (starts with 'v' followed by digits)
     if (remainingParts.length > 0 && /^v\d+$/.test(remainingParts[0])) {
       remainingParts = remainingParts.slice(1)
     }
-    
-    // Join the remaining parts and remove extension to get public_id
+
+    // Join the remaining parts - keep extension for raw resources
     const publicIdWithExtension = remainingParts.join('/')
-    const publicId = publicIdWithExtension.replace(/\.[^/.]+$/, '') // Remove extension
-    
-    return publicId || null
+
+    return publicIdWithExtension || null
   } catch (error) {
     console.error('Error extracting public_id from URL:', url, error)
     return null
@@ -232,7 +232,7 @@ export async function GET(
       linkedinUrl: candidate.linkedinUrl || null,
       githubUrl: candidate.githubUrl || null,
       portfolioUrl: candidate.portfolioUrl || null,
-      profilePicture: candidate.profilePicture || `/api/candidates/${candidate.id}/avatar`,
+      profilePicture: candidate.profilePicture || null,
       notes: notesResult.rows.length > 0 ? notesResult.rows[0].content : '',
       
       // Detailed information arrays

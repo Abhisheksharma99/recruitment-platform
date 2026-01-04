@@ -48,7 +48,7 @@ export const TermsOfService: React.FC = () => {
             <h3 className="text-xl font-medium text-gray-800 dark:text-gray-200">Free Trial</h3>
             <p>We offer a free trial period allowing you to evaluate our Service. The free trial includes:</p>
             <ul className="list-disc pl-6 space-y-1">
-              <li>14-day access to premium features</li>
+              <li>Access to premium features</li>
               <li>Support for up to 5 users</li>
               <li>Up to 10 active job postings</li>
               <li>Management of up to 100 candidates</li>

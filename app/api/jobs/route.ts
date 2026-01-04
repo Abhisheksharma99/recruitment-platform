@@ -39,14 +39,33 @@ export async function GET(request: NextRequest) {
       } else {
         whereClause += ` AND 1=0`
       }
+    } else if (user.role === "candidate") {
+      // Candidates can see active jobs from their tenant only
+      if (user.tenantId) {
+        whereClause += ` AND j.status = 'active' AND j.tenant_id = $${paramIndex}`
+        queryParams.push(user.tenantId)
+        paramIndex++
+        console.log(`Candidate browsing active jobs for tenant: ${user.tenantId}`)
+      } else {
+        // If candidate has no tenant, show no jobs
+        whereClause += ` AND 1=0`
+        console.log('Candidate has no tenant, returning empty results')
+      }
     } else {
       // Other roles cannot access jobs
       whereClause += ` AND 1=0`
       console.log('Non-authorized user cannot access jobs')
     }
 
+    // For candidates, include application status
+    let applicationsJoin = ''
+    if (user.role === 'candidate') {
+      applicationsJoin = `LEFT JOIN applications a ON j.id = a.job_id AND a.candidate_id = $${paramIndex}`
+      queryParams.push(user.id)
+    }
+
     const result = await executeQuery(`
-      SELECT 
+      SELECT
         j.id, j.title, j.company_id as "companyId", j.tenant_id as "tenantId",
         j.description, j.requirements, j.required_skills as "requiredSkills",
         j.location, j.type, j.salary, j.posted_by as "postedBy",
@@ -55,8 +74,10 @@ export async function GET(request: NextRequest) {
         c.name as "companyName", c.location as "companyLocation",
         0 as application_count,
         0 as view_count
+        ${user.role === 'candidate' ? ', a.id as "applicationId", a.status as "applicationStatus"' : ''}
       FROM jobs j
       LEFT JOIN companies c ON j.company_id = c.id
+      ${applicationsJoin}
       ${whereClause}
       ORDER BY j.created_at DESC
     `, queryParams)

@@ -253,7 +253,7 @@ export function RegistrationForm() {
             <ul className="text-sm text-blue-800 space-y-1">
               <li>✅ Check your email for verification link</li>
               <li>✅ Click the link to verify your account</li>
-              <li>✅ Start your 14-day free trial</li>
+              <li>✅ Start your Free trial</li>
               <li>✅ Set up your recruitment workflow</li>
             </ul>
           </div>
@@ -542,7 +542,7 @@ export function RegistrationForm() {
               <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6">
                 <h4 className="font-semibold text-blue-900 mb-3 flex items-center gap-2">
                   <Star className="w-5 h-5" />
-                  Your 14-Day Free Trial Includes:
+                  Your Free Trial Includes:
                 </h4>
                 <div className="grid grid-cols-2 gap-3 text-sm text-blue-800">
                   <div className="flex items-center gap-2">

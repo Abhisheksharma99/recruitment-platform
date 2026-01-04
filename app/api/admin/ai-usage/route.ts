@@ -5,7 +5,8 @@ import { executeQuery } from '@/lib/db'
 export async function GET(request: NextRequest) {
   try {
     const user = await getCurrentUser()
-    if (!user || !user.tenantId) {
+    // Allow super_admin without tenantId, but require tenantId for regular admins
+    if (!user || (!user.tenantId && user.role !== 'super_admin')) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -237,5 +238,9 @@ export async function GET(request: NextRequest) {
 
   } catch (error) {
     console.error('AI usage stats error:', error)
+    return NextResponse.json(
+      { error: 'Failed to fetch AI usage data', details: error instanceof Error ? error.message : 'Unknown error' },
+      { status: 500 }
+    )
   }
 }

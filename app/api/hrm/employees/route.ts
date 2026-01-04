@@ -60,7 +60,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         ep.remote_work_eligible as "remoteWorkEligible",
         ep.annual_leave_days as "annualLeaveDays",
         ep.sick_leave_days as "sickLeaveDays",
-        ep.leave_days_used as "leaveDaysUsed",
+        ep.personal_leave_days as "personalLeaveDays",
         ep.skills,
         ep.certifications,
         ep.languages,
@@ -235,7 +235,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         remoteWorkEligible: row.remoteWorkEligible,
         annualLeaveDays: row.annualLeaveDays,
         sickLeaveDays: row.sickLeaveDays,
-        leaveDaysUsed: row.leaveDaysUsed,
+        personalLeaveDays: row.personalLeaveDays,
         skills: safeJsonParse(row.skills),
         certifications: safeJsonParse(row.certifications),
         languages: safeJsonParse(row.languages)

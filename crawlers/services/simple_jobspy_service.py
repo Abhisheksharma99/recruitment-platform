@@ -147,10 +147,13 @@ def get_companies():
         return jsonify({'error': str(e)}), 500
 
 if __name__ == '__main__':
+    import os
+    port = int(os.environ.get('SIMPLE_JOBSPY_PORT', 5003))
+
     logger.info("🚀 Simple JobSpy Service starting...")
-    logger.info("📍 Health: http://localhost:5002/health")
-    logger.info("📍 Search Jobs: http://localhost:5002/search-jobs")
-    logger.info("📍 Get Companies: http://localhost:5002/get-companies")
+    logger.info(f"📍 Health: http://localhost:{port}/health")
+    logger.info(f"📍 Search Jobs: http://localhost:{port}/search-jobs")
+    logger.info(f"📍 Get Companies: http://localhost:{port}/get-companies")
     logger.info("✅ Returns real job data without complex processing")
 
-    app.run(host='0.0.0.0', port=5002, debug=True)
+    app.run(host='0.0.0.0', port=port, debug=True)

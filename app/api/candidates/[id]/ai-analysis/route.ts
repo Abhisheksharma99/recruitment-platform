@@ -4,10 +4,10 @@ import { getCurrentUser } from "@/lib/auth"
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id: candidateId } = params
+    const { id: candidateId } = await params
     console.log(`🔍 GET AI Analysis for candidate: ${candidateId}`)
 
     const user = await getCurrentUser()
@@ -81,10 +81,10 @@ export async function GET(
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id: candidateId } = params
+    const { id: candidateId } = await params
     console.log(`🔄 POST AI Analysis for candidate: ${candidateId}`)
 
     const user = await getCurrentUser()
@@ -161,10 +161,10 @@ export async function POST(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id: candidateId } = params
+    const { id: candidateId } = await params
     const user = await getCurrentUser()
 
     if (!user) {

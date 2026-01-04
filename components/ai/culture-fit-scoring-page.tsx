@@ -32,6 +32,8 @@ export function CultureFitScoringPage() {
   const [loading, setLoading] = useState(true)
   const [analyzing, setAnalyzing] = useState(false)
   const [selectedCandidate, setSelectedCandidate] = useState<CultureFitScore | null>(null)
+  const [analysisQuery, setAnalysisQuery] = useState("")
+  const [showAnalysisDialog, setShowAnalysisDialog] = useState(false)
 
   useEffect(() => {
     const loadCultureFitScores = async () => {
@@ -60,11 +62,11 @@ export function CultureFitScoringPage() {
   const handleAnalyzeNewCandidate = async () => {
     try {
       setAnalyzing(true)
-      
+
       // For demo purposes, let's create a sample analysis for a random candidate
       // In a real implementation, this would open a modal to select candidates
       // or trigger an AI analysis job
-      
+
       const sampleAnalysis = {
         candidateId: `temp-${Date.now()}`,
         overallScore: Math.floor(Math.random() * 40) + 60, // 60-100 range
@@ -159,7 +161,7 @@ export function CultureFitScoringPage() {
         </div>
 
         {/* AI Suggestions Banner */}
-        <AISuggestionsBanner 
+        <AISuggestionsBanner
           featureType="culture-fit"
           onSuggestionClick={(suggestion) => {
             setAnalysisQuery(suggestion)
@@ -234,10 +236,10 @@ export function CultureFitScoringPage() {
                         </div>
                       </div>
                     </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
+                  </Card>
+                ))}
+              </div>
+
             </TabsContent>
 
             <TabsContent value="detailed" className="space-y-6">

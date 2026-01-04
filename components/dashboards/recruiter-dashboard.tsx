@@ -7,7 +7,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Briefcase, FileText, Users, Calendar, Clock, CheckCircle, Plus, Eye, MessageSquare } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import { TimeClockWidget } from "@/components/hrm/time-clock-widget"
 
 interface RecruiterStats {
   activeJobs: number
@@ -18,74 +17,113 @@ interface RecruiterStats {
   responseRate: number
 }
 
+interface Job {
+  id: string
+  job: string
+  candidates: {
+    applied: number
+    screening: number
+    interview: number
+    offer: number
+  }
+}
+
+interface Interview {
+  id: string
+  candidate: string
+  job: string
+  time: string
+  type: string
+  status: string
+}
+
+interface JobPosting {
+  id: string
+  title: string
+  status: string
+  applications: number
+  posted: string
+  expires: string
+}
+
+interface RecruiterDashboardData {
+  stats: RecruiterStats
+  pipeline: Job[]
+  interviews: Interview[]
+  jobPostings: JobPosting[]
+}
+
 export function RecruiterDashboard() {
-  const [stats, setStats] = useState<RecruiterStats>({
-    activeJobs: 0,
-    totalApplications: 0,
-    interviewsScheduled: 0,
-    candidatesHired: 0,
-    avgTimeToHire: 0,
-    responseRate: 0,
-  })
+  const [dashboardData, setDashboardData] = useState<RecruiterDashboardData | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    // Simulate API call
-    setTimeout(() => {
-      setStats({
-        activeJobs: 12,
-        totalApplications: 156,
-        interviewsScheduled: 8,
-        candidatesHired: 5,
-        avgTimeToHire: 15,
-        responseRate: 78,
-      })
-      setLoading(false)
-    }, 1000)
+    const fetchRecruiterData = async () => {
+      try {
+        setLoading(true)
+        setError(null)
+
+        const response = await fetch('/api/recruiter/dashboard', {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        })
+
+        if (!response.ok) {
+          throw new Error(`Failed to fetch recruiter dashboard data: ${response.statusText}`)
+        }
+
+        const data = await response.json()
+        setDashboardData(data)
+      } catch (err) {
+        console.error('Recruiter dashboard data fetch error:', err)
+        setError(err instanceof Error ? err.message : 'Failed to load dashboard data')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchRecruiterData()
   }, [])
 
-  const statCards = [
+  const getStatCards = (stats: RecruiterStats) => [
     {
       title: "Active Jobs",
       value: stats.activeJobs.toString(),
       icon: Briefcase,
-      change: "+2 this week",
-      changeType: "positive" as const,
+      description: "Jobs you're managing"
     },
     {
-      title: "Applications",
+      title: "Total Applications",
       value: stats.totalApplications.toString(),
       icon: FileText,
-      change: "+23 this week",
-      changeType: "positive" as const,
+      description: "Applications received"
     },
     {
       title: "Interviews Scheduled",
       value: stats.interviewsScheduled.toString(),
       icon: Calendar,
-      change: "3 today",
-      changeType: "neutral" as const,
+      description: "Upcoming interviews"
     },
     {
       title: "Hired This Month",
       value: stats.candidatesHired.toString(),
       icon: CheckCircle,
-      change: "+2 from last month",
-      changeType: "positive" as const,
+      description: "Successfully hired"
     },
     {
       title: "Avg. Time to Hire",
-      value: `${stats.avgTimeToHire} days`,
+      value: stats.avgTimeToHire > 0 ? `${stats.avgTimeToHire} days` : "No data",
       icon: Clock,
-      change: "-2 days",
-      changeType: "positive" as const,
+      description: "Average hiring time"
     },
     {
       title: "Response Rate",
       value: `${stats.responseRate}%`,
       icon: MessageSquare,
-      change: "+5%",
-      changeType: "positive" as const,
+      description: "Candidate response rate"
     },
   ]
 
@@ -110,19 +148,42 @@ export function RecruiterDashboard() {
     )
   }
 
-  return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex justify-between items-center">
+  if (error) {
+    return (
+      <div className="space-y-6">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Recruiter Dashboard</h1>
           <p className="text-gray-600 dark:text-gray-400">Manage your recruitment pipeline and track your progress.</p>
         </div>
+        <Card>
+          <CardContent className="p-6">
+            <div className="text-center">
+              <p className="text-red-600 dark:text-red-400 mb-4">{error}</p>
+              <button
+                onClick={() => window.location.reload()}
+                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+              >
+                Retry
+              </button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
 
-        {/* Time Clock Widget */}
-        <div className="flex items-center space-x-4">
-          <TimeClockWidget />
-        </div>
+  if (!dashboardData) {
+    return null
+  }
+
+  const statCards = getStatCards(dashboardData.stats)
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Recruiter Dashboard</h1>
+        <p className="text-gray-600 dark:text-gray-400">Manage your recruitment pipeline and track your progress.</p>
       </div>
 
       {/* Post Job Button */}
@@ -146,19 +207,7 @@ export function RecruiterDashboard() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stat.value}</div>
-              <p className="text-xs text-muted-foreground">
-                <span
-                  className={
-                    stat.changeType === "positive"
-                      ? "text-green-600"
-                      : stat.changeType === "negative"
-                        ? "text-red-600"
-                        : "text-gray-600"
-                  }
-                >
-                  {stat.change}
-                </span>
-              </p>
+              <p className="text-xs text-muted-foreground">{stat.description}</p>
             </CardContent>
           </Card>
         ))}
@@ -231,20 +280,8 @@ export function RecruiterDashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {[
-                  {
-                    job: "Senior Frontend Developer",
-                    candidates: { applied: 45, screening: 12, interview: 5, offer: 2 },
-                  },
-                  {
-                    job: "Product Manager",
-                    candidates: { applied: 32, screening: 8, interview: 3, offer: 1 },
-                  },
-                  {
-                    job: "UX Designer",
-                    candidates: { applied: 28, screening: 6, interview: 2, offer: 0 },
-                  },
-                ].map((job, index) => (
+                {dashboardData.pipeline.length > 0 ? (
+                  dashboardData.pipeline.map((job, index) => (
                   <div key={index} className="p-4 border rounded-lg">
                     <h3 className="font-medium mb-3">{job.job}</h3>
                     <div className="grid grid-cols-4 gap-4 text-center">
@@ -266,7 +303,10 @@ export function RecruiterDashboard() {
                       </div>
                     </div>
                   </div>
-                ))}
+                  ))
+                ) : (
+                  <p className="text-gray-500 text-center py-4">No active recruitment pipelines</p>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -280,29 +320,8 @@ export function RecruiterDashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {[
-                  {
-                    candidate: "Sarah Johnson",
-                    job: "Senior Developer",
-                    time: "Today, 2:00 PM",
-                    type: "Technical Interview",
-                    status: "confirmed",
-                  },
-                  {
-                    candidate: "Mike Chen",
-                    job: "Product Manager",
-                    time: "Tomorrow, 10:00 AM",
-                    type: "Final Interview",
-                    status: "confirmed",
-                  },
-                  {
-                    candidate: "Emily Davis",
-                    job: "UX Designer",
-                    time: "Friday, 3:00 PM",
-                    type: "Portfolio Review",
-                    status: "pending",
-                  },
-                ].map((interview, index) => (
+                {dashboardData.interviews.length > 0 ? (
+                  dashboardData.interviews.map((interview, index) => (
                   <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
                     <div>
                       <p className="font-medium">{interview.candidate}</p>
@@ -316,7 +335,10 @@ export function RecruiterDashboard() {
                       </Badge>
                     </div>
                   </div>
-                ))}
+                  ))
+                ) : (
+                  <p className="text-gray-500 text-center py-4">No upcoming interviews</p>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -330,29 +352,8 @@ export function RecruiterDashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {[
-                  {
-                    title: "Senior Frontend Developer",
-                    status: "Active",
-                    applications: 45,
-                    posted: "2 weeks ago",
-                    expires: "in 2 weeks",
-                  },
-                  {
-                    title: "Product Manager",
-                    status: "Active",
-                    applications: 32,
-                    posted: "1 week ago",
-                    expires: "in 3 weeks",
-                  },
-                  {
-                    title: "UX Designer",
-                    status: "Draft",
-                    applications: 0,
-                    posted: "Draft",
-                    expires: "Not published",
-                  },
-                ].map((job, index) => (
+                {dashboardData.jobPostings.length > 0 ? (
+                  dashboardData.jobPostings.map((job, index) => (
                   <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
                     <div>
                       <p className="font-medium">{job.title}</p>
@@ -365,7 +366,10 @@ export function RecruiterDashboard() {
                       <p className="text-xs text-gray-500 mt-1">Expires {job.expires}</p>
                     </div>
                   </div>
-                ))}
+                  ))
+                ) : (
+                  <p className="text-gray-500 text-center py-4">No job postings</p>
+                )}
               </div>
             </CardContent>
           </Card>

@@ -411,15 +411,15 @@ export default function DepartmentsPage() {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="headOfDepartment">Head of Department</Label>
-                      <Select 
-                        value={formData.headOfDepartment} 
-                        onValueChange={(value) => setFormData({ ...formData, headOfDepartment: value })}
+                      <Select
+                        value={formData.headOfDepartment || "none"}
+                        onValueChange={(value) => setFormData({ ...formData, headOfDepartment: value === "none" ? "" : value })}
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Select head of department" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">No Head Assigned</SelectItem>
+                          <SelectItem value="none">No Head Assigned</SelectItem>
                           {users.map((user) => (
                             <SelectItem key={user.id} value={user.id}>
                               {user.name} ({user.email})
@@ -430,15 +430,15 @@ export default function DepartmentsPage() {
                     </div>
                     <div>
                       <Label htmlFor="parentDepartment">Parent Department</Label>
-                      <Select 
-                        value={formData.parentDepartment} 
-                        onValueChange={(value) => setFormData({ ...formData, parentDepartment: value })}
+                      <Select
+                        value={formData.parentDepartment || "none"}
+                        onValueChange={(value) => setFormData({ ...formData, parentDepartment: value === "none" ? "" : value })}
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Select parent department" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">No Parent (Root Department)</SelectItem>
+                          <SelectItem value="none">No Parent (Root Department)</SelectItem>
                           {departments.map((dept) => (
                             <SelectItem key={dept.id} value={dept.id}>
                               {dept.name}
@@ -737,14 +737,14 @@ export default function DepartmentsPage() {
               <div>
                 <Label htmlFor="edit-headOfDepartment">Head of Department</Label>
                 <Select 
-                  value={formData.headOfDepartment} 
-                  onValueChange={(value) => setFormData({ ...formData, headOfDepartment: value })}
+                  value={formData.headOfDepartment || "none"}
+                  onValueChange={(value) => setFormData({ ...formData, headOfDepartment: value === "none" ? "" : value })}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select head of department" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">No Head Assigned</SelectItem>
+                    <SelectItem value="none">No Head Assigned</SelectItem>
                     {users.map((user) => (
                       <SelectItem key={user.id} value={user.id}>
                         {user.name} ({user.email})
@@ -755,15 +755,15 @@ export default function DepartmentsPage() {
               </div>
               <div>
                 <Label htmlFor="edit-parentDepartment">Parent Department</Label>
-                <Select 
-                  value={formData.parentDepartment} 
-                  onValueChange={(value) => setFormData({ ...formData, parentDepartment: value })}
+                <Select
+                  value={formData.parentDepartment || "none"}
+                  onValueChange={(value) => setFormData({ ...formData, parentDepartment: value === "none" ? "" : value })}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select parent department" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">No Parent (Root Department)</SelectItem>
+                    <SelectItem value="none">No Parent (Root Department)</SelectItem>
                     {departments
                       .filter(dept => dept.id !== selectedDepartment?.id) // Prevent self-reference
                       .map((dept) => (

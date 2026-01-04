@@ -4,10 +4,10 @@ import { getCurrentUser } from "@/lib/auth"
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { applicationId: string } }
+  { params }: { params: Promise<{ applicationId: string }> }
 ) {
   try {
-    const { applicationId } = params
+    const { applicationId } = await params
     console.log(`🔄 PATCH Application: ${applicationId}`)
 
     const user = await getCurrentUser()
@@ -83,10 +83,10 @@ export async function PATCH(
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { applicationId: string } }
+  { params }: { params: Promise<{ applicationId: string }> }
 ) {
   try {
-    const { applicationId } = params
+    const { applicationId } = await params
     const user = await getCurrentUser()
 
     if (!user) {

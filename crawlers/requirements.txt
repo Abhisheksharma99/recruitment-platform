@@ -1,0 +1,39 @@
+# Lead Generation Crawlers - Python Dependencies
+# Optimized for low-resource VM (900MB RAM, 1 CPU)
+
+# Core Web Scraping
+requests==2.31.0
+beautifulsoup4==4.12.3
+lxml==5.1.0
+html5lib==1.1
+
+# Flask Web Framework (Lightweight)
+Flask==3.0.0
+Flask-CORS==4.0.0
+Flask-Caching==2.1.0
+Werkzeug==3.0.1
+
+# Database
+psycopg2-binary==2.9.9
+
+# Job Scraping Libraries
+python-jobspy==1.1.60
+
+# Data Processing (Lightweight)
+pandas==2.1.4
+numpy==1.26.3
+
+# RSS/Feed Parsing
+feedparser==6.0.11
+
+# Async Support
+aiohttp==3.9.1
+asyncio==3.4.3
+
+# Utilities
+python-dotenv==1.0.0
+urllib3==2.1.0
+
+# Optional (for advanced features)
+# playwright==1.40.0  # Uncomment if needed, but increases memory usage
+# selenium==4.16.0    # Uncomment if needed, but increases memory usage

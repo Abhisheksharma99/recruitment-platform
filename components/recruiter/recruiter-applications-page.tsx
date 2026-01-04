@@ -35,47 +35,19 @@ export function RecruiterApplicationsPage() {
 
   const fetchApplications = async () => {
     try {
-      const mockApplications: Application[] = [
-        {
-          id: "1",
-          candidateName: "Jane Doe",
-          candidateEmail: "jane.doe@email.com",
-          candidatePhone: "+1 (555) 123-4567",
-          jobTitle: "Senior Frontend Developer",
-          status: "interview",
-          appliedDate: "2024-01-10T10:00:00Z",
-          stage: "technical_interview",
-          score: 85,
-          resume: "jane_doe_resume.pdf",
-          coverLetter: "jane_doe_cover_letter.pdf",
+      const response = await fetch('/api/recruiter/applications', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
         },
-        {
-          id: "2",
-          candidateName: "John Smith",
-          candidateEmail: "john.smith@email.com",
-          candidatePhone: "+1 (555) 234-5678",
-          jobTitle: "Backend Developer",
-          status: "screening",
-          appliedDate: "2024-01-12T14:30:00Z",
-          stage: "phone_screening",
-          score: 78,
-          resume: "john_smith_resume.pdf",
-        },
-        {
-          id: "3",
-          candidateName: "Alice Johnson",
-          candidateEmail: "alice.johnson@email.com",
-          candidatePhone: "+1 (555) 345-6789",
-          jobTitle: "UX Designer",
-          status: "offer",
-          appliedDate: "2024-01-08T09:15:00Z",
-          stage: "offer_extended",
-          score: 92,
-          resume: "alice_johnson_resume.pdf",
-          coverLetter: "alice_johnson_cover_letter.pdf",
-        },
-      ]
-      setApplications(mockApplications)
+      })
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch applications: ${response.statusText}`)
+      }
+
+      const data = await response.json()
+      setApplications(data.applications || [])
     } catch (error) {
       console.error("Failed to fetch applications:", error)
     } finally {
@@ -108,8 +80,26 @@ export function RecruiterApplicationsPage() {
     }
   }
 
-  const handleStatusChange = (applicationId: string, newStatus: string) => {
-    setApplications(applications.map((app) => (app.id === applicationId ? { ...app, status: newStatus } : app)))
+  const handleStatusChange = async (applicationId: string, newStatus: string) => {
+    try {
+      const response = await fetch(`/api/applications/${applicationId}/status`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ status: newStatus }),
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to update status')
+      }
+
+      // Update local state
+      setApplications(applications.map((app) => (app.id === applicationId ? { ...app, status: newStatus } : app)))
+    } catch (error) {
+      console.error('Failed to update application status:', error)
+      // Optionally show an error message to the user
+    }
   }
 
   if (loading) {

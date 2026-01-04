@@ -30,12 +30,12 @@ async function loginHandler(request: NextRequest): Promise<NextResponse> {
     try {
       // First check if user exists at all
       const existsResult = await executeQuery(`
-        SELECT 
-          id, email, name, role, status, 
-          tenant_id as "tenantId", company_id as "companyId", subscription,
-          password_hash, email_verified as "emailVerified", 
+        SELECT
+          id, email, name, role, status,
+          tenant_id as "tenantId",
+          password_hash, email_verified as "emailVerified",
           must_change_password as "mustChangePassword", is_active as "isActive"
-        FROM users 
+        FROM users
         WHERE LOWER(email) = LOWER($1)
       `, [email])
 

@@ -36,12 +36,12 @@ export async function GET(request: NextRequest) {
     }
 
     const result = await executeQuery(`
-      SELECT 
+      SELECT
         ta.id, ta.uuid, ta.candidate_id as "candidateId", ta.candidate_name as "candidateName",
         ta.candidate_email as "candidateEmail", ta.job_id as "jobId", ta.type, ta.difficulty,
         ta.role, ta.questions, ta.duration, ta.status, ta.test_link as "testLink",
         ta.assigned_by as "assignedBy", ta.assigned_by_name as "assignedByName",
-        ta.reminder_sent as "reminderSent", ta.email_sent as "emailSent", 
+        ta.reminder_sent as "reminderSent", ta.email_sent as "emailSent",
         ta.expires_at as "expiresAt", ta.created_at as "createdAt", ta.completed_at as "completedAt",
         ta.score, ta.instructions,
         COALESCE(j.title, ta.role) as "jobTitle"
@@ -51,8 +51,10 @@ export async function GET(request: NextRequest) {
       ORDER BY ta.created_at DESC
     `, queryParams)
 
+    return NextResponse.json(result.rows)
   } catch (error) {
         console.error("Test assignments fetch error:", error)
+        return NextResponse.json({ error: "Failed to fetch test assignments" }, { status: 500 })
   }
 }
 

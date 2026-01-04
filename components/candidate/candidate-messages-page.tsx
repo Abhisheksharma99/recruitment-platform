@@ -8,7 +8,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { MessageSquare, Search, Send, Paperclip, MoreVertical, Star, Archive } from "lucide-react"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { MessageSquare, Search, Send, Paperclip, MoreVertical, Star, Archive, Plus, Users } from "lucide-react"
 import { toast } from "sonner"
 
 interface Message {
@@ -36,20 +37,71 @@ interface Conversation {
   archived: boolean
 }
 
+interface Recruiter {
+  id: string
+  name: string
+  email: string
+  role: string
+  company: string
+}
+
 export function CandidateMessagesPage() {
   const [conversations, setConversations] = useState<Conversation[]>([])
   const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null)
   const [newMessage, setNewMessage] = useState("")
   const [searchTerm, setSearchTerm] = useState("")
   const [loading, setLoading] = useState(true)
+  const [recruiters, setRecruiters] = useState<Recruiter[]>([])
+  const [showNewConversation, setShowNewConversation] = useState(false)
 
   useEffect(() => {
     fetchConversations()
+    fetchRecruiters()
   }, [])
+
+  const fetchRecruiters = async () => {
+    try {
+      const response = await fetch('/api/recruiters', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        setRecruiters(data.recruiters || [])
+      }
+    } catch (error) {
+      console.error("Failed to fetch recruiters:", error)
+    }
+  }
 
   const fetchConversations = async () => {
     try {
-      // In a real app, this would be an API call
+      const response = await fetch('/api/conversations', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      })
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch conversations: ${response.statusText}`)
+      }
+
+      const data = await response.json()
+      const fetchedConversations = data.conversations || []
+
+      setConversations(fetchedConversations)
+      if (fetchedConversations.length > 0) {
+        setSelectedConversation(fetchedConversations[0])
+      }
+    } catch (error) {
+      console.error("Failed to fetch conversations:", error)
+      toast.error("Failed to load messages")
+
+      // Fallback to empty array
       const mockConversations: Conversation[] = [
         {
           id: "1",
@@ -148,39 +200,98 @@ export function CandidateMessagesPage() {
         },
       ]
       setConversations(mockConversations)
-      setSelectedConversation(mockConversations[0])
-    } catch (error) {
-      console.error("Failed to fetch conversations:", error)
-      toast.error("Failed to load messages")
+      if (mockConversations.length > 0) {
+        setSelectedConversation(mockConversations[0])
+      }
     } finally {
       setLoading(false)
     }
   }
 
-  const handleSendMessage = () => {
+  const startNewConversation = async (recruiterId: string) => {
+    try {
+      const response = await fetch(`/api/conversations/${recruiterId}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to start conversation')
+      }
+
+      const conversation = await response.json()
+
+      // Add to conversations list if not already there
+      const existingIndex = conversations.findIndex(c => c.id === conversation.id)
+      if (existingIndex === -1) {
+        setConversations([conversation, ...conversations])
+      }
+
+      setSelectedConversation(conversation)
+      setShowNewConversation(false)
+      toast.success("Conversation started")
+    } catch (error) {
+      console.error('Failed to start conversation:', error)
+      toast.error("Failed to start conversation")
+    }
+  }
+
+  const handleSendMessage = async () => {
     if (!newMessage.trim() || !selectedConversation) return
 
-    const message: Message = {
-      id: Date.now().toString(),
-      senderId: "candidate-1",
-      senderName: "John Doe",
-      senderRole: "candidate",
-      content: newMessage,
-      timestamp: new Date().toISOString(),
-      read: true,
-    }
+    try {
+      let endpoint = `/api/applications/${selectedConversation.id}/messages`
+      let body: any = { content: newMessage.trim() }
 
-    const updatedConversation = {
-      ...selectedConversation,
-      messages: [...selectedConversation.messages, message],
-      lastMessage: newMessage,
-      lastMessageTime: new Date().toISOString(),
-    }
+      // If this is a new conversation, use the general send endpoint
+      if (selectedConversation.id.startsWith('new_')) {
+        endpoint = '/api/messages/send'
+        body = {
+          recipientId: selectedConversation.participantId,
+          content: newMessage.trim(),
+          applicationId: selectedConversation.id,
+        }
+      }
 
-    setConversations(conversations.map((conv) => (conv.id === selectedConversation.id ? updatedConversation : conv)))
-    setSelectedConversation(updatedConversation)
-    setNewMessage("")
-    toast.success("Message sent")
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to send message')
+      }
+
+      const data = await response.json()
+      const sentMessage = data.message
+      const actualApplicationId = data.applicationId
+
+      // Update local state
+      const updatedConversation = {
+        ...selectedConversation,
+        id: actualApplicationId, // Update to actual application ID
+        messages: [...selectedConversation.messages, sentMessage],
+        lastMessage: newMessage,
+        lastMessageTime: new Date().toISOString(),
+      }
+
+      setConversations(conversations.map((conv) =>
+        (conv.id === selectedConversation.id || conv.id === actualApplicationId)
+          ? updatedConversation
+          : conv
+      ))
+      setSelectedConversation(updatedConversation)
+      setNewMessage("")
+      toast.success("Message sent")
+    } catch (error) {
+      console.error('Failed to send message:', error)
+      toast.error("Failed to send message")
+    }
   }
 
   const handleStarConversation = (conversationId: string) => {
@@ -222,10 +333,56 @@ export function CandidateMessagesPage() {
         {/* Conversations List */}
         <Card className="lg:col-span-1">
           <CardHeader>
-            <CardTitle className="flex items-center">
-              <MessageSquare className="h-5 w-5 mr-2" />
-              Conversations
-            </CardTitle>
+            <div className="flex items-center justify-between mb-4">
+              <CardTitle className="flex items-center">
+                <MessageSquare className="h-5 w-5 mr-2" />
+                Conversations
+              </CardTitle>
+              <Dialog open={showNewConversation} onOpenChange={setShowNewConversation}>
+                <DialogTrigger asChild>
+                  <Button size="sm" variant="outline">
+                    <Plus className="h-4 w-4 mr-2" />
+                    New
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Start New Conversation</DialogTitle>
+                    <DialogDescription>Select a recruiter or admin to message</DialogDescription>
+                  </DialogHeader>
+                  <ScrollArea className="h-[400px] mt-4">
+                    <div className="space-y-2">
+                      {recruiters.map((recruiter) => (
+                        <div
+                          key={recruiter.id}
+                          className="p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer"
+                          onClick={() => startNewConversation(recruiter.id)}
+                        >
+                          <div className="flex items-center space-x-3">
+                            <Avatar className="h-10 w-10">
+                              <AvatarFallback>
+                                {recruiter.name.split(' ').map(n => n[0]).join('')}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1">
+                              <h3 className="font-medium">{recruiter.name}</h3>
+                              <p className="text-sm text-gray-600">{recruiter.role}</p>
+                              <p className="text-xs text-gray-500">{recruiter.company}</p>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                      {recruiters.length === 0 && (
+                        <div className="text-center py-8">
+                          <Users className="h-12 w-12 mx-auto text-gray-400 mb-2" />
+                          <p className="text-gray-600">No recruiters available</p>
+                        </div>
+                      )}
+                    </div>
+                  </ScrollArea>
+                </DialogContent>
+              </Dialog>
+            </div>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
               <Input

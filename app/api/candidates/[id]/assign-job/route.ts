@@ -5,11 +5,12 @@ import { getCurrentUser } from "@/lib/auth"
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    console.log(`=== Assign Job API POST Started for candidate: ${params.id} ===`)
-    
+    const { id: candidateId } = await params
+    console.log(`=== Assign Job API POST Started for candidate: ${candidateId} ===`)
+
     const user = await getCurrentUser()
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
@@ -23,12 +24,10 @@ export async function POST(
     const { jobId, initialStatus = 'applied' } = await request.json()
 
     if (!jobId) {
-      return NextResponse.json({ 
-        error: "jobId is required" 
+      return NextResponse.json({
+        error: "jobId is required"
       }, { status: 400 })
     }
-
-    const candidateId = params.id
 
     console.log(`Assigning candidate ${candidateId} to job ${jobId} with status ${initialStatus}`)
 

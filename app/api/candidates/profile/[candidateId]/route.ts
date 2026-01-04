@@ -2,23 +2,24 @@ import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
 
-export async function GET(request: NextRequest, { params }: { params: { candidateId: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ candidateId: string }> }) {
   try {
+    const { candidateId } = await params
     const user = await getCurrentUser()
-    if (!user || (user.role !== "candidate" && user.id !== params.candidateId)) {
+    if (!user || (user.role !== "candidate" && user.id !== candidateId)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
     // Get candidate user data
     const candidateResult = await executeQuery(`
-      SELECT 
+      SELECT
         id, email, name, phone, location, title, experience, skills,
-        education, assigned_test_id as "assignedTestId", 
+        education, assigned_test_id as "assignedTestId",
         applied_jobs as "appliedJobs", application_status as "applicationStatus",
         created_at as "createdAt", last_login as "lastLogin"
-      FROM users 
+      FROM users
       WHERE id = $1 AND role = 'candidate'
-    `, [params.candidateId])
+    `, [candidateId])
 
     if (candidateResult.rows.length === 0) {
       return NextResponse.json({ error: "Candidate not found" }, { status: 404 })
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest, { params }: { params: { candidat
 
     // Get applications with job details
     const applicationsResult = await executeQuery(`
-      SELECT 
+      SELECT
         a.id, a.job_id as "jobId", a.status, a.applied_at as "appliedDate",
         a.updated_at as "lastUpdate", j.title as "jobTitle", c.name as "companyName"
       FROM applications a
@@ -36,17 +37,17 @@ export async function GET(request: NextRequest, { params }: { params: { candidat
       LEFT JOIN companies c ON j.company_id = c.id
       WHERE a.candidate_id = $1
       ORDER BY a.applied_at DESC
-    `, [params.candidateId])
+    `, [candidateId])
 
     // Get assigned tests
     const testsResult = await executeQuery(`
-      SELECT 
+      SELECT
         id, type as "testType", difficulty, role, status,
         created_at as "assignedDate", expires_at as "dueDate", duration
       FROM test_assignments
       WHERE candidate_id = $1
       ORDER BY created_at DESC
-    `, [params.candidateId])
+    `, [candidateId])
 
     const profile = {
       ...candidate,

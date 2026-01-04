@@ -1,7 +1,9 @@
 import { Pool } from 'pg'
 
+const connectionString = process.env.DATABASE_URL || "postgresql://neocodehub:neocodehubDB%401973@34.170.242.126:5432/neocodehub";
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL
+  connectionString,
 })
 
 async function setupOutreachTables() {

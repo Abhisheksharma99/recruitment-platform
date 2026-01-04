@@ -1,0 +1,46 @@
+# Deployment Ignore File
+# Files/folders to exclude from production deployment
+
+# Crawler services (deploy separately)
+crawlers/
+
+# Python virtual environments
+scripts/venv/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+*.py[cod]
+
+# Development files
+.git/
+.vscode/
+.idea/
+*.log
+*.swp
+*.swo
+.DS_Store
+
+# Environment files (use server env vars)
+.env.local
+.env.development
+.env.test
+
+# Test files
+**/*.test.ts
+**/*.test.tsx
+**/*.spec.ts
+**/*.spec.tsx
+__tests__/
+
+# Documentation (optional)
+*.md
+!README.md
+
+# Build artifacts (rebuild on server)
+.next/
+node_modules/
+
+# Large unnecessary files
+coverage/
+.eslintcache
+*.tsbuildinfo

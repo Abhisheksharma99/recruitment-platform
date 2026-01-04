@@ -36,80 +36,19 @@ export function CandidateApplicationsPage() {
 
   const fetchApplications = async () => {
     try {
-      // In a real app, this would be an API call
-      const mockApplications: Application[] = [
-        {
-          id: "1",
-          jobTitle: "Senior Frontend Developer",
-          company: "Tech Solutions Inc.",
-          status: "interview",
-          appliedDate: "2024-01-10T10:00:00Z",
-          lastUpdated: "2024-01-15T14:30:00Z",
-          stages: [
-            { name: "Application Submitted", completed: true, date: "2024-01-10T10:00:00Z" },
-            { name: "Resume Screening", completed: true, date: "2024-01-12T11:20:00Z" },
-            { name: "Technical Assessment", completed: true, date: "2024-01-14T15:00:00Z" },
-            { name: "Technical Interview", completed: false },
-            { name: "Final Interview", completed: false },
-            { name: "Decision", completed: false },
-          ],
-          nextSteps: "Prepare for your technical interview scheduled on January 20th at 2:00 PM.",
+      const response = await fetch('/api/candidate/applications', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
         },
-        {
-          id: "2",
-          jobTitle: "UX Designer",
-          company: "Creative Designs Co.",
-          status: "offer",
-          appliedDate: "2024-01-05T09:15:00Z",
-          lastUpdated: "2024-01-16T16:45:00Z",
-          stages: [
-            { name: "Application Submitted", completed: true, date: "2024-01-05T09:15:00Z" },
-            { name: "Portfolio Review", completed: true, date: "2024-01-07T13:30:00Z" },
-            { name: "First Interview", completed: true, date: "2024-01-10T11:00:00Z" },
-            { name: "Design Challenge", completed: true, date: "2024-01-13T14:00:00Z" },
-            { name: "Final Interview", completed: true, date: "2024-01-15T10:30:00Z" },
-            { name: "Offer", completed: true, date: "2024-01-16T16:45:00Z" },
-          ],
-          feedback:
-            "Your design challenge submission was exceptional. We were particularly impressed with your attention to user accessibility concerns.",
-          nextSteps: "Review the offer letter sent to your email and respond within 5 business days.",
-        },
-        {
-          id: "3",
-          jobTitle: "Product Manager",
-          company: "Innovate Solutions",
-          status: "rejected",
-          appliedDate: "2023-12-20T11:30:00Z",
-          lastUpdated: "2024-01-08T09:00:00Z",
-          stages: [
-            { name: "Application Submitted", completed: true, date: "2023-12-20T11:30:00Z" },
-            { name: "Initial Screening", completed: true, date: "2023-12-27T14:15:00Z" },
-            { name: "First Interview", completed: true, date: "2024-01-03T10:00:00Z" },
-            { name: "Case Study", completed: true, date: "2024-01-05T16:30:00Z" },
-            { name: "Final Interview", completed: false },
-            { name: "Decision", completed: true, date: "2024-01-08T09:00:00Z" },
-          ],
-          feedback:
-            "While we were impressed with your background, we've decided to move forward with candidates who have more direct experience in our industry.",
-        },
-        {
-          id: "4",
-          jobTitle: "Backend Developer",
-          company: "Data Systems Inc.",
-          status: "applied",
-          appliedDate: "2024-01-15T08:45:00Z",
-          lastUpdated: "2024-01-15T08:45:00Z",
-          stages: [
-            { name: "Application Submitted", completed: true, date: "2024-01-15T08:45:00Z" },
-            { name: "Resume Screening", completed: false },
-            { name: "Technical Assessment", completed: false },
-            { name: "Technical Interview", completed: false },
-            { name: "Final Interview", completed: false },
-            { name: "Decision", completed: false },
-          ],
-        },
-      ]
-      setApplications(mockApplications)
+      })
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch applications: ${response.statusText}`)
+      }
+
+      const data = await response.json()
+      setApplications(data.applications || [])
     } catch (error) {
       console.error("Failed to fetch applications:", error)
       toast.error("Failed to load applications")

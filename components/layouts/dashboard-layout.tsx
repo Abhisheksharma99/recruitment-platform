@@ -93,7 +93,7 @@ const navigationGroups: NavGroup[] = [
   {
     title: "Management",
     icon: Database,
-    roles: ["admin", "recruiter", "super_admin"],
+    roles: ["admin", "recruiter", "super_admin", "candidate"],
     items: [
       { title: "Users", href: "/admin/users", icon: Users, roles: ["admin"] },
       { title: "Companies", href: "/admin/companies", icon: Building, roles: ["admin"] },
@@ -152,7 +152,7 @@ const navigationGroups: NavGroup[] = [
   {
     title: "HR Management",
     icon: UserCheck,
-    roles: ["admin", "recruiter", "candidate"],
+    roles: ["admin", "recruiter"],
     items: [
       // Core Employee Management (Market-ready HRM features)
       { title: "Employees", href: "/hrm/employees", icon: Users, roles: ["admin", "recruiter"] },
@@ -185,12 +185,13 @@ const navigationGroups: NavGroup[] = [
     ]
   },
   {
-    title: "Testing & Assessment",
+    title: "Tests & Assessments",
     icon: TestTube,
-    roles: ["admin", "recruiter"],
+    roles: ["admin", "recruiter", "candidate"],
     items: [
       { title: "Test Assignment", href: "/tests/assign", icon: TestTube, roles: ["admin", "recruiter"] },
       { title: "Test Review", href: "/tests/review", icon: FileText, roles: ["admin", "recruiter"] },
+      { title: "My Tests", href: "/candidate/tests", icon: TestTube, roles: ["candidate"] },
     ]
   },
   {

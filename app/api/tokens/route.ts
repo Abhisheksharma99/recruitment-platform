@@ -16,8 +16,6 @@ export async function GET(request: NextRequest) {
         company_name,
         plan,
         ai_tokens,
-        ai_tokens_used,
-        ai_tokens_reset_date,
         created_at
       FROM tenants
       WHERE id = $1
@@ -31,20 +29,18 @@ export async function GET(request: NextRequest) {
 
     const tenant = tenantResult.rows[0]
 
-    // Extract comprehensive token info from JSONB and columns
+    // Extract comprehensive token info from JSONB column
     const aiTokensData = tenant.ai_tokens || {}
     const monthlyLimit = aiTokensData.monthly_limit || 50000
 
-    // Primary source: ai_tokens_used column, fallback to JSONB used_this_month
-    const usedThisMonth = tenant.ai_tokens_used !== null && tenant.ai_tokens_used !== undefined
-      ? tenant.ai_tokens_used
-      : (aiTokensData.used_this_month || 0)
+    // Get used tokens from JSONB
+    const usedThisMonth = aiTokensData.used_this_month || 0
 
     // Calculate remaining tokens
     const remainingTokens = Math.max(0, monthlyLimit - usedThisMonth)
 
     // Extract additional data from JSONB
-    const resetDate = aiTokensData.reset_date || tenant.ai_tokens_reset_date
+    const resetDate = aiTokensData.reset_date || null
     const usageHistory = aiTokensData.usage_history || []
     const upgradeRequested = aiTokensData.upgrade_requested || false
 
@@ -215,7 +211,7 @@ async function checkTokenAvailability(tenantId: string, tokensNeeded: number) {
   try {
     // Get tenant's current token allocation
     const tenantQuery = `
-      SELECT ai_tokens, ai_tokens_used
+      SELECT ai_tokens
       FROM tenants
       WHERE id = $1
     `
@@ -227,14 +223,12 @@ async function checkTokenAvailability(tenantId: string, tokensNeeded: number) {
 
     const tenant = tenantResult.rows[0]
 
-    // Extract token info using hybrid approach
+    // Extract token info from JSONB
     const aiTokensData = tenant.ai_tokens || {}
     const monthlyLimit = aiTokensData.monthly_limit || 50000
 
-    // Primary source: ai_tokens_used column, fallback to JSONB used_this_month
-    const usedThisMonth = tenant.ai_tokens_used !== null && tenant.ai_tokens_used !== undefined
-      ? tenant.ai_tokens_used
-      : (aiTokensData.used_this_month || 0)
+    // Get used tokens from JSONB
+    const usedThisMonth = aiTokensData.used_this_month || 0
 
     const remainingTokens = Math.max(0, monthlyLimit - usedThisMonth)
     const hasTokens = remainingTokens >= tokensNeeded
@@ -293,7 +287,7 @@ async function consumeTokens(userId: string, tenantId: string, tokensUsed: numbe
       JSON.stringify(details || {})
     ])
 
-    // Update both the ai_tokens_used column AND the JSONB data
+    // Update the JSONB ai_tokens data
     const newUsageEntry = {
       operation: operationType,
       timestamp: new Date().toISOString(),
@@ -304,10 +298,9 @@ async function consumeTokens(userId: string, tenantId: string, tokensUsed: numbe
     const updateUsageQuery = `
       UPDATE tenants
       SET
-        ai_tokens_used = ai_tokens_used + $1,
         ai_tokens = jsonb_set(
           jsonb_set(
-            ai_tokens,
+            COALESCE(ai_tokens, '{}'::jsonb),
             '{used_this_month}',
             (COALESCE((ai_tokens->>'used_this_month')::integer, 0) + $1)::text::jsonb
           ),
@@ -315,7 +308,7 @@ async function consumeTokens(userId: string, tenantId: string, tokensUsed: numbe
           COALESCE(ai_tokens->'usage_history', '[]'::jsonb) || $3::jsonb
         )
       WHERE id = $2
-      RETURNING ai_tokens, ai_tokens_used
+      RETURNING ai_tokens
     `
 
     const updateResult = await executeQuery(updateUsageQuery, [
@@ -325,12 +318,12 @@ async function consumeTokens(userId: string, tenantId: string, tokensUsed: numbe
     ])
     const tenant = updateResult.rows[0]
 
-    // Extract token info using hybrid approach
+    // Extract token info from JSONB
     const aiTokensData = tenant.ai_tokens || {}
     const monthlyLimit = aiTokensData.monthly_limit || 50000
 
-    // Primary source: ai_tokens_used column
-    const usedThisMonth = tenant.ai_tokens_used || 0
+    // Get used tokens from JSONB
+    const usedThisMonth = aiTokensData.used_this_month || 0
     const remainingTokens = Math.max(0, monthlyLimit - usedThisMonth)
 
     const usage = {

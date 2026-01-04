@@ -90,7 +90,7 @@ async function verifyEmailHandler(request: NextRequest): Promise<NextResponse> {
 
       // 4. Update user's subscription to active
       const updatedSubscription = {
-        ...JSON.parse(user.subscription || '{}'),
+        ...user.subscription || {},
         isActive: true,
         activatedAt: new Date().toISOString()
       }
