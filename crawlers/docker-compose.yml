@@ -1,0 +1,132 @@
+version: '3.8'
+
+services:
+  # LinkedIn Direct Crawler - Port 5004
+  linkedin-crawler:
+    build: .
+    container_name: linkedin-crawler
+    restart: unless-stopped
+    ports:
+      - "5004:5004"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - TENANT_ID=${TENANT_ID:-tenant_1755800890439_nv43i9}
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+      - LINKEDIN_CRAWLER_PORT=5004
+    command: python services/linkedin_direct_crawler.py
+    mem_limit: 200m
+    cpus: 0.2
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import requests; requests.get('http://localhost:5004/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - crawler-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # JobSpy Service - Port 5002
+  jobspy-service:
+    build: .
+    container_name: jobspy-service
+    restart: unless-stopped
+    ports:
+      - "5002:5002"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - TENANT_ID=${TENANT_ID:-tenant_1755800890439_nv43i9}
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+      - JOBSPY_PORT=5002
+    command: python services/jobspy_service.py
+    mem_limit: 300m
+    cpus: 0.3
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import requests; requests.get('http://localhost:5002/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - crawler-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # API Lead Generator - Port 5001
+  api-lead-generator:
+    build: .
+    container_name: api-lead-generator
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - TENANT_ID=${TENANT_ID:-tenant_1755800890439_nv43i9}
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+      - API_LEAD_GEN_PORT=5001
+    command: python services/api_lead_generator.py
+    mem_limit: 350m
+    cpus: 0.4
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import requests; requests.get('http://localhost:5001/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - crawler-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Simple JobSpy Service - Port 5003 (Lightweight alternative)
+  simple-jobspy-service:
+    build: .
+    container_name: simple-jobspy-service
+    restart: unless-stopped
+    ports:
+      - "5003:5003"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - TENANT_ID=${TENANT_ID:-tenant_1755800890439_nv43i9}
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+    command: python services/simple_jobspy_service.py
+    mem_limit: 150m
+    cpus: 0.1
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import requests; requests.get('http://localhost:5003/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - crawler-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  crawler-network:
+    driver: bridge
+
+# Resource limits optimized for 900MB RAM VM:
+# LinkedIn Crawler:       200MB + 0.2 CPU
+# JobSpy Service:         300MB + 0.3 CPU
+# API Lead Gen:           350MB + 0.4 CPU
+# Simple JobSpy Service:  150MB + 0.1 CPU
+# Total:                 ~1000MB + 1.0 CPU (use swap for extra 100MB)

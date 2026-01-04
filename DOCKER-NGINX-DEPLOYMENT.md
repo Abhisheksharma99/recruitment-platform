@@ -2,7 +2,9 @@
 
 **Domain:** nchrecruitpro.neocodehub.com
 **Server IP:** 148.113.196.149
-**Stack:** Docker + Nginx + PostgreSQL + Next.js
+**Stack:** Docker + Nginx + PostgreSQL + Next.js + 4 Python Crawlers + Crawl4AI
+
+**🚀 Complete Microservices Stack - 6 Containers + 2 Host Services**
 
 ---
 
@@ -38,23 +40,82 @@
 
 ## Architecture Overview
 
+### Complete Stack Diagram
+
 ```
-Internet
-    ↓
-DNS (nchrecruitpro.neocodehub.com → 148.113.196.149)
-    ↓
-Nginx (Port 80/443) ← SSL Certificate (Let's Encrypt)
-    ↓
-Docker Container (Port 3000) ← Next.js App
-    ↓
-PostgreSQL (localhost:5432) ← Database
+┌─────────────────────────────────────────────────────┐
+│              Internet Users                          │
+└───────────────────┬─────────────────────────────────┘
+                    │
+      DNS: nchrecruitpro.neocodehub.com
+                    │
+                    ▼
+┌──────────────────────────────────────────────────────┐
+│            OVH VPS Server (12GB RAM, 6 vCPU)        │
+│                                                      │
+│  ┌────────────────────────────────────────────────┐ │
+│  │  Nginx (Port 80/443) - Host Process           │ │
+│  │  SSL: Let's Encrypt                            │ │
+│  └────────────────┬───────────────────────────────┘ │
+│                   │                                  │
+│                   ▼                                  │
+│  ┌────────────────────────────────────────────────┐ │
+│  │  DOCKER NETWORK                                │ │
+│  │                                                │ │
+│  │  ┌──────────────────────────────────────────┐ │ │
+│  │  │  Next.js App (Port 3000)                 │ │ │
+│  │  │  Main Application                        │ │ │
+│  │  └──────────────────────────────────────────┘ │ │
+│  │           ↓       ↓       ↓       ↓          │ │
+│  │  ┌────────┐ ┌────────┐ ┌────────┐ ┌───────┐ │ │
+│  │  │LinkedIn│ │JobSpy  │ │API Lead│ │Simple │ │ │
+│  │  │:5004   │ │:5002   │ │Gen     │ │JobSpy │ │ │
+│  │  │        │ │        │ │:5001   │ │:5003  │ │ │
+│  │  └────────┘ └────────┘ └────────┘ └───────┘ │ │
+│  │                    ↓                          │ │
+│  │             ┌─────────────┐                   │ │
+│  │             │  Crawl4AI   │                   │ │
+│  │             │  :11235     │                   │ │
+│  │             └─────────────┘                   │ │
+│  └────────────────┬──────────────────────────────┘ │
+│                   │                                 │
+│                   ▼                                 │
+│  ┌─────────────────────────────────────────────┐   │
+│  │  PostgreSQL (Port 5432) - Host Process      │   │
+│  │  Database: recruitment_platform             │   │
+│  │  User: recruitpro                           │   │
+│  └─────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────┘
 ```
 
-**Why This Stack?**
-- **Docker:** Isolated environment, easy updates, portable
-- **Nginx:** High performance, low memory, great for reverse proxy
-- **PostgreSQL:** Already configured on host (not in Docker for persistence)
-- **Let's Encrypt:** Free SSL certificates with auto-renewal
+### Services Breakdown
+
+| Service | Port | Type | RAM | CPU | Purpose |
+|---------|------|------|-----|-----|---------|
+| **Next.js App** | 3000 | Container | 1.5GB | 1.0 | Main web application |
+| **LinkedIn Crawler** | 5004 | Container | 300MB | 0.3 | LinkedIn data scraping |
+| **JobSpy Service** | 5002 | Container | 400MB | 0.4 | Multi-platform job aggregation |
+| **API Lead Gen** | 5001 | Container | 500MB | 0.5 | Lead generation from Reddit/APIs |
+| **Simple JobSpy** | 5003 | Container | 250MB | 0.2 | Lightweight job search |
+| **Crawl4AI** | 11235 | Container | 1.0GB | 0.5 | AI-powered web scraping |
+| **Nginx** | 80/443 | Host | 50MB | 0.2 | Reverse proxy + SSL |
+| **PostgreSQL** | 5432 | Host | 3.0GB | 1.5 | Database |
+| **TOTAL** | - | - | **~9GB** | **5.7** | **Buffer: 3GB RAM, 0.3 CPU** |
+
+### Why This Stack?
+- **Docker:** Isolated microservices, easy scaling, portable
+- **Nginx:** High performance reverse proxy (better than Apache)
+- **PostgreSQL:** Persistent data on host (survives container restarts)
+- **Microservices:** Each crawler runs independently
+- **Let's Encrypt:** Free auto-renewing SSL certificates
+
+### Key Features
+✅ **6 Docker Containers** - Isolated services
+✅ **Complete Lead Generation** - LinkedIn, Job boards, Reddit
+✅ **AI-Powered Scraping** - Crawl4AI for intelligent data extraction
+✅ **Production-Ready** - Health checks, auto-restart, logging
+✅ **Secure** - HTTPS, firewalled, isolated network
+✅ **Scalable** - Can add more crawler instances easily
 
 ---
 

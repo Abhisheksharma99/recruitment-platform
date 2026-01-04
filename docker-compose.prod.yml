@@ -1,12 +1,18 @@
 version: '3.8'
 
+# Production Docker Compose - Complete Stack
+# Includes: Next.js App + 4 Python Crawlers + Crawl4AI
+# Database: Uses host PostgreSQL (not containerized)
+
 services:
-  # Application (Next.js) - connects to external PostgreSQL
+  # ===========================================================================
+  # MAIN APPLICATION - Next.js (Port 3000)
+  # ===========================================================================
   app:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: recruitment-platform
+    container_name: recruitment-platform-app
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -18,6 +24,15 @@ services:
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME}
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
+
+      # Crawler service URLs (Docker network)
+      LINKEDIN_CRAWLER_URL: http://linkedin-crawler:5004
+      JOBSPY_SERVICE_URL: http://jobspy-service:5002
+      API_LEAD_GEN_URL: http://api-lead-generator:5001
+      SIMPLE_JOBSPY_URL: http://simple-jobspy-service:5003
+      CRAWL4AI_URL: http://crawl4ai:11235
+
+      # SMTP (optional)
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}
@@ -27,6 +42,17 @@ services:
       - "3000:3000"
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    networks:
+      - app-network
+    depends_on:
+      linkedin-crawler:
+        condition: service_healthy
+      jobspy-service:
+        condition: service_healthy
+      api-lead-generator:
+        condition: service_healthy
+      simple-jobspy-service:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000"]
       interval: 30s
@@ -39,7 +65,148 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  # Crawl4AI Service (optional - for web scraping)
+  # ===========================================================================
+  # PYTHON CRAWLERS
+  # ===========================================================================
+
+  # LinkedIn Direct Crawler - Port 5004
+  linkedin-crawler:
+    build:
+      context: ./crawlers
+      dockerfile: Dockerfile
+    container_name: linkedin-crawler
+    restart: unless-stopped
+    ports:
+      - "5004:5004"
+    environment:
+      - DATABASE_URL=postgresql://recruitpro:${DB_PASSWORD}@host.docker.internal:5432/recruitment_platform
+      - TENANT_ID=${TENANT_ID:-tenant_1755800890439_nv43i9}
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+      - LINKEDIN_CRAWLER_PORT=5004
+    command: python services/linkedin_direct_crawler.py
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - app-network
+    mem_limit: 300m
+    cpus: 0.3
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import requests; requests.get('http://localhost:5004/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # JobSpy Service - Port 5002
+  jobspy-service:
+    build:
+      context: ./crawlers
+      dockerfile: Dockerfile
+    container_name: jobspy-service
+    restart: unless-stopped
+    ports:
+      - "5002:5002"
+    environment:
+      - DATABASE_URL=postgresql://recruitpro:${DB_PASSWORD}@host.docker.internal:5432/recruitment_platform
+      - TENANT_ID=${TENANT_ID:-tenant_1755800890439_nv43i9}
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+      - JOBSPY_PORT=5002
+    command: python services/jobspy_service.py
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - app-network
+    mem_limit: 400m
+    cpus: 0.4
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import requests; requests.get('http://localhost:5002/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # API Lead Generator - Port 5001
+  api-lead-generator:
+    build:
+      context: ./crawlers
+      dockerfile: Dockerfile
+    container_name: api-lead-generator
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+    environment:
+      - DATABASE_URL=postgresql://recruitpro:${DB_PASSWORD}@host.docker.internal:5432/recruitment_platform
+      - TENANT_ID=${TENANT_ID:-tenant_1755800890439_nv43i9}
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+      - API_LEAD_GEN_PORT=5001
+    command: python services/api_lead_generator.py
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - app-network
+    mem_limit: 500m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import requests; requests.get('http://localhost:5001/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Simple JobSpy Service - Port 5003 (Lightweight alternative)
+  simple-jobspy-service:
+    build:
+      context: ./crawlers
+      dockerfile: Dockerfile
+    container_name: simple-jobspy-service
+    restart: unless-stopped
+    ports:
+      - "5003:5003"
+    environment:
+      - DATABASE_URL=postgresql://recruitpro:${DB_PASSWORD}@host.docker.internal:5432/recruitment_platform
+      - TENANT_ID=${TENANT_ID:-tenant_1755800890439_nv43i9}
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+    command: python services/simple_jobspy_service.py
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - app-network
+    mem_limit: 250m
+    cpus: 0.2
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import requests; requests.get('http://localhost:5003/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ===========================================================================
+  # CRAWL4AI SERVICE - AI-powered web scraping (Port 11235)
+  # ===========================================================================
   crawl4ai:
     image: unclecode/crawl4ai:latest
     container_name: crawl4ai
@@ -47,10 +214,46 @@ services:
     ports:
       - "11235:11235"
     shm_size: 1g
+    networks:
+      - app-network
+    mem_limit: 1g
+    cpus: 0.5
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:11235/health"]
       interval: 30s
       timeout: 10s
       retries: 3
-    profiles:
-      - crawlers  # Only start with: docker compose --profile crawlers up
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# ===========================================================================
+# NETWORKS
+# ===========================================================================
+networks:
+  app-network:
+    driver: bridge
+    name: recruitment_platform_network
+
+# ===========================================================================
+# RESOURCE ALLOCATION (OVH VPS-2: 12GB RAM, 6 vCPUs)
+# ===========================================================================
+# Service                  RAM      CPU     Port
+# -------------------------------------------------
+# Next.js App             ~1.5GB    1.0     3000
+# LinkedIn Crawler         300MB    0.3     5004
+# JobSpy Service           400MB    0.4     5002
+# API Lead Generator       500MB    0.5     5001
+# Simple JobSpy           250MB    0.2     5003
+# Crawl4AI                 1GB      0.5     11235
+# -------------------------------------------------
+# Total Docker:           ~4GB     3.0
+# PostgreSQL (host):      ~3GB     1.5
+# Nginx (host):           ~50MB    0.2
+# System:                 ~2GB     1.0
+# -------------------------------------------------
+# Total Usage:            ~9GB     5.7
+# Available:              ~3GB     0.3 (buffer)
