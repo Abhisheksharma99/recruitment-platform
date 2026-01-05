@@ -8,40 +8,12 @@ on:
 
 jobs:
   deploy:
-    name: Build and Deploy
+    name: Deploy to OVH Server
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build application
-        run: npm run build
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
-          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
-          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
-
-      - name: Create deployment package
-        run: |
-          mkdir -p deploy
-          cp -r .next deploy/
-          cp -r public deploy/
-          cp package.json deploy/
-          cp package-lock.json deploy/
-          cp ecosystem.config.js deploy/
-          cd deploy && tar -czf ../deployment.tar.gz .
 
       - name: Setup SSH
         run: |
@@ -50,65 +22,67 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -H ${{ secrets.SERVER_HOST }} >> ~/.ssh/known_hosts
 
-      - name: Upload deployment package
+      - name: Deploy to server
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          ENV_PRODUCTION: ${{ secrets.ENV_PRODUCTION }}
         run: |
-          scp -i ~/.ssh/deploy_key deployment.tar.gz ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }}:~/
-
-      - name: Deploy on server
-        run: |
-          ssh -i ~/.ssh/deploy_key ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} << 'EOF'
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_HOST << 'ENDSSH'
             set -e
 
-            # Create app directory if not exists
-            mkdir -p ~/recruitment-platform
+            echo "======================================"
+            echo "🚀 Starting deployment at $(date)"
+            echo "======================================"
 
-            # Extract new deployment
-            tar -xzf ~/deployment.tar.gz -C ~/recruitment-platform
-
-            # Navigate to app directory
+            # Navigate to application directory
             cd ~/recruitment-platform
 
-            # Install production dependencies
-            npm install --production --frozen-lockfile
+            # Store current commit for rollback
+            PREVIOUS_COMMIT=$(git rev-parse HEAD)
+            echo "📌 Previous commit: $PREVIOUS_COMMIT"
+            echo "$PREVIOUS_COMMIT" > .last_deployment
 
-            # Create .env file with secrets
-            cat > .env << 'ENVEOF'
-          DATABASE_URL=${{ secrets.DATABASE_URL }}
-          GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
-          CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }}
-          CLOUDINARY_API_KEY=${{ secrets.CLOUDINARY_API_KEY }}
-          CLOUDINARY_API_SECRET=${{ secrets.CLOUDINARY_API_SECRET }}
-          NODE_ENV=production
+            # Pull latest changes
+            echo "📥 Pulling latest code from GitHub..."
+            git fetch origin main
+            git reset --hard origin/main
+
+            NEW_COMMIT=$(git rev-parse HEAD)
+            echo "✅ New commit: $NEW_COMMIT"
+
+            # Update .env.production
+            echo "🔧 Updating environment variables..."
+            cat > .env.production << 'ENVEOF'
+          $ENV_PRODUCTION
           ENVEOF
 
-            # Reload PM2 with zero downtime
-            pm2 reload ecosystem.config.js --update-env || pm2 start ecosystem.config.js
-            pm2 save
+            # Run deployment script
+            echo "🔄 Running deployment script..."
+            bash scripts/deploy.sh
 
-            # Cleanup old deployment file
-            rm ~/deployment.tar.gz
-
-            echo "✅ Deployment completed successfully!"
-          EOF
+            echo "======================================"
+            echo "✅ Deployment completed at $(date)"
+            echo "======================================"
+          ENDSSH
 
       - name: Verify deployment
         run: |
-          ssh -i ~/.ssh/deploy_key ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} << 'EOF'
-            pm2 status
-            pm2 logs recruitment-platform --lines 20 --nostream
-          EOF
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} << 'ENDSSH'
+            cd ~/recruitment-platform
+            bash scripts/health-check.sh
+          ENDSSH
 
-      - name: Cleanup
+      - name: Cleanup SSH
         if: always()
         run: |
           rm -f ~/.ssh/deploy_key
-          rm -f deployment.tar.gz
 
       - name: Deployment notification
         if: success()
         run: |
           echo "🚀 Deployment successful!"
-          echo "App is now live at production server"
+          echo "✅ App is now live at https://nchrecruitpro.neocodehub.com"
 
       - name: Deployment failed notification
         if: failure()

@@ -26,3 +26,12 @@ ecosystem.config.js
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# CI/CD Deployment
+github_deploy
+github_deploy.pub
+.deployment_info
+deployment-*.tar.gz
+
+# Admin Credentials
+ADMIN-CREDENTIALS.md

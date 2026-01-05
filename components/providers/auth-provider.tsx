@@ -63,7 +63,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       case "superadmin": // Handle both variations
         return "/super-admin"
       default:
-        return "/dashboard"
+        return "/"
     }
   }
 
@@ -131,7 +131,7 @@ const login = async (email: string, password: string): Promise<any> => {
       console.log("✅ Login successful for user:", data.user.role)
 
       // Redirect to dashboard
-      router.push("/dashboard")
+      router.push("/")
 
       return data // 🔧 FIX: Return full data instead of just true
     } else {

@@ -125,7 +125,7 @@ export default function HomePage() {
       super_admin: "/super-admin",
       superadmin: "/super-admin"
     }
-    return urls[role] || "/dashboard"
+    return urls[role] || "/"
   }
   const handleManualRedirect = () => { if (user) router.push(getDashboardUrl(user.role)) }
   const handleContactSubmit = (e: React.FormEvent) => {

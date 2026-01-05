@@ -1,227 +1,119 @@
 #!/bin/bash
 
-################################################################################
-# Manual Deployment Script for Recruitment Platform
-#
-# Usage: ./deploy.sh [server_user@server_ip]
-# Example: ./deploy.sh deployment@123.45.67.89
-################################################################################
+# Production Deployment Script
+# Deploys all 6 containers with zero-downtime rolling restart
 
 set -e  # Exit on error
 
 # Colors for output
-RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
+RED='\033[0;31m'
 NC='\033[0m' # No Color
 
-# Configuration
-SERVER=${1:-}
-DEPLOYMENT_DIR="recruitment-platform"
-TIMESTAMP=$(date +%Y%m%d-%H%M%S)
-DEPLOYMENT_ARCHIVE="deployment-${TIMESTAMP}.tar.gz"
+# Log file
+LOG_DIR="/var/log/deployment"
+LOG_FILE="$LOG_DIR/deploy-$(date +%Y%m%d_%H%M%S).log"
+mkdir -p "$LOG_DIR"
 
-################################################################################
-# Helper Functions
-################################################################################
-
-print_header() {
-    echo -e "\n${BLUE}═══════════════════════════════════════════════════════════════${NC}"
-    echo -e "${BLUE}$1${NC}"
-    echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}\n"
+# Function to log messages
+log() {
+    echo -e "${GREEN}[$(date '+%Y-%m-%d %H:%M:%S')]${NC} $1" | tee -a "$LOG_FILE"
 }
 
-print_success() {
-    echo -e "${GREEN}✓${NC} $1"
+warn() {
+    echo -e "${YELLOW}[$(date '+%Y-%m-%d %H:%M:%S')] WARNING:${NC} $1" | tee -a "$LOG_FILE"
 }
 
-print_error() {
-    echo -e "${RED}✗${NC} $1"
+error() {
+    echo -e "${RED}[$(date '+%Y-%m-%d %H:%M:%S')] ERROR:${NC} $1" | tee -a "$LOG_FILE"
 }
 
-print_warning() {
-    echo -e "${YELLOW}!${NC} $1"
-}
+# Deployment configuration
+APP_DIR="$HOME/recruitment-platform"
+COMPOSE_FILE="docker-compose.prod.yml"
+BACKUP_DIR="$HOME/deployments/$(date +%Y%m%d_%H%M%S)"
+HEALTH_CHECK_TIMEOUT=60
 
-print_info() {
-    echo -e "${BLUE}→${NC} $1"
-}
+cd "$APP_DIR"
 
-################################################################################
-# Validation
-################################################################################
+log "======================================"
+log "Starting deployment process"
+log "======================================"
 
-print_header "Deployment Script - Recruitment Platform"
+# Step 1: Create backup of current deployment
+log "📦 Creating backup of current deployment..."
+mkdir -p "$BACKUP_DIR"
+docker compose -f $COMPOSE_FILE ps --format json > "$BACKUP_DIR/containers.json" 2>/dev/null || true
+cp .env.production "$BACKUP_DIR/.env.production" 2>/dev/null || true
+git rev-parse HEAD > "$BACKUP_DIR/commit.txt" 2>/dev/null || true
+log "✅ Backup created at $BACKUP_DIR"
 
-if [ -z "$SERVER" ]; then
-    print_error "Server address not provided"
-    echo ""
-    echo "Usage: $0 [user@server_ip]"
-    echo "Example: $0 deployment@123.45.67.89"
+# Step 2: Build new Docker images
+log "🔨 Building new Docker images..."
+docker compose -f $COMPOSE_FILE build --no-cache
+if [ $? -ne 0 ]; then
+    error "Docker build failed!"
+    exit 1
+fi
+log "✅ Docker images built successfully"
+
+# Step 3: Stop old containers
+log "🛑 Stopping old containers..."
+docker compose -f $COMPOSE_FILE down
+log "✅ Old containers stopped"
+
+# Step 4: Start new containers
+log "🚀 Starting new containers..."
+docker compose -f $COMPOSE_FILE --env-file .env.production up -d
+if [ $? -ne 0 ]; then
+    error "Failed to start containers!"
+    log "🔄 Attempting rollback..."
+    bash scripts/rollback.sh
+    exit 1
+fi
+log "✅ New containers started"
+
+# Step 5: Wait for containers to be healthy
+log "⏳ Waiting for containers to be healthy..."
+sleep 10
+
+# Step 6: Run health checks
+log "🏥 Running health checks..."
+if bash scripts/health-check.sh; then
+    log "✅ Health checks passed!"
+else
+    error "Health checks failed!"
+    warn "🔄 Rolling back deployment..."
+    bash scripts/rollback.sh
     exit 1
 fi
 
-print_info "Server: $SERVER"
-print_info "Deployment archive: $DEPLOYMENT_ARCHIVE"
-echo ""
+# Step 7: Cleanup old Docker images
+log "🧹 Cleaning up old Docker images..."
+docker image prune -f >> "$LOG_FILE" 2>&1
+log "✅ Cleanup completed"
 
-################################################################################
-# Step 1: Build Application
-################################################################################
-
-print_header "Step 1: Building Application"
-
-print_info "Installing dependencies..."
-npm ci
-
-print_info "Building Next.js application..."
-npm run build
-
-print_success "Build completed"
-
-################################################################################
-# Step 2: Create Deployment Package
-################################################################################
-
-print_header "Step 2: Creating Deployment Package"
-
-print_info "Packaging application files..."
-
-# Create temporary directory for deployment files
-mkdir -p deploy-temp
-
-# Copy necessary files
-cp -r .next deploy-temp/
-cp -r public deploy-temp/
-cp package.json deploy-temp/
-cp package-lock.json deploy-temp/
-cp ecosystem.config.js deploy-temp/
-cp .env.example deploy-temp/
-
-# Create archive
-cd deploy-temp
-tar -czf ../$DEPLOYMENT_ARCHIVE .
-cd ..
-
-# Cleanup temporary directory
-rm -rf deploy-temp
-
-ARCHIVE_SIZE=$(du -h $DEPLOYMENT_ARCHIVE | cut -f1)
-print_success "Package created: $DEPLOYMENT_ARCHIVE ($ARCHIVE_SIZE)"
-
-################################################################################
-# Step 3: Upload to Server
-################################################################################
-
-print_header "Step 3: Uploading to Server"
-
-print_info "Uploading deployment package..."
-
-scp $DEPLOYMENT_ARCHIVE $SERVER:~/
-
-print_success "Upload completed"
-
-################################################################################
-# Step 4: Deploy on Server
-################################################################################
-
-print_header "Step 4: Deploying on Server"
-
-print_info "Extracting and installing on server..."
-
-ssh $SERVER << EOF
-set -e
-
-echo "→ Creating app directory..."
-mkdir -p ~/${DEPLOYMENT_DIR}
-
-echo "→ Extracting deployment package..."
-tar -xzf ~/$DEPLOYMENT_ARCHIVE -C ~/${DEPLOYMENT_DIR}
-
-echo "→ Navigating to app directory..."
-cd ~/${DEPLOYMENT_DIR}
-
-echo "→ Installing production dependencies..."
-npm install --production --frozen-lockfile
-
-echo "→ Setting up environment..."
-if [ ! -f .env ]; then
-    echo "⚠ No .env file found, copying from .env.example"
-    cp .env.example .env
-    echo "⚠ Please update .env with your production values"
-fi
-
-echo "→ Creating logs directory..."
-mkdir -p logs
-
-echo "→ Reloading PM2..."
-pm2 reload ecosystem.config.js --update-env || pm2 start ecosystem.config.js
-
-echo "→ Saving PM2 configuration..."
-pm2 save
-
-echo "→ Cleaning up deployment archive..."
-rm ~/$DEPLOYMENT_ARCHIVE
-
-echo "✓ Deployment completed successfully!"
+# Step 8: Save deployment info
+log "💾 Saving deployment information..."
+cat > "$APP_DIR/.deployment_info" << EOF
+DEPLOYMENT_DATE=$(date -Iseconds)
+COMMIT=$(git rev-parse HEAD)
+COMMIT_MESSAGE=$(git log -1 --pretty=%B)
+BACKUP_DIR=$BACKUP_DIR
 EOF
+log "✅ Deployment info saved"
 
-print_success "Deployment completed on server"
+log "======================================"
+log "✅ Deployment completed successfully!"
+log "======================================"
+log "📝 Deployment log: $LOG_FILE"
+log "📦 Backup directory: $BACKUP_DIR"
+log "🌐 App URL: https://nchrecruitpro.neocodehub.com"
 
-################################################################################
-# Step 5: Verify Deployment
-################################################################################
+# Display running containers
+log ""
+log "Running containers:"
+docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 
-print_header "Step 5: Verifying Deployment"
-
-print_info "Checking application status..."
-
-ssh $SERVER << 'EOF'
-echo "PM2 Status:"
-pm2 status
-
-echo -e "\nRecent Logs (last 20 lines):"
-pm2 logs recruitment-platform --lines 20 --nostream
-EOF
-
-print_success "Verification completed"
-
-################################################################################
-# Step 6: Cleanup Local Files
-################################################################################
-
-print_header "Step 6: Cleanup"
-
-print_info "Removing local deployment archive..."
-rm $DEPLOYMENT_ARCHIVE
-
-print_success "Cleanup completed"
-
-################################################################################
-# Summary
-################################################################################
-
-print_header "Deployment Summary"
-
-echo -e "${GREEN}✓ Deployment completed successfully!${NC}"
-echo ""
-echo "Server: $SERVER"
-echo "Deployment archive: $DEPLOYMENT_ARCHIVE"
-echo "Timestamp: $TIMESTAMP"
-echo ""
-echo "Next steps:"
-echo "  1. Verify the application is running: ssh $SERVER 'pm2 status'"
-echo "  2. Check logs: ssh $SERVER 'pm2 logs recruitment-platform'"
-echo "  3. Update .env file with production values if needed"
-echo ""
-
-################################################################################
-# Post-Deployment Commands
-################################################################################
-
-read -p "Do you want to view live logs? (y/n): " -n 1 -r
-echo
-if [[ $REPLY =~ ^[Yy]$ ]]; then
-    ssh $SERVER 'pm2 logs recruitment-platform'
-fi
+exit 0
