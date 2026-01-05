@@ -8,7 +8,7 @@ export class OrgChartAgent extends SimpleAgent {
   constructor(tenantId: string, userId: string) {
     super(tenantId, userId);
     this.model = new ChatGoogleGenerativeAI({
-      model: "gemini-2.0-flash-exp",
+      model: "gemini-1.5-flash",
       temperature: 0.2,
       apiKey: process.env.GEMINI_API_KEY,
     });

@@ -170,7 +170,7 @@ export class LeadDiscoveryManager {
         enabled: true,
         priority: 4,
         config: {
-          model: 'gemini-2.0-flash-exp',
+          model: 'gemini-1.5-flash',
           maxTokens: 2000,
           temperature: 0.3
         }

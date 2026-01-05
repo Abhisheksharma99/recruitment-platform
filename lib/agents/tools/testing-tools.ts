@@ -53,7 +53,7 @@ export class TestGeneratorTool extends Tool {
 
       // Generate test using AI
       const model = new ChatGoogleGenerativeAI({
-        model: "gemini-2.0-flash-exp",
+        model: "gemini-1.5-flash",
         temperature: 0.4,
         apiKey: process.env.GEMINI_API_KEY,
       });
@@ -420,7 +420,7 @@ export class TestEvaluationTool extends Tool {
       if (args.autoGrade !== false) {
         // Use AI for evaluation
         const model = new ChatGoogleGenerativeAI({
-          model: "gemini-2.0-flash-exp",
+          model: "gemini-1.5-flash",
           temperature: 0.2,
           apiKey: process.env.GEMINI_API_KEY,
         });

@@ -11,7 +11,7 @@ import { JobDescriptionParserTool } from "./tools/job-description-parser-tool";
 export class JobManagementAgent extends SimpleAgent {
   constructor(tenantId: string, userId: string) {
     const model = new ChatGoogleGenerativeAI({
-      model: "gemini-2.0-flash-exp",
+      model: "gemini-1.5-flash",
       temperature: 0.3,
       apiKey: process.env.GEMINI_API_KEY,
     });

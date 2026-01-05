@@ -56,7 +56,7 @@ export class AgentCoordinator {
 
     // Initialize classification model
     this.classificationModel = new ChatGoogleGenerativeAI({
-      model: "gemini-2.0-flash-exp",
+      model: "gemini-1.5-flash",
       temperature: 0,
       apiKey: process.env.GEMINI_API_KEY,
     });

@@ -20,7 +20,7 @@ export class JobDescriptionParserTool extends Tool {
   async _call(args: z.infer<typeof this.schema>): Promise<string> {
     try {
       const model = this.genAI.getGenerativeModel({ 
-        model: "gemini-2.0-flash-exp",
+        model: "gemini-1.5-flash",
         generationConfig: {
           temperature: 0.1, // Low temperature for consistent parsing
           topP: 0.95,

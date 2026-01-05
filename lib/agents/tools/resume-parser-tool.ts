@@ -54,7 +54,7 @@ export class ResumeParserTool extends Tool {
 
       // Use Gemini to parse the resume directly
       const model = this.genAI.getGenerativeModel({
-        model: "gemini-2.0-flash-exp",
+        model: "gemini-1.5-flash",
         generationConfig: {
           temperature: 0,
           topP: 0.95,
@@ -144,7 +144,7 @@ export class ResumeParserTool extends Tool {
       const filePart = await this.fileToGenerativePart(fileBuffer, args.fileName);
 
       const model = this.genAI.getGenerativeModel({
-        model: "gemini-2.0-flash-exp",
+        model: "gemini-1.5-flash",
         generationConfig: {
           temperature: 0.1,
           topP: 0.8,
@@ -209,7 +209,7 @@ export class ResumeParserTool extends Tool {
       const filePart = await this.fileToGenerativePart(fileBuffer, args.fileName);
 
       const model = this.genAI.getGenerativeModel({
-        model: "gemini-2.0-flash-exp",
+        model: "gemini-1.5-flash",
         generationConfig: {
           temperature: 0,
           topP: 0.9,
@@ -271,7 +271,7 @@ Format as JSON only.`;
       const filePart = await this.fileToGenerativePart(fileBuffer, args.fileName);
 
       const model = this.genAI.getGenerativeModel({
-        model: "gemini-2.0-flash-exp",
+        model: "gemini-1.5-flash",
         generationConfig: {
           temperature: 0.2,
           topP: 0.7,
