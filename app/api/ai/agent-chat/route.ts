@@ -153,6 +153,11 @@ export async function POST(request: NextRequest) {
   let operationType = 'agent_chat'
   let agentType: string | undefined
   let message: string = ''
+  let requestData: any = {}
+  let tokensUsed = 0
+  let success = false
+  let responseData: any = {}
+  let errorMessage = ''
 
   // Apply comprehensive security middleware
   const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
