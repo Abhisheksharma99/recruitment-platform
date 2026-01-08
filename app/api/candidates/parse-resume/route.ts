@@ -136,28 +136,31 @@ async function fileToGenerativePart(file: File) {
 }
 
 function createResumeParsingPrompt() {
-  return `Extract candidate information from this resume. Return JSON only:
+  return `You are a resume parser. Extract the following information from this resume and return ONLY a valid JSON object with no additional text, explanation, or markdown formatting.
+
+Return this exact JSON structure:
 {
-  "name": "<full name>",
-  "email": "<email address>",
-  "phone": "<phone number>",
-  "location": "<city, state/country>",
-  "experience": <years of experience as number>,
-  "skills": ["<skill1>", "<skill2>", ...],
-  "summary": "<brief professional summary>",
-  "education": "<highest education>",
-  "linkedinUrl": "<linkedin URL if found>",
-  "githubUrl": "<github URL if found>",
-  "portfolioUrl": "<portfolio URL if found>"
+  "name": "candidate full name",
+  "email": "email@example.com",
+  "phone": "phone number",
+  "location": "city, country",
+  "experience": 5,
+  "skills": ["skill1", "skill2", "skill3"],
+  "summary": "brief professional summary in 1-2 sentences",
+  "education": "highest degree and institution",
+  "linkedinUrl": "linkedin profile URL or empty string",
+  "githubUrl": "github profile URL or empty string",
+  "portfolioUrl": "portfolio website URL or empty string"
 }
 
-Guidelines:
-- Extract exact information from resume
-- Experience should be total years as a number
-- Skills should be specific technologies, tools, or expertise areas
-- Use "Not specified" for missing fields except arrays (use empty array [])
-- Estimate experience if exact years not stated
-- Summary should be 1-2 sentences about the candidate's background`
+IMPORTANT:
+- Return ONLY the JSON object, no other text
+- Experience must be a number (years of experience)
+- Skills must be an array of strings
+- Use empty string "" for missing text fields
+- Use empty array [] for missing skills
+- Do not include markdown code blocks or any formatting
+- Do not include any explanations before or after the JSON`
 }
 
 export async function POST(request: NextRequest) {
@@ -231,24 +234,25 @@ export async function POST(request: NextRequest) {
     
     // Estimate tokens needed for parsing (roughly 300-500 tokens per resume)
     const estimatedTokensNeeded = 500
-    
-    if (tokenInfo.remainingTokens < estimatedTokensNeeded) {
-      return NextResponse.json({ 
-        error: `Insufficient tokens for resume parsing. Estimated ${estimatedTokensNeeded} tokens needed, only ${tokenInfo.remainingTokens} remaining.`,
-        tokenInfo,
-        resetDate: tokenInfo.resetDate,
+
+    if (tokenUsage.remainingTokens < estimatedTokensNeeded) {
+      return NextResponse.json({
+        error: `Insufficient tokens for resume parsing. Estimated ${estimatedTokensNeeded} tokens needed, only ${tokenUsage.remainingTokens} remaining.`,
+        tokenUsage,
+        resetDate: tokenUsage.resetDate,
         estimatedTokensNeeded
       }, { status: 429 })
     }
 
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
-    const model = genAI.getGenerativeModel({ 
-      model: "gemini-1.5-flash",
+    const model = genAI.getGenerativeModel({
+      model: "gemini-2.5-flash",
       generationConfig: {
         temperature: 0,
         topP: 0.95,
-        topK: 20,
-        maxOutputTokens: 1024,
+        topK: 40,
+        maxOutputTokens: 8192,
+        responseMimeType: "application/json",
       }
     })
 
@@ -276,13 +280,81 @@ export async function POST(request: NextRequest) {
 
     // Parse AI response
     let jsonText = text.trim()
+
+    // Log the raw response for debugging
+    console.log('AI Response length:', text.length)
+    console.log('AI Response preview:', text.substring(0, 200))
+
     if (jsonText.startsWith('```json')) {
       jsonText = jsonText.replace(/^```json\n?/, '').replace(/\n?```$/, '')
     } else if (jsonText.startsWith('```')) {
       jsonText = jsonText.replace(/^```\n?/, '').replace(/\n?```$/, '')
     }
 
-    const parsedData = JSON.parse(jsonText)
+    // Validate JSON before parsing
+    if (!jsonText || jsonText.length < 10) {
+      console.error('Invalid AI response - too short or empty:', jsonText)
+      await consumeTokens(0, {
+        operationType: 'resume_parsing',
+        success: false
+      })
+      return NextResponse.json({
+        error: "AI returned an empty or invalid response. Please try again or check if the resume file is readable."
+      }, { status: 400 })
+    }
+
+    let parsedData
+    try {
+      parsedData = JSON.parse(jsonText)
+    } catch (parseError) {
+      console.error('JSON Parse Error:', parseError)
+      console.error('Full JSON text that failed (length:', jsonText.length, '):', jsonText)
+
+      // Try to fix common JSON issues (truncated responses)
+      let fixedJson = jsonText
+      if (!fixedJson.endsWith('}')) {
+        const openBraces = (fixedJson.match(/{/g) || []).length
+        const closeBraces = (fixedJson.match(/}/g) || []).length
+        const missingBraces = openBraces - closeBraces
+
+        // Try to close arrays and objects
+        if (fixedJson.includes('"skills": [') && !fixedJson.includes(']')) {
+          fixedJson = fixedJson.trim()
+          if (fixedJson.endsWith(',')) {
+            fixedJson = fixedJson.slice(0, -1)
+          }
+          fixedJson += '\n  ]'
+        }
+
+        // Add missing closing braces
+        for (let i = 0; i < missingBraces; i++) {
+          fixedJson += '\n}'
+        }
+
+        console.log('Attempting to fix truncated JSON...')
+        try {
+          parsedData = JSON.parse(fixedJson)
+          console.log('Successfully fixed and parsed JSON')
+        } catch (fixError) {
+          console.error('Could not fix JSON:', fixError)
+          await consumeTokens(0, {
+            operationType: 'resume_parsing',
+            success: false
+          })
+          return NextResponse.json({
+            error: "Failed to parse AI response. The AI returned malformed data. Please try again with a different resume format."
+          }, { status: 400 })
+        }
+      } else {
+        await consumeTokens(0, {
+          operationType: 'resume_parsing',
+          success: false
+        })
+        return NextResponse.json({
+          error: "Failed to parse AI response. The AI returned malformed data. Please try again with a different resume format."
+        }, { status: 400 })
+      }
+    }
 
     // Clean and validate the parsed data
     const candidateData = {

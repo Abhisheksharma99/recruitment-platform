@@ -108,7 +108,7 @@ export async function POST(request: NextRequest) {
 
         // Initialize AI model
         const model = new ChatGoogleGenerativeAI({
-          model: "gemini-1.5-flash",
+          model: "gemini-2.5-flash",
           temperature: 0.3,
           apiKey: process.env.GEMINI_API_KEY,
         })

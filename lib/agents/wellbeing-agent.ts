@@ -5,7 +5,7 @@ import { uiActionSystem } from "./ui-action-system";
 export class WellbeingAgent extends SimpleAgent {
   constructor(tenantId: string, userId: string) {
     const model = new ChatGoogleGenerativeAI({
-      model: "gemini-1.5-flash",
+      model: "gemini-2.5-flash",
       temperature: 0.3,
       apiKey: process.env.GEMINI_API_KEY,
     });

@@ -192,7 +192,39 @@ export function RecruiterCandidatesPage() {
     resumeUrl: '',
     linkedinUrl: '',
     githubUrl: '',
-    portfolioUrl: ''
+    portfolioUrl: '',
+    // Compensation & Package
+    currentCtc: '',
+    currentCtcCurrency: 'USD',
+    expectedCtc: '',
+    expectedCtcCurrency: 'USD',
+    salaryNegotiable: true,
+    // Notice Period & Availability
+    noticePeriod: '',
+    noticePeriodNegotiable: false,
+    earliestJoiningDate: '',
+    currentCompany: '',
+    currentDesignation: '',
+    // Experience Details
+    totalExperienceYears: 0,
+    relevantExperienceYears: 0,
+    // Location & Preferences
+    currentLocation: '',
+    preferredLocations: [] as string[],
+    willingToRelocate: false,
+    workModePreference: 'hybrid',
+    // Work Authorization
+    workAuthorization: '',
+    visaStatus: '',
+    requiresSponsorship: false,
+    // Professional Details
+    highestEducation: '',
+    specialization: '',
+    // Additional Info
+    source: '',
+    referralName: '',
+    availabilityForInterview: '',
+    notes: ''
   })
   const [currentSkill, setCurrentSkill] = useState('')
   const [formErrors, setFormErrors] = useState<Record<string, string>>({})
@@ -1753,6 +1785,303 @@ export function RecruiterCandidatesPage() {
                   className={formErrors.portfolioUrl ? 'border-red-500' : ''}
                 />
                 {formErrors.portfolioUrl && <p className="text-red-500 text-xs mt-1">{formErrors.portfolioUrl}</p>}
+              </div>
+            </div>
+
+            {/* Compensation & Package Section */}
+            <div className="border-t pt-4">
+              <h3 className="text-md font-semibold mb-3">Compensation & Package</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">Current CTC</label>
+                  <div className="flex gap-2">
+                    <Input
+                      type="number"
+                      value={candidateForm.currentCtc}
+                      onChange={(e) => handleCandidateFormChange('currentCtc', e.target.value)}
+                      placeholder="50000"
+                      className="flex-1"
+                    />
+                    <Select value={candidateForm.currentCtcCurrency} onValueChange={(value) => handleCandidateFormChange('currentCtcCurrency', value)}>
+                      <SelectTrigger className="w-24">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="USD">USD</SelectItem>
+                        <SelectItem value="EUR">EUR</SelectItem>
+                        <SelectItem value="GBP">GBP</SelectItem>
+                        <SelectItem value="INR">INR</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-1">Expected CTC</label>
+                  <div className="flex gap-2">
+                    <Input
+                      type="number"
+                      value={candidateForm.expectedCtc}
+                      onChange={(e) => handleCandidateFormChange('expectedCtc', e.target.value)}
+                      placeholder="60000"
+                      className="flex-1"
+                    />
+                    <Select value={candidateForm.expectedCtcCurrency} onValueChange={(value) => handleCandidateFormChange('expectedCtcCurrency', value)}>
+                      <SelectTrigger className="w-24">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="USD">USD</SelectItem>
+                        <SelectItem value="EUR">EUR</SelectItem>
+                        <SelectItem value="GBP">GBP</SelectItem>
+                        <SelectItem value="INR">INR</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id="salaryNegotiable"
+                    checked={candidateForm.salaryNegotiable}
+                    onChange={(e) => handleCandidateFormChange('salaryNegotiable', e.target.checked)}
+                    className="h-4 w-4 rounded border-gray-300"
+                  />
+                  <label htmlFor="salaryNegotiable" className="text-sm font-medium">Salary Negotiable</label>
+                </div>
+              </div>
+            </div>
+
+            {/* Current Employment & Notice Period */}
+            <div className="border-t pt-4">
+              <h3 className="text-md font-semibold mb-3">Current Employment</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">Current Company</label>
+                  <Input
+                    value={candidateForm.currentCompany}
+                    onChange={(e) => handleCandidateFormChange('currentCompany', e.target.value)}
+                    placeholder="Tech Corp Inc."
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-1">Current Designation</label>
+                  <Input
+                    value={candidateForm.currentDesignation}
+                    onChange={(e) => handleCandidateFormChange('currentDesignation', e.target.value)}
+                    placeholder="Senior Software Engineer"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-1">Notice Period (days)</label>
+                  <Input
+                    type="number"
+                    value={candidateForm.noticePeriod}
+                    onChange={(e) => handleCandidateFormChange('noticePeriod', e.target.value)}
+                    placeholder="30"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-1">Earliest Joining Date</label>
+                  <Input
+                    type="date"
+                    value={candidateForm.earliestJoiningDate}
+                    onChange={(e) => handleCandidateFormChange('earliestJoiningDate', e.target.value)}
+                  />
+                </div>
+
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id="noticePeriodNegotiable"
+                    checked={candidateForm.noticePeriodNegotiable}
+                    onChange={(e) => handleCandidateFormChange('noticePeriodNegotiable', e.target.checked)}
+                    className="h-4 w-4 rounded border-gray-300"
+                  />
+                  <label htmlFor="noticePeriodNegotiable" className="text-sm font-medium">Notice Period Negotiable</label>
+                </div>
+              </div>
+            </div>
+
+            {/* Experience Details */}
+            <div className="border-t pt-4">
+              <h3 className="text-md font-semibold mb-3">Experience Details</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">Total Experience (years)</label>
+                  <Input
+                    type="number"
+                    step="0.5"
+                    value={candidateForm.totalExperienceYears}
+                    onChange={(e) => handleCandidateFormChange('totalExperienceYears', parseFloat(e.target.value) || 0)}
+                    placeholder="5.5"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-1">Relevant Experience (years)</label>
+                  <Input
+                    type="number"
+                    step="0.5"
+                    value={candidateForm.relevantExperienceYears}
+                    onChange={(e) => handleCandidateFormChange('relevantExperienceYears', parseFloat(e.target.value) || 0)}
+                    placeholder="3.5"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Location & Preferences */}
+            <div className="border-t pt-4">
+              <h3 className="text-md font-semibold mb-3">Location & Work Preferences</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">Current Location</label>
+                  <Input
+                    value={candidateForm.currentLocation}
+                    onChange={(e) => handleCandidateFormChange('currentLocation', e.target.value)}
+                    placeholder="New York, NY"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-1">Work Mode Preference</label>
+                  <Select value={candidateForm.workModePreference} onValueChange={(value) => handleCandidateFormChange('workModePreference', value)}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="remote">Remote</SelectItem>
+                      <SelectItem value="hybrid">Hybrid</SelectItem>
+                      <SelectItem value="office">Office</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id="willingToRelocate"
+                    checked={candidateForm.willingToRelocate}
+                    onChange={(e) => handleCandidateFormChange('willingToRelocate', e.target.checked)}
+                    className="h-4 w-4 rounded border-gray-300"
+                  />
+                  <label htmlFor="willingToRelocate" className="text-sm font-medium">Willing to Relocate</label>
+                </div>
+              </div>
+            </div>
+
+            {/* Work Authorization */}
+            <div className="border-t pt-4">
+              <h3 className="text-md font-semibold mb-3">Work Authorization</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">Work Authorization</label>
+                  <Input
+                    value={candidateForm.workAuthorization}
+                    onChange={(e) => handleCandidateFormChange('workAuthorization', e.target.value)}
+                    placeholder="US Citizen, Green Card, H1B, etc."
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-1">Visa Status</label>
+                  <Input
+                    value={candidateForm.visaStatus}
+                    onChange={(e) => handleCandidateFormChange('visaStatus', e.target.value)}
+                    placeholder="H1B, OPT, etc."
+                  />
+                </div>
+
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id="requiresSponsorship"
+                    checked={candidateForm.requiresSponsorship}
+                    onChange={(e) => handleCandidateFormChange('requiresSponsorship', e.target.checked)}
+                    className="h-4 w-4 rounded border-gray-300"
+                  />
+                  <label htmlFor="requiresSponsorship" className="text-sm font-medium">Requires Sponsorship</label>
+                </div>
+              </div>
+            </div>
+
+            {/* Education & Professional Details */}
+            <div className="border-t pt-4">
+              <h3 className="text-md font-semibold mb-3">Education & Professional Details</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">Highest Education</label>
+                  <Input
+                    value={candidateForm.highestEducation}
+                    onChange={(e) => handleCandidateFormChange('highestEducation', e.target.value)}
+                    placeholder="Bachelor's in Computer Science"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-1">Specialization</label>
+                  <Input
+                    value={candidateForm.specialization}
+                    onChange={(e) => handleCandidateFormChange('specialization', e.target.value)}
+                    placeholder="Machine Learning, Cloud Architecture, etc."
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Additional Information */}
+            <div className="border-t pt-4">
+              <h3 className="text-md font-semibold mb-3">Additional Information</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">Source</label>
+                  <Select value={candidateForm.source} onValueChange={(value) => handleCandidateFormChange('source', value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="How did you find this candidate?" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="linkedin">LinkedIn</SelectItem>
+                      <SelectItem value="job_board">Job Board</SelectItem>
+                      <SelectItem value="referral">Referral</SelectItem>
+                      <SelectItem value="direct_application">Direct Application</SelectItem>
+                      <SelectItem value="recruitment_agency">Recruitment Agency</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-1">Referral Name (if applicable)</label>
+                  <Input
+                    value={candidateForm.referralName}
+                    onChange={(e) => handleCandidateFormChange('referralName', e.target.value)}
+                    placeholder="John Doe"
+                  />
+                </div>
+
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium mb-1">Availability for Interview</label>
+                  <Input
+                    value={candidateForm.availabilityForInterview}
+                    onChange={(e) => handleCandidateFormChange('availabilityForInterview', e.target.value)}
+                    placeholder="Weekdays 2-5 PM, Weekends anytime, etc."
+                  />
+                </div>
+
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium mb-1">Internal Notes</label>
+                  <textarea
+                    value={candidateForm.notes}
+                    onChange={(e) => handleCandidateFormChange('notes', e.target.value)}
+                    placeholder="Any additional notes about the candidate..."
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[80px]"
+                  />
+                </div>
               </div>
             </div>
 

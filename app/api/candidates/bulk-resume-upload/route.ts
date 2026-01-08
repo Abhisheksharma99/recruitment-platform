@@ -136,28 +136,31 @@ async function fileToGenerativePart(file: File) {
 }
 
 function createBulkResumeParsingPrompt(fileName: string) {
-  return `Extract candidate information from this resume file: ${fileName}
-Return JSON only:
+  return `You are a resume parser. Extract the following information from this resume (${fileName}) and return ONLY a valid JSON object with no additional text, explanation, or markdown formatting.
+
+Return this exact JSON structure:
 {
-  "name": "<full name>",
-  "email": "<email address>",
-  "phone": "<phone number>",
-  "location": "<city, state/country>",
-  "experience": <years of experience as number>,
-  "skills": ["<skill1>", "<skill2>", ...],
-  "education": "<highest education>",
-  "linkedinUrl": "<LinkedIn profile URL or null>",
-  "githubUrl": "<GitHub profile URL or null>",
-  "portfolioUrl": "<Portfolio/website URL or null>"
+  "name": "candidate full name",
+  "email": "email@example.com",
+  "phone": "phone number",
+  "location": "city, country",
+  "experience": 5,
+  "skills": ["skill1", "skill2", "skill3"],
+  "education": "highest degree and institution",
+  "linkedinUrl": "linkedin profile URL or empty string",
+  "githubUrl": "github profile URL or empty string",
+  "portfolioUrl": "portfolio website URL or empty string"
 }
 
-Guidelines:
-- Extract exact information from resume
-- Experience should be total years as a number
-- Skills should be specific technologies, tools, or expertise areas
-- Use empty string "" for missing text fields, 0 for missing experience
-- Skills should be an array, use empty array [] if no skills found
-- Estimate experience if exact years not stated`
+IMPORTANT:
+- Return ONLY the JSON object, no other text
+- Experience must be a number (years of experience)
+- Skills must be an array of strings
+- Use empty string "" for missing text fields
+- Use empty array [] for missing skills
+- Use 0 for missing experience
+- Do not include markdown code blocks or any formatting
+- Do not include any explanations before or after the JSON`
 }
 
 export async function POST(request: NextRequest) {
@@ -243,13 +246,14 @@ export async function POST(request: NextRequest) {
       async start(controller) {
         try {
           const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
-          const model = genAI.getGenerativeModel({ 
-            model: "gemini-1.5-flash",
+          const model = genAI.getGenerativeModel({
+            model: "gemini-2.5-flash",
             generationConfig: {
               temperature: 0,
               topP: 0.95,
-              topK: 20,
-              maxOutputTokens: 1024,
+              topK: 40,
+              maxOutputTokens: 8192,
+              responseMimeType: "application/json",
             }
           })
 
@@ -317,20 +321,66 @@ export async function POST(request: NextRequest) {
 
               // Parse AI response
               let jsonText = text.trim()
+
+              // Log the raw response for debugging
+              console.log(`AI Response length for ${file.name}:`, text.length)
+              console.log(`AI Response for ${file.name}:`, jsonText.substring(0, 200) + '...')
+
               if (jsonText.startsWith('```json')) {
                 jsonText = jsonText.replace(/^```json\n?/, '').replace(/\n?```$/, '')
               } else if (jsonText.startsWith('```')) {
                 jsonText = jsonText.replace(/^```\n?/, '').replace(/\n?```$/, '')
               }
 
-              console.log(`AI Response for ${file.name}:`, jsonText.substring(0, 200) + '...')
+              // Validate JSON before parsing
+              if (!jsonText || jsonText.length < 10) {
+                console.error(`Invalid AI response for ${file.name} - too short or empty:`, jsonText)
+                throw new Error('AI returned an empty or invalid response for this resume')
+              }
 
               let parsedData
               try {
                 parsedData = JSON.parse(jsonText)
               } catch (parseError) {
                 console.error(`Failed to parse AI response for ${file.name}:`, parseError)
-                throw new Error('Failed to parse resume data from AI response')
+                console.error(`Full JSON text that failed (length: ${jsonText.length}):`, jsonText)
+
+                // Try to fix common JSON issues
+                let fixedJson = jsonText
+                // Add closing bracket if missing
+                if (!fixedJson.endsWith('}')) {
+                  // Count opening and closing braces
+                  const openBraces = (fixedJson.match(/{/g) || []).length
+                  const closeBraces = (fixedJson.match(/}/g) || []).length
+                  const missingBraces = openBraces - closeBraces
+
+                  // Try to close arrays and objects
+                  if (fixedJson.includes('"skills": [') && !fixedJson.includes(']')) {
+                    fixedJson = fixedJson.trim()
+                    // Remove trailing comma if any
+                    if (fixedJson.endsWith(',')) {
+                      fixedJson = fixedJson.slice(0, -1)
+                    }
+                    // Add closing bracket for skills array
+                    fixedJson += '\n  ]'
+                  }
+
+                  // Add missing closing braces
+                  for (let i = 0; i < missingBraces; i++) {
+                    fixedJson += '\n}'
+                  }
+
+                  console.log(`Attempting to fix truncated JSON...`)
+                  try {
+                    parsedData = JSON.parse(fixedJson)
+                    console.log(`Successfully fixed and parsed JSON for ${file.name}`)
+                  } catch (fixError) {
+                    console.error(`Could not fix JSON:`, fixError)
+                    throw new Error('Failed to parse resume data from AI response')
+                  }
+                } else {
+                  throw new Error('Failed to parse resume data from AI response')
+                }
               }
 
               // Helper function to validate and clean URLs

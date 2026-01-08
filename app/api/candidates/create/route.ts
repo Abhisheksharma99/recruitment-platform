@@ -34,7 +34,33 @@ export async function POST(request: NextRequest) {
       resumeUrl,
       linkedinUrl,
       githubUrl,
-      portfolioUrl
+      portfolioUrl,
+      // New recruiter-focused fields
+      currentCtc,
+      currentCtcCurrency,
+      expectedCtc,
+      expectedCtcCurrency,
+      salaryNegotiable,
+      noticePeriod,
+      noticePeriodNegotiable,
+      earliestJoiningDate,
+      currentCompany,
+      currentDesignation,
+      totalExperienceYears,
+      relevantExperienceYears,
+      currentLocation,
+      preferredLocations,
+      willingToRelocate,
+      workModePreference,
+      workAuthorization,
+      visaStatus,
+      requiresSponsorship,
+      highestEducation,
+      specialization,
+      source,
+      referralName,
+      availabilityForInterview,
+      notes
     } = body
 
     // Process skills - handle both arrays and comma-separated strings
@@ -95,11 +121,24 @@ export async function POST(request: NextRequest) {
     // Create the candidate
     const result = await executeQuery(`
       INSERT INTO candidates (
-        id, user_id, tenant_id, name, email, phone, location, experience, 
+        id, user_id, tenant_id, name, email, phone, location, experience,
         skills, resume_url, linkedin_url, github_url, portfolio_url,
+        current_ctc, current_ctc_currency, expected_ctc, expected_ctc_currency,
+        salary_negotiable, notice_period, notice_period_negotiable,
+        earliest_joining_date, current_company, current_designation,
+        total_experience_years, relevant_experience_years, current_location,
+        preferred_locations, willing_to_relocate, work_mode_preference,
+        work_authorization, visa_status, requires_sponsorship,
+        highest_education, specialization, source, referral_name,
+        availability_for_interview, notes,
         created_at, updated_at
-      ) 
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+      )
+      VALUES (
+        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13,
+        $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25,
+        $26, $27, $28, $29, $30, $31, $32, $33, $34, $35, $36, $37, $38,
+        CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+      )
       RETURNING *
     `, [
       candidateId,
@@ -114,7 +153,32 @@ export async function POST(request: NextRequest) {
       resumeUrl || null,
       linkedinUrl || null,
       githubUrl || null,
-      portfolioUrl || null
+      portfolioUrl || null,
+      currentCtc ? parseFloat(currentCtc) : null,
+      currentCtcCurrency || 'USD',
+      expectedCtc ? parseFloat(expectedCtc) : null,
+      expectedCtcCurrency || 'USD',
+      salaryNegotiable !== undefined ? salaryNegotiable : true,
+      noticePeriod ? parseInt(noticePeriod) : 0,
+      noticePeriodNegotiable || false,
+      earliestJoiningDate || null,
+      currentCompany || null,
+      currentDesignation || null,
+      totalExperienceYears || 0,
+      relevantExperienceYears || 0,
+      currentLocation || null,
+      preferredLocations && preferredLocations.length > 0 ? JSON.stringify(preferredLocations) : null,
+      willingToRelocate || false,
+      workModePreference || 'hybrid',
+      workAuthorization || null,
+      visaStatus || null,
+      requiresSponsorship || false,
+      highestEducation || null,
+      specialization || null,
+      source || null,
+      referralName || null,
+      availabilityForInterview || null,
+      notes || null
     ])
 
     const newCandidate = result.rows[0]

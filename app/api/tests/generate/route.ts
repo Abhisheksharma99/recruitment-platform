@@ -218,7 +218,7 @@ async function generateAIQuestions(role: string, difficulty: string, type: strin
   try {
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
     const model = genAI.getGenerativeModel({ 
-      model: "gemini-1.5-flash",
+      model: "gemini-2.5-flash",
       generationConfig: {
         temperature: 0.7, // More creative for question generation
         topP: 0.9,

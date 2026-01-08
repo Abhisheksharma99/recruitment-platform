@@ -59,7 +59,7 @@ export async function GET(
 
     // Get candidate detailed information from candidates table
     let candidateQuery = `
-      SELECT 
+      SELECT
         c.id,
         c.user_id as "userId",
         c.email,
@@ -70,8 +70,37 @@ export async function GET(
         c.skills,
         c.resume_url as "resumeUrl",
         c.linkedin_url as "linkedinUrl",
-        c.github_url as "githubUrl", 
+        c.github_url as "githubUrl",
         c.portfolio_url as "portfolioUrl",
+        c.summary,
+        c.education,
+        c.availability,
+        c.notes,
+        -- Recruiter-focused fields
+        c.current_ctc as "currentCtc",
+        c.current_ctc_currency as "currentCtcCurrency",
+        c.expected_ctc as "expectedCtc",
+        c.expected_ctc_currency as "expectedCtcCurrency",
+        c.salary_negotiable as "salaryNegotiable",
+        c.notice_period as "noticePeriod",
+        c.notice_period_negotiable as "noticePeriodNegotiable",
+        c.earliest_joining_date as "earliestJoiningDate",
+        c.current_company as "currentCompany",
+        c.current_designation as "currentDesignation",
+        c.total_experience_years as "totalExperienceYears",
+        c.relevant_experience_years as "relevantExperienceYears",
+        c.current_location as "currentLocation",
+        c.preferred_locations as "preferredLocations",
+        c.willing_to_relocate as "willingToRelocate",
+        c.work_mode_preference as "workModePreference",
+        c.work_authorization as "workAuthorization",
+        c.visa_status as "visaStatus",
+        c.requires_sponsorship as "requiresSponsorship",
+        c.highest_education as "highestEducation",
+        c.specialization,
+        c.source,
+        c.referral_name as "referralName",
+        c.availability_for_interview as "availabilityForInterview",
         c.created_at as "createdAt",
         c.updated_at as "updatedAt",
         -- Get user info
@@ -220,20 +249,45 @@ export async function GET(
       title: candidate.experience ? `${candidate.experience} years experience` : 'Entry Level',
       experience: candidate.experience ? `${candidate.experience} years` : '0 years',
       skills: safeJsonParse(candidate.skills),
-      education: 'Not specified', // Could be enhanced with a dedicated field
+      education: candidate.education || 'Not specified',
       status: applicationStatus,
       // Removed rating field completely
       lastActive: candidate.lastActive || candidate.createdAt,
       starred: false, // Simplified - no longer query database for this
-      summary: `Professional with ${candidate.experience || 0} years of experience${candidate.location ? ` based in ${candidate.location}` : ''}.`,
-      availability: 'Available', // Could be enhanced with a dedicated field
+      summary: candidate.summary || `Professional with ${candidate.experience || 0} years of experience${candidate.location ? ` based in ${candidate.location}` : ''}.`,
+      availability: candidate.availability || 'Available',
       salaryExpectation: 'Negotiable', // Could be enhanced with a dedicated field
       resumeUrl: candidate.resumeUrl || null,
       linkedinUrl: candidate.linkedinUrl || null,
       githubUrl: candidate.githubUrl || null,
       portfolioUrl: candidate.portfolioUrl || null,
       profilePicture: candidate.profilePicture || null,
-      notes: notesResult.rows.length > 0 ? notesResult.rows[0].content : '',
+      notes: candidate.notes || (notesResult.rows.length > 0 ? notesResult.rows[0].content : ''),
+      // Recruiter-focused fields
+      currentCtc: candidate.currentCtc || null,
+      currentCtcCurrency: candidate.currentCtcCurrency || 'USD',
+      expectedCtc: candidate.expectedCtc || null,
+      expectedCtcCurrency: candidate.expectedCtcCurrency || 'USD',
+      salaryNegotiable: candidate.salaryNegotiable !== null ? candidate.salaryNegotiable : true,
+      noticePeriod: candidate.noticePeriod || 0,
+      noticePeriodNegotiable: candidate.noticePeriodNegotiable || false,
+      earliestJoiningDate: candidate.earliestJoiningDate || null,
+      currentCompany: candidate.currentCompany || null,
+      currentDesignation: candidate.currentDesignation || null,
+      totalExperienceYears: candidate.totalExperienceYears || 0,
+      relevantExperienceYears: candidate.relevantExperienceYears || 0,
+      currentLocation: candidate.currentLocation || null,
+      preferredLocations: safeJsonParse(candidate.preferredLocations),
+      willingToRelocate: candidate.willingToRelocate || false,
+      workModePreference: candidate.workModePreference || 'hybrid',
+      workAuthorization: candidate.workAuthorization || null,
+      visaStatus: candidate.visaStatus || null,
+      requiresSponsorship: candidate.requiresSponsorship || false,
+      highestEducation: candidate.highestEducation || null,
+      specialization: candidate.specialization || null,
+      source: candidate.source || null,
+      referralName: candidate.referralName || null,
+      availabilityForInterview: candidate.availabilityForInterview || null,
       
       // Detailed information arrays
       applications: applicationsResult.rows.map(app => ({
@@ -367,25 +421,70 @@ export async function PUT(
     let paramIndex = 1
 
     const allowedFields = [
-      'name', 'email', 'phone', 'location', 'experience', 'skills', 
-      'resume_url', 'linkedin_url', 'github_url', 'portfolio_url'
+      'name', 'email', 'phone', 'location', 'experience', 'skills',
+      'resume_url', 'linkedin_url', 'github_url', 'portfolio_url',
+      'summary', 'education', 'availability', 'notes',
+      // Recruiter-focused fields
+      'current_ctc', 'current_ctc_currency', 'expected_ctc', 'expected_ctc_currency',
+      'salary_negotiable', 'notice_period', 'notice_period_negotiable',
+      'earliest_joining_date', 'current_company', 'current_designation',
+      'total_experience_years', 'relevant_experience_years', 'current_location',
+      'preferred_locations', 'willing_to_relocate', 'work_mode_preference',
+      'work_authorization', 'visa_status', 'requires_sponsorship',
+      'highest_education', 'specialization', 'source', 'referral_name',
+      'availability_for_interview'
     ]
-    
+
     for (const [key, value] of Object.entries(updateData)) {
       // Convert camelCase to snake_case for database fields
       const dbKey = key === 'resumeUrl' ? 'resume_url' :
                    key === 'linkedinUrl' ? 'linkedin_url' :
                    key === 'githubUrl' ? 'github_url' :
-                   key === 'portfolioUrl' ? 'portfolio_url' : key
+                   key === 'portfolioUrl' ? 'portfolio_url' :
+                   key === 'currentCtc' ? 'current_ctc' :
+                   key === 'currentCtcCurrency' ? 'current_ctc_currency' :
+                   key === 'expectedCtc' ? 'expected_ctc' :
+                   key === 'expectedCtcCurrency' ? 'expected_ctc_currency' :
+                   key === 'salaryNegotiable' ? 'salary_negotiable' :
+                   key === 'noticePeriod' ? 'notice_period' :
+                   key === 'noticePeriodNegotiable' ? 'notice_period_negotiable' :
+                   key === 'earliestJoiningDate' ? 'earliest_joining_date' :
+                   key === 'currentCompany' ? 'current_company' :
+                   key === 'currentDesignation' ? 'current_designation' :
+                   key === 'totalExperienceYears' ? 'total_experience_years' :
+                   key === 'relevantExperienceYears' ? 'relevant_experience_years' :
+                   key === 'currentLocation' ? 'current_location' :
+                   key === 'preferredLocations' ? 'preferred_locations' :
+                   key === 'willingToRelocate' ? 'willing_to_relocate' :
+                   key === 'workModePreference' ? 'work_mode_preference' :
+                   key === 'workAuthorization' ? 'work_authorization' :
+                   key === 'visaStatus' ? 'visa_status' :
+                   key === 'requiresSponsorship' ? 'requires_sponsorship' :
+                   key === 'highestEducation' ? 'highest_education' :
+                   key === 'availabilityForInterview' ? 'availability_for_interview' : key
 
       if (allowedFields.includes(dbKey) && value !== undefined) {
         updateFields.push(`${dbKey} = $${paramIndex}`)
-        
-        if (dbKey === 'skills') {
+
+        if (dbKey === 'skills' || dbKey === 'preferred_locations') {
+          // Handle JSON fields
           updateValues.push(value ? JSON.stringify(value) : null)
         } else if (dbKey === 'experience') {
           // Ensure experience is stored as integer
           updateValues.push(parseInt(value) || 0)
+        } else if (dbKey === 'current_ctc' || dbKey === 'expected_ctc') {
+          // Handle decimal fields
+          updateValues.push(value ? parseFloat(value) : null)
+        } else if (dbKey === 'total_experience_years' || dbKey === 'relevant_experience_years') {
+          // Handle decimal fields for experience
+          updateValues.push(value ? parseFloat(value) : 0)
+        } else if (dbKey === 'notice_period') {
+          // Handle integer fields
+          updateValues.push(value ? parseInt(value) : 0)
+        } else if (dbKey === 'salary_negotiable' || dbKey === 'notice_period_negotiable' ||
+                   dbKey === 'willing_to_relocate' || dbKey === 'requires_sponsorship') {
+          // Handle boolean fields
+          updateValues.push(Boolean(value))
         } else {
           updateValues.push(value)
         }
@@ -404,12 +503,30 @@ export async function PUT(
     updateValues.push(candidateId)
 
     const query = `
-      UPDATE candidates 
-      SET ${updateFields.join(', ')} 
+      UPDATE candidates
+      SET ${updateFields.join(', ')}
       WHERE id = $${paramIndex + 1}
       RETURNING id, name, email, phone, location, experience, skills,
-                resume_url as "resumeUrl", linkedin_url as "linkedinUrl", 
-                github_url as "githubUrl", portfolio_url as "portfolioUrl", updated_at
+                resume_url as "resumeUrl", linkedin_url as "linkedinUrl",
+                github_url as "githubUrl", portfolio_url as "portfolioUrl",
+                summary, education, availability, notes,
+                current_ctc as "currentCtc", current_ctc_currency as "currentCtcCurrency",
+                expected_ctc as "expectedCtc", expected_ctc_currency as "expectedCtcCurrency",
+                salary_negotiable as "salaryNegotiable", notice_period as "noticePeriod",
+                notice_period_negotiable as "noticePeriodNegotiable",
+                earliest_joining_date as "earliestJoiningDate",
+                current_company as "currentCompany", current_designation as "currentDesignation",
+                total_experience_years as "totalExperienceYears",
+                relevant_experience_years as "relevantExperienceYears",
+                current_location as "currentLocation", preferred_locations as "preferredLocations",
+                willing_to_relocate as "willingToRelocate",
+                work_mode_preference as "workModePreference",
+                work_authorization as "workAuthorization", visa_status as "visaStatus",
+                requires_sponsorship as "requiresSponsorship",
+                highest_education as "highestEducation", specialization,
+                source, referral_name as "referralName",
+                availability_for_interview as "availabilityForInterview",
+                updated_at
     `
 
     const result = await executeQuery(query, updateValues)

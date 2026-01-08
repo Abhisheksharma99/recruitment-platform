@@ -67,6 +67,31 @@ interface Candidate {
   notes?: string
   interviewHistory?: InterviewRecord[]
   applicationHistory?: ApplicationRecord[]
+  // Recruiter-focused fields
+  currentCtc?: number | string
+  currentCtcCurrency?: string
+  expectedCtc?: number | string
+  expectedCtcCurrency?: string
+  salaryNegotiable?: boolean
+  noticePeriod?: number | string
+  noticePeriodNegotiable?: boolean
+  earliestJoiningDate?: string
+  currentCompany?: string
+  currentDesignation?: string
+  totalExperienceYears?: number | string
+  relevantExperienceYears?: number | string
+  currentLocation?: string
+  preferredLocations?: string[]
+  willingToRelocate?: boolean
+  workModePreference?: string
+  workAuthorization?: string
+  visaStatus?: string
+  requiresSponsorship?: boolean
+  highestEducation?: string
+  specialization?: string
+  source?: string
+  referralName?: string
+  availabilityForInterview?: string
 }
 
 interface InterviewRecord {
@@ -176,7 +201,32 @@ export function CandidateDetailsModal({
         starred: candidate.starred || false,
         appliedJobs: candidate.appliedJobs || [],
         interviewHistory: candidate.interviewHistory || [],
-        applicationHistory: candidate.applicationHistory || []
+        applicationHistory: candidate.applicationHistory || [],
+        // Recruiter-focused fields with defaults
+        currentCtc: candidate.currentCtc || '',
+        currentCtcCurrency: candidate.currentCtcCurrency || 'USD',
+        expectedCtc: candidate.expectedCtc || '',
+        expectedCtcCurrency: candidate.expectedCtcCurrency || 'USD',
+        salaryNegotiable: candidate.salaryNegotiable !== undefined ? candidate.salaryNegotiable : true,
+        noticePeriod: candidate.noticePeriod || '',
+        noticePeriodNegotiable: candidate.noticePeriodNegotiable || false,
+        earliestJoiningDate: candidate.earliestJoiningDate || '',
+        currentCompany: candidate.currentCompany || '',
+        currentDesignation: candidate.currentDesignation || '',
+        totalExperienceYears: candidate.totalExperienceYears || '',
+        relevantExperienceYears: candidate.relevantExperienceYears || '',
+        currentLocation: candidate.currentLocation || '',
+        preferredLocations: candidate.preferredLocations || [],
+        willingToRelocate: candidate.willingToRelocate || false,
+        workModePreference: candidate.workModePreference || 'hybrid',
+        workAuthorization: candidate.workAuthorization || '',
+        visaStatus: candidate.visaStatus || '',
+        requiresSponsorship: candidate.requiresSponsorship || false,
+        highestEducation: candidate.highestEducation || '',
+        specialization: candidate.specialization || '',
+        source: candidate.source || '',
+        referralName: candidate.referralName || '',
+        availabilityForInterview: candidate.availabilityForInterview || ''
       }
       setEditedCandidate(safeCandidate)
       // Fetch real applications when candidate changes
@@ -1244,13 +1294,13 @@ export function CandidateDetailsModal({
                     </h4>
                     <div className="grid md:grid-cols-3 gap-6">
                       <div className="text-center">
-                        <div className="text-3xl font-bold text-blue-600 mb-2">{aiInsights.resumeAnalysis.score}/100</div>
+                        <div className="text-3xl font-bold text-blue-600 mb-2">{aiInsights?.resumeAnalysis?.score}/100</div>
                         <div className="text-sm text-gray-600 dark:text-gray-400">Overall Score</div>
                       </div>
                       <div>
                         <h5 className="font-medium text-green-600 mb-2">Strengths</h5>
                         <ul className="text-sm space-y-1">
-                          {aiInsights.resumeAnalysis.strengths.map((strength: string, index: number) => (
+                          {aiInsights?.resumeAnalysis?.strengths.map((strength: string, index: number) => (
                             <li key={index} className="flex items-start">
                               <Star className="h-3 w-3 text-green-500 mr-1 mt-1 flex-shrink-0" />
                               {strength}
@@ -1261,7 +1311,7 @@ export function CandidateDetailsModal({
                       <div>
                         <h5 className="font-medium text-orange-600 mb-2">Improvements</h5>
                         <ul className="text-sm space-y-1">
-                          {aiInsights.resumeAnalysis.improvements.map((improvement: string, index: number) => (
+                          {aiInsights?.resumeAnalysis?.improvements.map((improvement: string, index: number) => (
                             <li key={index} className="flex items-start">
                               <Target className="h-3 w-3 text-orange-500 mr-1 mt-1 flex-shrink-0" />
                               {improvement}
@@ -1279,7 +1329,7 @@ export function CandidateDetailsModal({
                       Recommended Job Matches
                     </h4>
                     <div className="space-y-4">
-                      {aiInsights.jobMatching.recommendedJobs.map((job: any, index: number) => (
+                      {aiInsights?.jobMatching?.recommendedJobs.map((job: any, index: number) => (
                         <div key={index} className="border rounded-lg p-4 bg-white dark:bg-gray-800 dark:border-gray-600">
                           <div className="flex justify-between items-start mb-2">
                             <h5 className="font-medium">{job.title}</h5>
@@ -1296,7 +1346,7 @@ export function CandidateDetailsModal({
                     <div className="mt-6">
                       <h5 className="font-medium mb-3">Skill Gap Analysis</h5>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        {aiInsights.jobMatching.skillGaps.map((gap: any, index: number) => (
+                        {aiInsights?.jobMatching?.skillGaps.map((gap: any, index: number) => (
                           <div key={index} className="border rounded-lg p-3 bg-white dark:bg-gray-800 dark:border-gray-600">
                             <div className="font-medium text-sm">{gap.skill}</div>
                             <div className="text-xs text-gray-600 dark:text-gray-400">
@@ -1322,21 +1372,21 @@ export function CandidateDetailsModal({
                       <div className="space-y-3">
                         <div className="flex justify-between">
                           <span className="text-gray-600 dark:text-gray-400">Salary Range:</span>
-                          <span className="font-medium">{aiInsights.marketAnalysis.salaryRange}</span>
+                          <span className="font-medium">{aiInsights?.marketAnalysis?.salaryRange}</span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-gray-600 dark:text-gray-400">Market Demand:</span>
-                          <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">{aiInsights.marketAnalysis.demandLevel}</Badge>
+                          <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">{aiInsights?.marketAnalysis?.demandLevel}</Badge>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-gray-600 dark:text-gray-400">Competitiveness:</span>
-                          <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">{aiInsights.marketAnalysis.competitiveness}</Badge>
+                          <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">{aiInsights?.marketAnalysis?.competitiveness}</Badge>
                         </div>
                       </div>
                       <div>
                         <h5 className="font-medium mb-2">Career Progression Path</h5>
                         <div className="space-y-2">
-                          {aiInsights.marketAnalysis.careerPath.map((step: string, index: number) => (
+                          {aiInsights?.marketAnalysis?.careerPath.map((step: string, index: number) => (
                             <div key={index} className="flex items-center text-sm">
                               <div className="w-6 h-6 rounded-full bg-purple-100 text-purple-600 dark:bg-purple-900 dark:text-purple-200 flex items-center justify-center text-xs mr-3">
                                 {index + 1}
@@ -1359,17 +1409,17 @@ export function CandidateDetailsModal({
                       <div className="space-y-3">
                         <div>
                           <span className="text-gray-600 dark:text-gray-400">Work Style:</span>
-                          <div className="font-medium">{aiInsights.behavioralInsights.workStyle}</div>
+                          <div className="font-medium">{aiInsights?.behavioralInsights?.workStyle}</div>
                         </div>
                         <div>
                           <span className="text-gray-600 dark:text-gray-400">Communication Style:</span>
-                          <div className="font-medium">{aiInsights.behavioralInsights.communicationStyle}</div>
+                          <div className="font-medium">{aiInsights?.behavioralInsights?.communicationStyle}</div>
                         </div>
                         <div>
                           <span className="text-gray-600 dark:text-gray-400">Cultural Fit Score:</span>
                           <div className="flex items-center">
                             <div className="font-medium text-lg text-orange-600 mr-2">
-                              {aiInsights.behavioralInsights.culturalFit}%
+                              {aiInsights?.behavioralInsights?.culturalFit}%
                             </div>
                             <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">Excellent</Badge>
                           </div>
@@ -1378,7 +1428,7 @@ export function CandidateDetailsModal({
                       <div>
                         <h5 className="font-medium mb-2">Key Motivators</h5>
                         <div className="space-y-1">
-                          {aiInsights.behavioralInsights.motivators.map((motivator: string, index: number) => (
+                          {aiInsights?.behavioralInsights?.motivators.map((motivator: string, index: number) => (
                             <div key={index} className="flex items-center text-sm">
                               <Star className="h-3 w-3 text-orange-500 mr-2" />
                               {motivator}

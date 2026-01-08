@@ -259,7 +259,7 @@ export async function POST(request: NextRequest) {
     if (action === "ai_insights" && prompt) {
       // Use Gemini to generate AI insights based on the current analytics data
       const model = new ChatGoogleGenerativeAI({
-        model: "gemini-1.5-flash",
+        model: "gemini-2.5-flash",
         temperature: 0.7,
         apiKey: process.env.GEMINI_API_KEY
       })
