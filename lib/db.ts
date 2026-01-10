@@ -53,6 +53,9 @@ export function getDbPool(): Pool {
 
     pool = new Pool(poolConfig)
 
+    // Set max listeners to prevent EventEmitter memory leak warnings
+    pool.setMaxListeners(20)
+
     // Handle pool errors
     pool.on('error', (err: DatabaseError) => {
       console.error('Unexpected error on idle database client:', err)
@@ -67,7 +70,9 @@ export function getDbPool(): Pool {
         .catch((err: DatabaseError) => console.warn('Failed to set statement timeout:', err.message))
     })
 
-    // Graceful shutdown handlers
+    // Graceful shutdown handlers - Set max listeners for process to prevent warnings
+    process.setMaxListeners(30)
+    
     const gracefulShutdown = (): void => {
       console.log('Closing database pool...')
       pool?.end(() => {

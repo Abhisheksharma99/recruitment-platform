@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { AgentCoordinator } from "@/lib/agents/agent-coordinator";
+import { callAI, UseCase } from "@/lib/ai-provider-wrapper";
 import { executeQuery } from "@/lib/db";
 import { AIUsageLogger } from "@/lib/ai-usage-logger";
 import { TokenManager } from "@/lib/token-manager";
@@ -235,15 +236,68 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Message is required" }, { status: 400 });
     }
 
-    // Initialize agent coordinator
-    const coordinator = new AgentCoordinator(user.tenantId, user.id);
-    
-    // Process the message
+    // Use Groq-powered AI wrapper for agent chat (primary) with fallback to AgentCoordinator
     let response;
-    if (agentType && coordinator.getAvailableAgents().includes(agentType)) {
-      response = await coordinator.processWithSpecificAgent(agentType, message, sessionId);
-    } else {
-      response = await coordinator.processMessage(message, sessionId);
+    let usedGroq = false;
+    
+    try {
+      // Build comprehensive system prompt for recruitment agent
+      const systemPrompt = `You are an expert AI-powered recruitment assistant. You have deep knowledge of:
+- Candidate sourcing and evaluation
+- Resume analysis and skill matching
+- Job description analysis
+- Interview preparation and scheduling
+- Lead management and scoring
+- Culture fit analysis
+- Salary benchmarking
+- Recruitment best practices
+
+Provide clear, actionable, and professional responses. When analyzing candidates or leads, always consider role requirements, skills, experience, and cultural alignment.`;
+
+      // Determine the appropriate use case based on agent type or message content
+      const useCase: UseCase = (agentType === 'vision' || message?.toLowerCase().includes('resume'))
+        ? 'vision'
+        : 'chat';
+      
+      // Call Groq-powered wrapper
+      const aiResponse = await callAI({
+        useCase: useCase,
+        input: message,
+        systemPrompt: systemPrompt,
+        maxTokens: 2000,
+        temperature: 0.7,
+        context: {
+          tenantId: user.tenantId,
+          userId: user.id,
+          sessionId: sessionId,
+          agentType: agentType,
+        }
+      });
+      
+      // Convert callAI response to AgentCoordinator format
+      response = {
+        success: true,
+        output: aiResponse.content,
+        tokensUsed: aiResponse.tokensUsed.total,
+        model: aiResponse.model,
+        provider: aiResponse.provider,
+        cost: aiResponse.cost,
+        toolsUsed: [],
+        uiActions: []
+      };
+      usedGroq = true;
+      
+    } catch (groqError) {
+      console.warn('Groq AI call failed, falling back to AgentCoordinator:', groqError);
+      
+      // Fall back to AgentCoordinator
+      const coordinator = new AgentCoordinator(user.tenantId, user.id);
+      
+      if (agentType && coordinator.getAvailableAgents().includes(agentType)) {
+        response = await coordinator.processWithSpecificAgent(agentType, message, sessionId);
+      } else {
+        response = await coordinator.processMessage(message, sessionId);
+      }
     }
 
     // Extract response data for logging
@@ -253,7 +307,10 @@ export async function POST(request: NextRequest) {
       success: response?.success,
       outputLength: response?.output?.length || 0,
       toolsUsed: response?.toolsUsed || [],
-      hasUIActions: !!(response as any)?.uiActions?.length
+      hasUIActions: !!(response as any)?.uiActions?.length,
+      model: response?.model,
+      provider: response?.provider || 'coordinator',
+      cost: response?.cost
     }
 
     if (!success) {

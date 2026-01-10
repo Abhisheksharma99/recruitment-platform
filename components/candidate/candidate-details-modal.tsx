@@ -283,8 +283,8 @@ export function CandidateDetailsModal({
                            app.candidateName.toLowerCase().includes(candidate.name.toLowerCase())
 
           // Strategy 5: Try to match by any email field in candidate object
-          const emailMatch2 = candidate && (candidate.email || candidate.candidateEmail) && app.candidateEmail &&
-                             app.candidateEmail.toLowerCase() === (candidate.email || candidate.candidateEmail).toLowerCase()
+          const emailMatch2 = candidate && candidate.email && app.candidateEmail &&
+                             app.candidateEmail.toLowerCase() === candidate.email.toLowerCase()
 
           const matches = userIdMatch || candidateIdMatch || emailMatch || nameMatch || emailMatch2
 
@@ -1109,6 +1109,292 @@ export function CandidateDetailsModal({
                   </p>
                 )}
               </div>
+
+              {/* Compensation & Package */}
+              {isEditing && (
+                <div className="border-t pt-6 mt-6">
+                  <h3 className="text-lg font-semibold mb-4">Compensation & Package</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label>Current CTC</Label>
+                      <div className="flex gap-2">
+                        <Input
+                          type="number"
+                          value={editedCandidate.currentCtc || ''}
+                          onChange={(e) => setEditedCandidate({...editedCandidate, currentCtc: e.target.value})}
+                          placeholder="Current CTC"
+                        />
+                        <Select
+                          value={editedCandidate.currentCtcCurrency || 'USD'}
+                          onValueChange={(value) => setEditedCandidate({...editedCandidate, currentCtcCurrency: value})}
+                        >
+                          <SelectTrigger className="w-24">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="USD">USD</SelectItem>
+                            <SelectItem value="EUR">EUR</SelectItem>
+                            <SelectItem value="GBP">GBP</SelectItem>
+                            <SelectItem value="INR">INR</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div>
+                      <Label>Expected CTC</Label>
+                      <div className="flex gap-2">
+                        <Input
+                          type="number"
+                          value={editedCandidate.expectedCtc || ''}
+                          onChange={(e) => setEditedCandidate({...editedCandidate, expectedCtc: e.target.value})}
+                          placeholder="Expected CTC"
+                        />
+                        <Select
+                          value={editedCandidate.expectedCtcCurrency || 'USD'}
+                          onValueChange={(value) => setEditedCandidate({...editedCandidate, expectedCtcCurrency: value})}
+                        >
+                          <SelectTrigger className="w-24">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="USD">USD</SelectItem>
+                            <SelectItem value="EUR">EUR</SelectItem>
+                            <SelectItem value="GBP">GBP</SelectItem>
+                            <SelectItem value="INR">INR</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="salaryNegotiable"
+                        checked={editedCandidate.salaryNegotiable}
+                        onCheckedChange={(checked) => setEditedCandidate({...editedCandidate, salaryNegotiable: !!checked})}
+                      />
+                      <Label htmlFor="salaryNegotiable" className="cursor-pointer">
+                        Salary Negotiable
+                      </Label>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Current Employment */}
+              {isEditing && (
+                <div className="border-t pt-6 mt-6">
+                  <h3 className="text-lg font-semibold mb-4">Current Employment</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label>Current Company</Label>
+                      <Input
+                        value={editedCandidate.currentCompany || ''}
+                        onChange={(e) => setEditedCandidate({...editedCandidate, currentCompany: e.target.value})}
+                        placeholder="Current Company"
+                      />
+                    </div>
+                    <div>
+                      <Label>Current Designation</Label>
+                      <Input
+                        value={editedCandidate.currentDesignation || ''}
+                        onChange={(e) => setEditedCandidate({...editedCandidate, currentDesignation: e.target.value})}
+                        placeholder="Current Designation"
+                      />
+                    </div>
+                    <div>
+                      <Label>Notice Period (Days)</Label>
+                      <Input
+                        type="number"
+                        value={editedCandidate.noticePeriod || ''}
+                        onChange={(e) => setEditedCandidate({...editedCandidate, noticePeriod: e.target.value})}
+                        placeholder="Notice Period in Days"
+                      />
+                    </div>
+                    <div>
+                      <Label>Earliest Joining Date</Label>
+                      <Input
+                        type="date"
+                        value={editedCandidate.earliestJoiningDate || ''}
+                        onChange={(e) => setEditedCandidate({...editedCandidate, earliestJoiningDate: e.target.value})}
+                      />
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="noticePeriodNegotiable"
+                        checked={editedCandidate.noticePeriodNegotiable}
+                        onCheckedChange={(checked) => setEditedCandidate({...editedCandidate, noticePeriodNegotiable: !!checked})}
+                      />
+                      <Label htmlFor="noticePeriodNegotiable" className="cursor-pointer">
+                        Notice Period Negotiable
+                      </Label>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Experience Details */}
+              {isEditing && (
+                <div className="border-t pt-6 mt-6">
+                  <h3 className="text-lg font-semibold mb-4">Experience Details</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label>Total Experience (Years)</Label>
+                      <Input
+                        type="number"
+                        step="0.1"
+                        value={editedCandidate.totalExperienceYears || ''}
+                        onChange={(e) => setEditedCandidate({...editedCandidate, totalExperienceYears: e.target.value})}
+                        placeholder="Total Experience"
+                      />
+                    </div>
+                    <div>
+                      <Label>Relevant Experience (Years)</Label>
+                      <Input
+                        type="number"
+                        step="0.1"
+                        value={editedCandidate.relevantExperienceYears || ''}
+                        onChange={(e) => setEditedCandidate({...editedCandidate, relevantExperienceYears: e.target.value})}
+                        placeholder="Relevant Experience"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Location & Work Preferences */}
+              {isEditing && (
+                <div className="border-t pt-6 mt-6">
+                  <h3 className="text-lg font-semibold mb-4">Location & Work Preferences</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label>Current Location</Label>
+                      <Input
+                        value={editedCandidate.currentLocation || ''}
+                        onChange={(e) => setEditedCandidate({...editedCandidate, currentLocation: e.target.value})}
+                        placeholder="Current Location"
+                      />
+                    </div>
+                    <div>
+                      <Label>Work Mode Preference</Label>
+                      <Select
+                        value={editedCandidate.workModePreference || 'hybrid'}
+                        onValueChange={(value) => setEditedCandidate({...editedCandidate, workModePreference: value})}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="remote">Remote</SelectItem>
+                          <SelectItem value="onsite">Onsite</SelectItem>
+                          <SelectItem value="hybrid">Hybrid</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="willingToRelocate"
+                        checked={editedCandidate.willingToRelocate}
+                        onCheckedChange={(checked) => setEditedCandidate({...editedCandidate, willingToRelocate: !!checked})}
+                      />
+                      <Label htmlFor="willingToRelocate" className="cursor-pointer">
+                        Willing to Relocate
+                      </Label>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Work Authorization */}
+              {isEditing && (
+                <div className="border-t pt-6 mt-6">
+                  <h3 className="text-lg font-semibold mb-4">Work Authorization</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label>Work Authorization</Label>
+                      <Input
+                        value={editedCandidate.workAuthorization || ''}
+                        onChange={(e) => setEditedCandidate({...editedCandidate, workAuthorization: e.target.value})}
+                        placeholder="e.g., US Citizen, H1B, etc."
+                      />
+                    </div>
+                    <div>
+                      <Label>Visa Status</Label>
+                      <Input
+                        value={editedCandidate.visaStatus || ''}
+                        onChange={(e) => setEditedCandidate({...editedCandidate, visaStatus: e.target.value})}
+                        placeholder="Current Visa Status"
+                      />
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="requiresSponsorship"
+                        checked={editedCandidate.requiresSponsorship}
+                        onCheckedChange={(checked) => setEditedCandidate({...editedCandidate, requiresSponsorship: !!checked})}
+                      />
+                      <Label htmlFor="requiresSponsorship" className="cursor-pointer">
+                        Requires Sponsorship
+                      </Label>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Education & Professional Details */}
+              {isEditing && (
+                <div className="border-t pt-6 mt-6">
+                  <h3 className="text-lg font-semibold mb-4">Education & Professional Details</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label>Highest Education</Label>
+                      <Input
+                        value={editedCandidate.highestEducation || ''}
+                        onChange={(e) => setEditedCandidate({...editedCandidate, highestEducation: e.target.value})}
+                        placeholder="e.g., Bachelor's, Master's, PhD"
+                      />
+                    </div>
+                    <div>
+                      <Label>Specialization</Label>
+                      <Input
+                        value={editedCandidate.specialization || ''}
+                        onChange={(e) => setEditedCandidate({...editedCandidate, specialization: e.target.value})}
+                        placeholder="Field of Study"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Additional Information */}
+              {isEditing && (
+                <div className="border-t pt-6 mt-6">
+                  <h3 className="text-lg font-semibold mb-4">Additional Information</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label>Source</Label>
+                      <Input
+                        value={editedCandidate.source || ''}
+                        onChange={(e) => setEditedCandidate({...editedCandidate, source: e.target.value})}
+                        placeholder="e.g., LinkedIn, Referral, Job Board"
+                      />
+                    </div>
+                    <div>
+                      <Label>Referral Name</Label>
+                      <Input
+                        value={editedCandidate.referralName || ''}
+                        onChange={(e) => setEditedCandidate({...editedCandidate, referralName: e.target.value})}
+                        placeholder="Referred by"
+                      />
+                    </div>
+                    <div>
+                      <Label>Availability for Interview</Label>
+                      <Input
+                        value={editedCandidate.availabilityForInterview || ''}
+                        onChange={(e) => setEditedCandidate({...editedCandidate, availabilityForInterview: e.target.value})}
+                        placeholder="e.g., Weekdays after 6 PM"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
             </TabsContent>
 
             <TabsContent value="applications" className="space-y-4">

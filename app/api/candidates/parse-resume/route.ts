@@ -1,9 +1,21 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getCurrentUser } from "@/lib/auth"
 import { executeQuery } from "@/lib/db"
-import { GoogleGenerativeAI } from "@google/generative-ai"
+import OpenAI from "openai"
+import pdfParse from "pdf-parse"
 import cloudinaryUploader from "@/lib/cloudinary-upload"
 import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
+
+// AI Model Configuration - Priority order for cost optimization
+const AI_MODELS = {
+  // TIER 1: Groq (Free/cheap, fast, best option)
+  GROQ_PRIMARY: 'meta-llama/llama-4-maverick-17b-128e-instruct',
+  // TIER 2: Google Gemini (Free tier available, good quality)
+  GEMINI_FLASH: 'gemini-2.5-flash',
+  GEMINI_PRO: 'gemini-2.5-pro',
+  // TIER 3: OpenAI GPT-4o-mini (Paid, use only as last resort)
+  OPENAI_FALLBACK: 'gpt-4o-mini'
+} as const
 
 interface TokenUsage {
   operation: string
@@ -109,29 +121,249 @@ async function getTenantTokenInfo(tenantId: string) {
   }
 }
 
-async function fileToGenerativePart(file: File) {
+// Extract text from PDF files
+async function extractTextFromPDF(file: File): Promise<string> {
   const buffer = await file.arrayBuffer()
-  const base64Data = Buffer.from(buffer).toString('base64')
-  
-  let mimeType = file.type
-  if (!mimeType || mimeType === 'application/octet-stream') {
-    const fileName = file.name.toLowerCase()
-    if (fileName.endsWith('.pdf')) {
-      mimeType = 'application/pdf'
-    } else if (fileName.endsWith('.docx')) {
-      mimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-    } else if (fileName.endsWith('.doc')) {
-      mimeType = 'application/msword'
-    } else if (fileName.endsWith('.txt')) {
-      mimeType = 'text/plain'
-    }
+  const data = await pdfParse(Buffer.from(buffer))
+  return data.text
+}
+
+// Extract text from any supported file format
+async function extractTextFromFile(file: File): Promise<string> {
+  const fileName = file.name.toLowerCase()
+
+  if (fileName.endsWith('.pdf')) {
+    return await extractTextFromPDF(file)
+  } else if (fileName.endsWith('.txt')) {
+    const buffer = await file.arrayBuffer()
+    return Buffer.from(buffer).toString('utf-8')
+  } else if (fileName.endsWith('.docx') || fileName.endsWith('.doc')) {
+    // For DOCX, just extract as text (you can add mammoth.js for better parsing)
+    const buffer = await file.arrayBuffer()
+    return Buffer.from(buffer).toString('utf-8')
+  } else {
+    throw new Error('Unsupported file format')
   }
-  
+}
+
+// Parse resume with Groq (TIER 1 - Free/cheap, fast)
+async function parseResumeWithGroq(file: File, extractedText: string, prompt: string, retryCount: number = 0): Promise<string> {
+  if (!process.env.GROQ_API_KEY) {
+    throw new Error('Groq API key not configured')
+  }
+
+  try {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: AI_MODELS.GROQ_PRIMARY,
+        messages: [
+          {
+            role: 'system',
+            content: 'You are an expert resume parser. Extract information from the resume text and return ONLY valid JSON, no markdown, no explanations.'
+          },
+          {
+            role: 'user',
+            content: `${prompt}\n\nResume Text:\n${extractedText}`
+          }
+        ],
+        temperature: 0,
+        max_tokens: 2000
+      })
+    })
+
+    // Handle rate limiting (429 Too Many Requests)
+    if (response.status === 429) {
+      const retryAfter = response.headers.get('retry-after')
+      const delayMs = retryAfter ? parseInt(retryAfter) * 1000 : Math.min(1000 * Math.pow(2, retryCount), 30000)
+      
+      console.warn(`⚠️  Groq rate limit reached (429). Retry count: ${retryCount}. Waiting ${delayMs}ms before retry...`)
+      
+      // Max 3 retries with exponential backoff
+      if (retryCount < 3) {
+        await new Promise(resolve => setTimeout(resolve, delayMs))
+        return parseResumeWithGroq(file, extractedText, prompt, retryCount + 1)
+      } else {
+        throw new Error(`Groq rate limit reached after ${retryCount} retries`)
+      }
+    }
+
+    if (!response.ok) {
+      const errorData = await response.json()
+      throw new Error(`Groq API error: ${errorData.error?.message || response.statusText}`)
+    }
+
+    const data = await response.json()
+    return data.choices?.[0]?.message?.content || '{}'
+  } catch (error) {
+    throw error
+  }
+}
+
+// Parse resume with Google Gemini (TIER 2 - Free tier available)
+async function parseResumeWithGemini(file: File, extractedText: string, prompt: string, apiKey: string): Promise<string> {
+  if (!apiKey) {
+    throw new Error('Google Gemini API key not configured')
+  }
+
+  try {
+    const model = AI_MODELS.GEMINI_FLASH
+
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [
+              {
+                text: `${prompt}\n\nResume Text:\n${extractedText}`
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          temperature: 0,
+          maxOutputTokens: 2000
+        },
+        systemInstruction: {
+          parts: [
+            {
+              text: 'You are an expert resume parser. Extract information from the resume text and return ONLY valid JSON, no markdown, no explanations.'
+            }
+          ]
+        }
+      })
+    })
+
+    if (!response.ok) {
+      const errorData = await response.json()
+      throw new Error(`Gemini API error: ${errorData.error?.message || response.statusText}`)
+    }
+
+    const data = await response.json()
+    const content = data.candidates?.[0]?.content?.parts?.[0]?.text
+    if (!content) {
+      throw new Error('No content in Gemini response')
+    }
+    return content
+  } catch (error) {
+    throw error
+  }
+}
+
+// Parse resume with OpenAI GPT-4o-mini (TIER 3 - Paid, last resort)
+async function parseResumeWithOpenAI(file: File, extractedText: string, prompt: string): Promise<string> {
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error('OpenAI API key not configured')
+  }
+
+  const openai = new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY
+  })
+
+  const result = await openai.chat.completions.create({
+    model: AI_MODELS.OPENAI_FALLBACK,
+    messages: [
+      {
+        role: 'system',
+        content: 'You are an expert resume parser. Extract information and return ONLY valid JSON, no markdown, no explanations.'
+      },
+      {
+        role: 'user',
+        content: `${prompt}\n\nResume Text:\n${extractedText}`
+      }
+    ],
+    temperature: 0,
+    response_format: { type: 'json_object' }
+  })
+
+  return result.choices[0]?.message?.content || '{}'
+}
+
+// Multi-tier AI parser with cost optimization
+// Priority: Groq (free) -> Gemini (free tier) -> OpenAI (paid, last resort)
+async function parseResumeWithAI(
+  file: File,
+  extractedText: string,
+  prompt: string
+): Promise<{ success: boolean; data?: string; error?: string; modelUsed?: string }> {
+
+  const errors: string[] = []
+
+  // TIER 1: Try Groq (Free/cheap, fast)
+  if (process.env.GROQ_API_KEY) {
+    try {
+      console.log(`🚀 TIER 1: Trying Groq (${AI_MODELS.GROQ_PRIMARY}) for ${file.name}...`)
+      const text = await parseResumeWithGroq(file, extractedText, prompt)
+      console.log(`✅ Groq succeeded for ${file.name}`)
+      return {
+        success: true,
+        data: text,
+        modelUsed: `groq/${AI_MODELS.GROQ_PRIMARY}`
+      }
+    } catch (groqError: any) {
+      const errorMsg = groqError?.message || groqError?.toString() || ''
+      console.warn(`⚠️  Groq TIER 1 failed for ${file.name}:`, errorMsg.substring(0, 100))
+      errors.push(`Groq: ${errorMsg.substring(0, 100)}`)
+    }
+  } else {
+    console.log(`⏭️  Skipping Groq (no API key configured)`)
+  }
+
+  // TIER 2: Try Gemini (Free tier available)
+  // Check for multiple possible Gemini API key env var names
+  const geminiApiKey = process.env.GOOGLE_GEMINI_API_KEY || process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY
+  if (geminiApiKey) {
+    try {
+      console.log(`🚀 TIER 2: Trying Gemini (${AI_MODELS.GEMINI_FLASH}) for ${file.name}...`)
+      const text = await parseResumeWithGemini(file, extractedText, prompt, geminiApiKey)
+      console.log(`✅ Gemini succeeded for ${file.name}`)
+      return {
+        success: true,
+        data: text,
+        modelUsed: `gemini/${AI_MODELS.GEMINI_FLASH}`
+      }
+    } catch (geminiError: any) {
+      const errorMsg = geminiError?.message || geminiError?.toString() || ''
+      console.warn(`⚠️  Gemini TIER 2 failed for ${file.name}:`, errorMsg.substring(0, 100))
+      errors.push(`Gemini: ${errorMsg.substring(0, 100)}`)
+    }
+  } else {
+    console.log(`⏭️  Skipping Gemini (no API key configured - checked: GOOGLE_GEMINI_API_KEY, GEMINI_API_KEY, GOOGLE_API_KEY)`)
+  }
+
+  // TIER 3: Try OpenAI GPT-4o-mini (Paid, use only as last resort)
+  if (process.env.OPENAI_API_KEY) {
+    try {
+      console.log(`🚀 TIER 3: Trying OpenAI GPT-4o-mini (${AI_MODELS.OPENAI_FALLBACK}) for ${file.name}...`)
+      const text = await parseResumeWithOpenAI(file, extractedText, prompt)
+      console.log(`✅ OpenAI succeeded for ${file.name}`)
+      return {
+        success: true,
+        data: text,
+        modelUsed: `openai/${AI_MODELS.OPENAI_FALLBACK}`
+      }
+    } catch (openaiError: any) {
+      const errorMsg = openaiError?.message || openaiError?.toString() || ''
+      console.error(`❌ OpenAI TIER 3 failed for ${file.name}:`, errorMsg.substring(0, 100))
+      errors.push(`OpenAI: ${errorMsg.substring(0, 100)}`)
+    }
+  } else {
+    console.log(`⏭️  Skipping OpenAI (no API key configured)`)
+  }
+
+  // All providers failed
   return {
-    inlineData: {
-      data: base64Data,
-      mimeType: mimeType,
-    },
+    success: false,
+    error: `All AI providers failed. Errors: ${errors.join('; ')}`,
+    modelUsed: 'none'
   }
 }
 
@@ -219,16 +451,17 @@ export async function POST(request: NextRequest) {
       }, { status: 400 })
     }
 
-    // Validate file name for security
+    // Validate file name for security - allow common resume file name patterns
     const fileName = file.name
-    if (!/^[a-zA-Z0-9._\-\s]+\.(pdf|doc|docx|txt)$/i.test(fileName)) {
+    // Allow alphanumeric, spaces, dots, dashes, underscores, brackets, and parentheses
+    if (!/^[a-zA-Z0-9._\-\s\[\]\(\)]+\.(pdf|doc|docx|txt)$/i.test(fileName)) {
       await consumeTokens(0, {
         operationType: 'resume_parsing',
         success: false
       })
 
       return NextResponse.json({
-        error: "Invalid file name. Use only alphanumeric characters, spaces, dots, and dashes."
+        error: "Invalid file name. Use only alphanumeric characters, spaces, dots, dashes, underscores, and brackets."
       }, { status: 400 })
     }
     
@@ -244,35 +477,29 @@ export async function POST(request: NextRequest) {
       }, { status: 429 })
     }
 
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
-    const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash",
-      generationConfig: {
-        temperature: 0,
-        topP: 0.95,
-        topK: 40,
-        maxOutputTokens: 8192,
-        responseMimeType: "application/json",
-      }
-    })
-
     const startTime = Date.now()
     let totalTokensUsed = 0
 
-    // Convert file for AI processing
-    const filePart = await fileToGenerativePart(file)
+    // Extract text from file
+    const extractedText = await extractTextFromFile(file)
     const prompt = createResumeParsingPrompt()
 
-    // Parse resume with AI
-    const result = await model.generateContent([
-      { text: prompt },
-      filePart
-    ])
+    // Parse resume with multi-tier AI providers (Priority: Groq -> Gemini -> OpenAI)
+    const aiResult = await parseResumeWithAI(file, extractedText, prompt)
+    
+    if (!aiResult.success) {
+      await consumeTokens(0, {
+        operationType: 'resume_parsing',
+        success: false
+      })
+      return NextResponse.json({
+        error: aiResult.error || "All AI providers failed. Please try again later."
+      }, { status: 503 })
+    }
 
-    const response = await result.response
-    const text = response.text()
+    const text = aiResult.data || '{}'
 
-    // Estimate tokens used
+    // Estimate tokens used (higher estimate for fallback providers)
     const promptTokens = Math.ceil(prompt.length / 4)
     const responseTokens = Math.ceil(text.length / 4)
     const fileTokens = Math.ceil(file.size / 4)

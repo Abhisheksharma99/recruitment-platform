@@ -220,7 +220,7 @@ export async function POST(request: NextRequest) {
     
     // Use Gemini to generate more sophisticated skill gap analysis
     const model = new ChatGoogleGenerativeAI({
-      model: "gemini-2.5-flash",
+      model: "gpt-4o-mini",
       temperature: 0.7,
       apiKey: process.env.GEMINI_API_KEY,
     })

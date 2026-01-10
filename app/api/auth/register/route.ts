@@ -147,13 +147,23 @@ async function registerHandler(request: NextRequest): Promise<NextResponse> {
         registrationData.website || null
       ])
 
-      // 2. Create tenant record
+      // 2. Create tenant record with AI tokens
+      const trialAiTokens = {
+        monthly_limit: 100000,  // Free trial gets 100k tokens
+        used_this_month: 0,
+        reset_date: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1).toISOString(),
+        custom_tokens: 0,
+        plan: 'free_trial',
+        upgrade_requested: false,
+        usage_history: []
+      }
+
       await executeQuery(`
         INSERT INTO tenants (
           id, company_id, company_name, subscription_status, plan,
           admins, recruiters, candidates, settings, billing, usage,
-          company_details, created_at, last_active, updated_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+          company_details, ai_tokens, created_at, last_active, updated_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
       `, [
         tenantId,
         companyId,
@@ -182,7 +192,8 @@ async function registerHandler(request: NextRequest): Promise<NextResponse> {
           candidatesAdded: 0,
           storageUsed: "0MB"
         }),
-        JSON.stringify(companyDetails)
+        JSON.stringify(companyDetails),
+        JSON.stringify(trialAiTokens)  // Add AI tokens for the trial
       ])
 
       // 3. Create user record (unverified initially)

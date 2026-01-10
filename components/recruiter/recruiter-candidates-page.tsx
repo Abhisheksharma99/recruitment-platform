@@ -165,6 +165,7 @@ export function RecruiterCandidatesPage() {
   const [bulkUploadMode, setBulkUploadMode] = useState<'select' | 'csv' | 'resumes'>('select')
   const [resumeFiles, setResumeFiles] = useState<File[]>([])
   const [bulkResumeProgress, setBulkResumeProgress] = useState<any>(null)
+  const [failedResumeFiles, setFailedResumeFiles] = useState<any[]>([])
   const [resumeFile, setResumeFile] = useState<File | null>(null)
   const [isUploadingResume, setIsUploadingResume] = useState<boolean>(false)
   const [resumeUploadProgress, setResumeUploadProgress] = useState<number>(0);
@@ -436,6 +437,7 @@ export function RecruiterCandidatesPage() {
     setIsUploadDialogOpen(false)
     setUploadFile(null)
     setResumeFiles([])
+    setFailedResumeFiles([])
     setUseAI(false)
     setCurrentUploadJob(null)
     setBulkUploadMode('select')
@@ -443,6 +445,33 @@ export function RecruiterCandidatesPage() {
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
     }
+  }
+
+  const handleReparseFailedFiles = async () => {
+    if (failedResumeFiles.length === 0) {
+      showToast('No failed files to reparse', 'error')
+      return
+    }
+
+    // Get the original File objects for failed files
+    // We need to match by filename since we don't have direct file references
+    const filesToReparse = resumeFiles.filter(file =>
+      failedResumeFiles.some(failed => failed.originalFileName === file.name)
+    )
+
+    if (filesToReparse.length === 0) {
+      showToast('Could not find original files to reparse', 'error')
+      return
+    }
+
+    // Reset failed files and reupload
+    setFailedResumeFiles([])
+    setResumeFiles(filesToReparse)
+
+    // Wait a bit for state to update, then trigger upload
+    setTimeout(() => {
+      handleBulkResumeUpload()
+    }, 100)
   }
 
   const handleResumeFilesSelect = (files: FileList) => {
@@ -532,11 +561,33 @@ export function RecruiterCandidatesPage() {
                   stage: 'Completed',
                   progress: 100
                 }))
-                showToast(`Bulk upload completed! ${data.data.successfulCount} successful, ${data.data.failedCount} failed`)
+
+                // Store failed files for display and reparse
+                if (data.data.failedFiles && data.data.failedFiles.length > 0) {
+                  setFailedResumeFiles(data.data.failedFiles)
+
+                  // Count how many were parsed with OpenAI fallback
+                  const openAiCount = data.data.successfulFiles?.filter((f: any) => f.modelUsed === 'gpt-4o-mini').length || 0
+                  const failureMsg = openAiCount > 0
+                    ? `${data.data.successfulCount} successful (${openAiCount} via OpenAI fallback), ${data.data.failedCount} failed`
+                    : `${data.data.successfulCount} successful, ${data.data.failedCount} failed`
+
+                  showToast(`Bulk upload completed! ${failureMsg}`, 'error')
+                } else {
+                  // Check if any used OpenAI fallback
+                  const openAiCount = data.data.successfulFiles?.filter((f: any) => f.modelUsed === 'gpt-4o-mini').length || 0
+                  const successMsg = openAiCount > 0
+                    ? `All ${data.data.successfulCount} resumes processed! (${openAiCount} via OpenAI fallback)`
+                    : `All ${data.data.successfulCount} resumes processed successfully!`
+
+                  showToast(successMsg)
+                  // Only close modal if all files succeeded
+                  setTimeout(() => {
+                    handleUploadCancel()
+                  }, 2000)
+                }
+
                 fetchCandidates() // Refresh the candidates list
-                setTimeout(() => {
-                  handleUploadCancel()
-                }, 2000)
               } else if (data.type === 'error') {
                 throw new Error(data.message)
               }
@@ -787,7 +838,7 @@ export function RecruiterCandidatesPage() {
     }
 
     // URL validations - Only validate if URL is not empty
-    const urlFields = ['resumeUrl', 'linkedinUrl', 'githubUrl', 'portfolioUrl'] as const
+    const urlFields = ['resumeUrl'] as const
     urlFields.forEach(field => {
       const url = candidateForm[field].trim()
       if (url && !isValidUrl(url)) {
@@ -2354,15 +2405,128 @@ export function RecruiterCandidatesPage() {
                       </div>
                       <p className="text-sm text-gray-700 mt-2">{bulkResumeProgress.stage}</p>
                       {bulkResumeProgress.currentFile && (
-                        <p className="text-xs text-gray-500">Current: {bulkResumeProgress.currentFile}</p>
+                        <p className="text-xs text-gray-500">
+                          {bulkResumeProgress.stage === 'Rate limiting delay' ? (
+                            <span className="flex items-center gap-1">
+                              <Clock className="h-3 w-3" />
+                              {bulkResumeProgress.currentFile}
+                            </span>
+                          ) : (
+                            `Current: ${bulkResumeProgress.currentFile}`
+                          )}
+                        </p>
                       )}
+                      {bulkResumeProgress.rateLimitInfo && bulkResumeProgress.progress === 0 && (
+                        <p className="text-xs text-blue-700 bg-blue-100 p-2 rounded mt-2">
+                          ℹ️ {bulkResumeProgress.rateLimitInfo}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {failedResumeFiles.length > 0 && (
+                  <div className="border rounded-lg p-4 bg-red-50 border-red-200">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <XCircle className="h-5 w-5 text-red-600" />
+                        <span className="font-medium text-red-900">Failed Files ({failedResumeFiles.length})</span>
+                      </div>
+                      <Button
+                        size="sm"
+                        onClick={handleReparseFailedFiles}
+                        disabled={isUploading}
+                        className="bg-red-600 hover:bg-red-700 text-white"
+                      >
+                        <RefreshCw className="h-3 w-3 mr-1" />
+                        Reparse Failed Files
+                      </Button>
+                    </div>
+                    <div className="max-h-48 overflow-y-auto space-y-2">
+                      {failedResumeFiles.map((failed, index) => {
+                        const getErrorIcon = (errorType: string) => {
+                          switch (errorType) {
+                            case 'rate_limit':
+                              return <Clock className="h-4 w-4 text-orange-500" />
+                            case 'service_unavailable':
+                              return <AlertCircle className="h-4 w-4 text-yellow-500" />
+                            case 'unsupported_format':
+                              return <FileText className="h-4 w-4 text-purple-500" />
+                            case 'parse_error':
+                              return <XCircle className="h-4 w-4 text-red-500" />
+                            default:
+                              return <XCircle className="h-4 w-4 text-red-500" />
+                          }
+                        }
+
+                        const getErrorTypeLabel = (errorType: string) => {
+                          switch (errorType) {
+                            case 'rate_limit':
+                              return 'Rate Limit'
+                            case 'service_unavailable':
+                              return 'Service Unavailable'
+                            case 'unsupported_format':
+                              return 'Unsupported Format'
+                            case 'parse_error':
+                              return 'Parse Error'
+                            case 'database_error':
+                              return 'Database Error'
+                            case 'validation_error':
+                              return 'Validation Error'
+                            default:
+                              return 'Unknown Error'
+                          }
+                        }
+
+                        return (
+                          <div key={index} className="bg-white p-3 rounded border border-red-200">
+                            <div className="flex items-start gap-2">
+                              {getErrorIcon(failed.errorType)}
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-medium text-gray-900 truncate">
+                                  {failed.originalFileName}
+                                </p>
+                                <div className="flex items-center gap-2 mt-1 flex-wrap">
+                                  <Badge variant="outline" className="text-xs">
+                                    {getErrorTypeLabel(failed.errorType)}
+                                  </Badge>
+                                  {failed.fileSize && (
+                                    <span className="text-xs text-gray-500">
+                                      {formatFileSize(failed.fileSize)}
+                                    </span>
+                                  )}
+                                  {failed.modelUsed && (
+                                    <Badge variant="outline" className="text-xs bg-purple-50 text-purple-700 border-purple-200">
+                                      {failed.modelUsed === 'gpt-4o-mini' ? '🤖 OpenAI' : '🔮 Gemini'}
+                                    </Badge>
+                                  )}
+                                </div>
+                                <p className="text-xs text-red-700 mt-1">{failed.error}</p>
+                              </div>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                    <div className="mt-3 p-2 bg-red-100 rounded text-xs text-red-800">
+                      <strong>Tip:</strong> Click "Reparse Failed Files" to retry with improved error handling, exponential backoff, and automatic OpenAI fallback.
                     </div>
                   </div>
                 )}
 
                 <div className="text-xs text-gray-500 bg-amber-50 p-3 rounded border border-amber-200">
                   <p className="text-amber-800"><strong>AI Processing:</strong> Each resume will be analyzed to extract candidate information automatically.</p>
-                  <p className="text-amber-700 mt-1">This process uses AI tokens and may take a few minutes for multiple files.</p>
+                  <p className="text-amber-700 mt-1">
+                    Uses Gemini 1.5 Flash (best free tier) with automatic OpenAI GPT-4o-mini fallback if rate limits are hit.
+                  </p>
+                  {resumeFiles.length > 10 && (
+                    <p className="text-orange-700 mt-2 font-medium">
+                      ⚠️ Processing {resumeFiles.length} files with 3-second delays between each to avoid rate limits (~{Math.ceil(resumeFiles.length * 3 / 60)} min total).
+                    </p>
+                  )}
+                  <p className="text-blue-700 mt-2">
+                    💡 <strong>Smart Fallback:</strong> If Gemini quota is exhausted (resets midnight PT), files automatically use OpenAI.
+                  </p>
                 </div>
 
                 <div className="flex justify-end space-x-2">
