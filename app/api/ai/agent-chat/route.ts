@@ -1,11 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { AgentCoordinator } from "@/lib/agents/agent-coordinator";
-import { callAI, UseCase } from "@/lib/ai-provider-wrapper";
+import { callAI, UseCase, AIMessage } from "@/lib/ai-provider-wrapper";
 import { executeQuery } from "@/lib/db";
 import { AIUsageLogger } from "@/lib/ai-usage-logger";
 import { TokenManager } from "@/lib/token-manager";
 import { TokenSecurityMiddleware } from "@/lib/token-security-middleware";
+import { ConversationMemoryService } from "@/lib/conversation-memory-service";
+import { MODEL_TOKEN_LIMITS } from "@/lib/types/conversation";
 import formidable from "formidable";
 import { promises as fs } from "fs";
 import path from "path";
@@ -16,23 +18,6 @@ interface TokenUsage {
   tokensUsed: number;
   timestamp: string;
   details: Record<string, any>;
-}
-
-function getClientIP(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-for")
-  const realIP = request.headers.get("x-real-ip")
-  const remoteAddress = request.headers.get("remote-addr")
-
-  if (forwarded) {
-    return forwarded.split(",")[0].trim()
-  }
-  if (realIP) {
-    return realIP
-  }
-  if (remoteAddress) {
-    return remoteAddress
-  }
-  return "unknown"
 }
 
 async function updateTenantTokenUsage(
@@ -236,10 +221,40 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Message is required" }, { status: 400 });
     }
 
+    // === NEW: CONVERSATION MEMORY INTEGRATION ===
+    // 1. Get or create conversation session
+    let session;
+    if (sessionId) {
+      const existingSession = await ConversationMemoryService.getSession(sessionId, false);
+      if (existingSession && existingSession.userId === user.id) {
+        session = existingSession;
+      } else {
+        // Invalid or unauthorized sessionId, create new session
+        console.warn(`Invalid sessionId ${sessionId}, creating new session`);
+        session = await ConversationMemoryService.createSession(
+          user.tenantId, user.id, agentType || 'chat'
+        );
+        sessionId = session.id;
+      }
+    } else {
+      // No sessionId provided, create new session
+      session = await ConversationMemoryService.createSession(
+        user.tenantId, user.id, agentType || 'chat'
+      );
+      sessionId = session.id;
+    }
+
+    // 2. Store user message in database
+    const userTokens = ConversationMemoryService.estimateTokens(message);
+    await ConversationMemoryService.addMessage(
+      sessionId, user.tenantId, 'user', message, userTokens
+    );
+
     // Use Groq-powered AI wrapper for agent chat (primary) with fallback to AgentCoordinator
     let response;
     let usedGroq = false;
-    
+    let contextTruncated = false;
+
     try {
       // Build comprehensive system prompt for recruitment agent
       const systemPrompt = `You are an expert AI-powered recruitment assistant. You have deep knowledge of:
@@ -258,46 +273,89 @@ Provide clear, actionable, and professional responses. When analyzing candidates
       const useCase: UseCase = (agentType === 'vision' || message?.toLowerCase().includes('resume'))
         ? 'vision'
         : 'chat';
-      
-      // Call Groq-powered wrapper
+
+      // 3. Retrieve conversation history within token limits
+      const modelName = useCase === 'chat' ? 'llama-3.1-8b-instant' : 'llama-3.3-70b-versatile';
+      const maxTokens = MODEL_TOKEN_LIMITS[modelName] || 8192;
+
+      const contextWindow = await ConversationMemoryService.getMessagesWithinTokenLimit(
+        sessionId,
+        {
+          maxTokens,
+          reserveTokens: 2000,
+          summarizeWhenFull: true
+        }
+      );
+
+      contextTruncated = contextWindow.truncated;
+
+      if (contextTruncated) {
+        console.log(`⚠️ Context window truncated: ${contextWindow.messages.length} messages, ${contextWindow.totalTokens} tokens`);
+      }
+
+      // 4. Build message array with full conversation history
+      const aiMessages: AIMessage[] = [
+        { role: 'system', content: systemPrompt },
+        ...contextWindow.messages.map(m => ({
+          role: m.role as 'user' | 'assistant' | 'system',
+          content: m.content
+        }))
+      ];
+
+      console.log(`💬 Sending ${aiMessages.length} messages to AI (including system prompt)`);
+
+      // 5. Call Groq-powered wrapper with conversation history
       const aiResponse = await callAI({
         useCase: useCase,
-        input: message,
-        systemPrompt: systemPrompt,
+        messages: aiMessages,  // Pass full conversation history
         maxTokens: 2000,
-        temperature: 0.7,
-        context: {
-          tenantId: user.tenantId,
-          userId: user.id,
-          sessionId: sessionId,
-          agentType: agentType,
-        }
+        temperature: 0.7
       });
-      
+
+      // 6. Store AI response in database
+      const assistantTokens = aiResponse.tokensUsed ||
+        ConversationMemoryService.estimateTokens(aiResponse.content);
+
+      await ConversationMemoryService.addMessage(
+        sessionId, user.tenantId, 'assistant',
+        aiResponse.content, assistantTokens,
+        {
+          agentType: agentType || 'auto',
+          modelUsed: aiResponse.modelUsed
+        }
+      );
+
       // Convert callAI response to AgentCoordinator format
       response = {
         success: true,
         output: aiResponse.content,
-        tokensUsed: aiResponse.tokensUsed.total,
-        model: aiResponse.model,
-        provider: aiResponse.provider,
-        cost: aiResponse.cost,
+        tokensUsed: aiResponse.tokensUsed || 0,
+        model: aiResponse.modelUsed,
+        provider: aiResponse.modelUsed.startsWith('groq/') ? 'groq' : 'gemini',
+        cost: 0, // Cost tracking can be added later
+        sessionId: sessionId,  // Include sessionId in response
+        messageCount: session.messageCount + 2,
+        contextTruncated: contextTruncated,
         toolsUsed: [],
         uiActions: []
       };
-      usedGroq = true;
-      
+      usedGroq = aiResponse.modelUsed.startsWith('groq/');
+
     } catch (groqError) {
       console.warn('Groq AI call failed, falling back to AgentCoordinator:', groqError);
-      
+
       // Fall back to AgentCoordinator
       const coordinator = new AgentCoordinator(user.tenantId, user.id);
-      
+
       if (agentType && coordinator.getAvailableAgents().includes(agentType)) {
         response = await coordinator.processWithSpecificAgent(agentType, message, sessionId);
       } else {
         response = await coordinator.processMessage(message, sessionId);
       }
+
+      // Include sessionId in fallback response too
+      response.sessionId = sessionId;
+      response.contextTruncated = contextTruncated;
     }
 
     // Extract response data for logging
@@ -324,7 +382,7 @@ Provide clear, actionable, and professional responses. When analyzing candidates
         messageLength: message?.length || 0,
         sessionId: sessionId || 'none',
         hasFile: !!resumeFile,
-        agentType: agentType || coordinator.getSelectedAgentType?.() || 'auto-selected',
+        agentType: agentType || 'auto-selected',
         responseLength: response.output?.length || 0,
         success: true
       })
@@ -450,12 +508,15 @@ Provide clear, actionable, and professional responses. When analyzing candidates
               const completeEvent = {
                 type: 'COMPLETE',
                 success: true,
+                sessionId: (response as any)?.sessionId || sessionId,
+                messageCount: (response as any)?.messageCount || 2,
+                contextTruncated: (response as any)?.contextTruncated || false,
                 tokensUsed: response?.tokensUsed || 0,
                 toolsUsed: response?.toolsUsed || [],
                 uiActions: (response as any)?.uiActions || [],
                 timestamp: new Date().toISOString()
               };
-              
+
               controller.enqueue(encoder.encode(`data: ${JSON.stringify(completeEvent)}\n\n`));
               controller.close();
             };
@@ -509,9 +570,7 @@ Provide clear, actionable, and professional responses. When analyzing candidates
           tokensUsed: 0,
           processingTimeMs: Date.now() - startTime,
           success: false,
-          errorMessage: (error as Error).message,
-          ipAddress: getClientIP(request),
-          userAgent: request.headers.get("user-agent") || undefined,
+          errorMessage: (error as Error).message
       })
       }
     } catch (loggingError) {

@@ -1,4 +1,4 @@
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { createAIModel } from "@/lib/ai-model-factory";
 import { SimpleAgent, SimpleAgentResponse, SimpleAgentConfig } from "./simple-agent";
 
 export class LeadScoringAgent extends SimpleAgent {
@@ -6,11 +6,7 @@ export class LeadScoringAgent extends SimpleAgent {
   protected description: string;
 
   constructor(tenantId: string, userId: string) {
-    const model = new ChatGoogleGenerativeAI({
-      model: "gemini-2.5-flash",
-      temperature: 0.3,
-      apiKey: process.env.GEMINI_API_KEY,
-    });
+    const model = createAIModel({ temperature: 0.3, modelType: "balanced" });
 
     const systemPrompt = `You are an expert lead scoring specialist for recruitment companies. Your job is to analyze potential clients (companies) and provide comprehensive scoring and recommendations.
 

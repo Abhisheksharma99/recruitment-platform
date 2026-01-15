@@ -39,16 +39,14 @@ export class AIUsageLogger {
    */
   static async logUsage(entry: AIUsageLogEntry): Promise<void> {
     try {
-      const logId = `ai_log_${Date.now()}_${Math.random().toString(36).substr(2, 8)}`
-
+      // Let database auto-generate the ID (using SERIAL or default)
       await executeQuery(`
         INSERT INTO ai_usage_logs (
-          id, tenant_id, user_id, session_id, operation_type, agent_type,
+          tenant_id, user_id, session_id, operation_type, agent_type,
           request_data, response_data, tokens_used, cost_estimate,
-          processing_time_ms, success, error_message, ip_address, user_agent
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+          processing_time_ms, success, error_message
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
       `, [
-        logId,
         entry.tenantId,
         entry.userId,
         entry.sessionId || null,
@@ -60,9 +58,7 @@ export class AIUsageLogger {
         entry.costEstimate || AIUsageLogger.calculateCost(entry.tokensUsed),
         entry.processingTimeMs || null,
         entry.success,
-        entry.errorMessage || null,
-        entry.ipAddress || null,
-        entry.userAgent || null
+        entry.errorMessage || null
       ])
 
       // 2. Log to LangSmith (if enabled)
@@ -76,7 +72,6 @@ export class AIUsageLogger {
             userAgent: entry.userAgent,
             ipAddress: entry.ipAddress
           }, {
-            logId,
             tokensUsed: entry.tokensUsed,
             costEstimate: entry.costEstimate,
             processingTimeMs: entry.processingTimeMs,

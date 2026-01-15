@@ -19,16 +19,6 @@ export class JobDescriptionParserTool extends Tool {
 
   async _call(args: z.infer<typeof this.schema>): Promise<string> {
     try {
-      const model = this.genAI.getGenerativeModel({ 
-        model: "gemini-2.5-flash",
-        generationConfig: {
-          temperature: 0.1, // Low temperature for consistent parsing
-          topP: 0.95,
-          topK: 20,
-          maxOutputTokens: 1024,
-        }
-      });
-
       const prompt = `
 Analyze the following job description and extract structured information. Return JSON only:
 
@@ -70,9 +60,73 @@ Instructions:
 - If information is not mentioned, use appropriate defaults or empty values
 `;
 
-      const result = await model.generateContent(prompt);
-      const response = await result.response;
-      const text = response.text();
+      let text = ''
+      let modelUsed = 'unknown'
+
+      // TIER 1: Try Groq (Free/cheap, fast) - llama-3.1-8b-instant for parsing
+      if (process.env.GROQ_API_KEY) {
+        try {
+          console.log('🚀 TIER 1: Trying Groq (llama-3.1-8b-instant) for job description parsing...')
+          const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              model: 'llama-3.1-8b-instant',
+              messages: [
+                {
+                  role: 'system',
+                  content: 'You are an expert job description parser. Return only valid JSON, no markdown, no explanations.'
+                },
+                {
+                  role: 'user',
+                  content: prompt
+                }
+              ],
+              temperature: 0.1,
+              max_tokens: 1024
+            })
+          })
+
+          if (response.ok) {
+            const data = await response.json()
+            text = data.choices?.[0]?.message?.content || ''
+            modelUsed = 'groq/llama-3.1-8b-instant'
+            console.log('✅ Groq succeeded for job description parsing')
+          } else {
+            throw new Error(`Groq API error: ${response.statusText}`)
+          }
+        } catch (groqError) {
+          console.warn('⚠️  Groq TIER 1 failed, falling back to Gemini:', groqError)
+        }
+      }
+
+      // TIER 2: Fallback to Gemini if Groq failed
+      if (!text) {
+        try {
+          console.log('🚀 TIER 2: Trying Gemini (gemini-2.5-flash) as fallback...')
+          const model = this.genAI.getGenerativeModel({
+            model: "gemini-2.5-flash",
+            generationConfig: {
+              temperature: 0.1,
+              topP: 0.95,
+              topK: 20,
+              maxOutputTokens: 1024,
+            }
+          })
+
+          const result = await model.generateContent(prompt)
+          const response = await result.response
+          text = response.text()
+          modelUsed = 'gemini/gemini-2.5-flash'
+          console.log('✅ Gemini succeeded for job description parsing')
+        } catch (geminiError) {
+          console.error('❌ Gemini TIER 2 also failed:', geminiError)
+          throw new Error('All AI providers failed for job description parsing')
+        }
+      }
 
       // Parse response
       let jsonText = text.trim();
@@ -107,6 +161,7 @@ Instructions:
       return JSON.stringify({
         success: true,
         data: cleanedData,
+        modelUsed
       }, null, 2);
 
     } catch (error) {

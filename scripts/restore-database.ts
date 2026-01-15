@@ -1088,14 +1088,37 @@ async function restoreDatabase() {
     await client.query(`
       CREATE TABLE IF NOT EXISTS resume_analyses (
         id VARCHAR(255) PRIMARY KEY,
-        candidate_id VARCHAR(255) NOT NULL,
+        user_id VARCHAR(255),
+        organization_id VARCHAR(255),
+        tenant_id VARCHAR(255),
+        candidate_id VARCHAR(255),
+        job_title VARCHAR(255),
+        job_description TEXT,
         resume_text TEXT,
+        resume_files JSONB,
+        analysis_results JSONB,
         parsed_skills JSONB,
         education JSONB,
         experience JSONB,
         ai_summary TEXT,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        total_resumes INTEGER DEFAULT 0,
+        average_score DECIMAL(5, 2) DEFAULT 0,
+        best_match VARCHAR(255),
+        tokens_used INTEGER DEFAULT 0,
+        processing_time DECIMAL(10, 2) DEFAULT 0,
+        status VARCHAR(50) DEFAULT 'completed',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
+    `);
+
+    // Create indexes for resume_analyses
+    await client.query(`
+      CREATE INDEX IF NOT EXISTS idx_resume_analyses_user_id ON resume_analyses(user_id);
+      CREATE INDEX IF NOT EXISTS idx_resume_analyses_tenant_id ON resume_analyses(tenant_id);
+      CREATE INDEX IF NOT EXISTS idx_resume_analyses_candidate_id ON resume_analyses(candidate_id);
+      CREATE INDEX IF NOT EXISTS idx_resume_analyses_status ON resume_analyses(status);
+      CREATE INDEX IF NOT EXISTS idx_resume_analyses_created_at ON resume_analyses(created_at DESC);
     `);
 
     // --- 54. Candidate Notes ---

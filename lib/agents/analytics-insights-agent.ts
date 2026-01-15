@@ -1,4 +1,4 @@
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { createAIModel } from "@/lib/ai-model-factory";
 import { SimpleAgent, SimpleAgentConfig, SimpleAgentResponse } from "./simple-agent";
 import { 
   RecruitmentAnalyticsTool, 
@@ -8,11 +8,7 @@ import {
 
 export class AnalyticsInsightsAgent extends SimpleAgent {
   constructor(tenantId: string, userId: string) {
-    const model = new ChatGoogleGenerativeAI({
-      model: "gemini-2.5-flash",
-      temperature: 0.3,
-      apiKey: process.env.GEMINI_API_KEY,
-    });
+    const model = createAIModel({ temperature: 0.3, modelType: "balanced" });
 
     const tools = [
       new RecruitmentAnalyticsTool(tenantId),

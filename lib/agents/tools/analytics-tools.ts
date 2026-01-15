@@ -209,16 +209,6 @@ export class InsightGeneratorTool extends Tool {
 
   async _call(args: z.infer<typeof this.schema>): Promise<string> {
     try {
-      const model = this.genAI.getGenerativeModel({ 
-        model: "gemini-2.5-flash",
-        generationConfig: {
-          temperature: 0.7,
-          topP: 0.95,
-          topK: 20,
-          maxOutputTokens: 1024,
-        }
-      });
-
       const prompt = `
 You are an AI recruitment analyst. Analyze the following recruitment data and provide actionable insights and recommendations.
 
@@ -257,9 +247,73 @@ Please provide insights in the following JSON format:
 Focus on practical, implementable recommendations that can improve recruitment outcomes.
 `;
 
-      const result = await model.generateContent(prompt);
-      const response = await result.response;
-      const text = response.text();
+      let text = ''
+      let modelUsed = 'unknown'
+
+      // TIER 1: Try Groq (Free/cheap, fast) - llama-3.3-70b-versatile for analytics insights
+      if (process.env.GROQ_API_KEY) {
+        try {
+          console.log('🚀 TIER 1: Trying Groq (llama-3.3-70b-versatile) for recruitment insights...')
+          const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              model: 'llama-3.3-70b-versatile',
+              messages: [
+                {
+                  role: 'system',
+                  content: 'You are an expert AI recruitment analyst. Return only valid JSON, no markdown, no explanations.'
+                },
+                {
+                  role: 'user',
+                  content: prompt
+                }
+              ],
+              temperature: 0.7,
+              max_tokens: 1024
+            })
+          })
+
+          if (response.ok) {
+            const data = await response.json()
+            text = data.choices?.[0]?.message?.content || ''
+            modelUsed = 'groq/llama-3.3-70b-versatile'
+            console.log('✅ Groq succeeded for recruitment insights')
+          } else {
+            throw new Error(`Groq API error: ${response.statusText}`)
+          }
+        } catch (groqError) {
+          console.warn('⚠️  Groq TIER 1 failed, falling back to Gemini:', groqError)
+        }
+      }
+
+      // TIER 2: Fallback to Gemini if Groq failed
+      if (!text) {
+        try {
+          console.log('🚀 TIER 2: Trying Gemini (gemini-2.5-flash) as fallback...')
+          const model = this.genAI.getGenerativeModel({
+            model: "gemini-2.5-flash",
+            generationConfig: {
+              temperature: 0.7,
+              topP: 0.95,
+              topK: 20,
+              maxOutputTokens: 1024,
+            }
+          })
+
+          const result = await model.generateContent(prompt)
+          const response = await result.response
+          text = response.text()
+          modelUsed = 'gemini/gemini-2.5-flash'
+          console.log('✅ Gemini succeeded for recruitment insights')
+        } catch (geminiError) {
+          console.error('❌ Gemini TIER 2 also failed:', geminiError)
+          throw new Error('All AI providers failed for recruitment insights')
+        }
+      }
 
       // Parse AI response
       let jsonText = text.trim();
@@ -273,7 +327,8 @@ Focus on practical, implementable recommendations that can improve recruitment o
 
       return JSON.stringify({
         success: true,
-        aiInsights: insights
+        aiInsights: insights,
+        modelUsed
       }, null, 2);
 
     } catch (error) {

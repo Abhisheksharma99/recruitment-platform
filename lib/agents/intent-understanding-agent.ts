@@ -1,4 +1,4 @@
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { createAIModel } from "@/lib/ai-model-factory";
 import { SimpleAgent, SimpleAgentResponse, SimpleAgentConfig } from "./simple-agent";
 
 export interface IntentAnalysisResult {
@@ -14,11 +14,7 @@ export interface IntentAnalysisResult {
 
 export class IntentUnderstandingAgent extends SimpleAgent {
   constructor(tenantId: string, userId: string) {
-    const model = new ChatGoogleGenerativeAI({
-      model: "gemini-2.5-flash",
-      temperature: 0.1,
-      apiKey: process.env.GEMINI_API_KEY,
-    });
+    const model = createAIModel({ temperature: 0.1, modelType: "balanced" });
 
     const systemPrompt = `
 You are an Intent Understanding Agent for a recruitment platform. Your role is to analyze user queries and determine their intent, required information, and appropriate actions.

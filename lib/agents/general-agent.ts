@@ -1,13 +1,12 @@
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { SimpleAgent, SimpleAgentConfig } from "./simple-agent";
 import { uiActionSystem } from "./ui-action-system";
+import { createAIModel } from "@/lib/ai-model-factory";
 
 export class GeneralAgent extends SimpleAgent {
   constructor(tenantId: string, userId: string) {
-    const model = new ChatGoogleGenerativeAI({
-      model: "gemini-2.5-flash",
+    const model = createAIModel({
       temperature: 0.7,
-      apiKey: process.env.GEMINI_API_KEY,
+      modelType: 'fast' // Use fast model for general chat
     });
 
     const tools: any[] = []; // No tools for general queries - just conversation

@@ -1,4 +1,4 @@
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { createAIModel } from "@/lib/ai-model-factory";
 import { SimpleAgent, SimpleAgentResponse } from "./simple-agent";
 import { CandidateSearchAgent } from "./candidate-search-agent";
 import { ResumeProcessorAgent } from "./resume-processor-agent";
@@ -55,11 +55,7 @@ export class AgentCoordinator {
     this.userId = userId;
 
     // Initialize classification model
-    this.classificationModel = new ChatGoogleGenerativeAI({
-      model: "gemini-2.5-flash",
-      temperature: 0,
-      apiKey: process.env.GEMINI_API_KEY,
-    });
+    this.classificationModel = createAIModel({ temperature: 0, modelType: "balanced" });
 
     // Initialize intent understanding agent
     this.intentAgent = new IntentUnderstandingAgent(tenantId, userId);

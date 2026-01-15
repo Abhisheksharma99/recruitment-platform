@@ -157,11 +157,19 @@ export async function POST(request: NextRequest) {
 
     // Validate required fields
     if (!candidateId || overallScore === undefined) {
+      return NextResponse.json(
+        { error: "candidateId and overallScore are required" },
+        { status: 400 }
+      )
     }
 
     // Validate score ranges
     const validateScore = (score: number) => score >= 0 && score <= 100
     if (!validateScore(overallScore)) {
+      return NextResponse.json(
+        { error: "overallScore must be between 0 and 100" },
+        { status: 400 }
+      )
     }
 
     // Check if score already exists for candidate-job combination
@@ -174,8 +182,8 @@ export async function POST(request: NextRequest) {
     if (existing.rows.length > 0) {
       // Update existing score
       const updateQuery = `
-        UPDATE ai_culture_fit_scoring 
-        SET 
+        UPDATE ai_culture_fit_scoring
+        SET
           overall_score = $1,
           value_alignment = $2,
           reasoning = $3,
@@ -183,7 +191,7 @@ export async function POST(request: NextRequest) {
         WHERE id = $5
         RETURNING *
       `
-      
+
       const result = await executeQuery(updateQuery, [
         overallScore,
         JSON.stringify(dimensions || {}),
@@ -191,6 +199,18 @@ export async function POST(request: NextRequest) {
         JSON.stringify(recommendations || []),
         existing.rows[0].id
       ])
+
+      // Consume tokens for successful operation
+      consumeTokens(tokenUsage || 0, {
+        operationType: 'culture-fit-scores',
+        success: true
+      })
+
+      return NextResponse.json({
+        success: true,
+        message: "Culture fit score updated successfully",
+        data: result.rows[0]
+      }, { status: 200 })
 
     } else {
       // Create new score
@@ -201,7 +221,7 @@ export async function POST(request: NextRequest) {
         ) VALUES ($1, $2, $3, $4, $5, $6, $7)
         RETURNING *
       `
-      
+
       const result = await executeQuery(insertQuery, [
         candidateId,
         jobId || null,
@@ -212,8 +232,24 @@ export async function POST(request: NextRequest) {
         JSON.stringify(recommendations || [])
       ])
 
+      // Consume tokens for successful operation
+      consumeTokens(tokenUsage || 0, {
+        operationType: 'culture-fit-scores',
+        success: true
+      })
+
+      return NextResponse.json({
+        success: true,
+        message: "Culture fit score created successfully",
+        data: result.rows[0]
+      }, { status: 201 })
+
     }
   } catch (error) {
     console.error("Culture fit scores create error:", error)
+    return NextResponse.json(
+      { error: "Failed to save culture fit score" },
+      { status: 500 }
+    )
   }
 }

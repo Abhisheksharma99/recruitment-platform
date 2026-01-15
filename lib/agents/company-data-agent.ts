@@ -1,4 +1,4 @@
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { createAIModel } from "@/lib/ai-model-factory";
 import { SimpleAgent, SimpleAgentResponse, SimpleAgentConfig, UIAction } from "./simple-agent";
 
 export interface CompanyData {
@@ -35,11 +35,7 @@ export interface CompanyData {
 
 export class CompanyDataAgent extends SimpleAgent {
   constructor(tenantId: string, userId: string) {
-    const model = new ChatGoogleGenerativeAI({
-      model: "gemini-2.5-flash",
-      temperature: 0.1,
-      apiKey: process.env.GEMINI_API_KEY,
-    });
+    const model = createAIModel({ temperature: 0.1, modelType: "balanced" });
 
     const systemPrompt = `
 You are a Company Data Gathering Agent. You extract comprehensive company information from web searches and company websites.

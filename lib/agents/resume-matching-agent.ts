@@ -1,4 +1,4 @@
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { createAIModel } from "@/lib/ai-model-factory";
 import { SimpleAgent, SimpleAgentResponse } from "./simple-agent";
 import { executeQuery } from "@/lib/db";
 import { uiActionSystem } from "./ui-action-system";
@@ -8,11 +8,7 @@ export class ResumeMatchingAgent extends SimpleAgent {
   
   constructor(tenantId: string, userId: string) {
     super(tenantId, userId);
-    this.model = new ChatGoogleGenerativeAI({
-      model: "gemini-2.5-flash",
-      temperature: 0,
-      apiKey: process.env.GEMINI_API_KEY,
-    });
+    this.model = createAIModel({ temperature: 0, modelType: "balanced" });
   }
 
   async execute(query: string, sessionId?: string): Promise<SimpleAgentResponse> {

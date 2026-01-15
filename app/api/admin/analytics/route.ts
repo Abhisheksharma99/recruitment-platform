@@ -257,13 +257,6 @@ export async function POST(request: NextRequest) {
     const { action, prompt } = await request.json()
 
     if (action === "ai_insights" && prompt) {
-      // Use Gemini to generate AI insights based on the current analytics data
-      const model = new ChatGoogleGenerativeAI({
-        model: "gemini-2.5-flash",
-        temperature: 0.7,
-        apiKey: process.env.GEMINI_API_KEY
-      })
-
       // Get current analytics data
       const analyticsResponse = await GET(request)
       const analyticsData = await analyticsResponse.json()
@@ -277,7 +270,7 @@ export async function POST(request: NextRequest) {
 
       Provide a comprehensive analysis with:
       1. Key insights and patterns identified
-      2. Specific recommendations for improvement  
+      2. Specific recommendations for improvement
       3. Potential issues or bottlenecks
       4. Strategic suggestions for optimization
       5. Predictions or forecasts where relevant
@@ -285,20 +278,80 @@ export async function POST(request: NextRequest) {
       Format your response in a clear, actionable manner that an HR manager would find valuable.
       `
 
-      const result = await model.invoke(aiPrompt)
+      let result
+      let modelUsed = 'unknown'
+
+      // TIER 1: Try Groq (Free/cheap, fast) - llama-3.3-70b-versatile for complex reasoning
+      if (process.env.GROQ_API_KEY) {
+        try {
+          console.log('🚀 TIER 1: Trying Groq (llama-3.3-70b-versatile) for analytics insights...')
+          const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              model: 'llama-3.3-70b-versatile',
+              messages: [
+                {
+                  role: 'system',
+                  content: 'You are an expert AI recruitment analytics consultant.'
+                },
+                {
+                  role: 'user',
+                  content: aiPrompt
+                }
+              ],
+              temperature: 0.7,
+              max_tokens: 2000
+            })
+          })
+
+          if (response.ok) {
+            const data = await response.json()
+            result = { content: data.choices?.[0]?.message?.content || '' }
+            modelUsed = 'groq/llama-3.3-70b-versatile'
+            console.log('✅ Groq succeeded for analytics insights')
+          } else {
+            throw new Error(`Groq API error: ${response.statusText}`)
+          }
+        } catch (groqError) {
+          console.warn('⚠️  Groq TIER 1 failed, falling back to Gemini:', groqError)
+        }
+      }
+
+      // TIER 2: Fallback to Gemini if Groq failed
+      if (!result) {
+        try {
+          console.log('🚀 TIER 2: Trying Gemini (gemini-2.5-flash) as fallback...')
+          const model = new ChatGoogleGenerativeAI({
+            model: "gemini-2.5-flash",
+            temperature: 0.7,
+            apiKey: process.env.GEMINI_API_KEY
+          })
+          result = await model.invoke(aiPrompt)
+          modelUsed = 'gemini/gemini-2.5-flash'
+          console.log('✅ Gemini succeeded for analytics insights')
+        } catch (geminiError) {
+          console.error('❌ Gemini TIER 2 also failed:', geminiError)
+          throw new Error('All AI providers failed for analytics insights')
+        }
+      }
 
       // Consume tokens after successful generation
       await consumeTokens(500, {
         operationType: 'analytics',
         description: 'Generated AI insights for analytics data',
-        metadata: { prompt }
+        metadata: { prompt, modelUsed }
       })
 
       return NextResponse.json({
         insights: result.content,
         timestamp: new Date().toISOString(),
         dataSnapshot: analyticsData,
-        tokenUsage
+        tokenUsage,
+        modelUsed
       })
     }
 

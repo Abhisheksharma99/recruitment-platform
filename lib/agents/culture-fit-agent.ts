@@ -1,17 +1,14 @@
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { createAIModel } from "@/lib/ai-model-factory";
+import { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import { SimpleAgent, SimpleAgentResponse } from "./simple-agent";
 import { executeQuery } from "@/lib/db";
 
 export class CultureFitAgent extends SimpleAgent {
-  private model: ChatGoogleGenerativeAI;
+  private model: BaseChatModel;
   
   constructor(tenantId: string, userId: string) {
     super(tenantId, userId);
-    this.model = new ChatGoogleGenerativeAI({
-      model: "gemini-2.5-flash",
-      temperature: 0.3,
-      apiKey: process.env.GEMINI_API_KEY,
-    });
+    this.model = createAIModel({ temperature: 0.3, modelType: "balanced" });
   }
 
   async execute(query: string, sessionId?: string): Promise<SimpleAgentResponse> {

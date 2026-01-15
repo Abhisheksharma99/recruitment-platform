@@ -1,14 +1,10 @@
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { createAIModel } from "@/lib/ai-model-factory";
 
 export class ContextProtection {
   private model: ChatGoogleGenerativeAI;
   
   constructor() {
-    this.model = new ChatGoogleGenerativeAI({
-      model: "gemini-2.5-flash",
-      temperature: 0,
-      apiKey: process.env.GEMINI_API_KEY,
-    });
+    this.model = createAIModel({ temperature: 0, modelType: "balanced" });
   }
 
   /**

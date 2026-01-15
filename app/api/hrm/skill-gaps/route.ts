@@ -218,12 +218,7 @@ export async function POST(request: NextRequest) {
       specificQuestions = []
     } = await request.json()
     
-    // Use Gemini to generate more sophisticated skill gap analysis
-    const model = new ChatGoogleGenerativeAI({
-      model: "gpt-4o-mini",
-      temperature: 0.7,
-      apiKey: process.env.GEMINI_API_KEY,
-    })
+    let modelUsed = 'unknown'
 
     // Fetch current data
     const getRequest = new Request(request.url + `?department=${department}`)
@@ -295,21 +290,82 @@ ${focusAreas.length > 0 ? `## Focus Area Deep Dive\n[Specific analysis for: ${fo
 Ensure your analysis is:
 - Data-driven and specific to the provided information
 - Actionable with concrete next steps
-- Prioritized by impact and feasibility  
+- Prioritized by impact and feasibility
 - Contextual to the ${timeHorizon} timeframe
 - Focused on the specified analysis type: ${analysisType}
 `
 
-    const result = await model.invoke(aiPrompt)
-    
+    let analysisContent = ''
+
+    // TIER 1: Try Groq (Free/cheap, fast) - llama-3.3-70b-versatile for complex analysis
+    if (process.env.GROQ_API_KEY) {
+      try {
+        console.log('🚀 TIER 1: Trying Groq (llama-3.3-70b-versatile) for skill gap analysis...')
+        const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model: 'llama-3.3-70b-versatile',
+            messages: [
+              {
+                role: 'system',
+                content: 'You are an expert HR analytics consultant specializing in workforce planning and skill development.'
+              },
+              {
+                role: 'user',
+                content: aiPrompt
+              }
+            ],
+            temperature: 0.7,
+            max_tokens: 3000
+          })
+        })
+
+        if (response.ok) {
+          const data = await response.json()
+          analysisContent = data.choices?.[0]?.message?.content || ''
+          modelUsed = 'groq/llama-3.3-70b-versatile'
+          console.log('✅ Groq succeeded for skill gap analysis')
+        } else {
+          throw new Error(`Groq API error: ${response.statusText}`)
+        }
+      } catch (groqError) {
+        console.warn('⚠️  Groq TIER 1 failed, falling back to Gemini:', groqError)
+      }
+    }
+
+    // TIER 2: Fallback to Gemini if Groq failed
+    if (!analysisContent) {
+      try {
+        console.log('🚀 TIER 2: Trying Gemini (gemini-2.5-flash) as fallback...')
+        const model = new ChatGoogleGenerativeAI({
+          model: "gemini-2.5-flash",
+          temperature: 0.7,
+          apiKey: process.env.GEMINI_API_KEY,
+        })
+
+        const result = await model.invoke(aiPrompt)
+        analysisContent = result.content.toString()
+        modelUsed = 'gemini/gemini-2.5-flash'
+        console.log('✅ Gemini succeeded for skill gap analysis')
+      } catch (geminiError) {
+        console.error('❌ Gemini TIER 2 also failed:', geminiError)
+        throw new Error('All AI providers failed for skill gap analysis')
+      }
+    }
+
     return NextResponse.json({
-      analysis: result.content,
+      analysis: analysisContent,
       skillGaps: skillGapsData,
       analysisType,
       focusAreas,
       timeHorizon,
       department,
       customPrompt,
+      modelUsed,
       timestamp: new Date().toISOString()
     })
 

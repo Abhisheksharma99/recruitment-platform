@@ -249,20 +249,8 @@ export async function POST(request: NextRequest) {
 
         const startTime = Date.now()
 
-        // Initialize Gemini AI
-        const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
-        const model = genAI.getGenerativeModel({ 
-          model: "gemini-2.5-flash",
-          generationConfig: {
-            temperature: 0.7,
-            topP: 0.95,
-            topK: 20,
-            maxOutputTokens: 1024,
-          }
-        })
-
         const prompt = createJobDescriptionPrompt(jobData)
-        
+
         // Send progress update
         controller.enqueue(encoder.encode(`data: ${JSON.stringify({
           type: 'progress',
@@ -273,10 +261,79 @@ export async function POST(request: NextRequest) {
           }
         })}\n\n`))
 
-        // Generate content
-        const result = await model.generateContent(prompt)
-        const response = await result.response
-        const text = response.text()
+        let text = ''
+        let modelUsed = 'unknown'
+
+        // TIER 1: Try Groq (Free/cheap, fast) - llama-3.3-70b-versatile for creative job descriptions
+        if (process.env.GROQ_API_KEY) {
+          try {
+            console.log('🚀 TIER 1: Trying Groq (llama-3.3-70b-versatile) for job description...')
+            const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                model: 'llama-3.3-70b-versatile',
+                messages: [
+                  {
+                    role: 'system',
+                    content: 'You are an expert job description writer. Return only valid JSON, no markdown, no explanations.'
+                  },
+                  {
+                    role: 'user',
+                    content: prompt
+                  }
+                ],
+                temperature: 0.7,
+                max_tokens: 1024
+              })
+            })
+
+            if (response.ok) {
+              const data = await response.json()
+              text = data.choices?.[0]?.message?.content || ''
+              modelUsed = 'groq/llama-3.3-70b-versatile'
+              console.log('✅ Groq succeeded for job description')
+            } else {
+              throw new Error(`Groq API error: ${response.statusText}`)
+            }
+          } catch (groqError) {
+            console.warn('⚠️  Groq TIER 1 failed, falling back to Gemini:', groqError)
+          }
+        }
+
+        // TIER 2: Fallback to Gemini if Groq failed
+        if (!text) {
+          try {
+            console.log('🚀 TIER 2: Trying Gemini (gemini-2.5-flash) as fallback...')
+            const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
+            const model = genAI.getGenerativeModel({
+              model: "gemini-2.5-flash",
+              generationConfig: {
+                temperature: 0.7,
+                topP: 0.95,
+                topK: 20,
+                maxOutputTokens: 1024,
+              }
+            })
+
+            const result = await model.generateContent(prompt)
+            const response = await result.response
+            text = response.text()
+            modelUsed = 'gemini/gemini-2.5-flash'
+            console.log('✅ Gemini succeeded for job description')
+          } catch (geminiError) {
+            console.error('❌ Gemini TIER 2 also failed:', geminiError)
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+              type: 'error',
+              message: 'All AI providers failed. Please try again.'
+            })}\n\n`))
+            controller.close()
+            return
+          }
+        }
 
         // Send progress update
         controller.enqueue(encoder.encode(`data: ${JSON.stringify({
@@ -379,6 +436,7 @@ export async function POST(request: NextRequest) {
             data: cleanedResult,
             tokensUsed: totalTokensUsed,
             processingTime: Date.now() - startTime,
+            modelUsed,
             tokenInfo: {
               remainingTokens: tokenUpdateResult.remainingTokens,
               usedThisMonth: tokenUpdateResult.usedThisMonth,

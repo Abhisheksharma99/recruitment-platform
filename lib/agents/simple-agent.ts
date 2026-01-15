@@ -1,4 +1,4 @@
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { createAIModel } from "@/lib/ai-model-factory";
 import { Tool } from "@langchain/core/tools";
 import { Client } from "langsmith";
 import { contextProtection } from "./context-protection";

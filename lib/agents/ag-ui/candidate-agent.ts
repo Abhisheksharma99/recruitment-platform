@@ -1,4 +1,5 @@
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { createAIModel } from "@/lib/ai-model-factory";
+import { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import { executeQuery } from "@/lib/db";
 
 export interface AGUIEvent {
@@ -15,7 +16,7 @@ export interface AGUIEvent {
 }
 
 export class CandidateAgent {
-  private model: ChatGoogleGenerativeAI;
+  private model: BaseChatModel;
   private tenantId: string;
   private userId: string;
 
@@ -23,11 +24,7 @@ export class CandidateAgent {
     this.tenantId = tenantId;
     this.userId = userId;
     
-    this.model = new ChatGoogleGenerativeAI({
-      model: "gemini-2.5-flash",
-      temperature: 0.1,
-      apiKey: process.env.GEMINI_API_KEY,
-    });
+    this.model = createAIModel({ temperature: 0.1, modelType: "balanced" });
   }
 
   async* processMessage(message: string): AsyncGenerator<AGUIEvent> {

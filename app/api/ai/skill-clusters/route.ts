@@ -106,12 +106,7 @@ export async function POST(request: NextRequest) {
           }
         })}\n\n`))
 
-        // Initialize AI model
-        const model = new ChatGoogleGenerativeAI({
-          model: "gpt-4o-mini",
-          temperature: 0.3,
-          apiKey: process.env.GEMINI_API_KEY,
-        })
+        let modelUsed = 'unknown'
 
         // Prepare skills data for analysis
         const skillsText = skillData.map(item => {
@@ -173,9 +168,73 @@ Provide a comprehensive analysis in JSON format:
           }
         })}\n\n`))
 
-        // Generate analysis
-        const response = await model.invoke(analysisPrompt)
-        const analysis = response.content.toString()
+        // Generate analysis with Groq+Gemini fallback
+        let analysis = ''
+
+        // TIER 1: Try Groq (Free/cheap, fast) - llama-3.3-70b-versatile for analysis
+        if (process.env.GROQ_API_KEY) {
+          try {
+            console.log('🚀 TIER 1: Trying Groq (llama-3.3-70b-versatile) for skill clusters...')
+            const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                model: 'llama-3.3-70b-versatile',
+                messages: [
+                  {
+                    role: 'system',
+                    content: 'You are an expert HR analytics consultant specializing in skill analysis. Return only valid JSON.'
+                  },
+                  {
+                    role: 'user',
+                    content: analysisPrompt
+                  }
+                ],
+                temperature: 0.3,
+                max_tokens: 2048
+              })
+            })
+
+            if (response.ok) {
+              const data = await response.json()
+              analysis = data.choices?.[0]?.message?.content || ''
+              modelUsed = 'groq/llama-3.3-70b-versatile'
+              console.log('✅ Groq succeeded for skill clusters')
+            } else {
+              throw new Error(`Groq API error: ${response.statusText}`)
+            }
+          } catch (groqError) {
+            console.warn('⚠️  Groq TIER 1 failed, falling back to Gemini:', groqError)
+          }
+        }
+
+        // TIER 2: Fallback to Gemini if Groq failed
+        if (!analysis) {
+          try {
+            console.log('🚀 TIER 2: Trying Gemini (gemini-2.5-flash) as fallback...')
+            const model = new ChatGoogleGenerativeAI({
+              model: "gemini-2.5-flash",
+              temperature: 0.3,
+              apiKey: process.env.GEMINI_API_KEY,
+            })
+
+            const response = await model.invoke(analysisPrompt)
+            analysis = response.content.toString()
+            modelUsed = 'gemini/gemini-2.5-flash'
+            console.log('✅ Gemini succeeded for skill clusters')
+          } catch (geminiError) {
+            console.error('❌ Gemini TIER 2 also failed:', geminiError)
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+              type: 'error',
+              message: 'All AI providers failed. Please try again.'
+            })}\n\n`))
+            controller.close()
+            return
+          }
+        }
 
         // Parse response
         let jsonText = analysis.trim()
@@ -244,6 +303,7 @@ Provide a comprehensive analysis in JSON format:
             ...analysisResult,
             totalAnalyzed: skillData.length,
             analysisType: analysisType,
+            modelUsed,
             timestamp: new Date().toISOString()
           }
         })}\n\n`))

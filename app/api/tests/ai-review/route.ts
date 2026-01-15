@@ -180,9 +180,10 @@ export async function POST(request: NextRequest) {
       // Continue with result even if token update fails
     }
 
-    return NextResponse.json({ 
+    return NextResponse.json({
       review: aiReview,
-      tokensUsed: totalTokensUsed
+      tokensUsed: totalTokensUsed,
+      modelUsed: aiReview.modelUsed || 'unknown'
     })
   } catch (error) {
     console.error("Error generating AI review:", error)
@@ -192,16 +193,7 @@ export async function POST(request: NextRequest) {
 
 async function generateAIReview(submission: any, questions: any[], role: string) {
   try {
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
-    const model = genAI.getGenerativeModel({ 
-      model: "gemini-2.5-flash",
-      generationConfig: {
-        temperature: 0.3, // More analytical for review
-        topP: 0.9,
-        topK: 30,
-        maxOutputTokens: 1024,
-      }
-    })
+    let modelUsed = 'unknown'
 
     // Build detailed context
     const candidateInfo = `
@@ -262,9 +254,73 @@ Return JSON format:
   "nextSteps": "Recommendation for next steps in hiring process"
 }`
 
-    const result = await model.generateContent(prompt)
-    const response = await result.response
-    const text = response.text()
+    let text = ''
+
+    // TIER 1: Try Groq (Free/cheap, fast) - llama-3.3-70b-versatile for test review
+    if (process.env.GROQ_API_KEY) {
+      try {
+        console.log('🚀 TIER 1: Trying Groq (llama-3.3-70b-versatile) for test review...')
+        const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model: 'llama-3.3-70b-versatile',
+            messages: [
+              {
+                role: 'system',
+                content: 'You are an expert technical interviewer. Return only valid JSON, no markdown, no explanations.'
+              },
+              {
+                role: 'user',
+                content: prompt
+              }
+            ],
+            temperature: 0.3,
+            max_tokens: 1024
+          })
+        })
+
+        if (response.ok) {
+          const data = await response.json()
+          text = data.choices?.[0]?.message?.content || ''
+          modelUsed = 'groq/llama-3.3-70b-versatile'
+          console.log('✅ Groq succeeded for test review')
+        } else {
+          throw new Error(`Groq API error: ${response.statusText}`)
+        }
+      } catch (groqError) {
+        console.warn('⚠️  Groq TIER 1 failed, falling back to Gemini:', groqError)
+      }
+    }
+
+    // TIER 2: Fallback to Gemini if Groq failed
+    if (!text) {
+      try {
+        console.log('🚀 TIER 2: Trying Gemini (gemini-2.5-flash) as fallback...')
+        const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
+        const model = genAI.getGenerativeModel({
+          model: "gemini-2.5-flash",
+          generationConfig: {
+            temperature: 0.3,
+            topP: 0.9,
+            topK: 30,
+            maxOutputTokens: 1024,
+          }
+        })
+
+        const result = await model.generateContent(prompt)
+        const response = await result.response
+        text = response.text()
+        modelUsed = 'gemini/gemini-2.5-flash'
+        console.log('✅ Gemini succeeded for test review')
+      } catch (geminiError) {
+        console.error('❌ Gemini TIER 2 also failed:', geminiError)
+        throw new Error('All AI providers failed for test review')
+      }
+    }
 
     // Parse AI response
     let jsonText = text.trim()
@@ -284,7 +340,8 @@ Return JSON format:
       areasForImprovement: Array.isArray(aiReview.areasForImprovement) ? aiReview.areasForImprovement.slice(0, 5) : [],
       detailedFeedback: aiReview.detailedFeedback || "Review completed successfully",
       interviewRecommendations: Array.isArray(aiReview.interviewRecommendations) ? aiReview.interviewRecommendations.slice(0, 5) : [],
-      nextSteps: aiReview.nextSteps || "Proceed with standard evaluation process"
+      nextSteps: aiReview.nextSteps || "Proceed with standard evaluation process",
+      modelUsed
     }
 
   } catch (error) {

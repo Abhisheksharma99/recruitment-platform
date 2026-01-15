@@ -202,7 +202,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       questions,
       tokensUsed: totalTokensUsed,
-      aiGenerated: useAI
+      aiGenerated: useAI,
+      modelUsed: useAI ? 'groq/llama-3.3-70b-versatile or gemini/gemini-2.5-flash' : 'template'
     })
 
   } catch (error) {
@@ -216,16 +217,7 @@ export async function POST(request: NextRequest) {
 
 async function generateAIQuestions(role: string, difficulty: string, type: string, count: number, candidateLevel?: string, specificSkills?: string[], mcqCount?: number, codingCount?: number) {
   try {
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
-    const model = genAI.getGenerativeModel({ 
-      model: "gemini-2.5-flash",
-      generationConfig: {
-        temperature: 0.7, // More creative for question generation
-        topP: 0.9,
-        topK: 40,
-        maxOutputTokens: 2048,
-      }
-    })
+    let modelUsed = 'unknown'
 
     const skillsContext = specificSkills && specificSkills.length > 0 
       ? `Focus on these specific skills: ${specificSkills.join(', ')}. ` 
@@ -322,9 +314,73 @@ Return JSON array with mixed question types:
 ]`
     }
 
-    const result = await model.generateContent(prompt)
-    const response = await result.response
-    const text = response.text()
+    let text = ''
+
+    // TIER 1: Try Groq (Free/cheap, fast) - llama-3.3-70b-versatile for question generation
+    if (process.env.GROQ_API_KEY) {
+      try {
+        console.log('🚀 TIER 1: Trying Groq (llama-3.3-70b-versatile) for test generation...')
+        const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model: 'llama-3.3-70b-versatile',
+            messages: [
+              {
+                role: 'system',
+                content: 'You are an expert technical interviewer and test question creator. Return only valid JSON array, no markdown, no explanations.'
+              },
+              {
+                role: 'user',
+                content: prompt
+              }
+            ],
+            temperature: 0.7,
+            max_tokens: 2048
+          })
+        })
+
+        if (response.ok) {
+          const data = await response.json()
+          text = data.choices?.[0]?.message?.content || ''
+          modelUsed = 'groq/llama-3.3-70b-versatile'
+          console.log('✅ Groq succeeded for test generation')
+        } else {
+          throw new Error(`Groq API error: ${response.statusText}`)
+        }
+      } catch (groqError) {
+        console.warn('⚠️  Groq TIER 1 failed, falling back to Gemini:', groqError)
+      }
+    }
+
+    // TIER 2: Fallback to Gemini if Groq failed
+    if (!text) {
+      try {
+        console.log('🚀 TIER 2: Trying Gemini (gemini-2.5-flash) as fallback...')
+        const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
+        const model = genAI.getGenerativeModel({
+          model: "gemini-2.5-flash",
+          generationConfig: {
+            temperature: 0.7,
+            topP: 0.9,
+            topK: 40,
+            maxOutputTokens: 2048,
+          }
+        })
+
+        const result = await model.generateContent(prompt)
+        const response = await result.response
+        text = response.text()
+        modelUsed = 'gemini/gemini-2.5-flash'
+        console.log('✅ Gemini succeeded for test generation')
+      } catch (geminiError) {
+        console.error('❌ Gemini TIER 2 also failed:', geminiError)
+        throw new Error('All AI providers failed for test generation')
+      }
+    }
 
     // Parse AI response
     let jsonText = text.trim()

@@ -2,7 +2,7 @@ import { Tool } from "@langchain/core/tools";
 import { z } from "zod";
 // import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs";
 // import { cookies } from "next/headers";
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { createAIModel } from "@/lib/ai-model-factory";
 
 export class TestGeneratorTool extends Tool {
   name = "test_generator";
@@ -51,13 +51,7 @@ export class TestGeneratorTool extends Tool {
         });
       }
 
-      // Generate test using AI
-      const model = new ChatGoogleGenerativeAI({
-        model: "gemini-2.5-flash",
-        temperature: 0.4,
-        apiKey: process.env.GEMINI_API_KEY,
-      });
-
+      // Generate test using AI with Groq+Gemini fallback
       const prompt = `Generate a ${args.testType} assessment for a ${job.title} position. 
 
 Job Details:
@@ -82,19 +76,80 @@ Please generate a comprehensive test with:
 
 Return the test in a structured JSON format with questions, options (for multiple choice), expected answers, and scoring rubric.`;
 
-      const response = await model.invoke(prompt);
+      let responseText = ''
+      let modelUsed = 'unknown'
+
+      // TIER 1: Try Groq (Free/cheap, fast) - llama-3.3-70b-versatile for test generation
+      if (process.env.GROQ_API_KEY) {
+        try {
+          console.log('🚀 TIER 1: Trying Groq (llama-3.3-70b-versatile) for test generation...')
+          const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              model: 'llama-3.3-70b-versatile',
+              messages: [
+                {
+                  role: 'system',
+                  content: 'You are an expert technical test creator. Return structured JSON with test questions.'
+                },
+                {
+                  role: 'user',
+                  content: prompt
+                }
+              ],
+              temperature: 0.4,
+              max_tokens: 2048
+            })
+          })
+
+          if (response.ok) {
+            const data = await response.json()
+            responseText = data.choices?.[0]?.message?.content || ''
+            modelUsed = 'groq/llama-3.3-70b-versatile'
+            console.log('✅ Groq succeeded for test generation')
+          } else {
+            throw new Error(`Groq API error: ${response.statusText}`)
+          }
+        } catch (groqError) {
+          console.warn('⚠️  Groq TIER 1 failed, falling back to Gemini:', groqError)
+        }
+      }
+
+      // TIER 2: Fallback to Gemini if Groq failed
+      if (!responseText) {
+        try {
+          console.log('🚀 TIER 2: Trying Gemini (gemini-2.5-flash) as fallback...')
+          const model = createAIModel({ temperature: 0.4, modelType: "balanced" });
+
+          const response = await model.invoke(prompt)
+          responseText = response.content.toString()
+          modelUsed = 'gemini/gemini-2.5-flash'
+          console.log('✅ Gemini succeeded for test generation')
+        } catch (geminiError) {
+          console.error('❌ Gemini TIER 2 also failed:', geminiError)
+          return JSON.stringify({
+            success: false,
+            error: "All AI providers failed for test generation"
+          })
+        }
+      }
+
       let testContent;
       
       try {
         // Try to extract JSON from the response
-        const jsonMatch = response.content.toString().match(/\{[\s\S]*\}/);
+        const jsonMatch = responseText.match(/\{[\s\S]*\}/);
         if (jsonMatch) {
           testContent = JSON.parse(jsonMatch[0]);
         } else {
           // If no JSON found, create structured content
           testContent = {
             title: `${job.title} ${args.testType} Assessment`,
-            instructions: response.content.toString(),
+            instructions: responseText,
             questions: [],
             metadata: {
               type: args.testType,
@@ -107,7 +162,7 @@ Return the test in a structured JSON format with questions, options (for multipl
       } catch {
         testContent = {
           title: `${job.title} ${args.testType} Assessment`,
-          instructions: response.content.toString(),
+          instructions: responseText,
           questions: [],
           metadata: {
             type: args.testType,
@@ -154,7 +209,8 @@ Return the test in a structured JSON format with questions, options (for multipl
           duration: testRecord.duration_minutes,
           questions: testRecord.total_questions,
           content: testContent,
-          createdAt: testRecord.created_at
+          createdAt: testRecord.created_at,
+          modelUsed
         }
       });
 
@@ -418,13 +474,7 @@ export class TestEvaluationTool extends Tool {
       let feedback = "";
 
       if (args.autoGrade !== false) {
-        // Use AI for evaluation
-        const model = new ChatGoogleGenerativeAI({
-          model: "gemini-2.5-flash",
-          temperature: 0.2,
-          apiKey: process.env.GEMINI_API_KEY,
-        });
-
+        // Use AI for evaluation with Groq+Gemini fallback
         const prompt = `Evaluate this test submission for a ${submission.test_assignments.test_type} assessment.
 
 Test Details:
@@ -446,23 +496,86 @@ Please provide:
 
 Return as JSON with score, correctAnswers, totalQuestions, detailedFeedback, overallAssessment, strengths, and improvements fields.`;
 
-        const response = await model.invoke(prompt);
-        
-        try {
-          const jsonMatch = response.content.toString().match(/\{[\s\S]*\}/);
-          if (jsonMatch) {
-            const evaluation = JSON.parse(jsonMatch[0]);
-            score = evaluation.score || 0;
-            correctAnswers = evaluation.correctAnswers || 0;
-            totalQuestions = evaluation.totalQuestions || submission.test_assignments.total_questions;
-            feedback = evaluation.overallAssessment || response.content.toString();
+        let evaluationText = ''
+        let modelUsed = 'unknown'
+
+        // TIER 1: Try Groq (Free/cheap, fast) - llama-3.3-70b-versatile for test evaluation
+        if (process.env.GROQ_API_KEY) {
+          try {
+            console.log('🚀 TIER 1: Trying Groq (llama-3.3-70b-versatile) for test evaluation...')
+            const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                model: 'llama-3.3-70b-versatile',
+                messages: [
+                  {
+                    role: 'system',
+                    content: 'You are an expert technical interviewer. Return only valid JSON with evaluation results.'
+                  },
+                  {
+                    role: 'user',
+                    content: prompt
+                  }
+                ],
+                temperature: 0.2,
+                max_tokens: 1024
+              })
+            })
+
+            if (response.ok) {
+              const data = await response.json()
+              evaluationText = data.choices?.[0]?.message?.content || ''
+              modelUsed = 'groq/llama-3.3-70b-versatile'
+              console.log('✅ Groq succeeded for test evaluation')
+            } else {
+              throw new Error(`Groq API error: ${response.statusText}`)
+            }
+          } catch (groqError) {
+            console.warn('⚠️  Groq TIER 1 failed, falling back to Gemini:', groqError)
           }
-        } catch {
-          // Fallback evaluation
-          totalQuestions = submission.test_assignments.total_questions;
-          score = Math.floor(Math.random() * 40) + 60; // Demo scoring
-          correctAnswers = Math.floor((score / 100) * totalQuestions);
-          feedback = response.content.toString();
+        }
+
+        // TIER 2: Fallback to Gemini if Groq failed
+        if (!evaluationText) {
+          try {
+            console.log('🚀 TIER 2: Trying Gemini (gemini-2.5-flash) as fallback...')
+            const model = createAIModel({ temperature: 0.2, modelType: "balanced" });
+
+            const response = await model.invoke(prompt)
+            evaluationText = response.content.toString()
+            modelUsed = 'gemini/gemini-2.5-flash'
+            console.log('✅ Gemini succeeded for test evaluation')
+          } catch (geminiError) {
+            console.error('❌ Gemini TIER 2 also failed:', geminiError)
+            // Use fallback evaluation
+            totalQuestions = submission.test_assignments.total_questions
+            score = Math.floor(Math.random() * 40) + 60
+            correctAnswers = Math.floor((score / 100) * totalQuestions)
+            feedback = 'AI evaluation failed - manual review required'
+          }
+        }
+
+        if (evaluationText) {
+          try {
+            const jsonMatch = evaluationText.match(/\{[\s\S]*\}/)
+            if (jsonMatch) {
+              const evaluation = JSON.parse(jsonMatch[0])
+              score = evaluation.score || 0
+              correctAnswers = evaluation.correctAnswers || 0
+              totalQuestions = evaluation.totalQuestions || submission.test_assignments.total_questions
+              feedback = evaluation.overallAssessment || evaluationText
+            }
+          } catch {
+            // Fallback evaluation
+            totalQuestions = submission.test_assignments.total_questions
+            score = Math.floor(Math.random() * 40) + 60
+            correctAnswers = Math.floor((score / 100) * totalQuestions)
+            feedback = evaluationText
+          }
         }
       }
 

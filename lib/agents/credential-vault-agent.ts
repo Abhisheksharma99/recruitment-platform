@@ -1,14 +1,10 @@
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { createAIModel } from "@/lib/ai-model-factory";
 import { SimpleAgent, SimpleAgentResponse, SimpleAgentConfig } from "./simple-agent";
 import { uiActionSystem } from "./ui-action-system";
 
 export class CredentialVaultAgent extends SimpleAgent {
   constructor(tenantId: string, userId: string) {
-    const model = new ChatGoogleGenerativeAI({
-      model: "gemini-2.5-flash",
-      temperature: 0.1,
-      apiKey: process.env.GEMINI_API_KEY,
-    });
+    const model = createAIModel({ temperature: 0.1, modelType: "balanced" });
 
     const systemPrompt = `
 You are a Credential Vault Agent for a recruitment platform. You manage secure credential and certificate storage with enterprise-grade security:

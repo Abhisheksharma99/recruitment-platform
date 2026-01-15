@@ -1,14 +1,10 @@
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { createAIModel } from "@/lib/ai-model-factory";
 import { SimpleAgent, SimpleAgentResponse, SimpleAgentConfig } from "./simple-agent";
 import { uiActionSystem } from "./ui-action-system";
 
 export class PayrollManagementAgent extends SimpleAgent {
   constructor(tenantId: string, userId: string) {
-    const model = new ChatGoogleGenerativeAI({
-      model: "gemini-2.5-flash",
-      temperature: 0.1,
-      apiKey: process.env.GEMINI_API_KEY,
-    });
+    const model = createAIModel({ temperature: 0.1, modelType: "balanced" });
 
     const systemPrompt = `
 You are a Payroll Management Agent for a recruitment and HR platform. You handle all payroll, compensation, and financial HR operations:

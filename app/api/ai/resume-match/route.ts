@@ -183,6 +183,58 @@ Return JSON:
 }`
 }
 
+// Analyze resume with Groq (TIER 1) and Gemini (TIER 2) fallback
+async function analyzeResumeWithAI(prompt: string, filePart: any, fileName: string): Promise<{ success: boolean; text?: string; modelUsed?: string; error?: string }> {
+  // TIER 1: Try Groq (Free/cheap, fast) - llama-3.3-70b-versatile for resume analysis
+  if (process.env.GROQ_API_KEY) {
+    try {
+      console.log(`🚀 TIER 1: Trying Groq (llama-3.3-70b-versatile) for ${fileName}...`)
+
+      // For Groq, we can't send file parts, so this will only work for text-based analysis
+      // We'll skip Groq for file-based analysis and go straight to Gemini
+      console.log(`⏭️  Skipping Groq for ${fileName} (file upload not supported, using Gemini)`)
+    } catch (groqError) {
+      console.warn(`⚠️  Groq TIER 1 failed for ${fileName}:`, groqError)
+    }
+  }
+
+  // TIER 2: Try Gemini (supports file analysis)
+  try {
+    console.log(`🚀 TIER 2: Trying Gemini (gemini-2.5-flash) for ${fileName}...`)
+    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
+    const model = genAI.getGenerativeModel({
+      model: "gemini-2.5-flash",
+      generationConfig: {
+        temperature: 0,
+        topP: 0.95,
+        topK: 20,
+        maxOutputTokens: 1024,
+      }
+    })
+
+    const result = await model.generateContent([
+      { text: prompt },
+      filePart
+    ])
+
+    const response = await result.response
+    const text = response.text()
+    console.log(`✅ Gemini succeeded for ${fileName}`)
+
+    return {
+      success: true,
+      text,
+      modelUsed: 'gemini/gemini-2.5-flash'
+    }
+  } catch (geminiError) {
+    console.error(`❌ Gemini TIER 2 failed for ${fileName}:`, geminiError)
+    return {
+      success: false,
+      error: `AI analysis failed: ${geminiError instanceof Error ? geminiError.message : 'Unknown error'}`
+    }
+  }
+}
+
 // Retry analysis with fallback approach
 async function retryAnalysisWithFallback(filePart: any, fileName: string, jobDescription: string, model: any) {
   try {
@@ -306,16 +358,7 @@ export async function POST(request: NextRequest) {
     const stream = new ReadableStream({
       async start(controller) {
         try {
-          const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
-          const model = genAI.getGenerativeModel({ 
-            model: "gemini-2.5-flash",
-            generationConfig: {
-              temperature: 0, // Minimal creativity for consistent, focused results
-              topP: 0.95,
-              topK: 20,
-              maxOutputTokens: 1024, // Limit output tokens per request
-            }
-          })
+          let modelUsed = 'unknown'
 
           let totalTokensUsed = 0
           const startTime = Date.now()
@@ -368,14 +411,15 @@ export async function POST(request: NextRequest) {
                 enhancedPrompt += `\n\nNOTE: This analysis is for an existing job posting. Focus on specific job requirements and company culture fit.`
               }
 
-              // Analyze individual resume
-              const result = await model.generateContent([
-                { text: enhancedPrompt },
-                filePart
-              ])
+              // Analyze individual resume using Groq+Gemini fallback
+              const aiResult = await analyzeResumeWithAI(enhancedPrompt, filePart, fileName)
 
-              const response = await result.response
-              const text = response.text()
+              if (!aiResult.success) {
+                throw new Error(aiResult.error || 'AI analysis failed')
+              }
+
+              const text = aiResult.text || '{}'
+              modelUsed = aiResult.modelUsed || 'unknown'
 
               // Estimate tokens used (rough calculation: ~4 chars per token)
               const promptTokens = Math.ceil(enhancedPrompt.length / 4)
@@ -443,15 +487,25 @@ export async function POST(request: NextRequest) {
             } catch (error) {
               console.error(`Error analyzing ${fileName}:`, error)
 
-              // Try retry with fallback approach
+              // Try retry with simpler Gemini fallback
               try {
-                console.log(`Retrying analysis for ${fileName} with fallback method...`);
+                console.log(`Retrying analysis for ${fileName} with simplified method...`);
+
+                // Create a Gemini model for retry
+                const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
+                const retryModel = genAI.getGenerativeModel({
+                  model: "gemini-2.5-flash",
+                  generationConfig: {
+                    temperature: 0,
+                    maxOutputTokens: 512,
+                  }
+                })
 
                 const fallbackResult = await retryAnalysisWithFallback(
                   filePart,
                   fileName,
                   jobDescription,
-                  model
+                  retryModel
                 );
 
                 if (fallbackResult.success) {
@@ -503,7 +557,18 @@ export async function POST(request: NextRequest) {
 
             try {
               const overallPrompt = createOverallPrompt(resumeResults)
-              const overallResult = await model.generateContent(overallPrompt)
+
+              // Use Gemini for overall summary (simple text analysis)
+              const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
+              const summaryModel = genAI.getGenerativeModel({
+                model: "gemini-2.5-flash",
+                generationConfig: {
+                  temperature: 0,
+                  maxOutputTokens: 512,
+                }
+              })
+
+              const overallResult = await summaryModel.generateContent(overallPrompt)
               const overallText = overallResult.response.text()
 
               totalTokensUsed += Math.ceil(overallPrompt.length / 4) + Math.ceil(overallText.length / 4)
@@ -585,7 +650,8 @@ export async function POST(request: NextRequest) {
             resumeResults,
             overallAnalysis,
             totalProcessingTime,
-            tokensUsed: totalTokensUsed
+            tokensUsed: totalTokensUsed,
+            modelUsed
           }
 
           // Send final result
