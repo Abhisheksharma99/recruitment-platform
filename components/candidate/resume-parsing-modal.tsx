@@ -5,12 +5,13 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
-import { 
-  Upload, 
-  FileText, 
-  Brain, 
-  CheckCircle, 
-  XCircle, 
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import {
+  Upload,
+  FileText,
+  Brain,
+  CheckCircle,
+  XCircle,
   RefreshCw,
   AlertTriangle,
   User,
@@ -19,23 +20,19 @@ import {
   MapPin,
   Briefcase,
   GraduationCap,
-  X
+  X,
+  Building2,
+  DollarSign,
+  Globe,
+  Home,
+  Target,
+  TrendingUp,
+  Award,
+  Zap,
+  Clock,
+  Calendar
 } from "lucide-react"
-
-interface ParsedCandidateData {
-  name: string
-  email: string
-  phone: string
-  location: string
-  experience: number
-  skills: string[]
-  summary: string
-  education: string
-  linkedinUrl: string
-  githubUrl: string
-  portfolioUrl: string
-  resumeUrl: string
-}
+import type { ParsedCandidateData } from "@/lib/types/candidate"
 
 interface ResumeParsingModalProps {
   isOpen: boolean
@@ -51,6 +48,9 @@ interface ParseResult {
     tokensUsed: number
     fileSize: number
     fileName: string
+    modelUsed?: string
+    fieldsExtracted?: number
+    missingFields?: string[]
   }
   error?: string
 }
@@ -312,90 +312,182 @@ export function ResumeParsingModal({ isOpen, onClose, onDataParsed }: ResumePars
           {/* Success Result Section */}
           {result?.success && result.data && (
             <div className="space-y-6">
-              <div className="text-center p-4 bg-green-50 border border-green-200 rounded-xl">
-                <CheckCircle className="h-12 w-12 text-green-600 mx-auto mb-3" />
-                <h3 className="text-lg font-semibold text-green-900">Resume Parsed Successfully!</h3>
-                <p className="text-sm text-green-700 mt-1">
-                  The form will be populated automatically in a moment...
+              {/* Success Banner */}
+              <div className="text-center p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
+                <CheckCircle className="h-12 w-12 text-green-600 dark:text-green-400 mx-auto mb-3" />
+                <h3 className="text-lg font-semibold text-green-900 dark:text-green-100">
+                  Resume Parsed Successfully!
+                </h3>
+                <p className="text-sm text-green-700 dark:text-green-300 mt-1">
+                  Extracted {result.metadata?.fieldsExtracted || 0} fields.
+                  Form will be populated automatically in a moment...
                 </p>
+                {result.metadata?.missingFields && result.metadata.missingFields.length > 0 && (
+                  <p className="text-xs text-orange-600 dark:text-orange-400 mt-2">
+                    Note: {result.metadata.missingFields.length} optional fields need manual entry
+                  </p>
+                )}
               </div>
 
-              {/* Preview of Parsed Data */}
-              <div className="bg-gray-50 rounded-xl p-6 space-y-4">
-                <h4 className="font-semibold text-gray-900 mb-3">Extracted Information:</h4>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="flex items-center gap-2">
-                    <User className="h-4 w-4 text-gray-500" />
-                    <span className="text-sm text-gray-600">Name:</span>
-                    <span className="text-sm font-medium">{result.data.name || 'Not found'}</span>
-                  </div>
-                  
-                  <div className="flex items-center gap-2">
-                    <Mail className="h-4 w-4 text-gray-500" />
-                    <span className="text-sm text-gray-600">Email:</span>
-                    <span className="text-sm font-medium">{result.data.email || 'Not found'}</span>
-                  </div>
-                  
-                  <div className="flex items-center gap-2">
-                    <Phone className="h-4 w-4 text-gray-500" />
-                    <span className="text-sm text-gray-600">Phone:</span>
-                    <span className="text-sm font-medium">{result.data.phone || 'Not found'}</span>
-                  </div>
-                  
-                  <div className="flex items-center gap-2">
-                    <MapPin className="h-4 w-4 text-gray-500" />
-                    <span className="text-sm text-gray-600">Location:</span>
-                    <span className="text-sm font-medium">{result.data.location || 'Not found'}</span>
-                  </div>
-                  
-                  <div className="flex items-center gap-2">
-                    <Briefcase className="h-4 w-4 text-gray-500" />
-                    <span className="text-sm text-gray-600">Experience:</span>
-                    <span className="text-sm font-medium">{result.data.experience} years</span>
-                  </div>
-                  
-                  <div className="flex items-center gap-2">
-                    <GraduationCap className="h-4 w-4 text-gray-500" />
-                    <span className="text-sm text-gray-600">Education:</span>
-                    <span className="text-sm font-medium">{result.data.education || 'Not specified'}</span>
-                  </div>
-                </div>
+              {/* Tabbed Preview */}
+              <Tabs defaultValue="basic" className="w-full">
+                <TabsList className="grid grid-cols-4 w-full">
+                  <TabsTrigger value="basic">Basic Info</TabsTrigger>
+                  <TabsTrigger value="employment">Employment</TabsTrigger>
+                  <TabsTrigger value="compensation">Compensation</TabsTrigger>
+                  <TabsTrigger value="preferences">Preferences</TabsTrigger>
+                </TabsList>
 
-                {result.data.skills && result.data.skills.length > 0 && (
-                  <div>
-                    <p className="text-sm text-gray-600 mb-2">Skills:</p>
-                    <div className="flex flex-wrap gap-1">
-                      {result.data.skills.slice(0, 10).map((skill, index) => (
-                        <Badge key={index} variant="secondary" className="text-xs">
-                          {skill}
-                        </Badge>
-                      ))}
-                      {result.data.skills.length > 10 && (
-                        <Badge variant="outline" className="text-xs">
-                          +{result.data.skills.length - 10} more
-                        </Badge>
-                      )}
+                {/* Basic Information Tab */}
+                <TabsContent value="basic" className="space-y-4">
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-6">
+                    <h4 className="font-semibold text-gray-900 dark:text-white mb-4">
+                      Personal & Contact Details
+                    </h4>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <InfoRow icon={User} label="Name" value={result.data.name} />
+                      <InfoRow icon={Mail} label="Email" value={result.data.email} />
+                      <InfoRow icon={Phone} label="Phone" value={result.data.phone} />
+                      <InfoRow icon={MapPin} label="Location"
+                               value={result.data.currentLocation || result.data.location} />
+                      <InfoRow icon={Briefcase} label="Experience"
+                               value={result.data.experience ? `${result.data.experience} years` : undefined} />
+                      <InfoRow icon={GraduationCap} label="Education"
+                               value={result.data.education} />
+                    </div>
+
+                    {result.data.summary && (
+                      <div className="mt-4">
+                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Professional Summary:</p>
+                        <p className="text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700 p-3 rounded-lg border dark:border-gray-600">
+                          {result.data.summary}
+                        </p>
+                      </div>
+                    )}
+
+                    {result.data.skills && result.data.skills.length > 0 && (
+                      <div className="mt-4">
+                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Skills:</p>
+                        <div className="flex flex-wrap gap-1">
+                          {result.data.skills.slice(0, 15).map((skill, idx) => (
+                            <Badge key={idx} variant="secondary" className="text-xs">
+                              {skill}
+                            </Badge>
+                          ))}
+                          {result.data.skills.length > 15 && (
+                            <Badge variant="outline" className="text-xs">
+                              +{result.data.skills.length - 15} more
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </TabsContent>
+
+                {/* Employment Details Tab */}
+                <TabsContent value="employment" className="space-y-4">
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-6">
+                    <h4 className="font-semibold text-gray-900 dark:text-white mb-4">
+                      Current Employment & Experience
+                    </h4>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <InfoRow icon={Building2} label="Current Company"
+                               value={result.data.currentCompany} />
+                      <InfoRow icon={Briefcase} label="Current Designation"
+                               value={result.data.currentDesignation} />
+                      <InfoRow icon={TrendingUp} label="Total Experience"
+                               value={result.data.totalExperienceYears ?
+                                     `${result.data.totalExperienceYears} years` : undefined} />
+                      <InfoRow icon={Target} label="Relevant Experience"
+                               value={result.data.relevantExperienceYears ?
+                                     `${result.data.relevantExperienceYears} years` : undefined} />
+                      <InfoRow icon={GraduationCap} label="Highest Education"
+                               value={result.data.highestEducation} />
+                      <InfoRow icon={Award} label="Specialization"
+                               value={result.data.specialization} />
                     </div>
                   </div>
-                )}
+                </TabsContent>
 
-                {result.data.summary && (
-                  <div>
-                    <p className="text-sm text-gray-600 mb-1">Summary:</p>
-                    <p className="text-sm text-gray-800 bg-white p-3 rounded-lg border">
-                      {result.data.summary}
-                    </p>
-                  </div>
-                )}
+                {/* Compensation Tab */}
+                <TabsContent value="compensation" className="space-y-4">
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-6">
+                    <h4 className="font-semibold text-gray-900 dark:text-white mb-4">
+                      Compensation & Availability
+                    </h4>
 
-                {result.metadata && (
-                  <div className="flex justify-between text-xs text-gray-500 pt-2 border-t">
-                    <span>Processing time: {result.metadata.processingTime.toFixed(1)}s</span>
-                    <span>Tokens used: {result.metadata.tokensUsed}</span>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <InfoRow icon={DollarSign} label="Current CTC"
+                               value={result.data.currentCtc ?
+                                     `${result.data.currentCtcCurrency || 'USD'} ${result.data.currentCtc.toLocaleString()}` : undefined} />
+                      <InfoRow icon={DollarSign} label="Expected CTC"
+                               value={result.data.expectedCtc ?
+                                     `${result.data.expectedCtcCurrency || 'USD'} ${result.data.expectedCtc.toLocaleString()}` : undefined} />
+                      <InfoRow icon={Zap} label="Salary Negotiable"
+                               value={result.data.salaryNegotiable !== undefined ? (result.data.salaryNegotiable ? 'Yes' : 'No') : undefined} />
+                      <InfoRow icon={Clock} label="Notice Period"
+                               value={result.data.noticePeriod ?
+                                     `${result.data.noticePeriod} days` : undefined} />
+                      <InfoRow icon={Calendar} label="Earliest Joining"
+                               value={result.data.earliestJoiningDate || undefined} />
+                      <InfoRow icon={Calendar} label="Interview Availability"
+                               value={result.data.availabilityForInterview} />
+                    </div>
                   </div>
-                )}
-              </div>
+                </TabsContent>
+
+                {/* Preferences Tab */}
+                <TabsContent value="preferences" className="space-y-4">
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-6">
+                    <h4 className="font-semibold text-gray-900 dark:text-white mb-4">
+                      Location & Work Preferences
+                    </h4>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <InfoRow icon={MapPin} label="Current Location"
+                               value={result.data.currentLocation} />
+                      <InfoRow icon={Home} label="Work Mode"
+                               value={result.data.workModePreference ?
+                                     result.data.workModePreference.charAt(0).toUpperCase() +
+                                     result.data.workModePreference.slice(1) : undefined} />
+                      <InfoRow icon={Globe} label="Willing to Relocate"
+                               value={result.data.willingToRelocate !== undefined ? (result.data.willingToRelocate ? 'Yes' : 'No') : undefined} />
+                      <InfoRow icon={FileText} label="Work Authorization"
+                               value={result.data.workAuthorization} />
+                      <InfoRow icon={FileText} label="Visa Status"
+                               value={result.data.visaStatus} />
+                      <InfoRow icon={AlertTriangle} label="Requires Sponsorship"
+                               value={result.data.requiresSponsorship !== undefined ? (result.data.requiresSponsorship ? 'Yes' : 'No') : undefined} />
+                    </div>
+
+                    {result.data.preferredLocations && result.data.preferredLocations.length > 0 && (
+                      <div className="mt-4">
+                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Preferred Locations:</p>
+                        <div className="flex flex-wrap gap-1">
+                          {result.data.preferredLocations.map((loc, idx) => (
+                            <Badge key={idx} variant="outline" className="text-xs">
+                              <MapPin className="h-3 w-3 mr-1" />
+                              {loc}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </TabsContent>
+              </Tabs>
+
+              {/* Metadata Footer */}
+              {result.metadata && (
+                <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 pt-2 border-t dark:border-gray-700">
+                  <span>Processing: {result.metadata.processingTime.toFixed(1)}s</span>
+                  <span>Model: {result.metadata.modelUsed || 'unknown'}</span>
+                  <span>Tokens: {result.metadata.tokensUsed}</span>
+                </div>
+              )}
             </div>
           )}
 
@@ -420,5 +512,29 @@ export function ResumeParsingModal({ isOpen, onClose, onDataParsed }: ResumePars
         </div>
       </DialogContent>
     </Dialog>
+  )
+}
+
+function InfoRow({
+  icon: Icon,
+  label,
+  value
+}: {
+  icon: any
+  label: string
+  value: string | number | null | undefined
+}) {
+  if (!value) return null
+
+  return (
+    <div className="flex items-start gap-2">
+      <Icon className="h-4 w-4 text-gray-500 dark:text-gray-400 mt-0.5 flex-shrink-0" />
+      <div className="flex-1 min-w-0">
+        <span className="text-xs text-gray-600 dark:text-gray-400">{label}:</span>
+        <p className="text-sm font-medium text-gray-900 dark:text-white break-words">
+          {value}
+        </p>
+      </div>
+    </div>
   )
 }

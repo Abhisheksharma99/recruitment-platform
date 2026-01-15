@@ -231,8 +231,7 @@ export function CandidateDetailsModal({
       setEditedCandidate(safeCandidate)
       // Fetch real applications when candidate changes
       fetchCandidateApplications(candidate.id)
-      // Load existing AI analysis
-      loadExistingAIAnalysis(candidate.id)
+      // Don't load AI analysis automatically - only when user manually triggers it
     }
   }, [candidate])
 
@@ -1045,53 +1044,6 @@ export function CandidateDetailsModal({
                 )}
               </div>
 
-              {/* Additional Information */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <Label className="text-base font-semibold mb-2 block">Education</Label>
-                  {isEditing ? (
-                    <Textarea
-                      value={editedCandidate.education}
-                      onChange={(e) => setEditedCandidate({...editedCandidate, education: e.target.value})}
-                      rows={2}
-                    />
-                  ) : (
-                    <p className="text-gray-600 bg-gray-50 dark:bg-gray-800 p-3 rounded-md">
-                      {editedCandidate.education}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <Label className="text-base font-semibold mb-2 block">Availability</Label>
-                  {isEditing ? (
-                    <Input
-                      value={editedCandidate.availability}
-                      onChange={(e) => setEditedCandidate({...editedCandidate, availability: e.target.value})}
-                    />
-                  ) : (
-                    <p className="text-gray-600 bg-gray-50 dark:bg-gray-800 p-3 rounded-md">
-                      {editedCandidate.availability}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <Label className="text-base font-semibold mb-2 block">Salary Expectation</Label>
-                  {isEditing ? (
-                    <Input
-                      value={editedCandidate.salaryExpectation}
-                      onChange={(e) => setEditedCandidate({...editedCandidate, salaryExpectation: e.target.value})}
-                    />
-                  ) : (
-                    <p className="text-gray-600 bg-gray-50 dark:bg-gray-800 p-3 rounded-md">
-                      {editedCandidate.salaryExpectation}
-                    </p>
-                  )}
-                </div>
-
-                {/* Removed rating section completely */}
-              </div>
 
               {/* Notes */}
               <div>
@@ -1110,7 +1062,210 @@ export function CandidateDetailsModal({
                 )}
               </div>
 
-              {/* Compensation & Package */}
+              {/* Current Employment - View Mode */}
+              {!isEditing && (editedCandidate.currentCompany || editedCandidate.currentDesignation) && (
+                <div className="border-t dark:border-gray-700 pt-6">
+                  <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Current Employment</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {editedCandidate.currentCompany && (
+                      <div>
+                        <Label className="text-sm text-gray-500 dark:text-gray-400">Current Company</Label>
+                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.currentCompany}</p>
+                      </div>
+                    )}
+                    {editedCandidate.currentDesignation && (
+                      <div>
+                        <Label className="text-sm text-gray-500 dark:text-gray-400">Current Designation</Label>
+                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.currentDesignation}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Experience Details - View Mode */}
+              {!isEditing && (editedCandidate.totalExperienceYears || editedCandidate.relevantExperienceYears) && (
+                <div className="border-t dark:border-gray-700 pt-6">
+                  <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Experience Details</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {editedCandidate.totalExperienceYears && (
+                      <div>
+                        <Label className="text-sm text-gray-500 dark:text-gray-400">Total Experience</Label>
+                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.totalExperienceYears} years</p>
+                      </div>
+                    )}
+                    {editedCandidate.relevantExperienceYears && (
+                      <div>
+                        <Label className="text-sm text-gray-500 dark:text-gray-400">Relevant Experience</Label>
+                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.relevantExperienceYears} years</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Compensation & Package - View Mode */}
+              {!isEditing && (editedCandidate.currentCtc || editedCandidate.expectedCtc) && (
+                <div className="border-t dark:border-gray-700 pt-6">
+                  <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Compensation & Package</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {editedCandidate.currentCtc && (
+                      <div>
+                        <Label className="text-sm text-gray-500 dark:text-gray-400">Current CTC</Label>
+                        <p className="text-gray-900 dark:text-white font-medium">
+                          {editedCandidate.currentCtcCurrency || 'USD'} {Number(editedCandidate.currentCtc).toLocaleString()}
+                        </p>
+                      </div>
+                    )}
+                    {editedCandidate.expectedCtc && (
+                      <div>
+                        <Label className="text-sm text-gray-500 dark:text-gray-400">Expected CTC</Label>
+                        <p className="text-gray-900 dark:text-white font-medium">
+                          {editedCandidate.expectedCtcCurrency || 'USD'} {Number(editedCandidate.expectedCtc).toLocaleString()}
+                        </p>
+                      </div>
+                    )}
+                    {editedCandidate.salaryNegotiable !== undefined && (
+                      <div>
+                        <Label className="text-sm text-gray-500 dark:text-gray-400">Salary Negotiable</Label>
+                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.salaryNegotiable ? 'Yes' : 'No'}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Notice Period & Availability - View Mode */}
+              {!isEditing && (editedCandidate.noticePeriod || editedCandidate.earliestJoiningDate) && (
+                <div className="border-t dark:border-gray-700 pt-6">
+                  <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Notice Period & Availability</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {editedCandidate.noticePeriod && (
+                      <div>
+                        <Label className="text-sm text-gray-500 dark:text-gray-400">Notice Period</Label>
+                        <p className="text-gray-900 dark:text-white font-medium">
+                          {editedCandidate.noticePeriod} days
+                          {editedCandidate.noticePeriodNegotiable && (
+                            <Badge variant="outline" className="ml-2">Negotiable</Badge>
+                          )}
+                        </p>
+                      </div>
+                    )}
+                    {editedCandidate.earliestJoiningDate && (
+                      <div>
+                        <Label className="text-sm text-gray-500 dark:text-gray-400">Earliest Joining Date</Label>
+                        <p className="text-gray-900 dark:text-white font-medium">
+                          {new Date(editedCandidate.earliestJoiningDate).toLocaleDateString()}
+                        </p>
+                      </div>
+                    )}
+                    {editedCandidate.availabilityForInterview && (
+                      <div>
+                        <Label className="text-sm text-gray-500 dark:text-gray-400">Interview Availability</Label>
+                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.availabilityForInterview}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Education Details - View Mode */}
+              {!isEditing && (editedCandidate.highestEducation || editedCandidate.specialization) && (
+                <div className="border-t dark:border-gray-700 pt-6">
+                  <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Education Details</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {editedCandidate.highestEducation && (
+                      <div>
+                        <Label className="text-sm text-gray-500 dark:text-gray-400">Highest Education</Label>
+                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.highestEducation}</p>
+                      </div>
+                    )}
+                    {editedCandidate.specialization && (
+                      <div>
+                        <Label className="text-sm text-gray-500 dark:text-gray-400">Specialization</Label>
+                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.specialization}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Location & Work Preferences - View Mode */}
+              {!isEditing && (editedCandidate.currentLocation || editedCandidate.workModePreference) && (
+                <div className="border-t dark:border-gray-700 pt-6">
+                  <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Location & Work Preferences</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {editedCandidate.currentLocation && (
+                      <div>
+                        <Label className="text-sm text-gray-500 dark:text-gray-400">Current Location</Label>
+                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.currentLocation}</p>
+                      </div>
+                    )}
+                    {editedCandidate.workModePreference && (
+                      <div>
+                        <Label className="text-sm text-gray-500 dark:text-gray-400">Work Mode Preference</Label>
+                        <p className="text-gray-900 dark:text-white font-medium capitalize">{editedCandidate.workModePreference}</p>
+                      </div>
+                    )}
+                    {editedCandidate.willingToRelocate !== undefined && (
+                      <div>
+                        <Label className="text-sm text-gray-500 dark:text-gray-400">Willing to Relocate</Label>
+                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.willingToRelocate ? 'Yes' : 'No'}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Work Authorization - View Mode */}
+              {!isEditing && (editedCandidate.workAuthorization || editedCandidate.visaStatus) && (
+                <div className="border-t dark:border-gray-700 pt-6">
+                  <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Work Authorization</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {editedCandidate.workAuthorization && (
+                      <div>
+                        <Label className="text-sm text-gray-500 dark:text-gray-400">Work Authorization</Label>
+                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.workAuthorization}</p>
+                      </div>
+                    )}
+                    {editedCandidate.visaStatus && (
+                      <div>
+                        <Label className="text-sm text-gray-500 dark:text-gray-400">Visa Status</Label>
+                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.visaStatus}</p>
+                      </div>
+                    )}
+                    {editedCandidate.requiresSponsorship !== undefined && (
+                      <div>
+                        <Label className="text-sm text-gray-500 dark:text-gray-400">Requires Sponsorship</Label>
+                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.requiresSponsorship ? 'Yes' : 'No'}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Source & Referral - View Mode */}
+              {!isEditing && (editedCandidate.source || editedCandidate.referralName) && (
+                <div className="border-t dark:border-gray-700 pt-6">
+                  <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Source Information</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {editedCandidate.source && (
+                      <div>
+                        <Label className="text-sm text-gray-500 dark:text-gray-400">Source</Label>
+                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.source}</p>
+                      </div>
+                    )}
+                    {editedCandidate.referralName && (
+                      <div>
+                        <Label className="text-sm text-gray-500 dark:text-gray-400">Referral Name</Label>
+                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.referralName}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Compensation & Package - Edit Mode */}
               {isEditing && (
                 <div className="border-t pt-6 mt-6">
                   <h3 className="text-lg font-semibold mb-4">Compensation & Package</h3>

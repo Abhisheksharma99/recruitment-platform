@@ -5,6 +5,11 @@ import OpenAI from "openai"
 import pdfParse from "pdf-parse"
 import cloudinaryUploader from "@/lib/cloudinary-upload"
 import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
+import {
+  createComprehensiveResumeParsingPrompt,
+  sanitizeCandidateData
+} from "@/lib/resume-parsing-utils"
+import type { ParsedCandidateData } from "@/lib/types/candidate"
 
 // AI Model Configuration - Priority order for cost optimization
 const AI_MODELS = {
@@ -367,33 +372,6 @@ async function parseResumeWithAI(
   }
 }
 
-function createResumeParsingPrompt() {
-  return `You are a resume parser. Extract the following information from this resume and return ONLY a valid JSON object with no additional text, explanation, or markdown formatting.
-
-Return this exact JSON structure:
-{
-  "name": "candidate full name",
-  "email": "email@example.com",
-  "phone": "phone number",
-  "location": "city, country",
-  "experience": 5,
-  "skills": ["skill1", "skill2", "skill3"],
-  "summary": "brief professional summary in 1-2 sentences",
-  "education": "highest degree and institution",
-  "linkedinUrl": "linkedin profile URL or empty string",
-  "githubUrl": "github profile URL or empty string",
-  "portfolioUrl": "portfolio website URL or empty string"
-}
-
-IMPORTANT:
-- Return ONLY the JSON object, no other text
-- Experience must be a number (years of experience)
-- Skills must be an array of strings
-- Use empty string "" for missing text fields
-- Use empty array [] for missing skills
-- Do not include markdown code blocks or any formatting
-- Do not include any explanations before or after the JSON`
-}
 
 export async function POST(request: NextRequest) {
   // Apply comprehensive security middleware
@@ -482,7 +460,7 @@ export async function POST(request: NextRequest) {
 
     // Extract text from file
     const extractedText = await extractTextFromFile(file)
-    const prompt = createResumeParsingPrompt()
+    const prompt = createComprehensiveResumeParsingPrompt(file.name)
 
     // Parse resume with multi-tier AI providers (Priority: Groq -> Gemini -> OpenAI)
     const aiResult = await parseResumeWithAI(file, extractedText, prompt)
@@ -583,20 +561,31 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Clean and validate the parsed data
-    const candidateData = {
-      name: parsedData.name || '',
-      email: parsedData.email || '',
-      phone: parsedData.phone || '',
-      location: parsedData.location || '',
-      experience: Math.max(0, Math.min(50, parseInt(parsedData.experience) || 0)),
-      skills: Array.isArray(parsedData.skills) ? parsedData.skills.slice(0, 20) : [],
-      summary: parsedData.summary || 'Professional candidate',
-      education: parsedData.education || 'Not specified',
-      linkedinUrl: parsedData.linkedinUrl || '',
-      githubUrl: parsedData.githubUrl || '',
-      portfolioUrl: parsedData.portfolioUrl || ''
-    }
+    // Sanitize and validate the parsed data using shared utility
+    const candidateData = sanitizeCandidateData(parsedData)
+
+    // Track which fields were successfully extracted
+    const extractedFields = Object.keys(candidateData).filter(
+      key => {
+        const value = candidateData[key as keyof ParsedCandidateData]
+        return value !== null &&
+          value !== undefined &&
+          value !== '' &&
+          !(Array.isArray(value) && value.length === 0)
+      }
+    )
+
+    // Track important optional fields that are missing
+    const allPossibleFields = [
+      'currentCompany', 'currentDesignation', 'currentCtc', 'expectedCtc',
+      'noticePeriod', 'totalExperienceYears', 'relevantExperienceYears',
+      'workAuthorization', 'visaStatus', 'preferredLocations',
+      'highestEducation', 'specialization'
+    ]
+
+    const missingFields = allPossibleFields.filter(
+      field => !extractedFields.includes(field)
+    )
 
     // Upload resume to Cloudinary if parsing was successful
     let resumeUrl = ''
@@ -646,7 +635,10 @@ export async function POST(request: NextRequest) {
         processingTime,
         tokensUsed: totalTokensUsed,
         fileSize: file.size,
-        fileName: file.name
+        fileName: file.name,
+        modelUsed: aiResult.modelUsed,
+        fieldsExtracted: extractedFields.length,
+        missingFields: missingFields.length > 0 ? missingFields : undefined
       }
     })
 

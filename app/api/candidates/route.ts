@@ -35,11 +35,47 @@ export async function GET(request: NextRequest) {
         c.experience,
         c.skills,
         c.resume_url as "resumeUrl",
-        c.linkedin_url as "linkedinUrl", 
+        c.linkedin_url as "linkedinUrl",
         c.github_url as "githubUrl",
         c.portfolio_url as "portfolioUrl",
         c.created_at as "createdAt",
         c.updated_at as "updatedAt",
+        -- Comprehensive candidate fields
+        c.summary,
+        c.education,
+        c.headline,
+        c.notes,
+        -- Current Employment
+        c.current_company as "currentCompany",
+        c.current_designation as "currentDesignation",
+        c.total_experience_years as "totalExperienceYears",
+        c.relevant_experience_years as "relevantExperienceYears",
+        -- Compensation
+        c.current_ctc as "currentCtc",
+        c.current_ctc_currency as "currentCtcCurrency",
+        c.expected_ctc as "expectedCtc",
+        c.expected_ctc_currency as "expectedCtcCurrency",
+        c.salary_negotiable as "salaryNegotiable",
+        -- Availability
+        c.notice_period as "noticePeriod",
+        c.notice_period_negotiable as "noticePeriodNegotiable",
+        c.earliest_joining_date as "earliestJoiningDate",
+        c.availability_for_interview as "availabilityForInterview",
+        -- Location & Work Preferences
+        c.current_location as "currentLocation",
+        c.preferred_locations as "preferredLocations",
+        c.willing_to_relocate as "willingToRelocate",
+        c.work_mode_preference as "workModePreference",
+        -- Work Authorization
+        c.work_authorization as "workAuthorization",
+        c.visa_status as "visaStatus",
+        c.requires_sponsorship as "requiresSponsorship",
+        -- Education
+        c.highest_education as "highestEducation",
+        c.specialization,
+        -- Source
+        c.source,
+        c.referral_name as "referralName",
         -- Get user status and last login from users table
         u.status as "userStatus",
         u.last_login as "lastActive",
@@ -183,23 +219,53 @@ export async function GET(request: NextRequest) {
       email: candidate.email,
       phone: candidate.phone || '',
       location: candidate.location || 'Not specified',
-      title: `${candidate.experience || 0} years experience`, // Since we don't have a title field
+      title: candidate.headline || `${candidate.experience || 0} years experience`,
       experience: `${candidate.experience || 0} years`,
       skills: safeJsonParse(candidate.skills),
-      education: 'Not specified', // Not available in candidates table
+      education: candidate.highestEducation
+        ? (candidate.specialization
+          ? `${candidate.highestEducation} in ${candidate.specialization}`
+          : candidate.highestEducation)
+        : (candidate.education || 'Not specified'),
       appliedJobs: candidate.appliedJobs || [],
       status: candidate.applicationStatus || 'new',
       // Removed rating field completely
       lastActive: candidate.lastActive || candidate.createdAt,
       starred: candidate.starred || false,
-      summary: `Professional with ${candidate.experience || 0} years of experience${candidate.location ? ` based in ${candidate.location}` : ''}.`,
-      availability: 'Available', // Could be enhanced with a dedicated field
-      salaryExpectation: 'Negotiable', // Could be enhanced with a dedicated field
+      summary: candidate.summary || `Professional with ${candidate.experience || 0} years of experience${candidate.location ? ` based in ${candidate.location}` : ''}.`,
+      availability: candidate.availabilityForInterview || 'Available',
+      salaryExpectation: candidate.expectedCtc ? `${candidate.expectedCtcCurrency || 'USD'} ${candidate.expectedCtc}` : 'Negotiable',
       resumeUrl: candidate.resumeUrl,
       linkedinUrl: candidate.linkedinUrl,
       githubUrl: candidate.githubUrl,
       portfolioUrl: candidate.portfolioUrl,
-      profilePicture: `/api/candidates/${candidate.id}/avatar` // Placeholder URL
+      profilePicture: `/api/candidates/${candidate.id}/avatar`,
+      notes: candidate.notes,
+      // Comprehensive fields
+      currentCompany: candidate.currentCompany,
+      currentDesignation: candidate.currentDesignation,
+      totalExperienceYears: candidate.totalExperienceYears,
+      relevantExperienceYears: candidate.relevantExperienceYears,
+      currentCtc: candidate.currentCtc,
+      currentCtcCurrency: candidate.currentCtcCurrency,
+      expectedCtc: candidate.expectedCtc,
+      expectedCtcCurrency: candidate.expectedCtcCurrency,
+      salaryNegotiable: candidate.salaryNegotiable,
+      noticePeriod: candidate.noticePeriod,
+      noticePeriodNegotiable: candidate.noticePeriodNegotiable,
+      earliestJoiningDate: candidate.earliestJoiningDate,
+      currentLocation: candidate.currentLocation,
+      preferredLocations: safeJsonParse(candidate.preferredLocations),
+      willingToRelocate: candidate.willingToRelocate,
+      workModePreference: candidate.workModePreference,
+      workAuthorization: candidate.workAuthorization,
+      visaStatus: candidate.visaStatus,
+      requiresSponsorship: candidate.requiresSponsorship,
+      highestEducation: candidate.highestEducation,
+      specialization: candidate.specialization,
+      source: candidate.source,
+      referralName: candidate.referralName,
+      availabilityForInterview: candidate.availabilityForInterview
     }))
 
     // Get summary statistics

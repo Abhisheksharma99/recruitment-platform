@@ -916,20 +916,69 @@ export function RecruiterCandidatesPage() {
   }
 
   const handleParsedResumeData = (data: any) => {
+    // Map all comprehensive fields from parsed resume data
     setCandidateForm({
+      // Basic Information
       name: data.name || '',
       email: data.email || '',
       phone: data.phone || '',
-      location: data.location || '',
+      location: data.location || data.currentLocation || '',
       experience: data.experience || 0,
       skills: data.skills || [],
+
+      // Professional URLs
       resumeUrl: data.resumeUrl || '',
       linkedinUrl: data.linkedinUrl || '',
       githubUrl: data.githubUrl || '',
-      portfolioUrl: data.portfolioUrl || ''
+      portfolioUrl: data.portfolioUrl || '',
+
+      // Compensation & Package
+      currentCtc: data.currentCtc ? String(data.currentCtc) : '',
+      currentCtcCurrency: data.currentCtcCurrency || 'USD',
+      expectedCtc: data.expectedCtc ? String(data.expectedCtc) : '',
+      expectedCtcCurrency: data.expectedCtcCurrency || 'USD',
+      salaryNegotiable: data.salaryNegotiable ?? true,
+
+      // Notice Period & Availability
+      noticePeriod: data.noticePeriod ? String(data.noticePeriod) : '',
+      noticePeriodNegotiable: data.noticePeriodNegotiable || false,
+      earliestJoiningDate: data.earliestJoiningDate || '',
+      currentCompany: data.currentCompany || '',
+      currentDesignation: data.currentDesignation || '',
+
+      // Experience Details
+      totalExperienceYears: data.totalExperienceYears || 0,
+      relevantExperienceYears: data.relevantExperienceYears || 0,
+
+      // Location & Preferences
+      currentLocation: data.currentLocation || data.location || '',
+      preferredLocations: data.preferredLocations || [],
+      willingToRelocate: data.willingToRelocate || false,
+      workModePreference: data.workModePreference || 'hybrid',
+
+      // Work Authorization
+      workAuthorization: data.workAuthorization || '',
+      visaStatus: data.visaStatus || '',
+      requiresSponsorship: data.requiresSponsorship || false,
+
+      // Professional Details
+      highestEducation: data.highestEducation || '',
+      specialization: data.specialization || '',
+
+      // Additional Info
+      source: data.source || 'Resume Upload',
+      referralName: data.referralName || '',
+      availabilityForInterview: data.availabilityForInterview || '',
+      notes: data.summary || ''
     })
+
+    // Count how many fields were successfully extracted
+    const extractedFieldsCount = Object.keys(data).filter(
+      key => data[key] !== null && data[key] !== undefined && data[key] !== ''
+    ).length
+
     setAddCandidateMode('manual')
-    showToast('Resume parsed successfully! Please review and save the candidate.')
+    showToast(`Resume parsed successfully! ${extractedFieldsCount} fields extracted. Please review and save.`)
   }
 
   const handleCreateCandidate = async () => {
@@ -2516,17 +2565,11 @@ export function RecruiterCandidatesPage() {
 
                 <div className="text-xs text-gray-500 bg-amber-50 p-3 rounded border border-amber-200">
                   <p className="text-amber-800"><strong>AI Processing:</strong> Each resume will be analyzed to extract candidate information automatically.</p>
-                  <p className="text-amber-700 mt-1">
-                    Uses Gemini 1.5 Flash (best free tier) with automatic OpenAI GPT-4o-mini fallback if rate limits are hit.
-                  </p>
                   {resumeFiles.length > 10 && (
                     <p className="text-orange-700 mt-2 font-medium">
                       ⚠️ Processing {resumeFiles.length} files with 3-second delays between each to avoid rate limits (~{Math.ceil(resumeFiles.length * 3 / 60)} min total).
                     </p>
                   )}
-                  <p className="text-blue-700 mt-2">
-                    💡 <strong>Smart Fallback:</strong> If Gemini quota is exhausted (resets midnight PT), files automatically use OpenAI.
-                  </p>
                 </div>
 
                 <div className="flex justify-end space-x-2">

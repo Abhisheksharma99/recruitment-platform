@@ -6,6 +6,10 @@ import pdfParse from "pdf-parse"
 import mammoth from "mammoth"
 import cloudinaryUploader from "@/lib/cloudinary-upload"
 import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
+import {
+  createComprehensiveResumeParsingPrompt,
+  sanitizeCandidateData
+} from "@/lib/resume-parsing-utils"
 
 interface TokenUsage {
   operation: string
@@ -216,80 +220,6 @@ const AI_MODELS = {
   OPENAI_FALLBACK: 'gpt-4o-mini'
 } as const
 
-function createBulkResumeParsingPrompt(fileName: string) {
-  return `You are an expert resume parser for recruitment. Extract comprehensive information from this resume (${fileName}) and return ONLY a valid JSON object.
-
-Return this EXACT JSON structure with ALL fields:
-{
-  "name": "candidate full name",
-  "email": "email@example.com",
-  "phone": "phone number with country code",
-  "currentLocation": "current city, country",
-  "experience": 5,
-  "skills": ["skill1", "skill2", "skill3"],
-  "education": "highest degree and institution",
-  "linkedinUrl": "linkedin profile URL",
-  "githubUrl": "github profile URL",
-  "portfolioUrl": "portfolio website URL",
-  "currentCompany": "current employer name",
-  "currentDesignation": "current job title",
-  "totalExperienceYears": 5.5,
-  "relevantExperienceYears": 3.5,
-  "currentCtc": 75000,
-  "currentCtcCurrency": "USD",
-  "expectedCtc": 90000,
-  "expectedCtcCurrency": "USD",
-  "salaryNegotiable": true,
-  "noticePeriod": 30,
-  "noticePeriodNegotiable": false,
-  "earliestJoiningDate": "2026-02-01",
-  "highestEducation": "Bachelor's in Computer Science",
-  "specialization": "Software Engineering",
-  "workModePreference": "hybrid",
-  "preferredLocations": ["San Francisco", "New York"],
-  "willingToRelocate": true,
-  "workAuthorization": "US Citizen",
-  "visaStatus": "H1B",
-  "requiresSponsorship": false,
-  "source": "LinkedIn",
-  "referralName": "",
-  "availabilityForInterview": "Available with 1 week notice",
-  "summary": "Brief professional summary from resume"
-}
-
-EXTRACTION RULES:
-- Extract ALL available information from the resume
-- For experience: Calculate total years from work history (can be decimal like 5.5)
-- For currentCtc/expectedCtc: Extract salary numbers only (no currency symbols)
-- For currency: Use currency mentioned in resume or default to "USD"
-- For salaryNegotiable: true if mentioned as "negotiable" or similar
-- For noticePeriod: Extract in days (e.g., 30, 60, 90), default to 30 if not mentioned
-- For noticePeriodNegotiable: true if notice period is mentioned as negotiable
-- For earliestJoiningDate: Extract or calculate based on notice period (format: YYYY-MM-DD)
-- For skills: Extract ALL technical and professional skills mentioned
-- For workModePreference: Look for keywords like "remote", "hybrid", "onsite" - default to "hybrid"
-- For preferredLocations: Extract from "preferred location" or "willing to work in" sections
-- For willingToRelocate: true if mentioned, false otherwise
-- For workAuthorization: Extract work authorization status (US Citizen, Green Card, H1B, OPT, etc.)
-- For visaStatus: Current visa status if mentioned
-- For requiresSponsorship: true if candidate needs visa sponsorship
-- For source: Where the resume came from (LinkedIn, Referral, Direct, etc.) - use "Direct Upload" as default
-- For referralName: Name of person who referred if mentioned
-- For availabilityForInterview: When candidate is available for interviews
-- For currentLocation: Current city and country where candidate is located
-- For summary: Extract professional summary or objective (2-3 sentences max)
-- Use empty string "" for missing text fields
-- Use empty array [] for missing array fields
-- Use 0 for missing numeric fields
-- Use null for truly unavailable optional fields
-- Use false for missing boolean fields
-
-CRITICAL REQUIREMENTS:
-- Return ONLY the JSON object, no markdown, no explanations, no extra text
-- Ensure all JSON is valid and properly escaped
-- Do not truncate the response - include complete JSON
-- Be thorough and extract maximum information from the resume`
-}
 
 // Extract text from PDF files
 async function extractTextFromPDF(file: File): Promise<string> {
@@ -337,7 +267,7 @@ async function parseResumeWithGroq(file: File, fileName: string, retryCount: num
 
   try {
     const extractedText = await extractTextFromFile(file, fileName)
-    const prompt = createBulkResumeParsingPrompt(fileName)
+    const prompt = createComprehensiveResumeParsingPrompt(fileName)
 
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
@@ -396,7 +326,7 @@ async function parseResumeWithGemini(file: File, fileName: string, apiKey: strin
 
   try {
     const extractedText = await extractTextFromFile(file, fileName)
-    const prompt = createBulkResumeParsingPrompt(fileName)
+    const prompt = createComprehensiveResumeParsingPrompt(fileName)
 
     // Use gemini-2.5-flash first (faster), fallback to pro if needed
     const model = AI_MODELS.GEMINI_FLASH
@@ -458,7 +388,7 @@ async function parseResumeWithOpenAI(file: File, fileName: string): Promise<stri
 
   // Extract text from the file first
   const extractedText = await extractTextFromFile(file, fileName)
-  const prompt = createBulkResumeParsingPrompt(fileName)
+  const prompt = createComprehensiveResumeParsingPrompt(fileName)
 
   const response = await openai.chat.completions.create({
     model: AI_MODELS.OPENAI_FALLBACK,
@@ -815,7 +745,7 @@ export async function POST(request: NextRequest) {
               }
 
               // Estimate tokens used
-              const promptEstimate = createBulkResumeParsingPrompt(file.name)
+              const promptEstimate = createComprehensiveResumeParsingPrompt(file.name)
               const promptTokens = Math.ceil(promptEstimate.length / 4)
               const responseTokens = Math.ceil(text.length / 4)
               const fileTokens = Math.ceil(file.size / 4)
