@@ -142,7 +142,7 @@ export function NextBestActionPage() {
         <div className="flex items-center gap-3">
           <Brain className="h-8 w-8 text-primary" />
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">AI Next Best Actions</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">AI Next Best Actions</h1>
             <p className="text-gray-600 dark:text-gray-400">
               AI-powered recommendations for optimal HR decisions and actions
             </p>

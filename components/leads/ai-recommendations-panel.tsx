@@ -453,7 +453,7 @@ export default function AIRecommendationsPanel({ selectedLeadIds = [], onRecomme
                 {summary && (
                   <div className="space-y-4">
                     <div className="text-center">
-                      <p className="text-3xl font-bold text-primary">{summary.averageConversionProbability}%</p>
+                      <p className="text-2xl sm:text-3xl font-bold text-primary">{summary.averageConversionProbability}%</p>
                       <p className="text-sm text-muted-foreground">Average Conversion Probability</p>
                     </div>
                     <div className="space-y-2">

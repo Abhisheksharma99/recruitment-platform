@@ -5,22 +5,26 @@ import { useRouter, usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
-import { 
-  Shield, 
-  Building2, 
-  BarChart3, 
-  CreditCard, 
-  Activity, 
-  LogOut, 
-  User, 
-  Moon, 
+import {
+  Shield,
+  Building2,
+  BarChart3,
+  CreditCard,
+  Activity,
+  LogOut,
+  User,
+  Moon,
   Sun,
   Menu,
-  X
+  X,
+  Settings,
+  Bell,
+  Zap
 } from "lucide-react"
 import Link from "next/link"
 import { toast } from "sonner"
 import { useTheme } from "next-themes"
+import { NotificationsDropdown } from "./notifications-dropdown"
 
 interface SuperAdminNavbarProps {
   userName?: string
@@ -80,6 +84,12 @@ export function SuperAdminNavbar({ userName = "Super Admin" }: SuperAdminNavbarP
       current: pathname === "/super-admin/subscriptions"
     },
     {
+      name: "Token Management",
+      href: "/super-admin/token-management",
+      icon: Zap,
+      current: pathname === "/super-admin/token-management"
+    },
+    {
       name: "Analytics",
       href: "/super-admin/analytics",
       icon: BarChart3,
@@ -90,6 +100,18 @@ export function SuperAdminNavbar({ userName = "Super Admin" }: SuperAdminNavbarP
       href: "/super-admin/audit-logs",
       icon: Activity,
       current: pathname === "/super-admin/audit-logs"
+    },
+    {
+      name: "Notifications",
+      href: "/super-admin/notifications",
+      icon: Bell,
+      current: pathname === "/super-admin/notifications"
+    },
+    {
+      name: "Settings",
+      href: "/super-admin/settings",
+      icon: Settings,
+      current: pathname === "/super-admin/settings"
     }
   ]
 
@@ -131,8 +153,11 @@ export function SuperAdminNavbar({ userName = "Super Admin" }: SuperAdminNavbarP
             </div>
           </div>
 
-          {/* Right side - Theme toggle and User menu */}
+          {/* Right side - Notifications, Theme toggle and User menu */}
           <div className="hidden md:flex md:items-center md:space-x-4">
+            {/* Notifications */}
+            {mounted && <NotificationsDropdown />}
+
             {/* Theme Toggle */}
             {mounted && (
               <Button

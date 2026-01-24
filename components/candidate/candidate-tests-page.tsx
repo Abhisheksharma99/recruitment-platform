@@ -4,11 +4,11 @@ import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Clock, ExternalLink, Calendar, CheckCircle, XCircle, Timer } from "lucide-react"
 import { toast } from "sonner"
 import { formatDistanceToNow } from "date-fns"
 import Link from "next/link"
+import { ResponsiveTable, createColumns } from "@/components/ui/responsive-table"
 
 interface TestAssignment {
   id: string
@@ -107,7 +107,7 @@ export function CandidateTestsPage() {
     <div className="container mx-auto py-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">My Tests & Assessments</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold">My Tests & Assessments</h1>
           <p className="text-muted-foreground">View and take your assigned tests</p>
         </div>
       </div>
@@ -191,93 +191,114 @@ export function CandidateTestsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {filteredTests.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="text-muted-foreground">
-                {filter === "all"
-                  ? "You don't have any assigned tests yet."
-                  : `No ${filter} tests found.`}
-              </div>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Test Details</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Difficulty</TableHead>
-                    <TableHead>Duration</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Assigned By</TableHead>
-                    <TableHead>Assigned Date</TableHead>
-                    <TableHead>Expires</TableHead>
-                    <TableHead className="text-right">Action</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredTests.map((test) => (
-                    <TableRow key={test.id}>
-                      <TableCell>
-                        <div className="flex flex-col">
-                          <span className="font-medium">{test.role}</span>
-                          {test.jobTitle && (
-                            <span className="text-sm text-muted-foreground">{test.jobTitle}</span>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{test.type.toUpperCase()}</Badge>
-                      </TableCell>
-                      <TableCell>{getDifficultyBadge(test.difficulty)}</TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-1">
-                          <Clock className="h-3 w-3" />
-                          <span>{test.duration} min</span>
-                        </div>
-                      </TableCell>
-                      <TableCell>{getStatusBadge(test.status)}</TableCell>
-                      <TableCell>{test.assignedByName}</TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-1 text-sm">
-                          <Calendar className="h-3 w-3" />
-                          <span>{formatDistanceToNow(new Date(test.createdAt), { addSuffix: true })}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <span className="text-sm">
-                          {formatDistanceToNow(new Date(test.expiresAt), { addSuffix: true })}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {test.status === "pending" ? (
-                          <Link href={`/test/${test.uuid}`}>
-                            <Button size="sm">
-                              <ExternalLink className="h-4 w-4 mr-2" />
-                              Take Test
-                            </Button>
-                          </Link>
-                        ) : test.status === "completed" ? (
-                          <div className="flex flex-col items-end gap-1">
-                            {test.score !== null && test.score !== undefined && (
-                              <Badge variant="outline" className="bg-green-50">
-                                Score: {test.score}%
-                              </Badge>
-                            )}
-                            <span className="text-xs text-muted-foreground">
-                              {formatDistanceToNow(new Date(test.completedAt!), { addSuffix: true })}
-                            </span>
-                          </div>
-                        ) : (
-                          <Badge variant="secondary">Expired</Badge>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
+          <ResponsiveTable
+            columns={createColumns<TestAssignment>([
+              {
+                key: 'testDetails',
+                label: 'Test Details',
+                mobileOrder: 1,
+                render: (test) => (
+                  <div className="flex flex-col">
+                    <span className="font-medium">{test.role}</span>
+                    {test.jobTitle && (
+                      <span className="text-sm text-muted-foreground">{test.jobTitle}</span>
+                    )}
+                  </div>
+                )
+              },
+              {
+                key: 'type',
+                label: 'Type',
+                mobileOrder: 2,
+                render: (test) => (
+                  <Badge variant="outline">{test.type.toUpperCase()}</Badge>
+                )
+              },
+              {
+                key: 'difficulty',
+                label: 'Difficulty',
+                mobileOrder: 3,
+                render: (test) => getDifficultyBadge(test.difficulty)
+              },
+              {
+                key: 'duration',
+                label: 'Duration',
+                mobileOrder: 4,
+                render: (test) => (
+                  <div className="flex items-center gap-1">
+                    <Clock className="h-3 w-3" />
+                    <span>{test.duration} min</span>
+                  </div>
+                )
+              },
+              {
+                key: 'status',
+                label: 'Status',
+                mobileOrder: 5,
+                render: (test) => getStatusBadge(test.status)
+              },
+              {
+                key: 'assignedBy',
+                label: 'Assigned By',
+                mobileOrder: 6,
+                render: (test) => test.assignedByName
+              },
+              {
+                key: 'assignedDate',
+                label: 'Assigned Date',
+                mobileOrder: 7,
+                render: (test) => (
+                  <div className="flex items-center gap-1 text-sm">
+                    <Calendar className="h-3 w-3" />
+                    <span>{formatDistanceToNow(new Date(test.createdAt), { addSuffix: true })}</span>
+                  </div>
+                )
+              },
+              {
+                key: 'expires',
+                label: 'Expires',
+                mobileOrder: 8,
+                render: (test) => (
+                  <span className="text-sm">
+                    {formatDistanceToNow(new Date(test.expiresAt), { addSuffix: true })}
+                  </span>
+                )
+              },
+              {
+                key: 'action',
+                label: 'Action',
+                mobileOrder: 9,
+                render: (test) => (
+                  test.status === "pending" ? (
+                    <Link href={`/test/${test.uuid}`}>
+                      <Button size="sm">
+                        <ExternalLink className="h-4 w-4 mr-2" />
+                        Take Test
+                      </Button>
+                    </Link>
+                  ) : test.status === "completed" ? (
+                    <div className="flex flex-col items-end gap-1">
+                      {test.score !== null && test.score !== undefined && (
+                        <Badge variant="outline" className="bg-green-50">
+                          Score: {test.score}%
+                        </Badge>
+                      )}
+                      <span className="text-xs text-muted-foreground">
+                        {formatDistanceToNow(new Date(test.completedAt!), { addSuffix: true })}
+                      </span>
+                    </div>
+                  ) : (
+                    <Badge variant="secondary">Expired</Badge>
+                  )
+                )
+              }
+            ])}
+            data={filteredTests}
+            getRowKey={(test) => test.id}
+            mobileCardTitle={(test) => test.role}
+            mobileCardSubtitle={(test) => test.type.toUpperCase()}
+            emptyMessage={filter === "all" ? "You don't have any assigned tests yet." : `No ${filter} tests found.`}
+          />
         </CardContent>
       </Card>
     </div>

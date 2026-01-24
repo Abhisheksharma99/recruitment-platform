@@ -5,7 +5,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle
+} from "@/components/ui/responsive-modal"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Play, Pause, RotateCcw, Maximize, Volume2, Settings, CheckCircle, Book, Users, MapPin, Video, Headphones, Clock } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
@@ -352,7 +358,7 @@ export function VROnboardingPage() {
             <Headphones className="h-6 w-6 text-white" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">VR Onboarding Experience</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">VR Onboarding Experience</h1>
             <p className="text-gray-600 dark:text-gray-400">Immersive virtual reality training and orientation</p>
           </div>
         </div>
@@ -585,14 +591,14 @@ export function VROnboardingPage() {
       </div>
 
       {/* Assessment Modal */}
-      <Dialog open={showAssessment} onOpenChange={setShowAssessment}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>{currentAssessment?.title}</DialogTitle>
-            <DialogDescription>
+      <ResponsiveModal open={showAssessment} onOpenChange={setShowAssessment}>
+        <ResponsiveModalContent className="max-w-2xl">
+          <ResponsiveModalHeader>
+            <ResponsiveModalTitle>{currentAssessment?.title}</ResponsiveModalTitle>
+            <ResponsiveModalDescription>
               Complete this assessment to proceed to the next module
-            </DialogDescription>
-          </DialogHeader>
+            </ResponsiveModalDescription>
+          </ResponsiveModalHeader>
 
           {currentAssessment && (
             <div className="space-y-4">
@@ -635,8 +641,8 @@ export function VROnboardingPage() {
               </div>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
     </div>
   )
 }

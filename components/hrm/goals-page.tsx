@@ -9,11 +9,11 @@ import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/components/ui/use-toast'
+import { ResponsiveTable, createColumns } from '@/components/ui/responsive-table'
 import type { PerformanceGoal, CreateGoalData } from '@/types/performance'
 
 interface GoalsPageProps {
@@ -286,91 +286,108 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Goal</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Progress</TableHead>
-                <TableHead>Priority</TableHead>
-                <TableHead>Due Date</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredGoals.map((goal) => (
-                <TableRow key={goal.id}>
-                  <TableCell>
-                    <div>
-                      <div className="font-medium">{goal.title}</div>
-                      <div className="text-sm text-muted-foreground line-clamp-2">
-                        {goal.description}
-                      </div>
+          <ResponsiveTable
+            columns={createColumns<PerformanceGoal>([
+              {
+                key: 'goal',
+                label: 'Goal',
+                mobileOrder: 1,
+                render: (goal) => (
+                  <div>
+                    <div className="font-medium">{goal.title}</div>
+                    <div className="text-sm text-muted-foreground line-clamp-2">
+                      {goal.description}
                     </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="outline">
-                      {goal.goalType.replace('_', ' ')}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="w-24">
-                      <div className="flex justify-between text-sm mb-1">
-                        <span>{goal.progressPercentage.toFixed(0)}%</span>
-                      </div>
-                      <Progress value={goal.progressPercentage} className="h-2" />
+                  </div>
+                )
+              },
+              {
+                key: 'type',
+                label: 'Type',
+                mobileOrder: 2,
+                render: (goal) => (
+                  <Badge variant="outline">
+                    {goal.goalType.replace('_', ' ')}
+                  </Badge>
+                )
+              },
+              {
+                key: 'progress',
+                label: 'Progress',
+                mobileOrder: 3,
+                render: (goal) => (
+                  <div className="w-24">
+                    <div className="flex justify-between text-sm mb-1">
+                      <span>{goal.progressPercentage.toFixed(0)}%</span>
                     </div>
-                  </TableCell>
-                  <TableCell>
-                    <span className={`text-sm font-medium ${getPriorityColor(goal.priority)}`}>
-                      {goal.priority.toUpperCase()}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    {goal.endDate ? new Date(goal.endDate).toLocaleDateString() : '—'}
-                  </TableCell>
-                  <TableCell>{getStatusBadge(goal.status)}</TableCell>
-                  <TableCell>
-                    <div className="flex space-x-2">
+                    <Progress value={goal.progressPercentage} className="h-2" />
+                  </div>
+                )
+              },
+              {
+                key: 'priority',
+                label: 'Priority',
+                mobileOrder: 4,
+                render: (goal) => (
+                  <span className={`text-sm font-medium ${getPriorityColor(goal.priority)}`}>
+                    {goal.priority.toUpperCase()}
+                  </span>
+                )
+              },
+              {
+                key: 'dueDate',
+                label: 'Due Date',
+                mobileOrder: 5,
+                render: (goal) => goal.endDate ? new Date(goal.endDate).toLocaleDateString() : '—'
+              },
+              {
+                key: 'status',
+                label: 'Status',
+                mobileOrder: 6,
+                render: (goal) => getStatusBadge(goal.status)
+              },
+              {
+                key: 'actions',
+                label: 'Actions',
+                mobileOrder: 7,
+                render: (goal) => (
+                  <div className="flex space-x-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setSelectedGoal(goal)
+                        setViewDialogOpen(true)
+                      }}
+                    >
+                      <Eye className="h-4 w-4" />
+                    </Button>
+                    {goal.status === 'active' && (
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() => {
                           setSelectedGoal(goal)
-                          setViewDialogOpen(true)
+                          setProgressUpdate({
+                            currentValue: goal.currentValue || 0,
+                            comments: ''
+                          })
+                          setUpdateProgressOpen(true)
                         }}
                       >
-                        <Eye className="h-4 w-4" />
+                        <Edit className="h-4 w-4" />
                       </Button>
-                      {goal.status === 'active' && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setSelectedGoal(goal)
-                            setProgressUpdate({
-                              currentValue: goal.currentValue || 0,
-                              comments: ''
-                            })
-                            setUpdateProgressOpen(true)
-                          }}
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-
-          {filteredGoals.length === 0 && (
-            <div className="text-center py-8 text-muted-foreground">
-              No goals found matching your search criteria.
-            </div>
-          )}
+                    )}
+                  </div>
+                )
+              }
+            ])}
+            data={filteredGoals}
+            getRowKey={(goal) => goal.id}
+            mobileCardTitle={(goal) => goal.title}
+            mobileCardSubtitle={(goal) => goal.goalType.replace('_', ' ')}
+            emptyMessage="No goals found matching your search criteria."
+          />
         </CardContent>
       </Card>
 

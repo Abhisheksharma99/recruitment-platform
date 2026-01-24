@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Switch } from '@/components/ui/switch'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { ResponsiveTable, createColumns } from '@/components/ui/responsive-table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
@@ -648,110 +648,118 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Employee</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Clock In</TableHead>
-                    <TableHead>Clock Out</TableHead>
-                    <TableHead>Hours Worked</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Entries</TableHead>
-                    <TableHead>Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredRecords.length > 0 ? (
-                    filteredRecords.map((record, index) => (
-                      <TableRow
-                        key={record.id || index}
-                        className="cursor-pointer hover:bg-muted/50"
-                        onClick={() => {
-                          const employeeId = showEmployeeView
-                            ? (record as any).employee?.userId || (record as any).userId
-                            : currentUser?.id
-                          const date = (record as any).workDate
-                          if (employeeId && date) {
-                            fetchDailyActivityDetails(employeeId, date)
-                          }
-                        }}
-                      >
-                        <TableCell>
-                          <div>
-                            <div className="font-medium">{record.employee?.name || 'Unknown'}</div>
-                            <div className="text-sm text-muted-foreground">
-                              {record.employee?.employeeNumber || 'No ID'}
-                            </div>
+              <ResponsiveTable
+                columns={createColumns<DailyTimeRecord>([
+                  {
+                    key: 'employee',
+                    label: 'Employee',
+                    mobileOrder: 1,
+                    render: (record) => (
+                      <div>
+                        <div className="font-medium">{record.employee?.name || 'Unknown'}</div>
+                        <div className="text-sm text-muted-foreground">
+                          {record.employee?.employeeNumber || 'No ID'}
+                        </div>
+                      </div>
+                    )
+                  },
+                  {
+                    key: 'workDate',
+                    label: 'Date',
+                    mobileOrder: 2,
+                    render: (record) => new Date(record.workDate || new Date()).toLocaleDateString()
+                  },
+                  {
+                    key: 'clockInTime',
+                    label: 'Clock In',
+                    mobileOrder: 4,
+                    render: (record) => record.clockInTime ? formatTime(record.clockInTime) : '—'
+                  },
+                  {
+                    key: 'clockOutTime',
+                    label: 'Clock Out',
+                    mobileOrder: 5,
+                    render: (record) => record.clockOutTime ? formatTime(record.clockOutTime) : '—'
+                  },
+                  {
+                    key: 'hoursWorked',
+                    label: 'Hours Worked',
+                    mobileOrder: 3,
+                    render: (record) => record.hoursWorked ? formatDuration(record.hoursWorked) : '0h 0m'
+                  },
+                  {
+                    key: 'attendanceStatus',
+                    label: 'Status',
+                    mobileOrder: 6,
+                    render: (record) => (
+                      <div>
+                        {getStatusBadge(record.attendanceStatus || 'absent')}
+                        {record.hasLocationVerification && (
+                          <div className="text-xs text-green-600 mt-1 flex items-center">
+                            <CheckCircle className="h-3 w-3 mr-1" />
+                            Verified
                           </div>
-                        </TableCell>
-                        <TableCell>
-                          {new Date(record.workDate || new Date()).toLocaleDateString()}
-                        </TableCell>
-                        <TableCell>
-                          {record.clockInTime ? formatTime(record.clockInTime) : '—'}
-                        </TableCell>
-                        <TableCell>
-                          {record.clockOutTime ? formatTime(record.clockOutTime) : '—'}
-                        </TableCell>
-                        <TableCell>
-                          {record.hoursWorked ? formatDuration(record.hoursWorked) : '0h 0m'}
-                        </TableCell>
-                        <TableCell>
-                          {getStatusBadge(record.attendanceStatus || 'absent')}
-                          {record.hasLocationVerification && (
-                            <div className="text-xs text-green-600 mt-1 flex items-center">
-                              <CheckCircle className="h-3 w-3 mr-1" />
-                              Verified
-                            </div>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="text-xs">
-                            {record.entryCount || 0} entries
-                          </Badge>
-                          {record.requiresApproval && (
-                            <div className="text-xs text-orange-600 mt-1">Pending</div>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex space-x-2">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                const employeeId = showEmployeeView
-                                  ? (record as any).employee?.userId || (record as any).userId
-                                  : currentUser?.id
-                                const date = (record as any).workDate
-                                if (employeeId && date) {
-                                  fetchDailyActivityDetails(employeeId, date)
-                                }
-                              }}
-                              title="View daily activity details"
-                            >
-                              <Eye className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell colSpan={8} className="text-center py-4">
-                        No attendance records found
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-
-              {filteredRecords.length === 0 && (
-                <div className="text-center py-8 text-muted-foreground">
-                  No attendance records found for the selected criteria.
-                </div>
-              )}
+                        )}
+                      </div>
+                    )
+                  },
+                  {
+                    key: 'entryCount',
+                    label: 'Entries',
+                    mobileOrder: 7,
+                    render: (record) => (
+                      <div>
+                        <Badge variant="outline" className="text-xs">
+                          {record.entryCount || 0} entries
+                        </Badge>
+                        {record.requiresApproval && (
+                          <div className="text-xs text-orange-600 mt-1">Pending</div>
+                        )}
+                      </div>
+                    )
+                  },
+                  {
+                    key: 'actions',
+                    label: 'Actions',
+                    mobileOrder: 8,
+                    render: (record) => (
+                      <div className="flex space-x-2">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            const employeeId = showEmployeeView
+                              ? (record as any).employee?.userId || (record as any).userId
+                              : currentUser?.id
+                            const date = (record as any).workDate
+                            if (employeeId && date) {
+                              fetchDailyActivityDetails(employeeId, date)
+                            }
+                          }}
+                          title="View daily activity details"
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    )
+                  }
+                ])}
+                data={filteredRecords}
+                getRowKey={(record) => record.id || ''}
+                onRowClick={(record) => {
+                  const employeeId = showEmployeeView
+                    ? (record as any).employee?.userId || (record as any).userId
+                    : currentUser?.id
+                  const date = (record as any).workDate
+                  if (employeeId && date) {
+                    fetchDailyActivityDetails(employeeId, date)
+                  }
+                }}
+                mobileCardTitle={(record) => record.employee?.name || 'Unknown'}
+                mobileCardSubtitle={(record) => new Date(record.workDate || new Date()).toLocaleDateString()}
+                emptyMessage="No attendance records found for the selected criteria."
+              />
             </CardContent>
           </Card>
         </TabsContent>

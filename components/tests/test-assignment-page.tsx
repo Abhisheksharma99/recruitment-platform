@@ -251,7 +251,7 @@ export function TestAssignmentPage() {
     <div className="container mx-auto py-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Assign Test</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold">Assign Test</h1>
           <p className="text-muted-foreground">Create and assign assessments to candidates with AI-powered generation and automatic email notifications</p>
         </div>
       </div>

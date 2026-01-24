@@ -35,6 +35,7 @@ export function SuperAdminLoginForm() {
       console.log('🔄 Attempting super admin login...')
       
       const response = await fetch("/api/super-admin/auth/login", {
+        credentials: 'include',
         method: "POST",
         headers: { 
           "Content-Type": "application/json" 

@@ -1,7 +1,13 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle
+} from "@/components/ui/responsive-modal"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -316,10 +322,10 @@ export function UserModal({
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+    <ResponsiveModal open={isOpen} onOpenChange={onClose}>
+      <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <ResponsiveModalHeader>
+          <ResponsiveModalTitle className="flex items-center gap-2">
             {isSuperAdmin ? (
               <Crown className="h-5 w-5 text-yellow-500" />
             ) : (
@@ -331,8 +337,8 @@ export function UserModal({
                 ({isSuperAdmin ? 'Super Admin' : 'Admin'})
               </span>
             )}
-          </DialogTitle>
-          <DialogDescription>
+          </ResponsiveModalTitle>
+          <ResponsiveModalDescription>
             {isEdit 
               ? `Update user information for ${existingUser?.name}`
               : mode === 'tenant-creation' 
@@ -341,8 +347,8 @@ export function UserModal({
                   ? 'Create a new user account with default password (any tenant)'
                   : 'Create a new user account in your tenant with default password'
             }
-          </DialogDescription>
-        </DialogHeader>
+          </ResponsiveModalDescription>
+        </ResponsiveModalHeader>
 
         {success && createdUser && !isEdit ? (
           <div className="space-y-6">
@@ -638,7 +644,7 @@ export function UserModal({
             </div>
           </div>
         )}
-      </DialogContent>
-    </Dialog>
+      </ResponsiveModalContent>
+    </ResponsiveModal>
   )
 }

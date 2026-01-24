@@ -1,6 +1,11 @@
 "use client"
 import { useState, useEffect } from "react"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle
+} from "@/components/ui/responsive-modal"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -280,10 +285,10 @@ export function MessagingComponent({ candidate, isOpen, onClose }: MessagingComp
   if (!candidate) return null
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[80vh] p-0">
-        <DialogHeader className="border-b p-4">
-          <DialogTitle className="flex items-center justify-between">
+    <ResponsiveModal open={isOpen} onOpenChange={onClose}>
+      <ResponsiveModalContent className="max-w-2xl max-h-[80vh] p-0">
+        <ResponsiveModalHeader className="border-b p-4">
+          <ResponsiveModalTitle className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <Avatar className="h-10 w-10">
                 <AvatarImage src={candidate.profilePicture || "/placeholder.svg"} />
@@ -336,8 +341,8 @@ export function MessagingComponent({ candidate, isOpen, onClose }: MessagingComp
                 <X className="h-4 w-4" />
               </Button>
             </div>
-          </DialogTitle>
-        </DialogHeader>
+          </ResponsiveModalTitle>
+        </ResponsiveModalHeader>
 
         <div className="flex flex-col h-[60vh]">
           {/* Messages Area */}
@@ -467,8 +472,8 @@ export function MessagingComponent({ candidate, isOpen, onClose }: MessagingComp
             </div>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveModalContent>
+    </ResponsiveModal>
   )
 }
 
@@ -505,7 +510,7 @@ export function RecruiterMessagesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Messages</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Messages</h1>
         <p className="text-gray-600 dark:text-gray-400">Communicate with candidates</p>
       </div>
 

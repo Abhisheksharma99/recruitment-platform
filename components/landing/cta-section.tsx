@@ -13,7 +13,7 @@ export function CTASection({ onDemoClick }: CTASectionProps) {
   return (
     <section className="py-20 bg-gradient-to-r from-blue-600 via-blue-700 to-purple-600 dark:from-blue-700 dark:via-purple-700 dark:to-blue-800">
       <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">Ready to Transform Your Recruitment?</h2>
+        <h2 className="text-2xl sm:text-3xl md:text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-6">Ready to Transform Your Recruitment?</h2>
         <p className="text-xl text-blue-50 mb-8">
           Join forward-thinking companies already using NCHRecruitPro to hire better, faster, and smarter.
         </p>

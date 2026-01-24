@@ -1,7 +1,12 @@
 "use client"
 
 import React, { useState, useEffect } from 'react'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle
+} from "@/components/ui/responsive-modal"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -118,14 +123,14 @@ const TokenExhaustionModal: React.FC<TokenExhaustionModalProps> = ({
 
   if (requestSent) {
     return (
-      <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+      <ResponsiveModal open={isOpen} onOpenChange={onClose}>
+        <ResponsiveModalContent className="max-w-md">
+          <ResponsiveModalHeader>
+            <ResponsiveModalTitle className="flex items-center gap-2">
               <CheckCircle className="h-5 w-5 text-green-500" />
               Request Submitted
-            </DialogTitle>
-          </DialogHeader>
+            </ResponsiveModalTitle>
+          </ResponsiveModalHeader>
 
           <div className="space-y-4">
             <Alert>
@@ -145,20 +150,20 @@ const TokenExhaustionModal: React.FC<TokenExhaustionModalProps> = ({
               Continue
             </Button>
           </div>
-        </DialogContent>
-      </Dialog>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
     )
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+    <ResponsiveModal open={isOpen} onOpenChange={onClose}>
+      <ResponsiveModalContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <ResponsiveModalHeader>
+          <ResponsiveModalTitle className="flex items-center gap-2">
             <Zap className="h-5 w-5 text-orange-500" />
             AI Tokens Exhausted
-          </DialogTitle>
-        </DialogHeader>
+          </ResponsiveModalTitle>
+        </ResponsiveModalHeader>
 
         <div className="space-y-6">
           {/* Current Usage Info */}
@@ -185,7 +190,7 @@ const TokenExhaustionModal: React.FC<TokenExhaustionModalProps> = ({
                   </AlertDescription>
                 </Alert>
               ) : (
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
                   {plans.filter(plan => plan.id !== 'free').map((plan) => (
                   <Card
                     key={plan.id}
@@ -329,8 +334,8 @@ const TokenExhaustionModal: React.FC<TokenExhaustionModalProps> = ({
             </Button>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveModalContent>
+    </ResponsiveModal>
   )
 }
 

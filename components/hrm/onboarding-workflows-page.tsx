@@ -7,13 +7,13 @@ import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle,
+  ResponsiveModalTrigger
+} from "@/components/ui/responsive-modal"
 import { FeatureGate } from "@/components/subscription/feature-gate"
 import { CheckCircle, Clock, User, Calendar, Plus, Play, RotateCcw } from "lucide-react"
 import { motion } from "framer-motion"
@@ -169,7 +169,7 @@ export function OnboardingWorkflowsPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Onboarding Workflows</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Onboarding Workflows</h1>
             <p className="text-gray-600 dark:text-gray-400">
               Manage automated onboarding processes and track employee progress
             </p>
@@ -371,8 +371,8 @@ export function OnboardingWorkflowsPage() {
                       </div>
 
                       <div className="flex gap-2">
-                        <Dialog>
-                          <DialogTrigger asChild>
+                        <ResponsiveModal>
+                          <ResponsiveModalTrigger asChild>
                             <Button
                               variant="outline"
                               size="sm"
@@ -381,12 +381,12 @@ export function OnboardingWorkflowsPage() {
                             >
                               View Details
                             </Button>
-                          </DialogTrigger>
-                          <DialogContent className="max-w-2xl">
-                            <DialogHeader>
-                              <DialogTitle>{selectedWorkflow?.name}</DialogTitle>
-                              <DialogDescription>Detailed workflow steps and requirements</DialogDescription>
-                            </DialogHeader>
+                          </ResponsiveModalTrigger>
+                          <ResponsiveModalContent className="max-w-2xl">
+                            <ResponsiveModalHeader>
+                              <ResponsiveModalTitle>{selectedWorkflow?.name}</ResponsiveModalTitle>
+                              <ResponsiveModalDescription>Detailed workflow steps and requirements</ResponsiveModalDescription>
+                            </ResponsiveModalHeader>
                             {selectedWorkflow && (
                               <div className="space-y-4">
                                 {selectedWorkflow.steps.map((step, stepIndex) => (
@@ -409,8 +409,8 @@ export function OnboardingWorkflowsPage() {
                                 ))}
                               </div>
                             )}
-                          </DialogContent>
-                        </Dialog>
+                          </ResponsiveModalContent>
+                        </ResponsiveModal>
                         <Button size="sm" onClick={() => handleStartOnboarding(workflow.id, "new-employee")}>
                           <Play className="h-3 w-3 mr-1" />
                           Start

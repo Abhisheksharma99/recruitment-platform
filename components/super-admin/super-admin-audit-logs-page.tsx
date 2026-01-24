@@ -68,7 +68,9 @@ export function SuperAdminAuditLogsPage() {
       if (dateRange.from) params.append("from", dateRange.from.toISOString())
       if (dateRange.to) params.append("to", dateRange.to.toISOString())
 
-      const response = await fetch(`/api/super-admin/audit-logs?${params}`)
+      const response = await fetch(`/api/super-admin/audit-logs?${params}`, {
+        credentials: 'include'
+      })
       const data = await response.json()
       setLogs(data.logs || [])
     } catch (error) {
@@ -80,7 +82,9 @@ export function SuperAdminAuditLogsPage() {
 
   const fetchTenants = async () => {
     try {
-      const response = await fetch("/api/super-admin/tenants")
+      const response = await fetch("/api/super-admin/tenants", {
+        credentials: 'include'
+      })
       const data = await response.json()
       setTenants(data.tenants?.map((t: any) => ({ id: t.id, name: t.companyName })) || [])
     } catch (error) {
@@ -91,6 +95,7 @@ export function SuperAdminAuditLogsPage() {
   const exportLogs = async () => {
     try {
       const response = await fetch("/api/super-admin/audit-logs/export", {
+        credentials: 'include',
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ filters: { searchTerm, actionFilter, severityFilter, tenantFilter, dateRange } }),
@@ -186,7 +191,7 @@ export function SuperAdminAuditLogsPage() {
     <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Audit Logs</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Audit Logs</h1>
           <p className="text-gray-600 dark:text-gray-400">Monitor all platform activity and security events</p>
         </div>
         <Button onClick={exportLogs}>

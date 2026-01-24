@@ -164,7 +164,9 @@ export function SuperAdminCreateTenantPage() {
   const fetchTenantData = async (id: string) => {
     setFetchingData(true)
     try {
-      const response = await fetch(`/api/super-admin/tenants/${id}/edit`)
+      const response = await fetch(`/api/super-admin/tenants/${id}/edit`, {
+        credentials: 'include'
+      })
       if (response.ok) {
         const tenant = await response.json()
         console.log("Received tenant data:", tenant)
@@ -495,7 +497,7 @@ const handleSubmit = async (e: React.FormEvent) => {
           </Link>
         </Button>
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
             {isEditMode ? "Edit Tenant" : "Create New Tenant"}
           </h1>
           <p className="text-gray-600 dark:text-gray-400">
@@ -1017,22 +1019,22 @@ const handleSubmit = async (e: React.FormEvent) => {
                 <CardContent>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                     <div className="text-center">
-                      <div className="text-3xl font-bold text-blue-600">{usageData.activeUsers}</div>
+                      <div className="text-2xl sm:text-3xl font-bold text-blue-600">{usageData.activeUsers}</div>
                       <div className="text-sm text-gray-600">Active Users</div>
                       <div className="text-xs text-gray-500">of {formData.maxUsers} allowed</div>
                     </div>
                     <div className="text-center">
-                      <div className="text-3xl font-bold text-green-600">{usageData.jobsPosted}</div>
+                      <div className="text-2xl sm:text-3xl font-bold text-green-600">{usageData.jobsPosted}</div>
                       <div className="text-sm text-gray-600">Jobs Posted</div>
                       <div className="text-xs text-gray-500">of {formData.maxJobs} allowed</div>
                     </div>
                     <div className="text-center">
-                      <div className="text-3xl font-bold text-purple-600">{usageData.testsAssigned}</div>
+                      <div className="text-2xl sm:text-3xl font-bold text-purple-600">{usageData.testsAssigned}</div>
                       <div className="text-sm text-gray-600">Tests Assigned</div>
                       <div className="text-xs text-gray-500">total assessments</div>
                     </div>
                     <div className="text-center">
-                      <div className="text-3xl font-bold text-orange-600">{usageData.storageUsed}</div>
+                      <div className="text-2xl sm:text-3xl font-bold text-orange-600">{usageData.storageUsed}</div>
                       <div className="text-sm text-gray-600">Storage Used</div>
                       <div className="text-xs text-gray-500">files and data</div>
                     </div>

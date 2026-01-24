@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { ResponsiveTable, createColumns } from '@/components/ui/responsive-table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Progress } from '@/components/ui/progress'
 import {
@@ -303,7 +303,7 @@ export default function CampaignManagement() {
     <div className="container mx-auto p-6">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Campaign Management</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Campaign Management</h1>
           <p className="text-muted-foreground">Create and manage your lead generation campaigns</p>
         </div>
         <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
@@ -573,95 +573,128 @@ export default function CampaignManagement() {
               </Button>
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Campaign</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Progress</TableHead>
-                  <TableHead>Performance</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {campaigns.map((campaign) => (
-                  <TableRow key={campaign.id} className="hover:bg-muted/50">
-                    <TableCell>
-                      <div>
-                        <div className="font-medium">{campaign.name}</div>
-                        <div className="text-sm text-muted-foreground">{campaign.description}</div>
+            <ResponsiveTable
+              columns={createColumns<Campaign>([
+                {
+                  key: 'campaign',
+                  label: 'Campaign',
+                  mobileOrder: 1,
+                  render: (campaign) => (
+                    <div>
+                      <div className="font-medium">{campaign.name}</div>
+                      <div className="text-sm text-muted-foreground">{campaign.description}</div>
+                    </div>
+                  )
+                },
+                {
+                  key: 'type',
+                  label: 'Type',
+                  mobileOrder: 2,
+                  render: (campaign) => (
+                    <div className="flex items-center gap-2">
+                      {getTypeIcon(campaign.type)}
+                      <span className="capitalize">{campaign.type.replace('_', ' ')}</span>
+                    </div>
+                  )
+                },
+                {
+                  key: 'status',
+                  label: 'Status',
+                  mobileOrder: 3,
+                  render: (campaign) => (
+                    <Badge className={getStatusColor(campaign.status)}>
+                      {campaign.status}
+                    </Badge>
+                  )
+                },
+                {
+                  key: 'progress',
+                  label: 'Progress',
+                  mobileOrder: 4,
+                  render: (campaign) => (
+                    <div className="space-y-2">
+                      <div className="text-sm">
+                        {campaign.contactedLeads}/{campaign.totalLeads} contacted
                       </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        {getTypeIcon(campaign.type)}
-                        <span className="capitalize">{campaign.type.replace('_', ' ')}</span>
+                      <Progress
+                        value={(campaign.contactedLeads / campaign.totalLeads) * 100}
+                        className="h-2"
+                      />
+                    </div>
+                  )
+                },
+                {
+                  key: 'performance',
+                  label: 'Performance',
+                  mobileOrder: 5,
+                  render: (campaign) => (
+                    <div className="space-y-1">
+                      <div className="text-sm">
+                        {campaign.responsesReceived} responses ({campaign.responseRate?.toFixed(1)}%)
                       </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className={getStatusColor(campaign.status)}>
-                        {campaign.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div className="space-y-2">
-                        <div className="text-sm">
-                          {campaign.contactedLeads}/{campaign.totalLeads} contacted
-                        </div>
-                        <Progress
-                          value={(campaign.contactedLeads / campaign.totalLeads) * 100}
-                          className="h-2"
-                        />
+                      <div className="text-sm text-muted-foreground">
+                        {campaign.meetingsScheduled} meetings • {campaign.conversions} conversions
                       </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="space-y-1">
-                        <div className="text-sm">
-                          {campaign.responsesReceived} responses ({campaign.responseRate?.toFixed(1)}%)
-                        </div>
-                        <div className="text-sm text-muted-foreground">
-                          {campaign.meetingsScheduled} meetings • {campaign.conversions} conversions
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
+                    </div>
+                  )
+                },
+                {
+                  key: 'created',
+                  label: 'Created',
+                  mobileOrder: 6,
+                  render: (campaign) => (
+                    <div>
                       <div className="text-sm">
                         {new Date(campaign.createdAt).toLocaleDateString()}
                       </div>
                       <div className="text-xs text-muted-foreground">
                         by {campaign.createdByName || 'Unknown'}
                       </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleToggleCampaign(campaign.id, campaign.status)}
-                        >
-                          {campaign.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                        </Button>
-                        <Button variant="ghost" size="sm">
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="sm">
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleDeleteCampaign(campaign.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                    </div>
+                  )
+                },
+                {
+                  key: 'actions',
+                  label: 'Actions',
+                  mobileOrder: 7,
+                  render: (campaign) => (
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleToggleCampaign(campaign.id, campaign.status)
+                        }}
+                      >
+                        {campaign.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                      </Button>
+                      <Button variant="ghost" size="sm" onClick={(e) => e.stopPropagation()}>
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="sm" onClick={(e) => e.stopPropagation()}>
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleDeleteCampaign(campaign.id)
+                        }}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )
+                }
+              ])}
+              data={campaigns}
+              getRowKey={(campaign) => campaign.id}
+              mobileCardTitle={(campaign) => campaign.name}
+              mobileCardSubtitle={(campaign) => campaign.description}
+              emptyMessage="No campaigns found"
+            />
           )}
         </CardContent>
       </Card>

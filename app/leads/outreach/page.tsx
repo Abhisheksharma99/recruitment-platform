@@ -10,7 +10,6 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Switch } from '@/components/ui/switch'
 import {
@@ -37,6 +36,7 @@ import {
   Loader2
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { ResponsiveTable, createColumns } from '@/components/ui/responsive-table'
 
 interface Lead {
   id: string
@@ -454,7 +454,7 @@ export default function ColdOutreach() {
     <div className="container mx-auto p-6">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Cold Outreach</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Cold Outreach</h1>
           <p className="text-muted-foreground">Manage and automate your lead outreach campaigns</p>
         </div>
         <div className="flex gap-2">
@@ -665,75 +665,96 @@ export default function ColdOutreach() {
                   </Button>
                 </div>
               ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Campaign</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Progress</TableHead>
-                      <TableHead>Performance</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {campaigns.map((campaign) => (
-                      <TableRow key={campaign.id}>
-                        <TableCell>
-                          <div>
-                            <div className="font-medium">{campaign.name}</div>
-                            <div className="text-sm text-muted-foreground">{campaign.description}</div>
+                <ResponsiveTable
+                  columns={createColumns<OutreachCampaign>([
+                    {
+                      key: 'campaign',
+                      label: 'Campaign',
+                      mobileOrder: 1,
+                      render: (campaign) => (
+                        <div>
+                          <div className="font-medium">{campaign.name}</div>
+                          <div className="text-sm text-muted-foreground">{campaign.description}</div>
+                        </div>
+                      )
+                    },
+                    {
+                      key: 'type',
+                      label: 'Type',
+                      mobileOrder: 2,
+                      render: (campaign) => (
+                        <div className="flex items-center gap-2">
+                          {getTypeIcon(campaign.type)}
+                          <span className="capitalize">{campaign.type.replace('_', ' ')}</span>
+                        </div>
+                      )
+                    },
+                    {
+                      key: 'status',
+                      label: 'Status',
+                      mobileOrder: 3,
+                      render: (campaign) => (
+                        <Badge className={getStatusColor(campaign.status)}>
+                          {campaign.status}
+                        </Badge>
+                      )
+                    },
+                    {
+                      key: 'progress',
+                      label: 'Progress',
+                      mobileOrder: 4,
+                      render: (campaign) => (
+                        <div className="space-y-1">
+                          <div className="text-sm">{campaign.sentMessages}/{campaign.targetLeads} sent</div>
+                          <div className="w-full bg-gray-200 rounded-full h-2">
+                            <div
+                              className="bg-blue-600 h-2 rounded-full"
+                              style={{width: `${(campaign.sentMessages / campaign.targetLeads) * 100}%`}}
+                            ></div>
                           </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            {getTypeIcon(campaign.type)}
-                            <span className="capitalize">{campaign.type.replace('_', ' ')}</span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge className={getStatusColor(campaign.status)}>
-                            {campaign.status}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <div className="space-y-1">
-                            <div className="text-sm">{campaign.sentMessages}/{campaign.targetLeads} sent</div>
-                            <div className="w-full bg-gray-200 rounded-full h-2">
-                              <div
-                                className="bg-blue-600 h-2 rounded-full"
-                                style={{width: `${(campaign.sentMessages / campaign.targetLeads) * 100}%`}}
-                              ></div>
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="space-y-1">
-                            <div className="text-sm">{campaign.responses} responses ({campaign.responseRate.toFixed(1)}%)</div>
-                            <div className="text-sm">{campaign.meetings} meetings</div>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-1">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleToggleCampaign(campaign.id, campaign.status)}
-                            >
-                              {campaign.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                            </Button>
-                            <Button variant="ghost" size="sm">
-                              <Edit className="h-4 w-4" />
-                            </Button>
-                            <Button variant="ghost" size="sm">
-                              <Eye className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                        </div>
+                      )
+                    },
+                    {
+                      key: 'performance',
+                      label: 'Performance',
+                      mobileOrder: 5,
+                      render: (campaign) => (
+                        <div className="space-y-1">
+                          <div className="text-sm">{campaign.responses} responses ({campaign.responseRate.toFixed(1)}%)</div>
+                          <div className="text-sm">{campaign.meetings} meetings</div>
+                        </div>
+                      )
+                    },
+                    {
+                      key: 'actions',
+                      label: 'Actions',
+                      mobileOrder: 6,
+                      render: (campaign) => (
+                        <div className="flex items-center gap-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleToggleCampaign(campaign.id, campaign.status)}
+                          >
+                            {campaign.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                          </Button>
+                          <Button variant="ghost" size="sm">
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button variant="ghost" size="sm">
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      )
+                    }
+                  ])}
+                  data={campaigns}
+                  getRowKey={(campaign) => campaign.id}
+                  mobileCardTitle={(campaign) => campaign.name}
+                  mobileCardSubtitle={(campaign) => campaign.type.replace('_', ' ')}
+                  emptyMessage="Create your first outreach campaign"
+                />
               )}
             </CardContent>
           </Card>
@@ -1053,70 +1074,80 @@ export default function ColdOutreach() {
               <CardDescription>Choose leads for your outreach campaigns ({selectedLeads.length} selected)</CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[50px]">
+              <ResponsiveTable
+                columns={createColumns<Lead>([
+                  {
+                    key: 'checkbox',
+                    label: '',
+                    mobileOrder: 0,
+                    render: (lead) => (
                       <Checkbox
-                        checked={selectedLeads.length === leads.length}
+                        checked={selectedLeads.includes(lead.id)}
                         onCheckedChange={(checked) => {
                           if (checked) {
-                            setSelectedLeads(leads.map(l => l.id))
+                            setSelectedLeads(prev => [...prev, lead.id])
                           } else {
-                            setSelectedLeads([])
+                            setSelectedLeads(prev => prev.filter(id => id !== lead.id))
                           }
                         }}
                       />
-                    </TableHead>
-                    <TableHead>Company</TableHead>
-                    <TableHead>Contact</TableHead>
-                    <TableHead>Quality Score</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Priority</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {leads.slice(0, 20).map((lead) => (
-                    <TableRow key={lead.id}>
-                      <TableCell>
-                        <Checkbox
-                          checked={selectedLeads.includes(lead.id)}
-                          onCheckedChange={(checked) => {
-                            if (checked) {
-                              setSelectedLeads(prev => [...prev, lead.id])
-                            } else {
-                              setSelectedLeads(prev => prev.filter(id => id !== lead.id))
-                            }
-                          }}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <div>
-                          <div className="font-medium">{lead.companyName}</div>
-                          <div className="text-sm text-muted-foreground">{lead.industry}</div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div>
-                          <div className="font-medium">{lead.contactName || 'No contact'}</div>
-                          <div className="text-sm text-muted-foreground">{lead.contactEmail}</div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="font-medium">
-                          {lead.qualityScore ? `${lead.qualityScore}%` : 'Not scored'}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{lead.status}</Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{lead.priority}</Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                    )
+                  },
+                  {
+                    key: 'company',
+                    label: 'Company',
+                    mobileOrder: 1,
+                    render: (lead) => (
+                      <div>
+                        <div className="font-medium">{lead.companyName}</div>
+                        <div className="text-sm text-muted-foreground">{lead.industry}</div>
+                      </div>
+                    )
+                  },
+                  {
+                    key: 'contact',
+                    label: 'Contact',
+                    mobileOrder: 2,
+                    render: (lead) => (
+                      <div>
+                        <div className="font-medium">{lead.contactName || 'No contact'}</div>
+                        <div className="text-sm text-muted-foreground">{lead.contactEmail}</div>
+                      </div>
+                    )
+                  },
+                  {
+                    key: 'qualityScore',
+                    label: 'Quality Score',
+                    mobileOrder: 3,
+                    render: (lead) => (
+                      <div className="font-medium">
+                        {lead.qualityScore ? `${lead.qualityScore}%` : 'Not scored'}
+                      </div>
+                    )
+                  },
+                  {
+                    key: 'status',
+                    label: 'Status',
+                    mobileOrder: 4,
+                    render: (lead) => (
+                      <Badge variant="outline">{lead.status}</Badge>
+                    )
+                  },
+                  {
+                    key: 'priority',
+                    label: 'Priority',
+                    mobileOrder: 5,
+                    render: (lead) => (
+                      <Badge variant="outline">{lead.priority}</Badge>
+                    )
+                  }
+                ])}
+                data={leads.slice(0, 20)}
+                getRowKey={(lead) => lead.id}
+                mobileCardTitle={(lead) => lead.companyName}
+                mobileCardSubtitle={(lead) => lead.industry}
+                emptyMessage="No leads found"
+              />
             </CardContent>
           </Card>
         </TabsContent>

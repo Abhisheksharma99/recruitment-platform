@@ -7,13 +7,13 @@ import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalFooter,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle
+} from "@/components/ui/responsive-modal"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Briefcase, Search, Users, Calendar, Edit, Trash2, Eye, BarChart3, Clock, Plus, Sparkles, Loader2, AlertTriangle, Zap, TrendingDown, CheckCircle, Building2 } from "lucide-react"
 import { Label } from "@/components/ui/label"
@@ -526,7 +526,7 @@ export function AdminJobsPage() {
     <div className="space-y-6">
 
       <div>
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Jobs Management</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Jobs Management</h1>
         <div className="flex items-center justify-between">
           <p className="text-gray-600 dark:text-gray-400">Manage job postings for your organization</p>
           {tokenInfo && (
@@ -721,14 +721,14 @@ export function AdminJobsPage() {
       </Card>
 
       {/* View Job Dialog */}
-      <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
-        <DialogContent className="max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>{selectedJob?.title}</DialogTitle>
-            <DialogDescription>
+      <ResponsiveModal open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
+        <ResponsiveModalContent className="max-w-3xl">
+          <ResponsiveModalHeader>
+            <ResponsiveModalTitle>{selectedJob?.title}</ResponsiveModalTitle>
+            <ResponsiveModalDescription>
               {selectedJob?.department} • {selectedJob?.location} • {selectedJob?.type}
-            </DialogDescription>
-          </DialogHeader>
+            </ResponsiveModalDescription>
+          </ResponsiveModalHeader>
           <Tabs defaultValue="details">
             <TabsList>
               <TabsTrigger value="details">Details</TabsTrigger>
@@ -804,38 +804,38 @@ export function AdminJobsPage() {
               </div>
             </TabsContent>
           </Tabs>
-        </DialogContent>
-      </Dialog>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
 
       {/* Delete Confirmation Dialog */}
-      <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Confirm Deletion</DialogTitle>
-            <DialogDescription>
+      <ResponsiveModal open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <ResponsiveModalContent>
+          <ResponsiveModalHeader>
+            <ResponsiveModalTitle>Confirm Deletion</ResponsiveModalTitle>
+            <ResponsiveModalDescription>
               Are you sure you want to delete the job "{selectedJob?.title}"? This action cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
+            </ResponsiveModalDescription>
+          </ResponsiveModalHeader>
+          <ResponsiveModalFooter>
             <Button variant="outline" onClick={() => setIsDeleteDialogOpen(false)}>
               Cancel
             </Button>
             <Button variant="destructive" onClick={handleDeleteJob}>
               Delete
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ResponsiveModalFooter>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
 
       {/* Add Job Dialog */}
-      <Dialog open={isAddJobOpen} onOpenChange={setIsAddJobOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Add New Job</DialogTitle>
-            <DialogDescription>
+      <ResponsiveModal open={isAddJobOpen} onOpenChange={setIsAddJobOpen}>
+        <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <ResponsiveModalHeader>
+            <ResponsiveModalTitle>Add New Job</ResponsiveModalTitle>
+            <ResponsiveModalDescription>
               Create a new job posting for your organization
-            </DialogDescription>
-          </DialogHeader>
+            </ResponsiveModalDescription>
+          </ResponsiveModalHeader>
           <div className="space-y-4 py-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -1195,26 +1195,26 @@ export function AdminJobsPage() {
               </div>
             )}
           </div>
-          <DialogFooter>
+          <ResponsiveModalFooter>
             <Button type="button" variant="outline" onClick={() => setIsAddJobOpen(false)}>
               Cancel
             </Button>
             <Button type="button" onClick={handleCreateJob}>
               Create Job
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ResponsiveModalFooter>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
 
       {/* Edit Job Dialog */}
-      <Dialog open={isEditJobOpen} onOpenChange={setIsEditJobOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Edit Job</DialogTitle>
-            <DialogDescription>
+      <ResponsiveModal open={isEditJobOpen} onOpenChange={setIsEditJobOpen}>
+        <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <ResponsiveModalHeader>
+            <ResponsiveModalTitle>Edit Job</ResponsiveModalTitle>
+            <ResponsiveModalDescription>
               Update job posting details
-            </DialogDescription>
-          </DialogHeader>
+            </ResponsiveModalDescription>
+          </ResponsiveModalHeader>
           {editJob && (
             <div className="space-y-4 py-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1345,7 +1345,7 @@ export function AdminJobsPage() {
               </div>
             </div>
           )}
-          <DialogFooter>
+          <ResponsiveModalFooter>
             <Button type="button" variant="outline" onClick={() => {
               setIsEditJobOpen(false)
               setEditJob(null)
@@ -1355,9 +1355,9 @@ export function AdminJobsPage() {
             <Button type="button" onClick={handleUpdateJob}>
               Update Job
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ResponsiveModalFooter>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
     </div>
   )
 }

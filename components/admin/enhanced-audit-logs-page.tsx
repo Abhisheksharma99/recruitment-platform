@@ -292,7 +292,7 @@ export default function EnhancedAuditLogsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Enhanced Audit Logs</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold">Enhanced Audit Logs</h1>
         <div className="flex gap-2">
           <Button onClick={() => fetchLogs()} disabled={loading}>
             <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />

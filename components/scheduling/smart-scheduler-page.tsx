@@ -154,7 +154,7 @@ export function SmartSchedulerPage() {
       <div className="flex items-center gap-3">
         <Zap className="h-8 w-8 text-primary" />
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Smart Scheduler</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Smart Scheduler</h1>
           <p className="text-gray-600 dark:text-gray-400">
             AI-powered interview scheduling with conflict detection and auto-rescheduling
           </p>

@@ -181,7 +181,7 @@ export function DemoModal({
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                       {pipelineMetrics.map((metric, index) => (
                         <Card key={index} className="p-4 text-center">
-                          <div className="text-3xl font-bold text-gray-900 dark:text-white mb-1">
+                          <div className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-1">
                             {metric.count}
                           </div>
                           <div className="text-sm text-gray-600 dark:text-gray-400">{metric.stage}</div>

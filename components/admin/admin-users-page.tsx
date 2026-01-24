@@ -22,14 +22,14 @@ import {
   Shield,
   Eye
 } from "lucide-react"
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogDescription, 
-  DialogHeader, 
-  DialogTitle,
-  DialogFooter 
-} from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle,
+  ResponsiveModalFooter
+} from "@/components/ui/responsive-modal"
 import { Button } from "@/components/ui/button"
 
 interface User {
@@ -353,7 +353,7 @@ export default function AdminUsersPage() {
                 </div>
               )}
               <div>
-                <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+                <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
                   Users Management
                 </h1>
                 <p className="text-gray-600 dark:text-gray-400">
@@ -632,18 +632,18 @@ export default function AdminUsersPage() {
         />
 
         {/* Delete Confirmation Modal */}
-        <Dialog open={showDeleteModal} onOpenChange={setShowDeleteModal}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center space-x-2 text-red-600">
+        <ResponsiveModal open={showDeleteModal} onOpenChange={setShowDeleteModal}>
+          <ResponsiveModalContent className="sm:max-w-md">
+            <ResponsiveModalHeader>
+              <ResponsiveModalTitle className="flex items-center space-x-2 text-red-600">
                 <Trash2 className="h-5 w-5" />
                 <span>Delete User</span>
-              </DialogTitle>
-              <DialogDescription>
+              </ResponsiveModalTitle>
+              <ResponsiveModalDescription>
                 Are you sure you want to delete {userToDelete?.name} ({userToDelete?.email})?
                 This action cannot be undone.
-              </DialogDescription>
-            </DialogHeader>
+              </ResponsiveModalDescription>
+            </ResponsiveModalHeader>
             
             <div className="space-y-4">
               <div className="p-4 bg-red-50 dark:bg-red-950 rounded-lg border border-red-200 dark:border-red-800">
@@ -659,7 +659,7 @@ export default function AdminUsersPage() {
                 </div>
               </div>
 
-              <DialogFooter className="flex space-x-2">
+              <ResponsiveModalFooter className="flex space-x-2">
                 <Button 
                   variant="destructive"
                   onClick={handleDeleteUser}
@@ -677,10 +677,10 @@ export default function AdminUsersPage() {
                 >
                   Cancel
                 </Button>
-              </DialogFooter>
+              </ResponsiveModalFooter>
             </div>
-          </DialogContent>
-        </Dialog>
+          </ResponsiveModalContent>
+        </ResponsiveModal>
       </div>
     </div>
   )

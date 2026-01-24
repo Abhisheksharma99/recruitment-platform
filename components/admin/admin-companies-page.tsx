@@ -4,7 +4,13 @@ import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle,
+  ResponsiveModalTrigger
+} from "@/components/ui/responsive-modal"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -235,20 +241,20 @@ export function AdminCompaniesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Company Management</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Company Management</h1>
           <p className="text-gray-600 dark:text-gray-400">Manage companies in the platform</p>
         </div>
-        <Dialog open={isCreateCompanyOpen} onOpenChange={setIsCreateCompanyOpen}>
-          <DialogTrigger asChild>
+        <ResponsiveModal open={isCreateCompanyOpen} onOpenChange={setIsCreateCompanyOpen}>
+          <ResponsiveModalTrigger asChild>
             <Button>
               <Plus className="h-4 w-4 mr-2" />
               Add Company
             </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Add New Company</DialogTitle>
-            </DialogHeader>
+          </ResponsiveModalTrigger>
+          <ResponsiveModalContent className="max-w-2xl">
+            <ResponsiveModalHeader>
+              <ResponsiveModalTitle>Add New Company</ResponsiveModalTitle>
+            </ResponsiveModalHeader>
             <div className="space-y-4">
               {/* Company URL extraction section */}
               <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
@@ -369,8 +375,8 @@ export function AdminCompaniesPage() {
                 <Button onClick={handleCreateCompany}>Create Company</Button>
               </div>
             </div>
-          </DialogContent>
-        </Dialog>
+          </ResponsiveModalContent>
+        </ResponsiveModal>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -520,11 +526,11 @@ export function AdminCompaniesPage() {
       </Card>
 
       {/* Edit Company Dialog */}
-      <Dialog open={isEditCompanyOpen} onOpenChange={setIsEditCompanyOpen}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Edit Company</DialogTitle>
-          </DialogHeader>
+      <ResponsiveModal open={isEditCompanyOpen} onOpenChange={setIsEditCompanyOpen}>
+        <ResponsiveModalContent className="max-w-2xl">
+          <ResponsiveModalHeader>
+            <ResponsiveModalTitle>Edit Company</ResponsiveModalTitle>
+          </ResponsiveModalHeader>
           {selectedCompany && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -605,18 +611,18 @@ export function AdminCompaniesPage() {
               </div>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
 
       {/* Delete Company Confirmation Modal */}
-      <Dialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-red-600">
+      <ResponsiveModal open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
+        <ResponsiveModalContent className="max-w-md">
+          <ResponsiveModalHeader>
+            <ResponsiveModalTitle className="flex items-center gap-2 text-red-600">
               <AlertTriangle className="h-5 w-5" />
               Delete Company
-            </DialogTitle>
-          </DialogHeader>
+            </ResponsiveModalTitle>
+          </ResponsiveModalHeader>
           <div className="space-y-4">
             <p className="text-gray-600 dark:text-gray-400">
               Are you sure you want to delete <strong>{companyToDelete?.name}</strong>? This action cannot be undone.
@@ -641,8 +647,8 @@ export function AdminCompaniesPage() {
               </Button>
             </div>
           </div>
-        </DialogContent>
-      </Dialog>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
     </div>
   )
 }

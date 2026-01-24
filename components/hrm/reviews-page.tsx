@@ -8,11 +8,11 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/components/ui/use-toast'
+import { ResponsiveTable, createColumns } from '@/components/ui/responsive-table'
 import type { PerformanceReview, PerformanceReviewCycle, SubmitSelfAssessmentData, SubmitManagerReviewData } from '@/types/performance'
 
 interface ReviewsPageProps {
@@ -302,104 +302,121 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Employee</TableHead>
-                <TableHead>Review Period</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Rating</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Due Date</TableHead>
-                <TableHead>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredReviews.map((review) => (
-                <TableRow key={review.id}>
-                  <TableCell>
-                    <div>
-                      <div className="font-medium">{review.employee?.name}</div>
-                      <div className="text-sm text-muted-foreground">
-                        {review.employee?.departmentName}
-                      </div>
+          <ResponsiveTable
+            columns={createColumns<PerformanceReview>([
+              {
+                key: 'employee',
+                label: 'Employee',
+                mobileOrder: 1,
+                render: (review) => (
+                  <div>
+                    <div className="font-medium">{review.employee?.name}</div>
+                    <div className="text-sm text-muted-foreground">
+                      {review.employee?.departmentName}
                     </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="text-sm">
-                      {new Date(review.reviewPeriodStart).toLocaleDateString()} - {new Date(review.reviewPeriodEnd).toLocaleDateString()}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="outline">
-                      {review.reviewType.replace('_', ' ')}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    {review.overallRating ? (
-                      <div className="flex items-center space-x-2">
-                        <div className="flex">
-                          {getRatingStars(review.overallRating)}
-                        </div>
-                        <span className={`font-bold ${getRatingColor(review.overallRating)}`}>
-                          {review.overallRating.toFixed(1)}
-                        </span>
+                  </div>
+                )
+              },
+              {
+                key: 'reviewPeriod',
+                label: 'Review Period',
+                mobileOrder: 2,
+                render: (review) => (
+                  <div className="text-sm">
+                    {new Date(review.reviewPeriodStart).toLocaleDateString()} - {new Date(review.reviewPeriodEnd).toLocaleDateString()}
+                  </div>
+                )
+              },
+              {
+                key: 'reviewType',
+                label: 'Type',
+                mobileOrder: 3,
+                render: (review) => (
+                  <Badge variant="outline">
+                    {review.reviewType.replace('_', ' ')}
+                  </Badge>
+                )
+              },
+              {
+                key: 'overallRating',
+                label: 'Rating',
+                mobileOrder: 4,
+                render: (review) => (
+                  review.overallRating ? (
+                    <div className="flex items-center space-x-2">
+                      <div className="flex">
+                        {getRatingStars(review.overallRating)}
                       </div>
-                    ) : (
-                      <span className="text-muted-foreground">—</span>
-                    )}
-                  </TableCell>
-                  <TableCell>{getStatusBadge(review.status)}</TableCell>
-                  <TableCell>
-                    {new Date(review.reviewPeriodEnd).toLocaleDateString()}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex space-x-2">
+                      <span className={`font-bold ${getRatingColor(review.overallRating)}`}>
+                        {review.overallRating.toFixed(1)}
+                      </span>
+                    </div>
+                  ) : (
+                    <span className="text-muted-foreground">—</span>
+                  )
+                )
+              },
+              {
+                key: 'status',
+                label: 'Status',
+                mobileOrder: 5,
+                render: (review) => getStatusBadge(review.status)
+              },
+              {
+                key: 'dueDate',
+                label: 'Due Date',
+                mobileOrder: 6,
+                render: (review) => new Date(review.reviewPeriodEnd).toLocaleDateString()
+              },
+              {
+                key: 'actions',
+                label: 'Actions',
+                mobileOrder: 7,
+                render: (review) => (
+                  <div className="flex space-x-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setSelectedReview(review)
+                        setReviewDialogOpen(true)
+                      }}
+                    >
+                      <Eye className="h-4 w-4" />
+                    </Button>
+                    {review.status === 'not_started' || review.status === 'self_assessment' ? (
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() => {
                           setSelectedReview(review)
-                          setReviewDialogOpen(true)
+                          setSelfAssessmentOpen(true)
                         }}
                       >
-                        <Eye className="h-4 w-4" />
+                        <Edit className="h-4 w-4" />
                       </Button>
-                      {review.status === 'not_started' || review.status === 'self_assessment' ? (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setSelectedReview(review)
-                            setSelfAssessmentOpen(true)
-                          }}
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                      ) : review.status === 'manager_review' ? (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setSelectedReview(review)
-                            setManagerReviewOpen(true)
-                          }}
-                        >
-                          <CheckCircle className="h-4 w-4" />
-                        </Button>
-                      ) : null}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-
-          {filteredReviews.length === 0 && (
-            <div className="text-center py-8 text-muted-foreground">
-              No performance reviews found matching your criteria.
-            </div>
-          )}
+                    ) : review.status === 'manager_review' ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedReview(review)
+                          setManagerReviewOpen(true)
+                        }}
+                      >
+                        <CheckCircle className="h-4 w-4" />
+                      </Button>
+                    ) : null}
+                  </div>
+                )
+              }
+            ])}
+            data={filteredReviews}
+            getRowKey={(review) => review.id}
+            mobileCardTitle={(review) => review.employee?.name}
+            mobileCardSubtitle={(review) => review.employee?.departmentName}
+            emptyMessage="No performance reviews found matching your criteria."
+          />
         </CardContent>
       </Card>
 

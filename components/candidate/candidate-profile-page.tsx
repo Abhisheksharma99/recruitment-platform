@@ -414,7 +414,7 @@ export function CandidateProfilePage() {
               <p className="text-sm text-gray-600 dark:text-gray-400">Complete your profile to increase your visibility</p>
             </div>
             <div className="text-right">
-              <div className="text-3xl font-bold text-blue-600 dark:text-blue-400">{profileCompletion}%</div>
+              <div className="text-2xl sm:text-3xl font-bold text-blue-600 dark:text-blue-400">{profileCompletion}%</div>
               <div className="text-xs text-gray-500 dark:text-gray-400">Complete</div>
             </div>
           </div>
@@ -442,7 +442,7 @@ export function CandidateProfilePage() {
 
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">My Profile</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">My Profile</h1>
           <p className="text-gray-600 dark:text-gray-400">Manage your professional profile and resume</p>
         </div>
         <div className="flex space-x-3">

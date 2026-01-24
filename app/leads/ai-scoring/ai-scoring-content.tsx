@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Progress } from '@/components/ui/progress'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { ResponsiveTable, createColumns } from '@/components/ui/responsive-table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
     Brain,
@@ -280,7 +280,7 @@ export default function AILeadScoringContent() {
         <div className="container mx-auto p-6">
             <div className="flex justify-between items-center mb-6">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">AI Lead Scoring</h1>
+                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">AI Lead Scoring</h1>
                     <p className="text-muted-foreground">Analyze and score your leads using advanced AI algorithms</p>
                 </div>
                 <div className="flex gap-2">
@@ -540,105 +540,141 @@ export default function AILeadScoringContent() {
                                     <p className="text-muted-foreground">Adjust your filters or add more leads to score</p>
                                 </div>
                             ) : (
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead className="w-[50px]">
+                                <ResponsiveTable
+                                    columns={createColumns<Lead>([
+                                        {
+                                            key: 'select',
+                                            label: <Checkbox
+                                                checked={selectedLeads.length > 0 && selectedLeads.length === unscoredLeads.length}
+                                                onCheckedChange={handleSelectAll}
+                                            /> as any,
+                                            mobileLabel: 'Select',
+                                            mobileOrder: 8,
+                                            hideOnMobile: true,
+                                            render: (lead) => (
                                                 <Checkbox
-                                                    checked={selectedLeads.length > 0 && selectedLeads.length === unscoredLeads.length}
-                                                    onCheckedChange={handleSelectAll}
+                                                    checked={selectedLeads.includes(lead.id)}
+                                                    onCheckedChange={() => handleSelectLead(lead.id)}
+                                                    disabled={!!lead.qualityScore}
                                                 />
-                                            </TableHead>
-                                            <TableHead>Company</TableHead>
-                                            <TableHead>Contact</TableHead>
-                                            <TableHead>Status</TableHead>
-                                            <TableHead>Priority</TableHead>
-                                            <TableHead>Quality Score</TableHead>
-                                            <TableHead>Match Score</TableHead>
-                                            <TableHead>Hiring Likelihood</TableHead>
-                                            <TableHead>Actions</TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {leads.map((lead) => (
-                                            <TableRow key={lead.id} className="hover:bg-muted/50">
-                                                <TableCell>
-                                                    <Checkbox
-                                                        checked={selectedLeads.includes(lead.id)}
-                                                        onCheckedChange={() => handleSelectLead(lead.id)}
-                                                        disabled={!!lead.qualityScore}
-                                                    />
-                                                </TableCell>
-                                                <TableCell>
-                                                    <div>
-                                                        <div className="font-medium">{lead.companyName}</div>
-                                                        <div className="text-sm text-muted-foreground">
-                                                            {lead.industry} • {lead.location}
-                                                        </div>
+                                            )
+                                        },
+                                        {
+                                            key: 'company',
+                                            label: 'Company',
+                                            mobileOrder: 1,
+                                            render: (lead) => (
+                                                <div>
+                                                    <div className="font-medium">{lead.companyName}</div>
+                                                    <div className="text-sm text-muted-foreground">
+                                                        {lead.industry} • {lead.location}
                                                     </div>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <div>
-                                                        <div className="font-medium">{lead.contactName || 'No contact'}</div>
-                                                        <div className="text-sm text-muted-foreground">{lead.contactTitle || ''}</div>
+                                                </div>
+                                            )
+                                        },
+                                        {
+                                            key: 'contact',
+                                            label: 'Contact',
+                                            mobileOrder: 2,
+                                            render: (lead) => (
+                                                <div>
+                                                    <div className="font-medium">{lead.contactName || 'No contact'}</div>
+                                                    <div className="text-sm text-muted-foreground">{lead.contactTitle || ''}</div>
+                                                </div>
+                                            )
+                                        },
+                                        {
+                                            key: 'status',
+                                            label: 'Status',
+                                            mobileOrder: 3,
+                                            render: (lead) => (
+                                                <Badge className={getStatusColor(lead.status)}>
+                                                    {lead.status.replace('_', ' ')}
+                                                </Badge>
+                                            )
+                                        },
+                                        {
+                                            key: 'priority',
+                                            label: 'Priority',
+                                            mobileOrder: 4,
+                                            render: (lead) => (
+                                                <Badge className={getPriorityColor(lead.priority)}>
+                                                    {lead.priority}
+                                                </Badge>
+                                            )
+                                        },
+                                        {
+                                            key: 'qualityScore',
+                                            label: 'Quality Score',
+                                            mobileOrder: 5,
+                                            render: (lead) => (
+                                                <div className="flex items-center gap-2">
+                                                    <div className={`font-semibold ${getQualityScoreColor(lead.qualityScore)}`}>
+                                                        {lead.qualityScore ? `${lead.qualityScore}%` : 'Not scored'}
                                                     </div>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <Badge className={getStatusColor(lead.status)}>
-                                                        {lead.status.replace('_', ' ')}
-                                                    </Badge>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <Badge className={getPriorityColor(lead.priority)}>
-                                                        {lead.priority}
-                                                    </Badge>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <div className="flex items-center gap-2">
-                                                        <div className={`font-semibold ${getQualityScoreColor(lead.qualityScore)}`}>
-                                                            {lead.qualityScore ? `${lead.qualityScore}%` : 'Not scored'}
-                                                        </div>
-                                                        {lead.qualityScore && lead.qualityScore >= 80 && (
-                                                            <Star className="h-4 w-4 text-yellow-500" />
-                                                        )}
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <div className={`font-medium ${getQualityScoreColor(lead.matchScore)}`}>
-                                                        {lead.matchScore ? `${lead.matchScore}%` : '-'}
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <div className="font-medium">
-                                                        {lead.hiringLikelihood ? `${Math.round(lead.hiringLikelihood * 100)}%` : '-'}
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <div className="flex items-center gap-1">
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="sm"
-                                                            onClick={() => {
-                                                                // View lead details
-                                                                toast.info('Lead details feature coming soon')
-                                                            }}
-                                                        >
-                                                            <Eye className="h-4 w-4" />
-                                                        </Button>
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="sm"
-                                                            onClick={() => handleStartScoring()}
-                                                            disabled={!lead.qualityScore}
-                                                        >
-                                                            <RefreshCw className="h-4 w-4" />
-                                                        </Button>
-                                                    </div>
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
+                                                    {lead.qualityScore && lead.qualityScore >= 80 && (
+                                                        <Star className="h-4 w-4 text-yellow-500" />
+                                                    )}
+                                                </div>
+                                            )
+                                        },
+                                        {
+                                            key: 'matchScore',
+                                            label: 'Match Score',
+                                            mobileOrder: 6,
+                                            render: (lead) => (
+                                                <div className={`font-medium ${getQualityScoreColor(lead.matchScore)}`}>
+                                                    {lead.matchScore ? `${lead.matchScore}%` : '-'}
+                                                </div>
+                                            )
+                                        },
+                                        {
+                                            key: 'hiringLikelihood',
+                                            label: 'Hiring Likelihood',
+                                            mobileOrder: 7,
+                                            render: (lead) => (
+                                                <div className="font-medium">
+                                                    {lead.hiringLikelihood ? `${Math.round(lead.hiringLikelihood * 100)}%` : '-'}
+                                                </div>
+                                            )
+                                        },
+                                        {
+                                            key: 'actions',
+                                            label: 'Actions',
+                                            mobileOrder: 9,
+                                            render: (lead) => (
+                                                <div className="flex items-center gap-1">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation()
+                                                            toast.info('Lead details feature coming soon')
+                                                        }}
+                                                    >
+                                                        <Eye className="h-4 w-4" />
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation()
+                                                            handleStartScoring()
+                                                        }}
+                                                        disabled={!lead.qualityScore}
+                                                    >
+                                                        <RefreshCw className="h-4 w-4" />
+                                                    </Button>
+                                                </div>
+                                            )
+                                        }
+                                    ])}
+                                    data={leads}
+                                    getRowKey={(lead) => lead.id}
+                                    mobileCardTitle={(lead) => lead.companyName}
+                                    mobileCardSubtitle={(lead) => `${lead.industry} • ${lead.location}`}
+                                    emptyMessage="No leads found"
+                                />
                             )}
                         </CardContent>
                     </Card>

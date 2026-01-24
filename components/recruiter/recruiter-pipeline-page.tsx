@@ -7,7 +7,13 @@ import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle
+} from "@/components/ui/responsive-modal"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -1072,7 +1078,7 @@ function PipelinePage() {
     <div className="space-y-6 p-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white flex items-center">
             <Users className="h-8 w-8 mr-3 text-blue-600" />
             Recruitment Pipeline
             <Button
@@ -1243,14 +1249,14 @@ function PipelinePage() {
       />
 
       {/* Job Assignment Dialog */}
-      <Dialog open={isJobAssignmentOpen} onOpenChange={setIsJobAssignmentOpen}>
-        <DialogContent className="max-w-lg bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700">
-          <DialogHeader>
-            <DialogTitle className="text-gray-900 dark:text-white">Assign Job to Candidate</DialogTitle>
-            <DialogDescription className="text-gray-600 dark:text-gray-400">
+      <ResponsiveModal open={isJobAssignmentOpen} onOpenChange={setIsJobAssignmentOpen}>
+        <ResponsiveModalContent className="max-w-lg bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700">
+          <ResponsiveModalHeader>
+            <ResponsiveModalTitle className="text-gray-900 dark:text-white">Assign Job to Candidate</ResponsiveModalTitle>
+            <ResponsiveModalDescription className="text-gray-600 dark:text-gray-400">
               Select a job position to assign to {selectedCandidateForJobAssignment?.name}
-            </DialogDescription>
-          </DialogHeader>
+            </ResponsiveModalDescription>
+          </ResponsiveModalHeader>
           {selectedCandidateForJobAssignment && (
             <div className="space-y-4">
               <div>
@@ -1386,8 +1392,8 @@ function PipelinePage() {
               </div>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
     </div>
   )
 }

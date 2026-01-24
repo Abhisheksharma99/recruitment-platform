@@ -8,7 +8,13 @@ import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { MoreHorizontal, User, Brain, Target, Clock, TrendingUp, AlertTriangle, CheckCircle, Zap, Users, Plus } from "lucide-react"
 import { motion } from "framer-motion"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle,
+  ResponsiveModalTrigger
+} from "@/components/ui/responsive-modal"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Progress } from "@/components/ui/progress"
 import { toast } from "sonner"
@@ -282,14 +288,14 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
       </div>
 
       {/* AI Insights Panel */}
-      <Dialog open={showAiPanel} onOpenChange={setShowAiPanel}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+      <ResponsiveModal open={showAiPanel} onOpenChange={setShowAiPanel}>
+        <ResponsiveModalContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <ResponsiveModalHeader>
+            <ResponsiveModalTitle className="flex items-center gap-2">
               <Brain className="h-5 w-5 text-purple-600" />
               AI Pipeline Insights
-            </DialogTitle>
-          </DialogHeader>
+            </ResponsiveModalTitle>
+          </ResponsiveModalHeader>
 
           {aiInsights && (
             <Tabs defaultValue="match" className="w-full">
@@ -311,7 +317,7 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
                         </CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <div className="text-3xl font-bold text-center">
+                        <div className="text-2xl sm:text-3xl font-bold text-center">
                           {Math.round(aiInsights.candidateMatch.overallScore * 100)}%
                         </div>
                         <Progress value={aiInsights.candidateMatch.overallScore * 100} className="mt-2" />
@@ -477,8 +483,8 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
               </TabsContent>
             </Tabs>
           )}
-        </DialogContent>
-      </Dialog>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
     </DragDropContext>
   )
 }

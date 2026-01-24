@@ -28,13 +28,13 @@ import {
 } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalFooter,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle
+} from "@/components/ui/responsive-modal"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -361,7 +361,7 @@ export function SuperAdminTenantsPage() {
     <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Tenant Management</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Tenant Management</h1>
           <p className="text-gray-600 dark:text-gray-400">Manage all companies using your platform</p>
         </div>
         <Button asChild>
@@ -516,14 +516,14 @@ export function SuperAdminTenantsPage() {
       )}
 
       {/* Delete Confirmation Modal */}
-      <Dialog open={deleteModal.isOpen} onOpenChange={closeDeleteModal}>
-        <DialogContent className="sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="flex items-center text-red-600">
+      <ResponsiveModal open={deleteModal.isOpen} onOpenChange={closeDeleteModal}>
+        <ResponsiveModalContent className="sm:max-w-2xl">
+          <ResponsiveModalHeader>
+            <ResponsiveModalTitle className="flex items-center text-red-600">
               <AlertTriangle className="h-5 w-5 mr-2" />
               Selective Data Deletion
-            </DialogTitle>
-            <DialogDescription className="text-left">
+            </ResponsiveModalTitle>
+            <ResponsiveModalDescription className="text-left">
               {deleteModal.isDeleting ? (
                 <div className="space-y-4">
                   <div className="flex items-center space-x-3">
@@ -738,10 +738,10 @@ export function SuperAdminTenantsPage() {
                   )}
                 </div>
               )}
-            </DialogDescription>
-          </DialogHeader>
+            </ResponsiveModalDescription>
+          </ResponsiveModalHeader>
           {!deleteModal.isDeleting && !deleteModal.isLoadingCounts && deleteModal.dataCounts && (
-            <DialogFooter className="flex space-x-2">
+            <ResponsiveModalFooter className="flex space-x-2">
               <Button variant="outline" onClick={closeDeleteModal}>
                 Cancel
               </Button>
@@ -753,10 +753,10 @@ export function SuperAdminTenantsPage() {
                 <Trash2 className="h-4 w-4 mr-2" />
                 Delete Selected Items
               </Button>
-            </DialogFooter>
+            </ResponsiveModalFooter>
           )}
-        </DialogContent>
-      </Dialog>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
     </div>
   )
 }

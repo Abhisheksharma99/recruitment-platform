@@ -130,7 +130,7 @@ export function RecruiterDashboard() {
   if (loading) {
     return (
       <div className="space-y-6">
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3">
           {[...Array(6)].map((_, i) => (
             <Card key={i}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -152,7 +152,7 @@ export function RecruiterDashboard() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Recruiter Dashboard</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Recruiter Dashboard</h1>
           <p className="text-gray-600 dark:text-gray-400">Manage your recruitment pipeline and track your progress.</p>
         </div>
         <Card>
@@ -182,7 +182,7 @@ export function RecruiterDashboard() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Recruiter Dashboard</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Recruiter Dashboard</h1>
         <p className="text-gray-600 dark:text-gray-400">Manage your recruitment pipeline and track your progress.</p>
       </div>
 
@@ -198,7 +198,7 @@ export function RecruiterDashboard() {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3">
         {statCards.map((stat, index) => (
           <Card key={index}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -214,7 +214,7 @@ export function RecruiterDashboard() {
       </div>
 
       {/* Quick Actions */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3">
         <Link href="/ai/resume-matching">
           <Card className="hover:shadow-md transition-shadow cursor-pointer">
             <CardContent className="p-4">
@@ -284,7 +284,7 @@ export function RecruiterDashboard() {
                   dashboardData.pipeline.map((job, index) => (
                   <div key={index} className="p-4 border rounded-lg">
                     <h3 className="font-medium mb-3">{job.job}</h3>
-                    <div className="grid grid-cols-4 gap-4 text-center">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
                       <div>
                         <p className="text-2xl font-bold text-blue-600">{job.candidates.applied}</p>
                         <p className="text-xs text-gray-500">Applied</p>

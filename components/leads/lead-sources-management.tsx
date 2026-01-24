@@ -247,7 +247,7 @@ export default function LeadSourcesManagement() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold">Lead Sources</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold">Lead Sources</h1>
           <p className="text-muted-foreground">
             Manage and monitor your lead generation sources
           </p>

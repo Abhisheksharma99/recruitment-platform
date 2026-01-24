@@ -8,7 +8,13 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle
+} from "@/components/ui/responsive-modal"
 import { Switch } from "@/components/ui/switch"
 import { Eye, Clock, User, FileText, CheckCircle, Sparkles, Loader2 } from "lucide-react"
 import { toast } from "sonner"
@@ -209,7 +215,7 @@ export function TestReviewPage() {
     <div className="container mx-auto py-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Test Reviews</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold">Test Reviews</h1>
           <p className="text-muted-foreground">Review and score candidate test submissions</p>
         </div>
       </div>
@@ -271,12 +277,12 @@ export function TestReviewPage() {
       </Tabs>
 
       {/* Review Dialog */}
-      <Dialog open={!!selectedSubmission} onOpenChange={() => setSelectedSubmission(null)}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Review Submission</DialogTitle>
-            <DialogDescription>Review and score the candidate's test submission</DialogDescription>
-          </DialogHeader>
+      <ResponsiveModal open={!!selectedSubmission} onOpenChange={() => setSelectedSubmission(null)}>
+        <ResponsiveModalContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <ResponsiveModalHeader>
+            <ResponsiveModalTitle>Review Submission</ResponsiveModalTitle>
+            <ResponsiveModalDescription>Review and score the candidate's test submission</ResponsiveModalDescription>
+          </ResponsiveModalHeader>
 
           {selectedSubmission && (
             <div className="space-y-6">
@@ -507,8 +513,8 @@ export function TestReviewPage() {
               </Card>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
     </div>
   )
 }

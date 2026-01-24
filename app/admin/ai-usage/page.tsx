@@ -256,7 +256,7 @@ export default function AIUsagePage() {
                 <ArrowLeft className="h-4 w-4" />
               </Button>
             )}
-            <h1 className="text-3xl font-bold">AI Usage Analytics</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold">AI Usage Analytics</h1>
           </div>
           <p className="text-muted-foreground">
             {selectedUserId ?

@@ -123,7 +123,7 @@ export function PricingSection({ onContactClick }: PricingSectionProps) {
     <section id="pricing" className="py-20 bg-gradient-to-b from-gray-50 to-white dark:from-gray-800 dark:to-gray-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+          <h2 className="text-2xl sm:text-3xl md:text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4">
             Simple, Transparent Pricing
           </h2>
           <p className="text-xl text-gray-600 dark:text-gray-300">
@@ -163,7 +163,7 @@ export function PricingSection({ onContactClick }: PricingSectionProps) {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-3xl font-bold text-blue-600 dark:text-blue-400">
+                      <div className="text-2xl sm:text-3xl font-bold text-blue-600 dark:text-blue-400">
                         {plan.price}
                         <span className="text-base font-normal text-gray-600 dark:text-gray-400">{plan.period}</span>
                       </div>

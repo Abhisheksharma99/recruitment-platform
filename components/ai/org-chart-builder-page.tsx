@@ -9,7 +9,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Progress } from "@/components/ui/progress"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalFooter,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle,
+  ResponsiveModalTrigger
+} from "@/components/ui/responsive-modal"
 import { FeatureGate } from "@/components/subscription/feature-gate"
 import { AISuggestionsBanner } from "@/components/ai/ai-suggestions-banner"
 import { Network, Brain, Shuffle, Download, Settings, Loader2, Play, BarChart3 } from "lucide-react"
@@ -280,7 +288,7 @@ export function OrgChartBuilderPage() {
           <div className="flex items-center gap-3">
             <Network className="h-8 w-8 text-primary" />
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">AI Org Chart Builder</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">AI Org Chart Builder</h1>
               <p className="text-gray-600 dark:text-gray-400">
                 Visualize and optimize organizational structure with AI insights
               </p>
@@ -292,20 +300,20 @@ export function OrgChartBuilderPage() {
               Export
             </Button>
             <div className="flex gap-2">
-              <Dialog open={showSkillsDialog} onOpenChange={setShowSkillsDialog}>
-                <DialogTrigger asChild>
+              <ResponsiveModal open={showSkillsDialog} onOpenChange={setShowSkillsDialog}>
+                <ResponsiveModalTrigger asChild>
                   <Button variant="outline" disabled={analyzing}>
                     <BarChart3 className="h-4 w-4 mr-2" />
                     Analyze Skills
                   </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Skills Analysis</DialogTitle>
-                    <DialogDescription>
+                </ResponsiveModalTrigger>
+                <ResponsiveModalContent>
+                  <ResponsiveModalHeader>
+                    <ResponsiveModalTitle>Skills Analysis</ResponsiveModalTitle>
+                    <ResponsiveModalDescription>
                       Analyze skill clusters and distribution patterns.
-                    </DialogDescription>
-                  </DialogHeader>
+                    </ResponsiveModalDescription>
+                  </ResponsiveModalHeader>
                   
                   <div className="space-y-4">
                     <div className="space-y-2">
@@ -332,7 +340,7 @@ export function OrgChartBuilderPage() {
                     )}
                   </div>
 
-                  <DialogFooter>
+                  <ResponsiveModalFooter>
                     <Button
                       variant="outline"
                       onClick={() => setShowSkillsDialog(false)}
@@ -356,24 +364,24 @@ export function OrgChartBuilderPage() {
                         </>
                       )}
                     </Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
+                  </ResponsiveModalFooter>
+                </ResponsiveModalContent>
+              </ResponsiveModal>
               
-              <Dialog open={showAnalysisDialog} onOpenChange={setShowAnalysisDialog}>
-                <DialogTrigger asChild>
+              <ResponsiveModal open={showAnalysisDialog} onOpenChange={setShowAnalysisDialog}>
+                <ResponsiveModalTrigger asChild>
                   <Button disabled={analyzing}>
                     <Brain className="h-4 w-4 mr-2" />
                     AI Analyze Org
                   </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-2xl">
-                  <DialogHeader>
-                    <DialogTitle>Organizational Analysis</DialogTitle>
-                    <DialogDescription>
+                </ResponsiveModalTrigger>
+                <ResponsiveModalContent className="max-w-2xl">
+                  <ResponsiveModalHeader>
+                    <ResponsiveModalTitle>Organizational Analysis</ResponsiveModalTitle>
+                    <ResponsiveModalDescription>
                       Describe what aspects of your organizational structure you'd like to analyze.
-                    </DialogDescription>
-                  </DialogHeader>
+                    </ResponsiveModalDescription>
+                  </ResponsiveModalHeader>
                   
                   <div className="space-y-4">
                     <div className="space-y-2">
@@ -398,7 +406,7 @@ export function OrgChartBuilderPage() {
                     )}
                   </div>
 
-                  <DialogFooter>
+                  <ResponsiveModalFooter>
                     <Button
                       variant="outline"
                       onClick={() => {
@@ -425,9 +433,9 @@ export function OrgChartBuilderPage() {
                         </>
                       )}
                     </Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
+                  </ResponsiveModalFooter>
+                </ResponsiveModalContent>
+              </ResponsiveModal>
             </div>
           </div>
         </div>

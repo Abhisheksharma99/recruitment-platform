@@ -1,7 +1,13 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle
+} from "@/components/ui/responsive-modal"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -59,7 +65,9 @@ export function FeatureManagementModal({ isOpen, onClose, user, onSuccess }: Fea
   const handleSave = async () => {
     setLoading(true)
     try {
-      const response = await fetch(`/api/super-admin/users/${user.id}/features`, {
+      const response = await fetch(`/api/super-admin/users/${
+        credentials: 'include',
+        credentials: 'include',user.id}/features`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -104,17 +112,17 @@ export function FeatureManagementModal({ isOpen, onClose, user, onSuccess }: Fea
   const stats = getFeatureStats()
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+    <ResponsiveModal open={isOpen} onOpenChange={onClose}>
+      <ResponsiveModalContent className="max-w-4xl max-h-[90vh] flex flex-col">
+        <ResponsiveModalHeader>
+          <ResponsiveModalTitle className="flex items-center gap-2">
             <Zap className="h-5 w-5" />
             Manage User Features
-          </DialogTitle>
-          <DialogDescription>
+          </ResponsiveModalTitle>
+          <ResponsiveModalDescription>
             Configure individual feature access for this user
-          </DialogDescription>
-        </DialogHeader>
+          </ResponsiveModalDescription>
+        </ResponsiveModalHeader>
 
         {/* User Info */}
         <div className="flex items-center gap-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
@@ -206,7 +214,7 @@ export function FeatureManagementModal({ isOpen, onClose, user, onSuccess }: Fea
             {loading ? "Saving..." : "Save Features"}
           </Button>
         </div>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveModalContent>
+    </ResponsiveModal>
   )
 }

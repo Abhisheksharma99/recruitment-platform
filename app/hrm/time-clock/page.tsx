@@ -6,7 +6,7 @@ export default function TimeClockPage() {
     <DashboardLayout>
       <div className="container mx-auto p-6 space-y-6">
         <div className="text-center">
-          <h1 className="text-3xl font-bold tracking-tight">Time Clock</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Time Clock</h1>
           <p className="text-muted-foreground">
             Clock in, clock out, and manage your work time
           </p>

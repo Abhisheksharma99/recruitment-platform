@@ -12,7 +12,14 @@ import { Textarea } from "@/components/ui/textarea"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalFooter,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle
+} from "@/components/ui/responsive-modal"
 import { 
   Camera, 
   Mic, 
@@ -646,7 +653,7 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
                   <Mail className="w-10 h-10 text-white" />
                 </div>
                 
-                <h1 className="text-3xl lg:text-4xl font-bold mb-6 leading-tight">
+                <h1 className="text-2xl sm:text-3xl lg:text-2xl sm:text-3xl lg:text-4xl font-bold mb-6 leading-tight">
                   Welcome to Your Assessment
                 </h1>
                 
@@ -1017,7 +1024,7 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
               <div className="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <FileText className="w-8 h-8 text-indigo-600" />
               </div>
-              <CardTitle className="text-3xl font-bold text-gray-900 dark:text-white">{testData.jobTitle} Assessment</CardTitle>
+              <CardTitle className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">{testData.jobTitle} Assessment</CardTitle>
               <p className="text-gray-600 dark:text-gray-300 dark:text-gray-300 mt-2">Please read the instructions carefully before starting</p>
             </CardHeader>
             <CardContent className="space-y-8">
@@ -1326,14 +1333,14 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
     const unansweredQuestions = stats.totalQuestions - stats.answeredQuestions
 
     return (
-      <Dialog open={showConfirmSubmit} onOpenChange={setShowConfirmSubmit}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold">Submit Test?</DialogTitle>
-            <DialogDescription>
+      <ResponsiveModal open={showConfirmSubmit} onOpenChange={setShowConfirmSubmit}>
+        <ResponsiveModalContent className="max-w-md">
+          <ResponsiveModalHeader>
+            <ResponsiveModalTitle className="text-xl font-bold">Submit Test?</ResponsiveModalTitle>
+            <ResponsiveModalDescription>
               Please review your progress before submitting. You cannot change answers after submission.
-            </DialogDescription>
-          </DialogHeader>
+            </ResponsiveModalDescription>
+          </ResponsiveModalHeader>
           
           <div className="space-y-4">
             <div className="bg-gray-50 rounded-lg p-4 space-y-3">
@@ -1369,7 +1376,7 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
             )}
           </div>
 
-          <DialogFooter className="space-x-2">
+          <ResponsiveModalFooter className="space-x-2">
             <Button
               variant="outline"
               onClick={() => setShowConfirmSubmit(false)}
@@ -1394,9 +1401,9 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
                 </>
               )}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ResponsiveModalFooter>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
     )
   }
 
@@ -1415,7 +1422,7 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
               <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
                 <Trophy className="w-10 h-10 text-green-600" />
               </div>
-              <CardTitle className="text-3xl font-bold text-gray-900 mb-2">
+              <CardTitle className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
                 Test Completed Successfully!
               </CardTitle>
               <p className="text-gray-600 dark:text-gray-300 text-lg">
@@ -1430,25 +1437,25 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
                 </h3>
                 <div className="grid grid-cols-2 gap-6">
                   <div className="text-center">
-                    <div className="text-3xl font-bold text-blue-600 mb-1">
+                    <div className="text-2xl sm:text-3xl font-bold text-blue-600 mb-1">
                       {stats.answeredQuestions}/{stats.totalQuestions}
                     </div>
                     <div className="text-sm text-gray-600 dark:text-gray-300">Questions Answered</div>
                   </div>
                   <div className="text-center">
-                    <div className="text-3xl font-bold text-green-600 mb-1">
+                    <div className="text-2xl sm:text-3xl font-bold text-green-600 mb-1">
                       {formatTime(stats.timeSpent)}
                     </div>
                     <div className="text-sm text-gray-600 dark:text-gray-300">Time Spent</div>
                   </div>
                   <div className="text-center">
-                    <div className="text-3xl font-bold text-purple-600 mb-1">
+                    <div className="text-2xl sm:text-3xl font-bold text-purple-600 mb-1">
                       {stats.mcqAnswered}
                     </div>
                     <div className="text-sm text-gray-600 dark:text-gray-300">MCQ Answered</div>
                   </div>
                   <div className="text-center">
-                    <div className="text-3xl font-bold text-orange-600 mb-1">
+                    <div className="text-2xl sm:text-3xl font-bold text-orange-600 mb-1">
                       {stats.codingAnswered}
                     </div>
                     <div className="text-sm text-gray-600 dark:text-gray-300">Coding Answered</div>

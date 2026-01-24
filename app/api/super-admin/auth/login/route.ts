@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { signJWT } from "@/lib/jwt"
 import bcrypt from 'bcryptjs'
+import { validateSuperAdminCredentials, isSuperAdminConfigured, getSuperAdminSetupInstructions } from '@/lib/auth/super-admin-auth'
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
@@ -14,6 +15,15 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     // Input validation
     if (!email || !password) {
       return NextResponse.json({ error: "Email and password are required" }, { status: 400 })
+    }
+
+    // Check if super admin is configured
+    if (!isSuperAdminConfigured() && process.env.NODE_ENV === 'production') {
+      console.error('⚠️  Super admin password not configured in production!')
+      return NextResponse.json({
+        error: "Super admin not configured. Please contact system administrator.",
+        setup: false
+      }, { status: 503 })
     }
 
     // Rate limiting for super admin (stricter)
@@ -42,92 +52,25 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       console.log("Super admin rate limiting check failed:", rateLimitError)
     }
 
-    // Get super admin data
-    let superAdmin = null
-    
-    // Try database first
-    try {
-      const result = await executeQuery(`
-        SELECT id, email, name, role, password_hash, is_active as "isActive"
-        FROM users 
-        WHERE email = $1 AND role = 'super_admin'
-      `, [email])
+    // Validate super admin credentials using new auth system
+    const validation = await validateSuperAdminCredentials(email, password)
 
-      if (result.rows.length > 0) {
-        const foundAdmin = result.rows[0]
-        
-        // Check if super admin is active
-        if (!foundAdmin.isActive) {
-          console.log('❌ FAIL: Super admin account is suspended')
-          return NextResponse.json({ 
-            error: "Your account has been suspended. Please reach out to administrator." 
-          }, { status: 403 })
-        }
-        
-        superAdmin = foundAdmin
-      }
-    } catch (dbError) {
-      console.log("Database query failed, trying JSON fallback:", dbError)
-    }
-
-    // Fallback to JSON file
-    if (!superAdmin) {
-      try {
-        const { readJsonFile } = await import("@/lib/json-db")
-        const superAdminData = await readJsonFile("data/super_admin.json")
-        superAdmin = superAdminData.superAdmin
-      } catch (jsonError) {
-        console.log("JSON file read failed:", jsonError)
-      }
-    }
-
-    // Ultimate fallback for demo
-    if (!superAdmin && email === "superadmin@recruitpro.com") {
-      superAdmin = {
-        id: "super_admin_001",
-        email: "superadmin@recruitpro.com", 
-        name: "Platform Administrator",
-        role: "super_admin"
-      }
-    }
-
-    if (!superAdmin) {
+    if (!validation.valid) {
       await executeQuery(`
         INSERT INTO login_attempts (email, ip_address, user_agent, success, failure_reason)
         VALUES ($1, $2, $3, $4, $5)
-      `, [email, ip, userAgent, false, 'super_admin_not_found'])
-      
-      return NextResponse.json({ error: "Super admin not found" }, { status: 401 })
+      `, [email, ip, userAgent, false, validation.error || 'invalid_credentials']).catch(() => {})
+
+      console.log('❌ Super admin login failed:', validation.error)
+      return NextResponse.json({ error: validation.error || "Invalid credentials" }, { status: 401 })
     }
 
-    // Password verification
-    let passwordValid = false
-
-    if (superAdmin.password_hash && superAdmin.password_hash !== 'TEMP_SUPER_ADMIN_HASH') {
-      // Use bcrypt verification
-      passwordValid = await bcrypt.compare(password, superAdmin.password_hash)
-    } else {
-      // Fallback to hardcoded password for demo
-      passwordValid = (password === "superadmin123")
-      
-      if (passwordValid) {
-        console.log("🚨 Super admin using fallback password - should update!")
-      }
-    }
-
-    if (!passwordValid) {
-      await executeQuery(`
-        INSERT INTO login_attempts (email, ip_address, user_agent, success, failure_reason)
-        VALUES ($1, $2, $3, $4, $5)
-      `, [email, ip, userAgent, false, 'invalid_password'])
-      
-      return NextResponse.json({ error: "Invalid credentials" }, { status: 401 })
-    }
+    const superAdmin = validation.user
+    console.log('✅ Super admin credentials validated:', superAdmin?.email)
 
     // Create session
-    let sessionId = `super_fallback_${Date.now()}`
+    const sessionId = `super_session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
     try {
-      sessionId = `super_session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
       const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000) // 24 hours for super admin
 
       await executeQuery(`
@@ -137,8 +80,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         ) VALUES ($1, $2, $3, $4, $5, $6, $7)
       `, [
         sessionId,
-        superAdmin.id,
-        'super_admin_hash', 
+        superAdmin!.id,
+        'super_admin_hash',
         JSON.stringify({ ip, userAgent }),
         ip,
         userAgent,
@@ -148,29 +91,22 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       console.log("Failed to create super admin session:", sessionError)
     }
 
-    // Update last login
+    // Update last login (if exists in database)
     try {
       await executeQuery(
         'UPDATE users SET last_login_at = CURRENT_TIMESTAMP, last_login_ip = $1 WHERE id = $2',
-        [ip, superAdmin.id]
+        [ip, superAdmin!.id]
       )
     } catch (updateError) {
-      // Fallback: update JSON file if database fails
-      try {
-        const { readJsonFile, writeJsonFile } = await import("@/lib/json-db")
-        const superAdminData = await readJsonFile("data/super_admin.json")
-        superAdminData.superAdmin.lastLogin = new Date().toISOString()
-        await writeJsonFile("data/super_admin.json", superAdminData)
-      } catch (jsonError) {
-        console.log("Could not update super admin last login:", jsonError)
-      }
+      // Ignore error - super admin might not be in users table if using env credentials
+      console.log("Could not update super admin last login (expected if using env credentials)")
     }
 
     // Create JWT payload
     const jwtPayload = {
-      userId: superAdmin.id,
-      email: superAdmin.email,
-      name: superAdmin.name,
+      userId: superAdmin!.id,
+      email: superAdmin!.email,
+      name: superAdmin!.email.split('@')[0].charAt(0).toUpperCase() + superAdmin!.email.split('@')[0].slice(1),
       role: "super_admin",
       tenantId: null,
       subscription: {
@@ -180,10 +116,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       permissions: [
         "manage_tenants",
         "manage_subscriptions",
-        "access_audit_logs", 
+        "manage_features",
+        "access_audit_logs",
         "revoke_access",
         "view_usage_stats",
-        "system_maintenance"
+        "system_maintenance",
+        "manage_users",
+        "view_analytics",
+        "bulk_operations"
       ],
       sessionId: sessionId
     }

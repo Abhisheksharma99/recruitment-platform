@@ -177,7 +177,7 @@ export default function LeadDashboard() {
       <div className="container mx-auto p-6">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Lead Generation Dashboard</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Lead Generation Dashboard</h1>
           <p className="text-muted-foreground">Monitor and manage your lead generation performance</p>
         </div>
         <div className="flex gap-2">

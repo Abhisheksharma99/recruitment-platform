@@ -6,9 +6,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useToast } from '@/components/ui/use-toast'
+import { ResponsiveTable, createColumns } from '@/components/ui/responsive-table'
 
 interface AIUsageAnalyticsProps {
   className?: string
@@ -474,26 +474,39 @@ export default function AIUsageAnalytics({ className = '' }: AIUsageAnalyticsPro
               <CardDescription>Users consuming the most AI tokens</CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>User ID</TableHead>
-                    <TableHead>Tokens</TableHead>
-                    <TableHead>Requests</TableHead>
-                    <TableHead>Cost</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {data.topUsers.map((user) => (
-                    <TableRow key={user.userId}>
-                      <TableCell className="font-medium">{user.userId}</TableCell>
-                      <TableCell>{formatNumber(user.totalTokens)}</TableCell>
-                      <TableCell>{formatNumber(user.totalRequests)}</TableCell>
-                      <TableCell>{formatCurrency(user.totalCost)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <ResponsiveTable
+                columns={createColumns<typeof data.topUsers[number]>([
+                  {
+                    key: 'userId',
+                    label: 'User ID',
+                    mobileOrder: 1,
+                    render: (user) => <span className="font-medium">{user.userId}</span>
+                  },
+                  {
+                    key: 'tokens',
+                    label: 'Tokens',
+                    mobileOrder: 2,
+                    render: (user) => formatNumber(user.totalTokens)
+                  },
+                  {
+                    key: 'requests',
+                    label: 'Requests',
+                    mobileOrder: 3,
+                    render: (user) => formatNumber(user.totalRequests)
+                  },
+                  {
+                    key: 'cost',
+                    label: 'Cost',
+                    mobileOrder: 4,
+                    render: (user) => formatCurrency(user.totalCost)
+                  }
+                ])}
+                data={data.topUsers}
+                getRowKey={(user) => user.userId}
+                mobileCardTitle={(user) => user.userId}
+                mobileCardSubtitle={(user) => formatNumber(user.totalTokens) + ' tokens'}
+                emptyMessage="No user data available"
+              />
             </CardContent>
           </Card>
         </TabsContent>
@@ -505,36 +518,59 @@ export default function AIUsageAnalytics({ className = '' }: AIUsageAnalyticsPro
               <CardDescription>Latest AI usage events</CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Time</TableHead>
-                    <TableHead>User</TableHead>
-                    <TableHead>Operation</TableHead>
-                    <TableHead>Agent</TableHead>
-                    <TableHead>Tokens</TableHead>
-                    <TableHead>Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {data.recentLogs.map((log) => (
-                    <TableRow key={log.id}>
-                      <TableCell className="text-xs">
+              <ResponsiveTable
+                columns={createColumns<typeof data.recentLogs[number]>([
+                  {
+                    key: 'time',
+                    label: 'Time',
+                    mobileOrder: 1,
+                    render: (log) => (
+                      <span className="text-xs">
                         {new Date(log.timestamp).toLocaleString()}
-                      </TableCell>
-                      <TableCell className="text-xs">{log.userId}</TableCell>
-                      <TableCell className="text-xs">{log.operationType}</TableCell>
-                      <TableCell className="text-xs">{log.agentType || 'N/A'}</TableCell>
-                      <TableCell>{formatNumber(log.tokensUsed)}</TableCell>
-                      <TableCell>
-                        <Badge variant={log.success ? "default" : "destructive"}>
-                          {log.success ? "Success" : "Failed"}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                      </span>
+                    )
+                  },
+                  {
+                    key: 'user',
+                    label: 'User',
+                    mobileOrder: 2,
+                    render: (log) => <span className="text-xs">{log.userId}</span>
+                  },
+                  {
+                    key: 'operation',
+                    label: 'Operation',
+                    mobileOrder: 3,
+                    render: (log) => <span className="text-xs">{log.operationType}</span>
+                  },
+                  {
+                    key: 'agent',
+                    label: 'Agent',
+                    mobileOrder: 4,
+                    render: (log) => <span className="text-xs">{log.agentType || 'N/A'}</span>
+                  },
+                  {
+                    key: 'tokens',
+                    label: 'Tokens',
+                    mobileOrder: 5,
+                    render: (log) => formatNumber(log.tokensUsed)
+                  },
+                  {
+                    key: 'status',
+                    label: 'Status',
+                    mobileOrder: 6,
+                    render: (log) => (
+                      <Badge variant={log.success ? "default" : "destructive"}>
+                        {log.success ? "Success" : "Failed"}
+                      </Badge>
+                    )
+                  }
+                ])}
+                data={data.recentLogs}
+                getRowKey={(log) => log.id}
+                mobileCardTitle={(log) => log.operationType}
+                mobileCardSubtitle={(log) => log.userId}
+                emptyMessage="No activity logs available"
+              />
             </CardContent>
           </Card>
         </TabsContent>

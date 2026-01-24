@@ -24,6 +24,7 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { AIChatMarkdown } from "@/components/ui/markdown-renderer";
+import { useIsMobile } from "@/components/ui/use-mobile";
 
 // Storage keys for persistence
 const CHATBOT_STORAGE_KEY = 'ai-chatbot-session'
@@ -48,6 +49,8 @@ interface TokenInfo {
 }
 
 export function ChatbotWidget() {
+  const isMobile = useIsMobile()
+
   // Load persistent state from localStorage
   const [isOpen, setIsOpen] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -513,9 +516,13 @@ What can I help you with today?`,
             exit={{ opacity: 0, scale: 0.8, y: 20 }}
             transition={{ duration: 0.2 }}
             className={`fixed z-50 ${
-              isMinimized
-                ? 'bottom-20 right-4 w-80 h-16'
-                : 'bottom-20 right-4 w-[480px] h-[700px]'
+              isMobile
+                ? isMinimized
+                  ? 'bottom-0 left-0 right-0 w-full h-14'
+                  : 'inset-x-0 bottom-0 w-full h-[90vh] rounded-t-2xl'
+                : isMinimized
+                  ? 'bottom-20 right-4 w-80 h-16'
+                  : 'bottom-20 right-4 w-[480px] max-w-[calc(100vw-2rem)] h-[700px] max-h-[calc(100vh-6rem)]'
             }`}
           >
             <Card className="w-full h-full flex flex-col shadow-2xl border-2">

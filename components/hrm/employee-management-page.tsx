@@ -7,7 +7,6 @@ import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -16,6 +15,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Switch } from '@/components/ui/switch'
 import { Separator } from '@/components/ui/separator'
 import { useToast } from '@/components/ui/use-toast'
+import { ResponsiveTable, createColumns } from '@/components/ui/responsive-table'
 
 interface Employee {
   id: string
@@ -386,7 +386,7 @@ export default function EmployeeManagementPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Employee Management</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Employee Management</h1>
           <p className="text-muted-foreground">
             Manage employee profiles, departments, and HR information
           </p>
@@ -702,140 +702,161 @@ export default function EmployeeManagementPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Employee</TableHead>
-                <TableHead>Title</TableHead>
-                <TableHead>Department</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Employment</TableHead>
-                <TableHead>Reports</TableHead>
-                <TableHead>Leave</TableHead>
-                {canManageEmployees && <TableHead className="w-[70px]">Actions</TableHead>}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {employees.map((employee) => (
-                <TableRow key={employee.id}>
-                  <TableCell>
-                    <div className="flex items-center space-x-3">
-                      <Avatar className="h-8 w-8">
-                        <AvatarFallback>
-                          {employee.name.split(' ').map(n => n[0]).join('')}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <div className="font-medium">{employee.name}</div>
-                        <div className="text-sm text-muted-foreground">{employee.email}</div>
-                        {employee.employeeProfile?.employeeId && (
-                          <div className="text-xs text-muted-foreground">ID: {employee.employeeProfile.employeeId}</div>
-                        )}
-                      </div>
+          <ResponsiveTable
+            columns={createColumns<Employee>([
+              {
+                key: 'employee',
+                label: 'Employee',
+                mobileOrder: 1,
+                render: (employee) => (
+                  <div className="flex items-center space-x-3">
+                    <Avatar className="h-8 w-8">
+                      <AvatarFallback>
+                        {employee.name.split(' ').map(n => n[0]).join('')}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <div className="font-medium">{employee.name}</div>
+                      <div className="text-sm text-muted-foreground">{employee.email}</div>
+                      {employee.employeeProfile?.employeeId && (
+                        <div className="text-xs text-muted-foreground">ID: {employee.employeeProfile.employeeId}</div>
+                      )}
                     </div>
-                  </TableCell>
-                  <TableCell>
+                  </div>
+                )
+              },
+              {
+                key: 'title',
+                label: 'Title',
+                mobileOrder: 2,
+                render: (employee) => (
+                  <div>
                     <div className="font-medium">{employee.displayTitle}</div>
                     {employee.employeeProfile?.jobLevel && (
                       <div className="text-sm text-muted-foreground capitalize">
                         {employee.employeeProfile.jobLevel.replace('_', ' ')}
                       </div>
                     )}
-                  </TableCell>
-                  <TableCell>
+                  </div>
+                )
+              },
+              {
+                key: 'department',
+                label: 'Department',
+                mobileOrder: 3,
+                render: (employee) => (
+                  <div>
                     <div>{employee.displayDepartment}</div>
                     {employee.managerName && (
                       <div className="text-sm text-muted-foreground">Manager: {employee.managerName}</div>
                     )}
-                  </TableCell>
-                  <TableCell>
-                    {getStatusBadge(employee.effectiveStatus)}
-                  </TableCell>
-                  <TableCell>
-                    {getEmploymentTypeBadge(employee.employeeProfile?.employmentType)}
-                  </TableCell>
-                  <TableCell>
-                    <div className="text-sm">
-                      {employee.directReportsCount > 0 ? (
-                        <span className="font-medium">{employee.directReportsCount} reports</span>
-                      ) : (
-                        <span className="text-muted-foreground">No reports</span>
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    {employee.pendingLeaveRequests > 0 ? (
-                      <Badge variant="outline">
-                        {employee.pendingLeaveRequests} pending
-                      </Badge>
+                  </div>
+                )
+              },
+              {
+                key: 'status',
+                label: 'Status',
+                mobileOrder: 4,
+                render: (employee) => getStatusBadge(employee.effectiveStatus)
+              },
+              {
+                key: 'employment',
+                label: 'Employment',
+                mobileOrder: 5,
+                render: (employee) => getEmploymentTypeBadge(employee.employeeProfile?.employmentType)
+              },
+              {
+                key: 'reports',
+                label: 'Reports',
+                mobileOrder: 6,
+                render: (employee) => (
+                  <div className="text-sm">
+                    {employee.directReportsCount > 0 ? (
+                      <span className="font-medium">{employee.directReportsCount} reports</span>
                     ) : (
-                      <span className="text-sm text-muted-foreground">None</span>
+                      <span className="text-muted-foreground">No reports</span>
                     )}
-                  </TableCell>
-                  {canManageEmployees && (
-                    <TableCell>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" className="h-8 w-8 p-0">
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem>
-                            <Eye className="mr-2 h-4 w-4" />
-                            View Profile
+                  </div>
+                )
+              },
+              {
+                key: 'leave',
+                label: 'Leave',
+                mobileOrder: 7,
+                render: (employee) => (
+                  employee.pendingLeaveRequests > 0 ? (
+                    <Badge variant="outline">
+                      {employee.pendingLeaveRequests} pending
+                    </Badge>
+                  ) : (
+                    <span className="text-sm text-muted-foreground">None</span>
+                  )
+                )
+              },
+              ...(canManageEmployees ? [{
+                key: 'actions',
+                label: 'Actions',
+                mobileOrder: 8,
+                render: (employee: Employee) => (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" className="h-8 w-8 p-0">
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem>
+                        <Eye className="mr-2 h-4 w-4" />
+                        View Profile
+                      </DropdownMenuItem>
+                      {employee.hasEmployeeProfile && (
+                        <>
+                          <DropdownMenuItem
+                            onClick={() => {
+                              setSelectedEmployee(employee)
+                              setFormData({
+                                name: employee.name,
+                                email: employee.email,
+                                phone: employee.phone || '',
+                                jobTitle: employee.employeeProfile?.jobTitle || '',
+                                jobLevel: employee.employeeProfile?.jobLevel || 'junior',
+                                employmentType: employee.employeeProfile?.employmentType || 'full_time',
+                                departmentId: employee.employeeProfile?.departmentId || 'none',
+                                workLocation: employee.employeeProfile?.workLocation || '',
+                                annualLeaveDays: employee.employeeProfile?.annualLeaveDays || 20,
+                                sickLeaveDays: employee.employeeProfile?.sickLeaveDays || 10,
+                                personalLeaveDays: 5,
+                                skills: employee.employeeProfile?.skills || [],
+                                certifications: employee.employeeProfile?.certifications || [],
+                                languages: employee.employeeProfile?.languages || []
+                              })
+                              setShowEditDialog(true)
+                            }}
+                          >
+                            <Edit className="mr-2 h-4 w-4" />
+                            Edit Profile
                           </DropdownMenuItem>
-                          {employee.hasEmployeeProfile && (
-                            <>
-                              <DropdownMenuItem
-                                onClick={() => {
-                                  setSelectedEmployee(employee)
-                                  setFormData({
-                                    name: employee.name,
-                                    email: employee.email,
-                                    phone: employee.phone || '',
-                                    jobTitle: employee.employeeProfile?.jobTitle || '',
-                                    jobLevel: employee.employeeProfile?.jobLevel || 'junior',
-                                    employmentType: employee.employeeProfile?.employmentType || 'full_time',
-                                    departmentId: employee.employeeProfile?.departmentId || 'none',
-                                    workLocation: employee.employeeProfile?.workLocation || '',
-                                    annualLeaveDays: employee.employeeProfile?.annualLeaveDays || 20,
-                                    sickLeaveDays: employee.employeeProfile?.sickLeaveDays || 10,
-                                    personalLeaveDays: 5,
-                                    skills: employee.employeeProfile?.skills || [],
-                                    certifications: employee.employeeProfile?.certifications || [],
-                                    languages: employee.employeeProfile?.languages || []
-                                  })
-                                  setShowEditDialog(true)
-                                }}
-                              >
-                                <Edit className="mr-2 h-4 w-4" />
-                                Edit Profile
-                              </DropdownMenuItem>
-                              <Separator />
-                              <DropdownMenuItem
-                                className="text-red-600"
-                                onClick={() => handleTerminateEmployee(employee)}
-                              >
-                                <Trash2 className="mr-2 h-4 w-4" />
-                                Terminate
-                              </DropdownMenuItem>
-                            </>
-                          )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  )}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-          
-          {employees.length === 0 && (
-            <div className="text-center py-8 text-muted-foreground">
-              No employees found matching your criteria
-            </div>
-          )}
+                          <Separator />
+                          <DropdownMenuItem
+                            className="text-red-600"
+                            onClick={() => handleTerminateEmployee(employee)}
+                          >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Terminate
+                          </DropdownMenuItem>
+                        </>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )
+              }] : [])
+            ])}
+            data={employees}
+            getRowKey={(employee) => employee.id}
+            mobileCardTitle={(employee) => employee.name}
+            mobileCardSubtitle={(employee) => employee.displayTitle}
+            emptyMessage="No employees found matching your criteria"
+          />
         </CardContent>
       </Card>
 

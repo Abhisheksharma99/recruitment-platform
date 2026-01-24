@@ -7,7 +7,13 @@ import { Textarea } from "@/components/ui/textarea"
 import { FileUpload } from "@/components/ui/file-upload"
 import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle
+} from "@/components/ui/responsive-modal"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -931,7 +937,7 @@ export function ResumeMatchingPage() {
               <Brain className="h-8 w-8 text-white" />
             </div>
             <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                 AI Resume Matching
               </h1>
               <p className="text-lg text-gray-600 dark:text-gray-400">
@@ -1918,12 +1924,12 @@ export function ResumeMatchingPage() {
       </div>
 
       {/* Detailed Analysis Dialog */}
-      <Dialog open={detailDialogOpen} onOpenChange={setDetailDialogOpen}>
-        <DialogContent className="max-w-6xl max-h-[95vh] p-0 bg-gradient-to-br from-white to-gray-50 dark:from-slate-900 dark:to-slate-800">
-          <DialogHeader className="p-8 pb-6 border-b border-gray-200 dark:border-gray-700">
+      <ResponsiveModal open={detailDialogOpen} onOpenChange={setDetailDialogOpen}>
+        <ResponsiveModalContent className="max-w-6xl max-h-[95vh] p-0 bg-gradient-to-br from-white to-gray-50 dark:from-slate-900 dark:to-slate-800">
+          <ResponsiveModalHeader className="p-8 pb-6 border-b border-gray-200 dark:border-gray-700">
             <div className="flex items-start justify-between">
               <div>
-                <DialogTitle className="flex items-center gap-3 text-2xl font-bold">
+                <ResponsiveModalTitle className="flex items-center gap-3 text-2xl font-bold">
                   <div className="p-2 bg-blue-600 rounded-lg">
                     <Target className="h-6 w-6 text-white" />
                   </div>
@@ -1931,11 +1937,11 @@ export function ResumeMatchingPage() {
                     <div className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                       {selectedResume?.fileName.split('.')[0]}
                     </div>
-                    <DialogDescription className="text-lg mt-1">
+                    <ResponsiveModalDescription className="text-lg mt-1">
                       Comprehensive Resume Analysis Report
-                    </DialogDescription>
+                    </ResponsiveModalDescription>
                   </div>
-                </DialogTitle>
+                </ResponsiveModalTitle>
               </div>
               <div className="text-right">
                 <div className={`text-4xl font-bold ${getMatchScoreColor(selectedResume?.matchScore || 0)} mb-1`}>
@@ -1947,7 +1953,7 @@ export function ResumeMatchingPage() {
                 </div>
               </div>
             </div>
-          </DialogHeader>
+          </ResponsiveModalHeader>
           
           {selectedResume && (
             <ScrollArea className="h-[75vh]">
@@ -1963,7 +1969,7 @@ export function ResumeMatchingPage() {
                   <CardContent>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                       <div className="text-center">
-                        <div className="text-3xl font-bold text-blue-600 mb-2">
+                        <div className="text-2xl sm:text-3xl font-bold text-blue-600 mb-2">
                           {selectedResume.detailedAnalysis?.techSkillsMatch || 'N/A'}
                           {selectedResume.detailedAnalysis?.techSkillsMatch ? '%' : ''}
                         </div>
@@ -1974,7 +1980,7 @@ export function ResumeMatchingPage() {
                         />
                       </div>
                       <div className="text-center">
-                        <div className="text-3xl font-bold text-green-600 mb-2">
+                        <div className="text-2xl sm:text-3xl font-bold text-green-600 mb-2">
                           {selectedResume.detailedAnalysis?.experienceRelevance || 'N/A'}
                           {selectedResume.detailedAnalysis?.experienceRelevance ? '%' : ''}
                         </div>
@@ -1985,7 +1991,7 @@ export function ResumeMatchingPage() {
                         />
                       </div>
                       <div className="text-center">
-                        <div className="text-3xl font-bold text-purple-600 mb-2">
+                        <div className="text-2xl sm:text-3xl font-bold text-purple-600 mb-2">
                           {selectedResume.detailedAnalysis?.culturalFit || 'N/A'}
                           {selectedResume.detailedAnalysis?.culturalFit ? '%' : ''}
                         </div>
@@ -2200,7 +2206,7 @@ export function ResumeMatchingPage() {
                       <div className="space-y-6">
                         <div className="text-center">
                           <h4 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">Salary Range Estimate</h4>
-                          <div className="text-3xl font-bold text-green-600 mb-2">
+                          <div className="text-2xl sm:text-3xl font-bold text-green-600 mb-2">
                             {selectedResume.detailedAnalysis?.salaryRange || 'Market Rate'}
                           </div>
                           <p className="text-sm text-gray-600 dark:text-gray-400">
@@ -2289,8 +2295,8 @@ export function ResumeMatchingPage() {
               </div>
             </ScrollArea>
           )}
-        </DialogContent>
-      </Dialog>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
     </div>
   )
 }

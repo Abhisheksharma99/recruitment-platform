@@ -157,7 +157,7 @@ export default function SavedLeadsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Saved Leads</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold">Saved Leads</h1>
           <p className="text-muted-foreground">
             View and manage your discovered leads
           </p>

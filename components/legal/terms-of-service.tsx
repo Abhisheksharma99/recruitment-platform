@@ -17,7 +17,7 @@ export const TermsOfService: React.FC = () => {
         <span>Back</span>
       </button>
       <div className="text-center space-y-4">
-        <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-100">Terms of Service</h1>
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-gray-100">Terms of Service</h1>
         <p className="text-gray-600 dark:text-gray-300">Last updated: January 2024</p>
       </div>
 

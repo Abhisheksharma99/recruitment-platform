@@ -228,7 +228,7 @@ export function SkillGapAnalysisPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Skill Gap Analysis</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Skill Gap Analysis</h1>
             <p className="text-gray-600 dark:text-gray-400">Identify and address skill gaps across your organization</p>
           </div>
           <div className="flex gap-2">

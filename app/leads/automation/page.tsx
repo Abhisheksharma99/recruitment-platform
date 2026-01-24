@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { ResponsiveTable, createColumns } from '@/components/ui/responsive-table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   Zap,
@@ -419,7 +419,7 @@ export default function LeadAutomation() {
     <div className="container mx-auto p-6">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Lead Automation</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Lead Automation</h1>
           <p className="text-muted-foreground">Create and manage automated workflows for your lead generation process</p>
         </div>
         <Dialog open={isNewRuleOpen} onOpenChange={setIsNewRuleOpen}>
@@ -607,83 +607,110 @@ export default function LeadAutomation() {
                   </Button>
                 </div>
               ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Rule</TableHead>
-                      <TableHead>Trigger</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Performance</TableHead>
-                      <TableHead>Last Executed</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {automationRules.map((rule) => (
-                      <TableRow key={rule.id}>
-                        <TableCell>
-                          <div>
-                            <div className="font-medium">{rule.name}</div>
-                            <div className="text-sm text-muted-foreground">{rule.description}</div>
+                <ResponsiveTable
+                  columns={createColumns<AutomationRule>([
+                    {
+                      key: 'rule',
+                      label: 'Rule',
+                      mobileOrder: 1,
+                      render: (rule) => (
+                        <div>
+                          <div className="font-medium">{rule.name}</div>
+                          <div className="text-sm text-muted-foreground">{rule.description}</div>
+                        </div>
+                      )
+                    },
+                    {
+                      key: 'trigger',
+                      label: 'Trigger',
+                      mobileOrder: 2,
+                      render: (rule) => (
+                        <div className="flex items-center gap-2">
+                          {getTriggerIcon(rule.triggerConditions.type)}
+                          <span className="capitalize">{rule.triggerConditions.type.replace('_', ' ')}</span>
+                        </div>
+                      )
+                    },
+                    {
+                      key: 'status',
+                      label: 'Status',
+                      mobileOrder: 3,
+                      render: (rule) => (
+                        <Badge className={getStatusColor(rule.status)}>
+                          {rule.status}
+                        </Badge>
+                      )
+                    },
+                    {
+                      key: 'performance',
+                      label: 'Performance',
+                      mobileOrder: 4,
+                      render: (rule) => (
+                        <div className="space-y-1">
+                          <div className="text-sm">{rule.totalExecutions} executions</div>
+                          <div className="text-sm text-green-600">
+                            {rule.totalExecutions > 0
+                              ? ((rule.successfulExecutions / rule.totalExecutions) * 100).toFixed(1)
+                              : 0}% success
                           </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            {getTriggerIcon(rule.triggerConditions.type)}
-                            <span className="capitalize">{rule.triggerConditions.type.replace('_', ' ')}</span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge className={getStatusColor(rule.status)}>
-                            {rule.status}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <div className="space-y-1">
-                            <div className="text-sm">{rule.totalExecutions} executions</div>
-                            <div className="text-sm text-green-600">
-                              {rule.totalExecutions > 0
-                                ? ((rule.successfulExecutions / rule.totalExecutions) * 100).toFixed(1)
-                                : 0}% success
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="text-sm">
-                            {rule.lastExecutedAt
-                              ? new Date(rule.lastExecutedAt).toLocaleString()
-                              : 'Never'
-                            }
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-1">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleToggleRule(rule.id, rule.status)}
-                            >
-                              {rule.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                            </Button>
-                            <Button variant="ghost" size="sm">
-                              <Edit className="h-4 w-4" />
-                            </Button>
-                            <Button variant="ghost" size="sm">
-                              <Eye className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleDeleteRule(rule.id)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                        </div>
+                      )
+                    },
+                    {
+                      key: 'lastExecutedAt',
+                      label: 'Last Executed',
+                      mobileOrder: 5,
+                      render: (rule) => (
+                        <div className="text-sm">
+                          {rule.lastExecutedAt
+                            ? new Date(rule.lastExecutedAt).toLocaleString()
+                            : 'Never'
+                          }
+                        </div>
+                      )
+                    },
+                    {
+                      key: 'actions',
+                      label: 'Actions',
+                      mobileOrder: 6,
+                      render: (rule) => (
+                        <div className="flex items-center gap-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              handleToggleRule(rule.id, rule.status)
+                            }}
+                          >
+                            {rule.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                          </Button>
+                          <Button variant="ghost" size="sm" onClick={(e) => e.stopPropagation()}>
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button variant="ghost" size="sm" onClick={(e) => e.stopPropagation()}>
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              handleDeleteRule(rule.id)
+                            }}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      )
+                    }
+                  ])}
+                  data={automationRules}
+                  getRowKey={(rule) => rule.id}
+                  mobileCardTitle={(rule) => rule.name}
+                  mobileCardSubtitle={(rule) => rule.description}
+                  emptyMessage="No automation rules found"
+                />
               )}
             </CardContent>
           </Card>
@@ -755,53 +782,70 @@ export default function LeadAutomation() {
               <CardDescription>Track automation rule executions and results</CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Rule</TableHead>
-                    <TableHead>Lead</TableHead>
-                    <TableHead>Trigger</TableHead>
-                    <TableHead>Actions</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Executed At</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {automationLogs.map((log) => (
-                    <TableRow key={log.id}>
-                      <TableCell>
-                        <div className="font-medium">{log.ruleName}</div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="font-medium">{log.leadName}</div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          {getTriggerIcon(log.triggerType)}
-                          <span className="capitalize">{log.triggerType.replace('_', ' ')}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="text-sm">
-                          {log.actionsTaken.join(', ')}
-                        </div>
-                      </TableCell>
-                      <TableCell>
+              <ResponsiveTable
+                columns={createColumns<AutomationLog>([
+                  {
+                    key: 'ruleName',
+                    label: 'Rule',
+                    mobileOrder: 1,
+                    render: (log) => <div className="font-medium">{log.ruleName}</div>
+                  },
+                  {
+                    key: 'leadName',
+                    label: 'Lead',
+                    mobileOrder: 2,
+                    render: (log) => <div className="font-medium">{log.leadName}</div>
+                  },
+                  {
+                    key: 'triggerType',
+                    label: 'Trigger',
+                    mobileOrder: 3,
+                    render: (log) => (
+                      <div className="flex items-center gap-2">
+                        {getTriggerIcon(log.triggerType)}
+                        <span className="capitalize">{log.triggerType.replace('_', ' ')}</span>
+                      </div>
+                    )
+                  },
+                  {
+                    key: 'actionsTaken',
+                    label: 'Actions',
+                    mobileOrder: 4,
+                    render: (log) => <div className="text-sm">{log.actionsTaken.join(', ')}</div>
+                  },
+                  {
+                    key: 'status',
+                    label: 'Status',
+                    mobileOrder: 5,
+                    render: (log) => (
+                      <div>
                         <Badge className={getLogStatusColor(log.status)}>
                           {log.status}
                         </Badge>
                         {log.errorMessage && (
                           <div className="text-xs text-red-600 mt-1">{log.errorMessage}</div>
                         )}
-                      </TableCell>
-                      <TableCell>
+                      </div>
+                    )
+                  },
+                  {
+                    key: 'executedAt',
+                    label: 'Executed At',
+                    mobileOrder: 6,
+                    render: (log) => (
+                      <div>
                         <div className="text-sm">{new Date(log.executedAt).toLocaleString()}</div>
                         <div className="text-xs text-muted-foreground">{log.processingTime}ms</div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                      </div>
+                    )
+                  }
+                ])}
+                data={automationLogs}
+                getRowKey={(log) => log.id}
+                mobileCardTitle={(log) => log.ruleName}
+                mobileCardSubtitle={(log) => log.leadName}
+                emptyMessage="No execution logs found"
+              />
             </CardContent>
           </Card>
         </TabsContent>

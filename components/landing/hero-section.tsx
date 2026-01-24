@@ -24,7 +24,7 @@ export function HeroSection({ onDemoClick }: HeroSectionProps) {
           </div>
 
           {/* Main Heading */}
-          <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
             <span className="text-slate-900 dark:text-white">Transform Your</span>
             <br />
             <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-blue-600 dark:from-blue-400 dark:via-purple-400 dark:to-blue-400 bg-clip-text text-transparent animate-gradient">

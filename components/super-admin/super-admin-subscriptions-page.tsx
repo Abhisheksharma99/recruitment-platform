@@ -6,7 +6,13 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle,
+  ResponsiveModalTrigger
+} from "@/components/ui/responsive-modal"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -68,7 +74,9 @@ export function SuperAdminSubscriptionsPage() {
 
   const fetchSubscriptions = async () => {
     try {
-      const response = await fetch("/api/super-admin/subscriptions")
+      const response = await fetch("/api/super-admin/subscriptions", {
+        credentials: 'include'
+      })
       const data = await response.json()
       setSubscriptions(data.subscriptions || [])
     } catch (error) {
@@ -111,10 +119,11 @@ export function SuperAdminSubscriptionsPage() {
       // Update subscription plan
       const response = await fetch(`/api/super-admin/subscriptions/${editingSubscription.tenantId}/plan`, {
         method: "PUT",
+        credentials: 'include',
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           plan: editPlan,
-          features: featuresArray 
+          features: featuresArray
         }),
       })
 
@@ -246,7 +255,7 @@ export function SuperAdminSubscriptionsPage() {
     <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Subscription Management</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Subscription Management</h1>
           <p className="text-gray-600 dark:text-gray-400">Manage billing and subscription plans for all tenants</p>
         </div>
         <Button>
@@ -387,17 +396,17 @@ export function SuperAdminSubscriptionsPage() {
                     </div>
                   </div>
 
-                  <Dialog>
-                    <DialogTrigger asChild>
+                  <ResponsiveModal>
+                    <ResponsiveModalTrigger asChild>
                       <Button variant="outline" size="sm" onClick={() => handleEditClick(subscription)}>
                         <Edit className="h-4 w-4 mr-2" />
                         Edit Plan
                       </Button>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-md">
-                      <DialogHeader>
-                        <DialogTitle>Edit Subscription Plan</DialogTitle>
-                      </DialogHeader>
+                    </ResponsiveModalTrigger>
+                    <ResponsiveModalContent className="max-w-md">
+                      <ResponsiveModalHeader>
+                        <ResponsiveModalTitle>Edit Subscription Plan</ResponsiveModalTitle>
+                      </ResponsiveModalHeader>
                       {editingSubscription && (
                         <div className="space-y-4">
                           <div>
@@ -456,8 +465,8 @@ export function SuperAdminSubscriptionsPage() {
                           </div>
                         </div>
                       )}
-                    </DialogContent>
-                  </Dialog>
+                    </ResponsiveModalContent>
+                  </ResponsiveModal>
                 </div>
               </div>
 
@@ -508,11 +517,11 @@ export function SuperAdminSubscriptionsPage() {
       )}
 
       {/* Feature Selection Modal */}
-      <Dialog open={showFeatureModal} onOpenChange={setShowFeatureModal}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Select Features</DialogTitle>
-          </DialogHeader>
+      <ResponsiveModal open={showFeatureModal} onOpenChange={setShowFeatureModal}>
+        <ResponsiveModalContent className="max-w-2xl">
+          <ResponsiveModalHeader>
+            <ResponsiveModalTitle>Select Features</ResponsiveModalTitle>
+          </ResponsiveModalHeader>
           <div className="grid gap-4 py-4">
             <div className="text-sm text-gray-600">
               Select the features to enable for this tenant. Features will be filtered based on the selected plan.
@@ -584,8 +593,8 @@ export function SuperAdminSubscriptionsPage() {
               Add Selected Features
             </Button>
           </div>
-        </DialogContent>
-      </Dialog>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
     </div>
   )
 }

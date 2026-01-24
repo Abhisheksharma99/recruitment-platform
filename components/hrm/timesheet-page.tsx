@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
@@ -15,6 +14,7 @@ import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useToast } from '@/components/ui/use-toast'
+import { ResponsiveTable, createColumns } from '@/components/ui/responsive-table'
 import type { EmployeeTimesheet, TimesheetPeriod, DailyTimeRecord } from '@/types/time-attendance'
 
 interface TimesheetPageProps {
@@ -447,111 +447,106 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Employee</TableHead>
-                <TableHead>Department</TableHead>
-                <TableHead>Regular Hours</TableHead>
-                <TableHead>Overtime</TableHead>
-                <TableHead>Total Pay</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Submitted</TableHead>
-                <TableHead>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredTimesheets.map((timesheet) => (
-                <TableRow key={timesheet.id}>
-                  <TableCell>
-                    <div>
-                      <div className="font-medium">{timesheet.employee?.name}</div>
-                      <div className="text-sm text-muted-foreground">
-                        {timesheet.employee?.employeeId}
-                      </div>
+          <ResponsiveTable
+            columns={createColumns<EmployeeTimesheet>([
+              {
+                key: 'employee',
+                label: 'Employee',
+                mobileOrder: 1,
+                render: (timesheet) => (
+                  <div>
+                    <div className="font-medium">{timesheet.employee?.name}</div>
+                    <div className="text-sm text-muted-foreground">
+                      {timesheet.employee?.employeeId}
                     </div>
-                  </TableCell>
-                  <TableCell>{timesheet.employee?.departmentName}</TableCell>
-                  <TableCell>{formatDuration(timesheet.totalRegularHours)}</TableCell>
-                  <TableCell>{formatDuration(timesheet.totalOvertimeHours)}</TableCell>
-                  <TableCell>{formatCurrency(timesheet.totalGrossPay || 0)}</TableCell>
-                  <TableCell>{getStatusBadge(timesheet.submissionStatus)}</TableCell>
-                  <TableCell>
-                    {timesheet.submittedDate 
-                      ? new Date(timesheet.submittedDate).toLocaleDateString()
-                      : '—'
-                    }
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex space-x-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setSelectedTimesheet(timesheet)
-                          setViewDetailsOpen(true)
-                        }}
-                      >
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                      {timesheet.submissionStatus === 'submitted' && (
-                        <>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="text-green-600 border-green-600 hover:bg-green-50"
-                            onClick={() => handleTimesheetAction(timesheet.id, 'approve')}
-                          >
-                            <CheckCircle className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="text-red-600 border-red-600 hover:bg-red-50"
-                            onClick={() => handleTimesheetAction(timesheet.id, 'reject')}
-                          >
-                            <XCircle className="h-4 w-4" />
-                          </Button>
-                        </>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-
-          {filteredTimesheets.length === 0 && (
-            <div className="text-center py-12">
-              {timesheets.length === 0 ? (
-                <div className="text-muted-foreground">
-                  <FileText className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
-                  <h3 className="text-lg font-medium mb-2">No timesheets found</h3>
-                  <p>No timesheets have been created for the selected period.</p>
-                  {currentUser?.role === 'admin' && (
-                    <p className="text-sm mt-2">Timesheets are automatically generated when employees clock in.</p>
-                  )}
-                </div>
-              ) : (
-                <div className="text-muted-foreground">
-                  <Search className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
-                  <h3 className="text-lg font-medium mb-2">No results found</h3>
-                  <p>Try adjusting your search terms or filters.</p>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="mt-4"
-                    onClick={() => {
-                      setSearchTerm('')
-                      setStatusFilter('all')
-                    }}
-                  >
-                    Clear filters
-                  </Button>
-                </div>
-              )}
-            </div>
-          )}
+                  </div>
+                )
+              },
+              {
+                key: 'department',
+                label: 'Department',
+                mobileOrder: 2,
+                render: (timesheet) => timesheet.employee?.departmentName
+              },
+              {
+                key: 'regularHours',
+                label: 'Regular Hours',
+                mobileOrder: 3,
+                render: (timesheet) => formatDuration(timesheet.totalRegularHours)
+              },
+              {
+                key: 'overtime',
+                label: 'Overtime',
+                mobileOrder: 4,
+                render: (timesheet) => formatDuration(timesheet.totalOvertimeHours)
+              },
+              {
+                key: 'totalPay',
+                label: 'Total Pay',
+                mobileOrder: 5,
+                render: (timesheet) => formatCurrency(timesheet.totalGrossPay || 0)
+              },
+              {
+                key: 'status',
+                label: 'Status',
+                mobileOrder: 6,
+                render: (timesheet) => getStatusBadge(timesheet.submissionStatus)
+              },
+              {
+                key: 'submitted',
+                label: 'Submitted',
+                mobileOrder: 7,
+                render: (timesheet) =>
+                  timesheet.submittedDate
+                    ? new Date(timesheet.submittedDate).toLocaleDateString()
+                    : '—'
+              },
+              {
+                key: 'actions',
+                label: 'Actions',
+                mobileOrder: 8,
+                render: (timesheet) => (
+                  <div className="flex space-x-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setSelectedTimesheet(timesheet)
+                        setViewDetailsOpen(true)
+                      }}
+                    >
+                      <Eye className="h-4 w-4" />
+                    </Button>
+                    {timesheet.submissionStatus === 'submitted' && (
+                      <>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="text-green-600 border-green-600 hover:bg-green-50"
+                          onClick={() => handleTimesheetAction(timesheet.id, 'approve')}
+                        >
+                          <CheckCircle className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="text-red-600 border-red-600 hover:bg-red-50"
+                          onClick={() => handleTimesheetAction(timesheet.id, 'reject')}
+                        >
+                          <XCircle className="h-4 w-4" />
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                )
+              }
+            ])}
+            data={filteredTimesheets}
+            getRowKey={(timesheet) => timesheet.id}
+            mobileCardTitle={(timesheet) => timesheet.employee?.name}
+            mobileCardSubtitle={(timesheet) => timesheet.employee?.departmentName}
+            emptyMessage={timesheets.length === 0 ? 'No timesheets have been created for the selected period.' : 'No results found for the current filters.'}
+          />
         </CardContent>
       </Card>
 

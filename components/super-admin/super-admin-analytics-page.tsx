@@ -48,9 +48,46 @@ export function SuperAdminAnalyticsPage() {
 
   const fetchAnalytics = async () => {
     try {
-      const response = await fetch(`/api/super-admin/analytics?range=${timeRange}`)
+      // Extract number from timeRange (e.g., "30d" -> "30")
+      const days = timeRange.replace(/[^0-9]/g, '')
+      const response = await fetch(`/api/super-admin/analytics/realtime?timeRange=${days}`, {
+        credentials: 'include'
+      })
       const data = await response.json()
-      setAnalytics(data)
+
+      // Map real-time API data to component format
+      const mappedData: AnalyticsData = {
+        overview: {
+          totalRevenue: parseFloat(data.revenueStats.monthlyRevenue),
+          revenueGrowth: data.revenueStats.growth,
+          totalTenants: data.tenantStats.total,
+          tenantGrowth: data.tenantStats.growth,
+          totalUsers: data.userStats.total,
+          userGrowth: data.userStats.growth,
+          activeUsers: data.userStats.activeLast30Days,
+          activeUserGrowth: data.userStats.growth
+        },
+        usage: {
+          jobsPosted: data.jobStats.total,
+          testsAssigned: data.testStats.total,
+          applicationsReceived: data.applicationStats.total,
+          interviewsScheduled: data.interviewStats.total
+        },
+        tenantMetrics: {
+          averageUsersPerTenant: parseFloat(data.growthMetrics.avgUsersPerTenant),
+          averageJobsPerTenant: parseFloat(data.growthMetrics.avgJobsPerTenant),
+          tenantRetentionRate: parseFloat(data.growthMetrics.retentionRate),
+          churnRate: parseFloat(data.growthMetrics.churnRate)
+        },
+        featureUsage: {
+          aiMatching: data.featureAdoption[0]?.adoptionRate ? parseFloat(data.featureAdoption[0].adoptionRate) : 0,
+          videoInterviews: data.featureAdoption[1]?.adoptionRate ? parseFloat(data.featureAdoption[1].adoptionRate) : 0,
+          advancedAnalytics: data.featureAdoption[2]?.adoptionRate ? parseFloat(data.featureAdoption[2].adoptionRate) : 0,
+          customBranding: data.featureAdoption[3]?.adoptionRate ? parseFloat(data.featureAdoption[3].adoptionRate) : 0
+        }
+      }
+
+      setAnalytics(mappedData)
     } catch (error) {
       console.error("Failed to fetch analytics:", error)
     } finally {
@@ -85,7 +122,7 @@ export function SuperAdminAnalyticsPage() {
     <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Platform Analytics</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Platform Analytics</h1>
           <p className="text-gray-600 dark:text-gray-400">Comprehensive insights into platform performance</p>
         </div>
         <Select value={timeRange} onValueChange={setTimeRange}>
@@ -251,7 +288,7 @@ export function SuperAdminAnalyticsPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-3xl font-bold">{analytics.usage?.jobsPosted?.toLocaleString()}</p>
+                <p className="text-2xl sm:text-3xl font-bold">{analytics.usage?.jobsPosted?.toLocaleString()}</p>
                 <p className="text-sm text-gray-600">Total jobs posted across all tenants</p>
               </CardContent>
             </Card>
@@ -264,7 +301,7 @@ export function SuperAdminAnalyticsPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-3xl font-bold">{analytics.usage?.testsAssigned?.toLocaleString()}</p>
+                <p className="text-2xl sm:text-3xl font-bold">{analytics.usage?.testsAssigned?.toLocaleString()}</p>
                 <p className="text-sm text-gray-600">Total tests assigned to candidates</p>
               </CardContent>
             </Card>
@@ -277,7 +314,7 @@ export function SuperAdminAnalyticsPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-3xl font-bold">{analytics.usage?.applicationsReceived?.toLocaleString()}</p>
+                <p className="text-2xl sm:text-3xl font-bold">{analytics.usage?.applicationsReceived?.toLocaleString()}</p>
                 <p className="text-sm text-gray-600">Total applications received</p>
               </CardContent>
             </Card>
@@ -290,7 +327,7 @@ export function SuperAdminAnalyticsPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-3xl font-bold">{analytics.usage?.interviewsScheduled?.toLocaleString()}</p>
+                <p className="text-2xl sm:text-3xl font-bold">{analytics.usage?.interviewsScheduled?.toLocaleString()}</p>
                 <p className="text-sm text-gray-600">Total interviews scheduled</p>
               </CardContent>
             </Card>

@@ -87,6 +87,7 @@ export function SuperAdminAddUser() {
 
     try {
       const response = await fetch('/api/super-admin/create-user', {
+        credentials: 'include',
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -288,7 +289,7 @@ export function SuperAdminAddUser() {
               <UserPlus className="h-6 w-6 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-foreground">Add New User</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Add New User</h1>
               <p className="text-muted-foreground">Create a new user account with default password</p>
             </div>
           </div>

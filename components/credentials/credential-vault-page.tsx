@@ -107,7 +107,7 @@ export function CredentialVaultPage() {
       <div className="flex items-center gap-3">
         <Shield className="h-8 w-8 text-primary" />
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Credential Vault</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Credential Vault</h1>
           <p className="text-gray-600 dark:text-gray-400">Blockchain-secured digital credentials and certifications</p>
         </div>
       </div>

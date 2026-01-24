@@ -344,7 +344,7 @@ export default function DepartmentsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Department Management</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Department Management</h1>
           <p className="text-muted-foreground">
             Manage organizational departments and hierarchy
           </p>

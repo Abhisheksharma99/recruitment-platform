@@ -246,7 +246,7 @@ export function TimeClockWidget() {
       <CardContent className="space-y-4">
         {/* Current Time */}
         <div className="text-center">
-          <div className="text-3xl font-bold text-primary">{formatTime(currentTime)}</div>
+          <div className="text-2xl sm:text-3xl font-bold text-primary">{formatTime(currentTime)}</div>
           <div className="text-sm text-muted-foreground">{formatDate(currentTime)}</div>
         </div>
 

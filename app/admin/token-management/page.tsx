@@ -10,14 +10,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { useToast } from '@/components/ui/use-toast'
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -47,6 +39,7 @@ import {
   IndianRupee,
   RefreshCw
 } from 'lucide-react'
+import { ResponsiveTable, createColumns } from '@/components/ui/responsive-table'
 
 interface UpgradeRequest {
   tenantId: string
@@ -131,57 +124,25 @@ export default function TokenManagementPage() {
   const loadData = async () => {
     setLoading(true)
     try {
-      // In a real app, this would fetch from APIs
-      // For now, using mock data
-      setUpgradeRequests([
-        {
-          tenantId: 'tenant-123',
-          userId: 'user-456',
-          userEmail: 'john@company.com',
-          userName: 'John Doe',
-          requestedPlan: 'professional',
-          planName: 'Professional Plan',
-          currentUsage: 45000,
-          requestDate: new Date().toISOString(),
-          status: 'pending'
-        }
-      ])
+      // Fetch real tenant token data from API
+      const response = await fetch('/api/admin/tokens/manage', {
+        credentials: 'include'
+      })
 
-      setPurchaseRequests([
-        {
-          tenantId: 'tenant-789',
-          userId: 'user-101',
-          userEmail: 'jane@startup.com',
-          userName: 'Jane Smith',
-          tokensRequested: 25000,
-          totalCost: 156,
-          requestDate: new Date().toISOString(),
-          status: 'pending'
-        }
-      ])
+      if (!response.ok) {
+        throw new Error('Failed to fetch tenant data')
+      }
 
-      setTenants([
-        {
-          tenantId: 'tenant-123',
-          tenantName: 'Acme Corp',
-          currentPlan: 'starter',
-          monthlyLimit: 200000,
-          usedThisMonth: 185000,
-          customTokens: 5000,
-          resetDate: '2025-10-01',
-          upgradeRequested: true
-        },
-        {
-          tenantId: 'tenant-789',
-          tenantName: 'Tech Startup Inc',
-          currentPlan: 'free',
-          monthlyLimit: 50000,
-          usedThisMonth: 49500,
-          customTokens: 0,
-          resetDate: '2025-10-01',
-          upgradeRequested: false
-        }
-      ])
+      const data = await response.json()
+
+      if (data.success && data.tenants) {
+        setTenants(data.tenants)
+      }
+
+      // TODO: Fetch upgrade requests and purchase requests from their respective APIs
+      // For now, keeping as empty arrays until those endpoints are created
+      setUpgradeRequests([])
+      setPurchaseRequests([])
     } catch (error) {
       console.error('Error loading data:', error)
       toast({
@@ -280,19 +241,32 @@ export default function TokenManagementPage() {
     try {
       console.log('Adding custom tokens:', { tenantId: selectedTenant, tokens: tokensToAdd })
 
-      toast({
-        title: 'Tokens Added',
-        description: `${tokensToAdd.toLocaleString()} custom tokens added successfully`,
+      const response = await fetch('/api/admin/tokens/manage', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          action: 'add_custom_tokens',
+          tenantId: selectedTenant,
+          tokensToAdd
+        })
       })
 
-      // Update tenant info
-      setTenants(prev =>
-        prev.map(tenant =>
-          tenant.tenantId === selectedTenant
-            ? { ...tenant, customTokens: tenant.customTokens + tokensToAdd }
-            : tenant
-        )
-      )
+      const data = await response.json()
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Failed to add custom tokens')
+      }
+
+      toast({
+        title: 'Tokens Added',
+        description: data.message || `${tokensToAdd.toLocaleString()} custom tokens added successfully`,
+      })
+
+      // Reload data to get updated values
+      await loadData()
 
       setTokensToAdd(10000)
       setSelectedTenant('')
@@ -300,7 +274,7 @@ export default function TokenManagementPage() {
       console.error('Error adding tokens:', error)
       toast({
         title: 'Error',
-        description: 'Failed to add custom tokens',
+        description: error instanceof Error ? error.message : 'Failed to add custom tokens',
         variant: 'destructive'
       })
     }
@@ -315,18 +289,33 @@ export default function TokenManagementPage() {
 
       console.log('Changing plan:', { tenantId: selectedTenant, newPlan })
 
-      toast({
-        title: 'Plan Updated',
-        description: `Plan changed to ${plan.name}`,
+      const response = await fetch('/api/admin/tokens/manage', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          action: 'change_plan',
+          tenantId: selectedTenant,
+          newPlan,
+          monthlyLimit: plan.monthlyLimit
+        })
       })
 
-      setTenants(prev =>
-        prev.map(tenant =>
-          tenant.tenantId === selectedTenant
-            ? { ...tenant, currentPlan: newPlan, monthlyLimit: plan.monthlyLimit }
-            : tenant
-        )
-      )
+      const data = await response.json()
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Failed to change plan')
+      }
+
+      toast({
+        title: 'Plan Updated',
+        description: data.message || `Plan changed to ${plan.name}`,
+      })
+
+      // Reload data to get updated values
+      await loadData()
 
       setNewPlan('')
       setSelectedTenant('')
@@ -334,7 +323,7 @@ export default function TokenManagementPage() {
       console.error('Error changing plan:', error)
       toast({
         title: 'Error',
-        description: 'Failed to change plan',
+        description: error instanceof Error ? error.message : 'Failed to change plan',
         variant: 'destructive'
       })
     }
@@ -385,7 +374,7 @@ export default function TokenManagementPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Token Management</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold">Token Management</h1>
           <p className="text-muted-foreground">Manage AI token usage, upgrades, and purchases</p>
         </div>
 
@@ -458,55 +447,72 @@ export default function TokenManagementPage() {
               <CardDescription>Current token usage across all tenants</CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Tenant</TableHead>
-                    <TableHead>Plan</TableHead>
-                    <TableHead>Usage</TableHead>
-                    <TableHead>Custom Tokens</TableHead>
-                    <TableHead>Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {tenants.map((tenant) => (
-                    <TableRow key={tenant.tenantId}>
-                      <TableCell className="font-medium">{tenant.tenantName}</TableCell>
-                      <TableCell>{getPlanBadge(tenant.currentPlan)}</TableCell>
-                      <TableCell>
-                        <div className="space-y-1">
-                          <div className="text-sm">
-                            {tenant.usedThisMonth.toLocaleString()} / {tenant.monthlyLimit.toLocaleString()}
-                          </div>
-                          <div className="w-full bg-gray-200 rounded-full h-2">
-                            <div
-                              className={`h-2 rounded-full ${
-                                (tenant.usedThisMonth / tenant.monthlyLimit) > 0.9
-                                  ? 'bg-red-600'
-                                  : (tenant.usedThisMonth / tenant.monthlyLimit) > 0.7
-                                    ? 'bg-orange-600'
-                                    : 'bg-green-600'
-                              }`}
-                              style={{ width: `${Math.min((tenant.usedThisMonth / tenant.monthlyLimit) * 100, 100)}%` }}
-                            />
-                          </div>
+              <ResponsiveTable
+                columns={createColumns<TenantTokenInfo>([
+                  {
+                    key: 'tenant',
+                    label: 'Tenant',
+                    mobileOrder: 1,
+                    render: (tenant) => <span className="font-medium">{tenant.tenantName}</span>
+                  },
+                  {
+                    key: 'plan',
+                    label: 'Plan',
+                    mobileOrder: 2,
+                    render: (tenant) => getPlanBadge(tenant.currentPlan)
+                  },
+                  {
+                    key: 'usage',
+                    label: 'Usage',
+                    mobileOrder: 3,
+                    render: (tenant) => (
+                      <div className="space-y-1">
+                        <div className="text-sm">
+                          {tenant.usedThisMonth.toLocaleString()} / {tenant.monthlyLimit.toLocaleString()}
                         </div>
-                      </TableCell>
-                      <TableCell>{tenant.customTokens.toLocaleString()}</TableCell>
-                      <TableCell>
-                        {tenant.upgradeRequested ? (
-                          <Badge variant="outline" className="text-orange-600">
-                            <Clock className="h-3 w-3 mr-1" />
-                            Upgrade Requested
-                          </Badge>
-                        ) : (
-                          <Badge variant="outline" className="text-green-600">Active</Badge>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                        <div className="w-full bg-gray-200 rounded-full h-2">
+                          <div
+                            className={`h-2 rounded-full ${
+                              (tenant.usedThisMonth / tenant.monthlyLimit) > 0.9
+                                ? 'bg-red-600'
+                                : (tenant.usedThisMonth / tenant.monthlyLimit) > 0.7
+                                  ? 'bg-orange-600'
+                                  : 'bg-green-600'
+                            }`}
+                            style={{ width: `${Math.min((tenant.usedThisMonth / tenant.monthlyLimit) * 100, 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                    )
+                  },
+                  {
+                    key: 'customTokens',
+                    label: 'Custom Tokens',
+                    mobileOrder: 4,
+                    render: (tenant) => tenant.customTokens.toLocaleString()
+                  },
+                  {
+                    key: 'status',
+                    label: 'Status',
+                    mobileOrder: 5,
+                    render: (tenant) => (
+                      tenant.upgradeRequested ? (
+                        <Badge variant="outline" className="text-orange-600">
+                          <Clock className="h-3 w-3 mr-1" />
+                          Upgrade Requested
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-green-600">Active</Badge>
+                      )
+                    )
+                  }
+                ])}
+                data={tenants}
+                getRowKey={(tenant) => tenant.tenantId}
+                mobileCardTitle={(tenant) => tenant.tenantName}
+                mobileCardSubtitle={(tenant) => tenant.currentPlan}
+                emptyMessage="No tenants found"
+              />
             </CardContent>
           </Card>
         </TabsContent>
@@ -523,53 +529,74 @@ export default function TokenManagementPage() {
                   <AlertDescription>No upgrade requests at this time.</AlertDescription>
                 </Alert>
               ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>User</TableHead>
-                      <TableHead>Current Usage</TableHead>
-                      <TableHead>Requested Plan</TableHead>
-                      <TableHead>Request Date</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {upgradeRequests.map((request) => (
-                      <TableRow key={`${request.tenantId}-${request.userId}`}>
-                        <TableCell>
-                          <div>
-                            <div className="font-medium">{request.userName}</div>
-                            <div className="text-sm text-muted-foreground">{request.userEmail}</div>
+                <ResponsiveTable
+                  columns={createColumns<UpgradeRequest>([
+                    {
+                      key: 'user',
+                      label: 'User',
+                      mobileOrder: 1,
+                      render: (request) => (
+                        <div>
+                          <div className="font-medium">{request.userName}</div>
+                          <div className="text-sm text-muted-foreground">{request.userEmail}</div>
+                        </div>
+                      )
+                    },
+                    {
+                      key: 'usage',
+                      label: 'Current Usage',
+                      mobileOrder: 2,
+                      render: (request) => request.currentUsage.toLocaleString() + ' tokens'
+                    },
+                    {
+                      key: 'plan',
+                      label: 'Requested Plan',
+                      mobileOrder: 3,
+                      render: (request) => getPlanBadge(request.requestedPlan)
+                    },
+                    {
+                      key: 'date',
+                      label: 'Request Date',
+                      mobileOrder: 4,
+                      render: (request) => new Date(request.requestDate).toLocaleDateString()
+                    },
+                    {
+                      key: 'status',
+                      label: 'Status',
+                      mobileOrder: 5,
+                      render: (request) => getStatusBadge(request.status)
+                    },
+                    {
+                      key: 'actions',
+                      label: 'Actions',
+                      mobileOrder: 6,
+                      render: (request) => (
+                        request.status === 'pending' && (
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              onClick={() => handleApproveUpgrade(request)}
+                            >
+                              Approve
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleRejectUpgrade(request)}
+                            >
+                              Reject
+                            </Button>
                           </div>
-                        </TableCell>
-                        <TableCell>{request.currentUsage.toLocaleString()} tokens</TableCell>
-                        <TableCell>{getPlanBadge(request.requestedPlan)}</TableCell>
-                        <TableCell>{new Date(request.requestDate).toLocaleDateString()}</TableCell>
-                        <TableCell>{getStatusBadge(request.status)}</TableCell>
-                        <TableCell>
-                          {request.status === 'pending' && (
-                            <div className="flex gap-2">
-                              <Button
-                                size="sm"
-                                onClick={() => handleApproveUpgrade(request)}
-                              >
-                                Approve
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleRejectUpgrade(request)}
-                              >
-                                Reject
-                              </Button>
-                            </div>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                        )
+                      )
+                    }
+                  ])}
+                  data={upgradeRequests}
+                  getRowKey={(request) => `${request.tenantId}-${request.userId}`}
+                  mobileCardTitle={(request) => request.userName}
+                  mobileCardSubtitle={(request) => request.userEmail}
+                  emptyMessage="No upgrade requests at this time."
+                />
               )}
             </CardContent>
           </Card>
@@ -587,49 +614,70 @@ export default function TokenManagementPage() {
                   <AlertDescription>No token purchase requests at this time.</AlertDescription>
                 </Alert>
               ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>User</TableHead>
-                      <TableHead>Tokens Requested</TableHead>
-                      <TableHead>Total Cost</TableHead>
-                      <TableHead>Request Date</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {purchaseRequests.map((request) => (
-                      <TableRow key={`${request.tenantId}-${request.userId}`}>
-                        <TableCell>
-                          <div>
-                            <div className="font-medium">{request.userName}</div>
-                            <div className="text-sm text-muted-foreground">{request.userEmail}</div>
-                          </div>
-                        </TableCell>
-                        <TableCell>{request.tokensRequested.toLocaleString()}</TableCell>
-                        <TableCell>
-                          <div className="flex items-center">
-                            <IndianRupee className="h-4 w-4 mr-1" />
-                            {request.totalCost}
-                          </div>
-                        </TableCell>
-                        <TableCell>{new Date(request.requestDate).toLocaleDateString()}</TableCell>
-                        <TableCell>{getStatusBadge(request.status)}</TableCell>
-                        <TableCell>
-                          {request.status === 'pending' && (
-                            <Button
-                              size="sm"
-                              onClick={() => handleCompletePurchase(request)}
-                            >
-                              Mark Paid
-                            </Button>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                <ResponsiveTable
+                  columns={createColumns<TokenPurchaseRequest>([
+                    {
+                      key: 'user',
+                      label: 'User',
+                      mobileOrder: 1,
+                      render: (request) => (
+                        <div>
+                          <div className="font-medium">{request.userName}</div>
+                          <div className="text-sm text-muted-foreground">{request.userEmail}</div>
+                        </div>
+                      )
+                    },
+                    {
+                      key: 'tokens',
+                      label: 'Tokens Requested',
+                      mobileOrder: 2,
+                      render: (request) => request.tokensRequested.toLocaleString()
+                    },
+                    {
+                      key: 'cost',
+                      label: 'Total Cost',
+                      mobileOrder: 3,
+                      render: (request) => (
+                        <div className="flex items-center">
+                          <IndianRupee className="h-4 w-4 mr-1" />
+                          {request.totalCost}
+                        </div>
+                      )
+                    },
+                    {
+                      key: 'date',
+                      label: 'Request Date',
+                      mobileOrder: 4,
+                      render: (request) => new Date(request.requestDate).toLocaleDateString()
+                    },
+                    {
+                      key: 'status',
+                      label: 'Status',
+                      mobileOrder: 5,
+                      render: (request) => getStatusBadge(request.status)
+                    },
+                    {
+                      key: 'actions',
+                      label: 'Actions',
+                      mobileOrder: 6,
+                      render: (request) => (
+                        request.status === 'pending' && (
+                          <Button
+                            size="sm"
+                            onClick={() => handleCompletePurchase(request)}
+                          >
+                            Mark Paid
+                          </Button>
+                        )
+                      )
+                    }
+                  ])}
+                  data={purchaseRequests}
+                  getRowKey={(request) => `${request.tenantId}-${request.userId}`}
+                  mobileCardTitle={(request) => request.userName}
+                  mobileCardSubtitle={(request) => request.userEmail}
+                  emptyMessage="No token purchase requests at this time."
+                />
               )}
             </CardContent>
           </Card>

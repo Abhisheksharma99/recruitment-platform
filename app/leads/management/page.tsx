@@ -763,7 +763,7 @@ export default function LeadManagement() {
         <div className="container mx-auto px-6 py-4">
           <div className="flex justify-between items-center">
             <div className="space-y-1">
-              <h1 className="text-3xl font-bold text-foreground">
+              <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
                 Lead Management Dashboard
               </h1>
               <p className="text-muted-foreground font-medium">Manage and track your lead generation pipeline</p>
@@ -953,7 +953,7 @@ export default function LeadManagement() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-primary text-sm font-medium uppercase tracking-wide">Total Leads</p>
-                  <p className="text-3xl font-bold text-foreground">{leads.length}</p>
+                  <p className="text-2xl sm:text-3xl font-bold text-foreground">{leads.length}</p>
                   <p className="text-muted-foreground text-sm mt-1">Active opportunities</p>
                 </div>
                 <div className="bg-primary p-3 rounded-lg">
@@ -968,7 +968,7 @@ export default function LeadManagement() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-chart-2 text-sm font-medium uppercase tracking-wide">High Quality</p>
-                  <p className="text-3xl font-bold text-foreground">
+                  <p className="text-2xl sm:text-3xl font-bold text-foreground">
                     {leads.filter(lead => (lead.leadScore || lead.qualityScore || 0) >= 80).length}
                   </p>
                   <p className="text-muted-foreground text-sm mt-1">Score 80+</p>
@@ -985,7 +985,7 @@ export default function LeadManagement() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-chart-4 text-sm font-medium uppercase tracking-wide">Urgent Hiring</p>
-                  <p className="text-3xl font-bold text-foreground">
+                  <p className="text-2xl sm:text-3xl font-bold text-foreground">
                     {leads.filter(lead => lead.hiringUrgency === 'urgent' || lead.hiringUrgency === 'high').length}
                   </p>
                   <p className="text-muted-foreground text-sm mt-1">Need attention</p>
@@ -1002,7 +1002,7 @@ export default function LeadManagement() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-chart-1 text-sm font-medium uppercase tracking-wide">Avg Score</p>
-                  <p className="text-3xl font-bold text-foreground">
+                  <p className="text-2xl sm:text-3xl font-bold text-foreground">
                     {leads.length > 0 ? Math.round(leads.reduce((sum, lead) => sum + (lead.leadScore || lead.qualityScore || 0), 0) / leads.length) : 0}
                   </p>
                   <p className="text-muted-foreground text-sm mt-1">Lead quality</p>
@@ -1595,22 +1595,22 @@ export default function LeadManagement() {
                               {/* Modern Stats Cards */}
                               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                                 <div className="bg-card border-border rounded-xl p-4 text-center border">
-                                  <div className="text-3xl font-bold text-primary">{lead.leadScore || lead.qualityScore || 0}</div>
+                                  <div className="text-2xl sm:text-3xl font-bold text-primary">{lead.leadScore || lead.qualityScore || 0}</div>
                                   <div className="text-sm font-medium text-foreground mt-1">Lead Score</div>
                                   <div className="text-xs text-muted-foreground mt-1">Quality rating</div>
                                 </div>
                                 <div className="bg-card border-border rounded-xl p-4 text-center border">
-                                  <div className="text-3xl font-bold text-chart-2">{lead.engagementScore || 0}</div>
+                                  <div className="text-2xl sm:text-3xl font-bold text-chart-2">{lead.engagementScore || 0}</div>
                                   <div className="text-sm font-medium text-foreground mt-1">Engagement</div>
                                   <div className="text-xs text-muted-foreground mt-1">Activity level</div>
                                 </div>
                                 <div className="bg-card border-border rounded-xl p-4 text-center border">
-                                  <div className="text-3xl font-bold text-chart-4">{lead.postCount || 0}</div>
+                                  <div className="text-2xl sm:text-3xl font-bold text-chart-4">{lead.postCount || 0}</div>
                                   <div className="text-sm font-medium text-foreground mt-1">Posts Found</div>
                                   <div className="text-xs text-muted-foreground mt-1">Hiring signals</div>
                                 </div>
                                 <div className="bg-card border-border rounded-xl p-4 text-center border">
-                                  <div className="text-3xl font-bold text-chart-1">{lead.confidence || 0}%</div>
+                                  <div className="text-2xl sm:text-3xl font-bold text-chart-1">{lead.confidence || 0}%</div>
                                   <div className="text-sm font-medium text-foreground mt-1">Confidence</div>
                                   <div className="text-xs text-muted-foreground mt-1">AI certainty</div>
                                 </div>

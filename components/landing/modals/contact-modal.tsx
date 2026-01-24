@@ -35,7 +35,7 @@ export function ContactModal({
         <div className="p-8">
           <div className="flex justify-between items-start mb-6">
             <div>
-              <h3 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Contact Sales</h3>
+              <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">Contact Sales</h3>
               <p className="text-gray-600 dark:text-gray-400">Our team will get back to you within 24 hours</p>
             </div>
             <Button variant="ghost" size="sm" onClick={onClose} className="h-10 w-10 p-0 hover:bg-gray-100 dark:hover:bg-gray-700">

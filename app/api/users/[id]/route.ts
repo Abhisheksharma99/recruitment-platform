@@ -6,17 +6,17 @@ import { getCurrentUser } from "@/lib/auth"
 // DELETE /api/users/[id]
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ): Promise<NextResponse> {
   try {
     console.log('=== Delete User API Started ===')
-    
+
     const currentUser = await getCurrentUser()
     if (!currentUser || (currentUser.role !== "admin" && currentUser.role !== "super_admin")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const userId = params.id
+    const { id: userId } = await params
     console.log(`Attempting to delete user: ${userId} by ${currentUser.email}`)
 
     if (!userId) {
@@ -84,20 +84,20 @@ export async function DELETE(
   }
 }
 
-// PUT /api/users/[id] 
+// PUT /api/users/[id]
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ): Promise<NextResponse> {
   try {
     console.log('=== Update User API Started ===')
-    
+
     const currentUser = await getCurrentUser()
     if (!currentUser || (currentUser.role !== "admin" && currentUser.role !== "super_admin")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const userId = params.id
+    const { id: userId } = await params
     const updateData = await request.json()
     
     console.log(`Attempting to update user: ${userId} by ${currentUser.email}`)
@@ -223,7 +223,7 @@ export async function PUT(
 // GET /api/users/[id] - Get single user
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ): Promise<NextResponse> {
   try {
     const currentUser = await getCurrentUser()
@@ -231,7 +231,7 @@ export async function GET(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const userId = params.id
+    const { id: userId } = await params
 
     // Build access control
     let whereClause = "WHERE id = $1"

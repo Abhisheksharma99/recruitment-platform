@@ -7,7 +7,14 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle,
+  ResponsiveModalTrigger
+} from "@/components/ui/responsive-modal"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
@@ -200,6 +207,7 @@ export function SuperAdminDashboard() {
 
     try {
       const response = await fetch('/api/super-admin/create-user', {
+        credentials: 'include',
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -569,24 +577,24 @@ export function SuperAdminDashboard() {
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Super Admin Dashboard</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Super Admin Dashboard</h1>
               <p className="text-gray-600 dark:text-gray-400">Monitor and manage your multi-tenant recruitment platform</p>
             </div>
             <div className="flex space-x-2">
-              <Dialog open={showAddUserModal} onOpenChange={setShowAddUserModal}>
-                <DialogTrigger asChild>
+              <ResponsiveModal open={showAddUserModal} onOpenChange={setShowAddUserModal}>
+                <ResponsiveModalTrigger asChild>
                   <Button>
                     <UserPlus className="h-4 w-4 mr-2" />
                     Add New User
                   </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-                  <DialogHeader>
-                    <DialogTitle>Add New User</DialogTitle>
-                    <DialogDescription>
+                </ResponsiveModalTrigger>
+                <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                  <ResponsiveModalHeader>
+                    <ResponsiveModalTitle>Add New User</ResponsiveModalTitle>
+                    <ResponsiveModalDescription>
                       Create a new user account with default password
-                    </DialogDescription>
-                  </DialogHeader>
+                    </ResponsiveModalDescription>
+                  </ResponsiveModalHeader>
                   {addUserSuccess && createdUser ? (
                     <div className="space-y-6">
                       <Alert className="border-green-200 bg-green-50 dark:bg-green-950 dark:border-green-800">
@@ -749,8 +757,8 @@ export function SuperAdminDashboard() {
                       </Button>
                     </div>
                   )}
-                </DialogContent>
-              </Dialog>
+                </ResponsiveModalContent>
+              </ResponsiveModal>
               <Button variant="outline" asChild>
                 <Link href="/super-admin/tenants">Manage Tenants</Link>
               </Button>
@@ -776,7 +784,7 @@ export function SuperAdminDashboard() {
                       <Building2 className="h-8 w-8 text-blue-600" />
                       <div className="ml-4">
                         <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Tenants</p>
-                        <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.totalTenants}</p>
+                        <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats?.totalTenants}</p>
                       </div>
                     </div>
                   </CardContent>
@@ -788,7 +796,7 @@ export function SuperAdminDashboard() {
                       <Users className="h-8 w-8 text-green-600" />
                       <div className="ml-4">
                         <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Users</p>
-                        <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.totalUsers}</p>
+                        <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats?.totalUsers}</p>
                       </div>
                     </div>
                   </CardContent>
@@ -800,7 +808,7 @@ export function SuperAdminDashboard() {
                       <DollarSign className="h-8 w-8 text-green-600" />
                       <div className="ml-4">
                         <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Monthly Revenue</p>
-                        <p className="text-2xl font-bold text-gray-900 dark:text-white">${stats.monthlyRevenue}</p>
+                        <p className="text-2xl font-bold text-gray-900 dark:text-white">${stats?.monthlyRevenue}</p>
                       </div>
                     </div>
                   </CardContent>
@@ -812,7 +820,7 @@ export function SuperAdminDashboard() {
                       <TrendingUp className="h-8 w-8 text-blue-600" />
                       <div className="ml-4">
                         <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Revenue Growth</p>
-                        <p className="text-2xl font-bold text-gray-900 dark:text-white">+{stats.revenueGrowth}%</p>
+                        <p className="text-2xl font-bold text-gray-900 dark:text-white">+{stats?.revenueGrowth}%</p>
                       </div>
                     </div>
                   </CardContent>
@@ -827,7 +835,7 @@ export function SuperAdminDashboard() {
                       <CheckCircle className="h-8 w-8 text-green-600" />
                       <div className="ml-4">
                         <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Active Tenants</p>
-                        <p className="text-2xl font-bold text-green-600">{stats.activeTenants}</p>
+                        <p className="text-2xl font-bold text-green-600">{stats?.activeTenants || 0}</p>
                       </div>
                     </div>
                   </CardContent>
@@ -853,7 +861,7 @@ export function SuperAdminDashboard() {
                       <XCircle className="h-8 w-8 text-red-600" />
                       <div className="ml-4">
                         <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Suspended</p>
-                        <p className="text-2xl font-bold text-red-600">{stats.suspendedTenants}</p>
+                        <p className="text-2xl font-bold text-red-600">{stats?.suspendedTenants || 0}</p>
                       </div>
                     </div>
                   </CardContent>
@@ -1153,17 +1161,17 @@ export function SuperAdminDashboard() {
           </Tabs>
 
           {/* Password Change Modal */}
-          <Dialog open={showPasswordModal} onOpenChange={setShowPasswordModal}>
-            <DialogContent className="sm:max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center space-x-2">
+          <ResponsiveModal open={showPasswordModal} onOpenChange={setShowPasswordModal}>
+            <ResponsiveModalContent className="sm:max-w-md">
+              <ResponsiveModalHeader>
+                <ResponsiveModalTitle className="flex items-center space-x-2">
                   <Key className="h-5 w-5" />
                   <span>Change Password</span>
-                </DialogTitle>
-                <DialogDescription>
+                </ResponsiveModalTitle>
+                <ResponsiveModalDescription>
                   Set a new password for {selectedUser?.name} ({selectedUser?.email})
-                </DialogDescription>
-              </DialogHeader>
+                </ResponsiveModalDescription>
+              </ResponsiveModalHeader>
               
               <div className="space-y-6">
                 {passwordError && (
@@ -1292,18 +1300,18 @@ export function SuperAdminDashboard() {
                   </p>
                 </div>
               </div>
-            </DialogContent>
-          </Dialog>
+            </ResponsiveModalContent>
+          </ResponsiveModal>
 
           {/* Edit User Modal */}
-          <Dialog open={showEditUserModal} onOpenChange={setShowEditUserModal}>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>Edit User Profile</DialogTitle>
-                <DialogDescription>
+          <ResponsiveModal open={showEditUserModal} onOpenChange={setShowEditUserModal}>
+            <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+              <ResponsiveModalHeader>
+                <ResponsiveModalTitle>Edit User Profile</ResponsiveModalTitle>
+                <ResponsiveModalDescription>
                   Update user information for {selectedUser?.name}
-                </DialogDescription>
-              </DialogHeader>
+                </ResponsiveModalDescription>
+              </ResponsiveModalHeader>
               
               <div className="space-y-6">
                 {addUserError && (
@@ -1406,18 +1414,18 @@ export function SuperAdminDashboard() {
                   </Button>
                 </div>
               </div>
-            </DialogContent>
-          </Dialog>
+            </ResponsiveModalContent>
+          </ResponsiveModal>
 
           {/* User Activity Modal */}
-          <Dialog open={showUserActivityModal} onOpenChange={setShowUserActivityModal}>
-            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>User Activity</DialogTitle>
-                <DialogDescription>
+          <ResponsiveModal open={showUserActivityModal} onOpenChange={setShowUserActivityModal}>
+            <ResponsiveModalContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+              <ResponsiveModalHeader>
+                <ResponsiveModalTitle>User Activity</ResponsiveModalTitle>
+                <ResponsiveModalDescription>
                   Activity history for {selectedUser?.name} ({selectedUser?.email})
-                </DialogDescription>
-              </DialogHeader>
+                </ResponsiveModalDescription>
+              </ResponsiveModalHeader>
               
               <div className="space-y-6">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -1485,22 +1493,22 @@ export function SuperAdminDashboard() {
                   Close
                 </Button>
               </div>
-            </DialogContent>
-          </Dialog>
+            </ResponsiveModalContent>
+          </ResponsiveModal>
 
           {/* Delete Confirmation Modal */}
-          <Dialog open={deleteModalOpen} onOpenChange={setDeleteModalOpen}>
-            <DialogContent className="sm:max-w-md">
-              <DialogHeader>
-                <DialogTitle className="flex items-center space-x-2 text-red-600">
+          <ResponsiveModal open={deleteModalOpen} onOpenChange={setDeleteModalOpen}>
+            <ResponsiveModalContent className="sm:max-w-md">
+              <ResponsiveModalHeader>
+                <ResponsiveModalTitle className="flex items-center space-x-2 text-red-600">
                   <Trash2 className="h-5 w-5" />
                   <span>Delete User</span>
-                </DialogTitle>
-                <DialogDescription>
+                </ResponsiveModalTitle>
+                <ResponsiveModalDescription>
                   Are you sure you want to delete {selectedUser?.name} ({selectedUser?.email})?
                   This action cannot be undone.
-                </DialogDescription>
-              </DialogHeader>
+                </ResponsiveModalDescription>
+              </ResponsiveModalHeader>
               
               <div className="space-y-4">
                 {addUserError && (
@@ -1543,8 +1551,8 @@ export function SuperAdminDashboard() {
                   </Button>
                 </div>
               </div>
-            </DialogContent>
-          </Dialog>
+            </ResponsiveModalContent>
+          </ResponsiveModal>
         </div>
       </main>
     </div>

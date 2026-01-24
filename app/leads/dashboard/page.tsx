@@ -232,7 +232,7 @@ export default function LeadDashboard() {
       <div className="container mx-auto p-6">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Lead Generation Dashboard</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Lead Generation Dashboard</h1>
           <p className="text-muted-foreground">Monitor and manage your lead generation performance</p>
         </div>
         <div className="flex gap-2">
@@ -553,22 +553,22 @@ export default function LeadDashboard() {
               {/* Lead Score Stats */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="bg-card border-border rounded-xl p-4 text-center border">
-                  <div className="text-3xl font-bold text-primary">{selectedLead.leadScore || selectedLead.qualityScore || 0}</div>
+                  <div className="text-2xl sm:text-3xl font-bold text-primary">{selectedLead.leadScore || selectedLead.qualityScore || 0}</div>
                   <div className="text-sm font-medium text-foreground mt-1">Lead Score</div>
                   <div className="text-xs text-muted-foreground mt-1">Quality rating</div>
                 </div>
                 <div className="bg-card border-border rounded-xl p-4 text-center border">
-                  <div className="text-3xl font-bold text-chart-2">{selectedLead.engagementScore || 0}</div>
+                  <div className="text-2xl sm:text-3xl font-bold text-chart-2">{selectedLead.engagementScore || 0}</div>
                   <div className="text-sm font-medium text-foreground mt-1">Engagement</div>
                   <div className="text-xs text-muted-foreground mt-1">Activity level</div>
                 </div>
                 <div className="bg-card border-border rounded-xl p-4 text-center border">
-                  <div className="text-3xl font-bold text-chart-4">{selectedLead.postCount || 0}</div>
+                  <div className="text-2xl sm:text-3xl font-bold text-chart-4">{selectedLead.postCount || 0}</div>
                   <div className="text-sm font-medium text-foreground mt-1">Posts Found</div>
                   <div className="text-xs text-muted-foreground mt-1">Hiring signals</div>
                 </div>
                 <div className="bg-card border-border rounded-xl p-4 text-center border">
-                  <div className="text-3xl font-bold text-chart-1">{selectedLead.confidence || 0}%</div>
+                  <div className="text-2xl sm:text-3xl font-bold text-chart-1">{selectedLead.confidence || 0}%</div>
                   <div className="text-sm font-medium text-foreground mt-1">Confidence</div>
                   <div className="text-xs text-muted-foreground mt-1">AI certainty</div>
                 </div>

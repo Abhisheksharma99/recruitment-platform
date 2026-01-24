@@ -8,7 +8,15 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalFooter,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle,
+  ResponsiveModalTrigger
+} from "@/components/ui/responsive-modal"
 import { 
   DollarSign, 
   Users, 
@@ -215,20 +223,20 @@ export function CompensationManagement({ className }: CompensationManagementProp
           <p className="text-gray-600">Manage salary structures and compensation plans</p>
         </div>
         <div className="flex space-x-2">
-          <Dialog open={isGradeDialogOpen} onOpenChange={setIsGradeDialogOpen}>
-            <DialogTrigger asChild>
+          <ResponsiveModal open={isGradeDialogOpen} onOpenChange={setIsGradeDialogOpen}>
+            <ResponsiveModalTrigger asChild>
               <Button variant="outline">
                 <Award className="h-4 w-4 mr-2" />
                 Manage Pay Grades
               </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Create Pay Grade</DialogTitle>
-                <DialogDescription>
+            </ResponsiveModalTrigger>
+            <ResponsiveModalContent>
+              <ResponsiveModalHeader>
+                <ResponsiveModalTitle>Create Pay Grade</ResponsiveModalTitle>
+                <ResponsiveModalDescription>
                   Define a new pay grade with salary ranges
-                </DialogDescription>
-              </DialogHeader>
+                </ResponsiveModalDescription>
+              </ResponsiveModalHeader>
               <div className="space-y-4">
                 <div>
                   <Label htmlFor="gradeName">Grade Name</Label>
@@ -318,28 +326,28 @@ export function CompensationManagement({ className }: CompensationManagementProp
                   />
                 </div>
               </div>
-              <DialogFooter>
+              <ResponsiveModalFooter>
                 <Button onClick={handleCreatePayGrade} disabled={!formData.gradeName || !formData.gradeCode || !formData.gradeLevel || !formData.minSalary || !formData.midSalary || !formData.maxSalary}>
                   Create Pay Grade
                 </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+              </ResponsiveModalFooter>
+            </ResponsiveModalContent>
+          </ResponsiveModal>
           
-          <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-            <DialogTrigger asChild>
+          <ResponsiveModal open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+            <ResponsiveModalTrigger asChild>
               <Button className="bg-blue-600 hover:bg-blue-700">
                 <Plus className="h-4 w-4 mr-2" />
                 New Compensation Plan
               </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Create Compensation Plan</DialogTitle>
-                <DialogDescription>
+            </ResponsiveModalTrigger>
+            <ResponsiveModalContent>
+              <ResponsiveModalHeader>
+                <ResponsiveModalTitle>Create Compensation Plan</ResponsiveModalTitle>
+                <ResponsiveModalDescription>
                   Set up compensation for an employee
-                </DialogDescription>
-              </DialogHeader>
+                </ResponsiveModalDescription>
+              </ResponsiveModalHeader>
               <div className="space-y-4">
                 <div>
                   <Label htmlFor="employee">Employee</Label>
@@ -451,13 +459,13 @@ export function CompensationManagement({ className }: CompensationManagementProp
                   <Label htmlFor="bonusEligible">Bonus Eligible</Label>
                 </div>
               </div>
-              <DialogFooter>
+              <ResponsiveModalFooter>
                 <Button onClick={handleCreateCompensationPlan} disabled={!formData.employeeId || !formData.baseSalary || !formData.effectiveDate}>
                   Create Plan
                 </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+              </ResponsiveModalFooter>
+            </ResponsiveModalContent>
+          </ResponsiveModal>
         </div>
       </div>
 

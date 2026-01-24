@@ -8,7 +8,14 @@ import { Textarea } from "@/components/ui/textarea"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle,
+  ResponsiveModalTrigger
+} from "@/components/ui/responsive-modal"
 import { MessageSquare, Search, Send, Paperclip, MoreVertical, Star, Archive, Plus, Users } from "lucide-react"
 import { toast } from "sonner"
 
@@ -325,7 +332,7 @@ export function CandidateMessagesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Messages</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Messages</h1>
         <p className="text-gray-600 dark:text-gray-400">Communicate with recruiters and hiring managers</p>
       </div>
 
@@ -338,18 +345,18 @@ export function CandidateMessagesPage() {
                 <MessageSquare className="h-5 w-5 mr-2" />
                 Conversations
               </CardTitle>
-              <Dialog open={showNewConversation} onOpenChange={setShowNewConversation}>
-                <DialogTrigger asChild>
+              <ResponsiveModal open={showNewConversation} onOpenChange={setShowNewConversation}>
+                <ResponsiveModalTrigger asChild>
                   <Button size="sm" variant="outline">
                     <Plus className="h-4 w-4 mr-2" />
                     New
                   </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Start New Conversation</DialogTitle>
-                    <DialogDescription>Select a recruiter or admin to message</DialogDescription>
-                  </DialogHeader>
+                </ResponsiveModalTrigger>
+                <ResponsiveModalContent>
+                  <ResponsiveModalHeader>
+                    <ResponsiveModalTitle>Start New Conversation</ResponsiveModalTitle>
+                    <ResponsiveModalDescription>Select a recruiter or admin to message</ResponsiveModalDescription>
+                  </ResponsiveModalHeader>
                   <ScrollArea className="h-[400px] mt-4">
                     <div className="space-y-2">
                       {recruiters.map((recruiter) => (
@@ -380,8 +387,8 @@ export function CandidateMessagesPage() {
                       )}
                     </div>
                   </ScrollArea>
-                </DialogContent>
-              </Dialog>
+                </ResponsiveModalContent>
+              </ResponsiveModal>
             </div>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />

@@ -176,7 +176,7 @@ export default function TenantUsageMonitoringDashboard() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold">Usage Monitoring</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold">Usage Monitoring</h1>
           <p className="text-muted-foreground">
             Monitor your tenant's resource usage and performance metrics
           </p>

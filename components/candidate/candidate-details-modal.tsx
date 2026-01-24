@@ -1,5 +1,12 @@
 import { useState, useEffect } from "react"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle,
+  ResponsiveModalFooter
+} from "@/components/ui/responsive-modal"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -767,10 +774,10 @@ export function CandidateDetailsModal({
 
   return (
     <>
-      <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center justify-between">
+      <ResponsiveModal open={isOpen} onOpenChange={onClose}>
+        <ResponsiveModalContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <ResponsiveModalHeader>
+            <ResponsiveModalTitle className="flex items-center justify-between">
               <span>Candidate Profile</span>
               <div className="flex items-center gap-2">
                 {canEdit && (
@@ -809,11 +816,11 @@ export function CandidateDetailsModal({
                   </Button>
                 )}
               </div>
-            </DialogTitle>
-            <DialogDescription>
+            </ResponsiveModalTitle>
+            <ResponsiveModalDescription>
               {isEditing ? 'Edit candidate information' : 'View detailed candidate information'}
-            </DialogDescription>
-          </DialogHeader>
+            </ResponsiveModalDescription>
+          </ResponsiveModalHeader>
 
           <Tabs defaultValue="overview" className="w-full">
             <TabsList className="grid w-full grid-cols-5">
@@ -1735,7 +1742,7 @@ export function CandidateDetailsModal({
                     </h4>
                     <div className="grid md:grid-cols-3 gap-6">
                       <div className="text-center">
-                        <div className="text-3xl font-bold text-blue-600 mb-2">{aiInsights?.resumeAnalysis?.score}/100</div>
+                        <div className="text-2xl sm:text-3xl font-bold text-blue-600 mb-2">{aiInsights?.resumeAnalysis?.score}/100</div>
                         <div className="text-sm text-gray-600 dark:text-gray-400">Overall Score</div>
                       </div>
                       <div>
@@ -1936,7 +1943,7 @@ export function CandidateDetailsModal({
           
           {/* Footer with action buttons */}
           {!isEditing && (
-            <DialogFooter className="flex justify-between space-x-2 pt-6 border-t">
+            <ResponsiveModalFooter className="flex justify-between space-x-2 pt-6 border-t">
               <Button variant="outline" onClick={onClose}>
                 Close
               </Button>
@@ -1951,26 +1958,26 @@ export function CandidateDetailsModal({
                   </Button>
                 )}
               </div>
-            </DialogFooter>
+            </ResponsiveModalFooter>
           )}
-        </DialogContent>
-      </Dialog>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
 
       {/* Delete Confirmation Modal */}
-      <Dialog open={deleteModal.isOpen} onOpenChange={closeDeleteModal}>
-        <DialogContent className="sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="flex items-center text-red-600">
+      <ResponsiveModal open={deleteModal.isOpen} onOpenChange={closeDeleteModal}>
+        <ResponsiveModalContent className="sm:max-w-2xl">
+          <ResponsiveModalHeader>
+            <ResponsiveModalTitle className="flex items-center text-red-600">
               <AlertTriangle className="h-5 w-5 mr-2" />
               Delete Candidate Data
-            </DialogTitle>
-            <DialogDescription className="text-left">
+            </ResponsiveModalTitle>
+            <ResponsiveModalDescription className="text-left">
               {deleteModal.isDeleting 
                 ? `Processing deletion... ${deleteModal.progress}`
                 : `Select which data to delete for ${candidate?.name || 'this candidate'}`
               }
-            </DialogDescription>
-          </DialogHeader>
+            </ResponsiveModalDescription>
+          </ResponsiveModalHeader>
           
           <div className="space-y-4">
             {deleteModal.isDeleting ? (
@@ -2099,7 +2106,7 @@ export function CandidateDetailsModal({
             )}
           </div>
           {!deleteModal.isDeleting && (
-            <DialogFooter className="flex space-x-2">
+            <ResponsiveModalFooter className="flex space-x-2">
               <Button variant="outline" onClick={closeDeleteModal}>
                 Cancel
               </Button>
@@ -2111,10 +2118,10 @@ export function CandidateDetailsModal({
                 <Trash2 className="h-4 w-4 mr-2" />
                 Delete Selected Items
               </Button>
-            </DialogFooter>
+            </ResponsiveModalFooter>
           )}
-        </DialogContent>
-      </Dialog>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
 
       {/* Resume Preview Modal */}
       {editedCandidate?.resumeUrl && (

@@ -5,7 +5,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle,
+  ResponsiveModalTrigger
+} from "@/components/ui/responsive-modal"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -160,20 +166,20 @@ export function RecruiterJobsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Job Management</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Job Management</h1>
           <p className="text-gray-600 dark:text-gray-400">Create and manage job postings</p>
         </div>
-        <Dialog open={isCreateJobOpen} onOpenChange={setIsCreateJobOpen}>
-          <DialogTrigger asChild>
+        <ResponsiveModal open={isCreateJobOpen} onOpenChange={setIsCreateJobOpen}>
+          <ResponsiveModalTrigger asChild>
             <Button>
               <Plus className="h-4 w-4 mr-2" />
               Post New Job
             </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Post New Job</DialogTitle>
-            </DialogHeader>
+          </ResponsiveModalTrigger>
+          <ResponsiveModalContent className="max-w-2xl">
+            <ResponsiveModalHeader>
+              <ResponsiveModalTitle>Post New Job</ResponsiveModalTitle>
+            </ResponsiveModalHeader>
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -253,8 +259,8 @@ export function RecruiterJobsPage() {
                 <Button onClick={handleCreateJob}>Post Job</Button>
               </div>
             </div>
-          </DialogContent>
-        </Dialog>
+          </ResponsiveModalContent>
+        </ResponsiveModal>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">

@@ -9,9 +9,9 @@ import { Badge } from "@/components/ui/badge"
 import { 
   Dialog, 
   DialogContent, 
-  DialogDescription, 
+  ResponsiveModalDescription, 
   DialogHeader, 
-  DialogTitle 
+  ResponsiveModalTitle 
 } from "@/components/ui/dialog"
 import { toast } from "sonner"
 import { 
@@ -368,7 +368,7 @@ export function SuperAdminUserManagement() {
               <Users className="h-6 w-6 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-foreground">User Management</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-foreground">User Management</h1>
               <p className="text-muted-foreground">Manage all platform users and their access</p>
             </div>
           </div>
@@ -596,17 +596,17 @@ export function SuperAdminUserManagement() {
         </Card>
 
         {/* Password Change Modal */}
-        <Dialog open={passwordChangeModalOpen} onOpenChange={setPasswordChangeModalOpen}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center space-x-2">
+        <ResponsiveModal open={passwordChangeModalOpen} onOpenChange={setPasswordChangeModalOpen}>
+          <ResponsiveModalContent className="sm:max-w-md">
+            <ResponsiveModalHeader>
+              <ResponsiveModalTitle className="flex items-center space-x-2">
                 <Key className="h-5 w-5" />
                 <span>Change Password</span>
-              </DialogTitle>
-              <DialogDescription>
+              </ResponsiveModalTitle>
+              <ResponsiveModalDescription>
                 Set a new password for {selectedUser?.name} ({selectedUser?.email})
-              </DialogDescription>
-            </DialogHeader>
+              </ResponsiveModalDescription>
+            </ResponsiveModalHeader>
             
             <div className="space-y-6">
               {passwordError && (
@@ -735,21 +735,21 @@ export function SuperAdminUserManagement() {
                 </p>
               </div>
             </div>
-          </DialogContent>
-        </Dialog>
+          </ResponsiveModalContent>
+        </ResponsiveModal>
         {/* Delete Confirmation Modal */}
-        <Dialog open={deleteModalOpen} onOpenChange={setDeleteModalOpen}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center space-x-2 text-red-600">
+        <ResponsiveModal open={deleteModalOpen} onOpenChange={setDeleteModalOpen}>
+          <ResponsiveModalContent className="sm:max-w-md">
+            <ResponsiveModalHeader>
+              <ResponsiveModalTitle className="flex items-center space-x-2 text-red-600">
                 <Trash2 className="h-5 w-5" />
                 <span>Delete User</span>
-              </DialogTitle>
-              <DialogDescription>
+              </ResponsiveModalTitle>
+              <ResponsiveModalDescription>
                 Are you sure you want to delete {selectedUser?.name} ({selectedUser?.email})?
                 This action cannot be undone.
-              </DialogDescription>
-            </DialogHeader>
+              </ResponsiveModalDescription>
+            </ResponsiveModalHeader>
             
             <div className="space-y-4">
               <div className="p-4 bg-red-50 dark:bg-red-950 rounded-lg border border-red-200 dark:border-red-800">
@@ -785,8 +785,8 @@ export function SuperAdminUserManagement() {
                 </Button>
               </div>
             </div>
-          </DialogContent>
-        </Dialog>
+          </ResponsiveModalContent>
+        </ResponsiveModal>
       </div>
     </div>
   )

@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { ResponsiveTable, createColumns } from '@/components/ui/responsive-table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   Plus,
@@ -380,7 +380,7 @@ export default function LeadSources() {
     <div className="container mx-auto p-6">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Lead Sources</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Lead Sources</h1>
           <p className="text-muted-foreground">Manage your lead generation sources and configurations</p>
         </div>
         <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
@@ -650,99 +650,130 @@ export default function LeadSources() {
               </Button>
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Source</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Performance</TableHead>
-                  <TableHead>Last Sync</TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {sources.map((source) => {
-                  const typeInfo = getSourceTypeInfo(source.type)
-                  return (
-                    <TableRow key={source.id} className="hover:bg-muted/50">
-                      <TableCell>
-                        <div className="flex items-center space-x-3">
-                          <typeInfo.icon className="h-6 w-6 text-muted-foreground" />
-                          <div>
-                            <div className="font-medium">{source.name}</div>
-                            <div className="text-sm text-muted-foreground">{typeInfo.description}</div>
-                          </div>
+            <ResponsiveTable
+              columns={createColumns<LeadSource>([
+                {
+                  key: 'source',
+                  label: 'Source',
+                  mobileOrder: 1,
+                  render: (source) => {
+                    const typeInfo = getSourceTypeInfo(source.type)
+                    return (
+                      <div className="flex items-center space-x-3">
+                        <typeInfo.icon className="h-6 w-6 text-muted-foreground" />
+                        <div>
+                          <div className="font-medium">{source.name}</div>
+                          <div className="text-sm text-muted-foreground">{typeInfo.description}</div>
                         </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{typeInfo.name}</Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center space-x-2">
-                          <Badge className={getStatusColor(source.status)}>
-                            {source.status}
-                          </Badge>
-                          {getSyncStatusIcon(source.syncStatus)}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="space-y-1">
-                          <div className="text-sm font-medium">{source.leadsCount.toLocaleString()} total leads</div>
-                          <div className="text-xs text-muted-foreground">
-                            {source.leadsThisMonth} this month • Quality: {source.avgQualityScore.toFixed(1)}
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="text-sm">
-                          {source.lastSyncAt
-                            ? new Date(source.lastSyncAt).toLocaleDateString()
-                            : 'Never'
-                          }
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-1">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleSyncSource(source.id)}
-                            disabled={source.status !== 'active'}
-                          >
-                            <RefreshCw className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleToggleSourceStatus(source.id, source.status)}
-                          >
-                            {source.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => openEditDialog(source)}
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              // View source details
-                              toast.info('Source details feature coming soon')
-                            }}
-                          >
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
+                      </div>
+                    )
+                  }
+                },
+                {
+                  key: 'type',
+                  label: 'Type',
+                  mobileOrder: 2,
+                  render: (source) => {
+                    const typeInfo = getSourceTypeInfo(source.type)
+                    return <Badge variant="outline">{typeInfo.name}</Badge>
+                  }
+                },
+                {
+                  key: 'status',
+                  label: 'Status',
+                  mobileOrder: 3,
+                  render: (source) => (
+                    <div className="flex items-center space-x-2">
+                      <Badge className={getStatusColor(source.status)}>
+                        {source.status}
+                      </Badge>
+                      {getSyncStatusIcon(source.syncStatus)}
+                    </div>
                   )
-                })}
-              </TableBody>
-            </Table>
+                },
+                {
+                  key: 'performance',
+                  label: 'Performance',
+                  mobileOrder: 4,
+                  render: (source) => (
+                    <div className="space-y-1">
+                      <div className="text-sm font-medium">{source.leadsCount.toLocaleString()} total leads</div>
+                      <div className="text-xs text-muted-foreground">
+                        {source.leadsThisMonth} this month • Quality: {source.avgQualityScore.toFixed(1)}
+                      </div>
+                    </div>
+                  )
+                },
+                {
+                  key: 'lastSyncAt',
+                  label: 'Last Sync',
+                  mobileOrder: 5,
+                  render: (source) => (
+                    <div className="text-sm">
+                      {source.lastSyncAt
+                        ? new Date(source.lastSyncAt).toLocaleDateString()
+                        : 'Never'
+                      }
+                    </div>
+                  )
+                },
+                {
+                  key: 'actions',
+                  label: 'Actions',
+                  mobileOrder: 6,
+                  render: (source) => (
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleSyncSource(source.id)
+                        }}
+                        disabled={source.status !== 'active'}
+                      >
+                        <RefreshCw className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleToggleSourceStatus(source.id, source.status)
+                        }}
+                      >
+                        {source.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          openEditDialog(source)
+                        }}
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          toast.info('Source details feature coming soon')
+                        }}
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )
+                }
+              ])}
+              data={sources}
+              getRowKey={(source) => source.id}
+              mobileCardTitle={(source) => source.name}
+              mobileCardSubtitle={(source) => getSourceTypeInfo(source.type).name}
+              emptyMessage="No lead sources found"
+            />
           )}
         </CardContent>
       </Card>

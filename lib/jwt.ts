@@ -16,7 +16,7 @@ export interface JWTPayload {
   exp: number
 }
 
-const JWT_SECRET = "demo-secret-key-change-in-production"
+const JWT_SECRET = process.env.JWT_SECRET || "demo-secret-key-change-in-production"
 
 // Simple base64 encoding/decoding for demo
 function base64UrlEncode(str: string): string {

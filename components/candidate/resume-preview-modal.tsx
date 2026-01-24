@@ -1,7 +1,13 @@
 "use client"
 
 import { useState } from "react"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle
+} from "@/components/ui/responsive-modal"
 import { Button } from "@/components/ui/button"
 import { Loader2, Download, X, Eye, FileText, AlertTriangle, ExternalLink } from "lucide-react"
 
@@ -120,17 +126,17 @@ export function ResumePreviewModal({
   const fileExtension = getFileExtension(resumeUrl)
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-6xl max-h-[95vh] w-[95vw] h-[90vh] p-0 flex flex-col">
-        <DialogHeader className="px-6 py-4 border-b flex-shrink-0">
+    <ResponsiveModal open={isOpen} onOpenChange={onClose}>
+      <ResponsiveModalContent className="max-w-6xl max-h-[95vh] w-[95vw] h-[90vh] p-0 flex flex-col">
+        <ResponsiveModalHeader className="px-6 py-4 border-b flex-shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <FileText className="h-5 w-5" />
               <div>
-                <DialogTitle>Resume Preview</DialogTitle>
-                <DialogDescription>
+                <ResponsiveModalTitle>Resume Preview</ResponsiveModalTitle>
+                <ResponsiveModalDescription>
                   {candidateName}'s Resume ({fileExtension.toUpperCase()})
-                </DialogDescription>
+                </ResponsiveModalDescription>
               </div>
             </div>
             <div className="flex items-center space-x-2">
@@ -161,7 +167,7 @@ export function ResumePreviewModal({
               </Button>
             </div>
           </div>
-        </DialogHeader>
+        </ResponsiveModalHeader>
         
         <div className="flex-1 relative min-h-0 overflow-hidden">
           {/* Always try iframe preview first */}
@@ -218,7 +224,7 @@ export function ResumePreviewModal({
             )}
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveModalContent>
+    </ResponsiveModal>
   )
 }

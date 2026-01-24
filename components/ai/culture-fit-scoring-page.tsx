@@ -147,7 +147,7 @@ export function CultureFitScoringPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold">Culture Fit Scoring</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold">Culture Fit Scoring</h1>
             <p className="text-muted-foreground">AI-powered analysis of candidate alignment with company culture</p>
           </div>
           <Button onClick={handleAnalyzeNewCandidate} disabled={analyzing}>

@@ -137,7 +137,7 @@ export function SuperAdminSettings() {
               <Shield className="h-6 w-6 text-red-600 dark:text-red-400" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-foreground">Super Admin Settings</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Super Admin Settings</h1>
               <p className="text-muted-foreground">Manage your super admin account settings</p>
             </div>
           </div>

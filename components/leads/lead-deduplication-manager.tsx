@@ -202,7 +202,7 @@ export default function LeadDeduplicationManager() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold">Lead Deduplication</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold">Lead Deduplication</h1>
           <p className="text-muted-foreground">
             Identify and manage duplicate leads to maintain data quality
           </p>

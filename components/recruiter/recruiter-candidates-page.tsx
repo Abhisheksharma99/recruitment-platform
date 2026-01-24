@@ -13,7 +13,13 @@ import { CandidateDetailsModal } from "../candidate/candidate-details-modal";
 import { MessagingComponent } from "./recruiter-messages-page"
 import { ResumeParsingModal } from "../candidate/resume-parsing-modal"
 import { ResumePreviewModal } from "../candidate/resume-preview-modal"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalDescription,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle
+} from "@/components/ui/responsive-modal"
 import { Progress } from "@/components/ui/progress"
 import {
   Users,
@@ -1302,7 +1308,7 @@ export function RecruiterCandidatesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Candidates</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Candidates</h1>
           <p className="text-gray-600 dark:text-gray-400">Manage and review candidate profiles</p>
         </div>
         <div className="flex gap-2">
@@ -1633,19 +1639,19 @@ export function RecruiterCandidatesPage() {
       </Card>
 
       {/* Add Individual Candidate Dialog */}
-      <Dialog open={isAddCandidateOpen} onOpenChange={setIsAddCandidateOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Add New Candidate</DialogTitle>
-            <DialogDescription>
+      <ResponsiveModal open={isAddCandidateOpen} onOpenChange={setIsAddCandidateOpen}>
+        <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <ResponsiveModalHeader>
+            <ResponsiveModalTitle>Add New Candidate</ResponsiveModalTitle>
+            <ResponsiveModalDescription>
               {addCandidateMode === 'select' 
                 ? "Choose how you'd like to add the candidate"
                 : addCandidateMode === 'parse'
                 ? "AI will extract information from the resume"
                 : "Create a new candidate profile with their information and skills"
               }
-            </DialogDescription>
-          </DialogHeader>
+            </ResponsiveModalDescription>
+          </ResponsiveModalHeader>
 
           <div className="space-y-6">
             {/* Mode Selection */}
@@ -2216,23 +2222,23 @@ export function RecruiterCandidatesPage() {
               </>
             )}
           </div>
-        </DialogContent>
-      </Dialog>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
 
       {/* Bulk Upload Dialog */}
-      <Dialog open={isUploadDialogOpen} onOpenChange={setIsUploadDialogOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Bulk Upload Candidates</DialogTitle>
-            <DialogDescription>
+      <ResponsiveModal open={isUploadDialogOpen} onOpenChange={setIsUploadDialogOpen}>
+        <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <ResponsiveModalHeader>
+            <ResponsiveModalTitle>Bulk Upload Candidates</ResponsiveModalTitle>
+            <ResponsiveModalDescription>
               {bulkUploadMode === 'select' 
                 ? "Choose your bulk upload method"
                 : bulkUploadMode === 'csv'
                 ? "Upload a CSV or Excel file to add multiple candidates"
                 : "Upload multiple resumes and AI will extract candidate information"
               }
-            </DialogDescription>
-          </DialogHeader>
+            </ResponsiveModalDescription>
+          </ResponsiveModalHeader>
           <div className="space-y-6">
             {/* Mode Selection */}
             {bulkUploadMode === 'select' && (
@@ -2597,16 +2603,16 @@ export function RecruiterCandidatesPage() {
               </div>
             )}
           </div>
-        </DialogContent>
-      </Dialog>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
 
       {/* Candidate Profile Dialog */}
-      <Dialog open={isProfileDialogOpen} onOpenChange={setIsProfileDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Candidate Profile</DialogTitle>
-            <DialogDescription>Detailed information about the candidate</DialogDescription>
-          </DialogHeader>
+      <ResponsiveModal open={isProfileDialogOpen} onOpenChange={setIsProfileDialogOpen}>
+        <ResponsiveModalContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <ResponsiveModalHeader>
+            <ResponsiveModalTitle>Candidate Profile</ResponsiveModalTitle>
+            <ResponsiveModalDescription>Detailed information about the candidate</ResponsiveModalDescription>
+          </ResponsiveModalHeader>
           {selectedCandidate && (
             <div className="space-y-6">
               <div className="flex items-start space-x-6">
@@ -2716,8 +2722,8 @@ export function RecruiterCandidatesPage() {
               </div>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
 
       <CandidateDetailsModal
         candidate={selectedCandidateForDetails}
