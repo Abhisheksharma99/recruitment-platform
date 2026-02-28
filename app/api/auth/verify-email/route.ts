@@ -3,21 +3,41 @@ import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { EmailService } from "@/lib/email"
 import { withUserActionLogging } from "@/lib/audit-middleware"
+import { createRequestLogger } from "@/lib/logger"
+import { randomUUID } from 'crypto'
+import { z } from 'zod'
+
+const verifyEmailQuerySchema = z.object({
+  token: z.string().min(1, 'Verification token is required'),
+  email: z.string().email('Invalid email address'),
+})
 
 async function verifyEmailHandler(request: NextRequest): Promise<NextResponse> {
+  const correlationId = randomUUID()
+  const log = createRequestLogger(correlationId)
+
   try {
     const { searchParams } = new URL(request.url)
-    const token = searchParams.get('token')
-    const email = searchParams.get('email')
+    const queryParams = {
+      token: searchParams.get('token'),
+      email: searchParams.get('email')
+    }
 
-    console.log('🔐 Email verification attempt:', { token: token?.substring(0, 10) + '...', email })
-
-    if (!token || !email) {
-      return NextResponse.json({ 
-        error: "Missing verification token or email",
+    // Validate query parameters
+    const validation = verifyEmailQuerySchema.safeParse(queryParams)
+    if (!validation.success) {
+      return NextResponse.json({
+        error: "Missing or invalid verification token or email",
         code: 'MISSING_PARAMETERS'
       }, { status: 400 })
     }
+
+    const { token, email } = validation.data
+
+    log.info('Email verification attempt', {
+      email,
+      tokenPreview: token.substring(0, 10) + '...'
+    })
 
     // Find user with matching token and email
     const userResult = await executeQuery(`
@@ -32,25 +52,25 @@ async function verifyEmailHandler(request: NextRequest): Promise<NextResponse> {
     `, [email, token])
 
     if (userResult.rows.length === 0) {
-      console.log('❌ Invalid or expired verification token for:', email)
-      return NextResponse.json({ 
+      log.warn('Invalid or expired verification token', { email })
+      return NextResponse.json({
         error: "Invalid or expired verification link. Please request a new verification email.",
         code: 'INVALID_TOKEN'
       }, { status: 400 })
     }
 
     const user = userResult.rows[0]
-    
+
     if (user.email_verified) {
-      console.log('✅ Email already verified for:', email)
-      return NextResponse.json({ 
+      log.info('Email already verified', { email, userId: user.id })
+      return NextResponse.json({
         message: "Email is already verified. You can now sign in to your account.",
         alreadyVerified: true,
         loginUrl: '/login'
       })
     }
 
-    console.log('📧 Verifying email for user:', user.id)
+    log.info('Verifying email for user', { userId: user.id, email })
 
     // Start transaction
     await executeQuery('BEGIN')
@@ -117,7 +137,11 @@ async function verifyEmailHandler(request: NextRequest): Promise<NextResponse> {
       // Commit transaction before sending welcome email
       await executeQuery('COMMIT')
 
-      console.log('✅ Email verified successfully for:', user.email)
+      log.info('Email verified successfully', {
+        userId: user.id,
+        email: user.email,
+        tenantId: user.tenant_id
+      })
 
       // 6. Send welcome email
       const companyResult = await executeQuery(`
@@ -135,7 +159,10 @@ async function verifyEmailHandler(request: NextRequest): Promise<NextResponse> {
       })
 
       if (!welcomeEmailSent) {
-        console.warn('⚠️ Welcome email failed to send, but verification was successful')
+        log.warn('Welcome email failed to send', {
+          userId: user.id,
+          email: user.email
+        })
       }
 
       return NextResponse.json({
@@ -158,29 +185,33 @@ async function verifyEmailHandler(request: NextRequest): Promise<NextResponse> {
     }
 
   } catch (error) {
-    console.error("❌ Email verification error:", error)
-    
-    return NextResponse.json({ 
+    log.error("Email verification error", error as Error)
+
+    return NextResponse.json({
       error: "Email verification failed. Please try again or contact support.",
       code: 'VERIFICATION_ERROR',
-      details: process.env.NODE_ENV === 'development' ? error.message : undefined
+      details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined
     }, { status: 500 })
   }
 }
 
 // Resend verification email endpoint
 async function resendVerificationHandler(request: NextRequest): Promise<NextResponse> {
+  const correlationId = randomUUID()
+  const log = createRequestLogger(correlationId)
+
   try {
-    const { email } = await request.json()
+    const body = await request.json()
+    const { email } = body
 
     if (!email) {
-      return NextResponse.json({ 
+      return NextResponse.json({
         error: "Email address is required",
         code: 'MISSING_EMAIL'
       }, { status: 400 })
     }
 
-    console.log('🔄 Resending verification email to:', email)
+    log.info('Resending verification email', { email })
 
     // Find unverified user
     const userResult = await executeQuery(`
@@ -227,13 +258,16 @@ async function resendVerificationHandler(request: NextRequest): Promise<NextResp
     })
 
     if (!emailSent) {
-      return NextResponse.json({ 
+      log.error('Failed to send verification email', new Error('Email send failed'), {
+        email
+      })
+      return NextResponse.json({
         error: "Failed to send verification email. Please try again later.",
         code: 'EMAIL_SEND_ERROR'
       }, { status: 500 })
     }
 
-    console.log('✅ Verification email resent to:', email)
+    log.info('Verification email resent successfully', { email })
 
     return NextResponse.json({
       success: true,
@@ -241,12 +275,12 @@ async function resendVerificationHandler(request: NextRequest): Promise<NextResp
     })
 
   } catch (error) {
-    console.error("❌ Resend verification error:", error)
-    
-    return NextResponse.json({ 
+    log.error("Resend verification error", error as Error)
+
+    return NextResponse.json({
       error: "Failed to resend verification email. Please try again.",
       code: 'RESEND_ERROR',
-      details: process.env.NODE_ENV === 'development' ? error.message : undefined
+      details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined
     }, { status: 500 })
   }
 }

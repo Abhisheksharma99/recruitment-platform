@@ -4,47 +4,58 @@ import { executeQuery } from "@/lib/db"
 import { EmailService } from "@/lib/email"
 import bcrypt from 'bcryptjs'
 import { withUserActionLogging } from "@/lib/audit-middleware"
+import { createRequestLogger } from "@/lib/logger"
+import { randomUUID } from 'crypto'
+import { z } from 'zod'
 
-interface RegistrationData {
-  // User details
-  name: string
-  email: string
-  password: string
-  confirmPassword: string
-  
-  // Company details
-  companyName: string
-  industry?: string
-  companySize?: string
-  location?: string
-  website?: string
-  
-  // Additional info
-  phone?: string
-  jobTitle?: string
-  hearAboutUs?: string
-  
-  // Terms acceptance
-  acceptTerms: boolean
-  acceptPrivacy: boolean
-  acceptMarketing?: boolean
-}
+// Define validation schema inline
+const registrationSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required').max(255),
+  email: z.string().email('Invalid email').toLowerCase().trim().max(255),
+  password: z.string()
+    .min(8, 'Password must be at least 8 characters')
+    .regex(/[A-Z]/, 'Password must contain uppercase letter')
+    .regex(/[a-z]/, 'Password must contain lowercase letter')
+    .regex(/[0-9]/, 'Password must contain number'),
+  confirmPassword: z.string().min(1),
+  companyName: z.string().trim().min(2).max(100),
+  industry: z.string().max(100).optional(),
+  companySize: z.string().max(50).optional(),
+  location: z.string().max(255).optional(),
+  website: z.string().url().max(2048).optional(),
+  phone: z.string().regex(/^\+?[1-9]\d{1,14}$/).optional(),
+  jobTitle: z.string().max(255).optional(),
+  hearAboutUs: z.string().max(500).optional(),
+  acceptTerms: z.boolean().refine(val => val === true),
+  acceptPrivacy: z.boolean().refine(val => val === true),
+  acceptMarketing: z.boolean().optional(),
+}).refine(data => data.password === data.confirmPassword, {
+  message: 'Passwords do not match',
+  path: ['confirmPassword'],
+})
 
 async function registerHandler(request: NextRequest): Promise<NextResponse> {
+  const correlationId = randomUUID()
+  const log = createRequestLogger(correlationId)
+
   try {
-    const registrationData: RegistrationData = await request.json()
-    
-    console.log('🚀 Free trial registration started for:', registrationData.email)
-    console.log('🏢 Company:', registrationData.companyName)
-    
-    // Input validation
-    const validationError = validateRegistrationData(registrationData)
-    if (validationError) {
-      return NextResponse.json({ 
-        error: validationError,
+    // Validate request body
+    const body = await request.json()
+    const validation = registrationSchema.safeParse(body)
+    if (!validation.success) {
+      const errors = validation.error.errors.map(e => e.message).join(', ')
+      return NextResponse.json({
+        error: errors,
         code: 'VALIDATION_ERROR'
       }, { status: 400 })
     }
+
+    const registrationData = validation.data
+
+    log.info('Free trial registration started', {
+      email: registrationData.email,
+      companyName: registrationData.companyName
+    })
 
     // Validate email and check for temporary emails
     const emailValidation = EmailService.validateEmail(registrationData.email)
@@ -63,13 +74,14 @@ async function registerHandler(request: NextRequest): Promise<NextResponse> {
     if (existingUser.rows.length > 0) {
       const user = existingUser.rows[0]
       if (user.email_verified) {
-        return NextResponse.json({ 
+        log.warn('Registration failed - user already exists', { email: registrationData.email })
+        return NextResponse.json({
           error: "An account with this email already exists and is verified",
           code: 'USER_EXISTS'
         }, { status: 409 })
       } else {
         // User exists but not verified - we'll update the record
-        console.log('👤 Updating existing unverified user:', registrationData.email)
+        log.info('Updating existing unverified user', { email: registrationData.email })
       }
     }
 
@@ -291,7 +303,11 @@ async function registerHandler(request: NextRequest): Promise<NextResponse> {
       // Commit transaction before sending email
       await executeQuery('COMMIT')
 
-      console.log('✅ User and tenant created successfully, sending verification email...')
+      log.info('User and tenant created successfully', {
+        userId: newUser.id,
+        tenantId,
+        companyId
+      })
 
       // 6. Send verification email
       const emailSent = await EmailService.sendVerificationEmail({
@@ -302,13 +318,19 @@ async function registerHandler(request: NextRequest): Promise<NextResponse> {
       })
 
       if (!emailSent) {
-        console.error('❌ Failed to send verification email, but user was created')
+        log.error('Failed to send verification email', new Error('Email send failed'), {
+          userId: newUser.id,
+          email: registrationData.email
+        })
         // Don't fail the registration if email fails - user can request new verification
       }
 
-      console.log(`✅ Free trial registration completed for: ${registrationData.email}`)
-      console.log(`🏢 Company: ${registrationData.companyName}`)
-      console.log(`🎯 Trial expires: ${freeTrialSubscription.trialEndsAt}`)
+      log.info('Free trial registration completed', {
+        userId: newUser.id,
+        email: registrationData.email,
+        companyName: registrationData.companyName,
+        trialExpiresAt: freeTrialSubscription.trialEndsAt
+      })
 
       return NextResponse.json({
         success: true,
@@ -329,94 +351,22 @@ async function registerHandler(request: NextRequest): Promise<NextResponse> {
     }
 
   } catch (error) {
-    console.error("❌ Registration error:", error)
-    
+    log.error("Registration error", error as Error)
+
     // Handle specific database errors
-    if (error.message.includes('duplicate key')) {
-      return NextResponse.json({ 
+    if ((error as Error).message?.includes('duplicate key')) {
+      return NextResponse.json({
         error: "An account with this email or company name already exists",
         code: 'DUPLICATE_ERROR'
       }, { status: 409 })
     }
-    
-    return NextResponse.json({ 
+
+    return NextResponse.json({
       error: "Registration failed. Please try again.",
       code: 'INTERNAL_ERROR',
-      details: process.env.NODE_ENV === 'development' ? error.message : undefined
+      details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined
     }, { status: 500 })
   }
-}
-
-function validateRegistrationData(data: RegistrationData): string | null {
-  // Required fields
-  if (!data.name?.trim()) return "Full name is required"
-  if (!data.email?.trim()) return "Email address is required"
-  if (!data.password) return "Password is required"
-  if (!data.confirmPassword) return "Password confirmation is required"
-  if (!data.companyName?.trim()) return "Company name is required"
-  
-  // Password validation
-  if (data.password !== data.confirmPassword) {
-    return "Passwords do not match"
-  }
-  
-  if (data.password.length < 8) {
-    return "Password must be at least 8 characters long"
-  }
-  
-  // Strong password requirements
-  const hasUpperCase = /[A-Z]/.test(data.password)
-  const hasLowerCase = /[a-z]/.test(data.password)
-  const hasNumbers = /\d/.test(data.password)
-  const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(data.password)
-  
-  if (!hasUpperCase || !hasLowerCase || !hasNumbers || !hasSpecialChar) {
-    return "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character"
-  }
-  
-  // Company name validation
-  if (data.companyName.length < 2) {
-    return "Company name must be at least 2 characters long"
-  }
-  
-  if (data.companyName.length > 100) {
-    return "Company name must be less than 100 characters"
-  }
-  
-  // Terms acceptance
-  if (!data.acceptTerms) {
-    return "You must accept the Terms of Service to continue"
-  }
-  
-  if (!data.acceptPrivacy) {
-    return "You must accept the Privacy Policy to continue"
-  }
-  
-  // Optional field validations
-  if (data.website && !isValidUrl(data.website)) {
-    return "Please enter a valid website URL"
-  }
-  
-  if (data.phone && !isValidPhone(data.phone)) {
-    return "Please enter a valid phone number"
-  }
-  
-  return null
-}
-
-function isValidUrl(url: string): boolean {
-  try {
-    const urlObj = new URL(url.startsWith('http') ? url : `https://${url}`)
-    return ['http:', 'https:'].includes(urlObj.protocol)
-  } catch {
-    return false
-  }
-}
-
-function isValidPhone(phone: string): boolean {
-  // Basic phone validation - allows international formats
-  const phoneRegex = /^[\+]?[1-9][\d]{0,15}$/
-  return phoneRegex.test(phone.replace(/[\s\-\(\)]/g, ''))
 }
 
 function getClientIP(request: NextRequest): string {

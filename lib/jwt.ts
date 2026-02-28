@@ -1,79 +1,100 @@
-// Simple JWT implementation for demo purposes
-// In production, use a proper JWT library
+import jwt from 'jsonwebtoken';
 
 export interface JWTPayload {
-  sessionId: any
-  permissions: string[]
-  userId: string
-  email: string
-  name: string
-  role: string
-  tenantId: string | null
+  sessionId: string;
+  permissions: string[];
+  userId: string;
+  email: string;
+  name: string;
+  role: string;
+  tenantId: string | null;
   subscription?: {
-    tier: string
-    features: string[]
+    tier: string;
+    features: string[];
+  };
+}
+
+// JWT secrets - will be validated at runtime
+const JWT_SECRET = process.env.JWT_SECRET || '';
+const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || '';
+
+// Validation helper
+function ensureSecretExists(secret: string, name: string): string {
+  if (!secret) {
+    throw new Error(`${name} environment variable is required`);
   }
-  exp: number
+  return secret;
 }
 
-const JWT_SECRET = process.env.JWT_SECRET || "demo-secret-key-change-in-production"
+// Token expiration times
+const ACCESS_TOKEN_EXPIRY = '15m'; // 15 minutes for access tokens
+const REFRESH_TOKEN_EXPIRY = '7d'; // 7 days for refresh tokens
 
-// Simple base64 encoding/decoding for demo
-function base64UrlEncode(str: string): string {
-  return Buffer.from(str).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "")
+/**
+ * Sign a JWT access token with proper HMAC-SHA256 encryption
+ */
+export function signJWT(payload: JWTPayload): string {
+  const secret = ensureSecretExists(JWT_SECRET, 'JWT_SECRET');
+  return jwt.sign(payload, secret, {
+    algorithm: 'HS256',
+    expiresIn: ACCESS_TOKEN_EXPIRY,
+  });
 }
 
-function base64UrlDecode(str: string): string {
-  str += new Array(5 - (str.length % 4)).join("=")
-  return Buffer.from(str.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString()
+/**
+ * Sign a JWT refresh token
+ */
+export function signRefreshToken(payload: { userId: string; tenantId: string | null }): string {
+  const secret = ensureSecretExists(JWT_REFRESH_SECRET, 'JWT_REFRESH_SECRET');
+  return jwt.sign(payload, secret, {
+    algorithm: 'HS256',
+    expiresIn: REFRESH_TOKEN_EXPIRY,
+  });
 }
 
-export function signJWT(payload: Omit<JWTPayload, "exp">): string {
-  const header = {
-    alg: "HS256",
-    typ: "JWT",
-  }
-
-  const now = Math.floor(Date.now() / 1000)
-  const fullPayload = {
-    ...payload,
-    exp: now + 7 * 24 * 60 * 60, // 7 days
-  }
-
-  const encodedHeader = base64UrlEncode(JSON.stringify(header))
-  const encodedPayload = base64UrlEncode(JSON.stringify(fullPayload))
-
-  // Simple signature for demo (in production, use proper HMAC)
-  const signature = base64UrlEncode(`${encodedHeader}.${encodedPayload}.${JWT_SECRET}`)
-
-  return `${encodedHeader}.${encodedPayload}.${signature}`
-}
-
+/**
+ * Verify and decode a JWT access token
+ * Returns the payload if valid, null if invalid or expired
+ */
 export function verifyJWT(token: string): JWTPayload | null {
   try {
-    const [header, payload, signature] = token.split(".")
+    const secret = ensureSecretExists(JWT_SECRET, 'JWT_SECRET');
+    const decoded = jwt.verify(token, secret, {
+      algorithms: ['HS256'],
+    }) as JWTPayload;
 
-    if (!header || !payload || !signature) {
-      return null
-    }
-
-    // Verify signature (simple check for demo)
-    const expectedSignature = base64UrlEncode(`${header}.${payload}.${JWT_SECRET}`)
-    if (signature !== expectedSignature) {
-      return null
-    }
-
-    const decodedPayload = JSON.parse(base64UrlDecode(payload)) as JWTPayload
-
-    // Check expiration
-    const now = Math.floor(Date.now() / 1000)
-    if (decodedPayload.exp < now) {
-      return null
-    }
-
-    return decodedPayload
+    return decoded;
   } catch (error) {
-    console.error("JWT verification failed:", error)
-    return null
+    // Token is invalid or expired
+    return null;
+  }
+}
+
+/**
+ * Verify and decode a JWT refresh token
+ */
+export function verifyRefreshToken(token: string): { userId: string; tenantId: string | null } | null {
+  try {
+    const secret = ensureSecretExists(JWT_REFRESH_SECRET, 'JWT_REFRESH_SECRET');
+    const decoded = jwt.verify(token, secret, {
+      algorithms: ['HS256'],
+    }) as { userId: string; tenantId: string | null };
+
+    return decoded;
+  } catch (error) {
+    // Token is invalid or expired
+    return null;
+  }
+}
+
+/**
+ * Decode JWT without verification (for debugging only)
+ * DO NOT use for authentication - always use verifyJWT
+ */
+export function decodeJWT(token: string): JWTPayload | null {
+  try {
+    return jwt.decode(token) as JWTPayload;
+  } catch (error) {
+    return null;
   }
 }

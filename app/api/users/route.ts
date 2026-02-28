@@ -3,9 +3,30 @@ import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
 import { withUserActionLogging, withDataChangeLogging } from "@/lib/audit-middleware"
+import { createRequestLogger } from "@/lib/logger"
+import { randomUUID } from 'crypto'
 import bcrypt from 'bcryptjs'
+import { z } from 'zod'
 
 const DEFAULT_PASSWORD = "Welcome2025!"
+
+// Validation schemas
+const createUserSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required').max(255),
+  email: z.string().email('Invalid email').toLowerCase().trim().max(255),
+  role: z.enum(['admin', 'recruiter', 'candidate', 'employee']),
+  status: z.string().max(50).optional(),
+  tenantId: z.string().uuid().optional(),
+  companyId: z.string().max(255).optional(),
+  subscription: z.object({}).passthrough().optional(),
+  phone: z.string().regex(/^\+?[1-9]\d{1,14}$/).optional(),
+  location: z.string().max(255).optional(),
+  department: z.string().max(100).optional(),
+  title: z.string().max(255).optional(),
+  experience: z.string().max(500).optional(),
+  skills: z.array(z.string().max(100)).max(50).optional(),
+  education: z.string().max(500).optional(),
+})
 
 // Types
 interface User {
@@ -57,18 +78,24 @@ interface CreateUserData {
 }
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
+  const correlationId = randomUUID()
+  const log = createRequestLogger(correlationId)
+
   try {
-    console.log('=== Users API GET Started ===')
-    
+    log.info('Users API GET started')
+
     // Check authentication
     const user = await getCurrentUser()
-    console.log(user, 'is trying to fetch users')
     if (!user) {
-      console.log('Unauthorized access attempt')
+      log.warn('Unauthorized access attempt to fetch users')
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    console.log(`Fetching users for user: ${user.email} with role: ${user.role}`)
+    log.info('Fetching users', {
+      requestedBy: user.email,
+      role: user.role,
+      tenantId: user.tenantId
+    })
 
     // Get query parameters for filtering
     const { searchParams } = new URL(request.url)
@@ -88,13 +115,13 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     // Role-based access control
     if (user.role === "super_admin") {
       // Super admin can see all users (except themselves)
-      console.log('Super admin accessing all users')
+      log.info('Super admin accessing all users')
     } else if (user.role === "admin") {
       // Admin can only see users from their tenant (except themselves and super admins)
       whereClause += ` AND u.tenant_id = $${paramIndex} AND u.role != 'super_admin'`
       queryParams.push(user.tenantId)
       paramIndex++
-      console.log(`Admin accessing users from tenant: ${user.tenantId}`)
+      log.info('Admin accessing tenant users', { tenantId: user.tenantId })
     } else {
       // Other roles can only see themselves (but we already excluded current user, so return empty)
       whereClause += ` AND 1=0` // This will return no results
@@ -148,7 +175,10 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       ORDER BY u.created_at DESC
     `, queryParams)
 
-    console.log(`Successfully fetched ${result.rows.length} users for ${user.role}`)
+    log.info('Successfully fetched users', {
+      count: result.rows.length,
+      role: user.role
+    })
 
     // Safer JSON parsing helper function
     const safeJsonParse = (value: any) => {
@@ -158,7 +188,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         try {
           return JSON.parse(value)
         } catch (e) {
-          console.error('JSON parse error for value:', value, e)
+          log.error('JSON parse error', e as Error, { value })
           return null
         }
       }
@@ -187,54 +217,46 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     })
     
   } catch (error) {
-    console.error('=== Users API GET Error ===')
-    const dbError = error as Error
-    console.error('Error type:', dbError.constructor.name)
-    console.error('Error message:', dbError.message)
-    
-    return NextResponse.json({ 
+    log.error('Users API GET error', error as Error)
+
+    return NextResponse.json({
       error: "Failed to fetch users. Please try again.",
       code: "INTERNAL_ERROR",
-      details: process.env.NODE_ENV === 'development' ? dbError.message : undefined
+      details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined
     }, { status: 500 })
   }
 }
 
 async function createUserHandler(request: NextRequest): Promise<NextResponse> {
+  const correlationId = randomUUID()
+  const log = createRequestLogger(correlationId)
+
   try {
-    console.log('=== Users API POST Started ===')
-    
+    log.info('Users API POST started')
+
     const user = await getCurrentUser()
-    console.log(user, 'is trying to create a new user')
     if (!user || (user.role !== "admin" && user.role !== "super_admin")) {
+      log.warn('Unauthorized user creation attempt')
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const userData: CreateUserData = await request.json()
-    console.log('Creating user with data:', userData)
-    
-    // Validation
-    if (!userData.name || !userData.email || !userData.role) {
-      return NextResponse.json({ 
-        error: "Missing required fields: name, email, and role are required" 
+    // Validate request body
+    const body = await request.json()
+    const validation = createUserSchema.safeParse(body)
+    if (!validation.success) {
+      const errors = validation.error.errors.map(e => e.message).join(', ')
+      log.warn('User creation validation failed', { errors })
+      return NextResponse.json({
+        error: errors
       }, { status: 400 })
     }
 
-    // Validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(userData.email)) {
-      return NextResponse.json({ 
-        error: "Invalid email format" 
-      }, { status: 400 })
-    }
-
-    // Validate role
-    const allowedRoles = ['admin', 'recruiter', 'candidate']
-    if (!allowedRoles.includes(userData.role)) {
-      return NextResponse.json({ 
-        error: `Invalid role. Must be one of: ${allowedRoles.join(', ')}` 
-      }, { status: 400 })
-    }
+    const userData = validation.data
+    log.info('Creating new user', {
+      email: userData.email,
+      role: userData.role,
+      createdBy: user.email
+    })
 
     // Determine tenant and company IDs
     let tenantId = userData.tenantId

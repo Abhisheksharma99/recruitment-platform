@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { verifyJWT } from "./lib/jwt"
+import { isTokenBlacklisted } from "./lib/token-blacklist"
 
 // Define protected routes and their required roles
 const protectedRoutes = {
@@ -108,6 +109,9 @@ export function middleware(request: NextRequest) {
 
   // Verify JWT token with error handling
   try {
+    // TODO: Add token blacklist check after database migration
+    // const isBlacklisted = await isTokenBlacklisted(token)
+
     const payload = verifyJWT(token)
     if (!payload) {
       console.log(`❌ Invalid token, clearing and redirecting`)
@@ -116,6 +120,7 @@ export function middleware(request: NextRequest) {
         : new URL("/login", request.url)
       const response = NextResponse.redirect(loginUrl)
       response.cookies.delete("auth-token")
+      response.cookies.delete("refresh-token")
       return response
     }
 

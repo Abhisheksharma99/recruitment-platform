@@ -3,25 +3,63 @@ import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
 import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
+import { createRequestLogger } from "@/lib/logger"
+import { randomUUID } from 'crypto'
+import { z } from 'zod'
+
+// Validation schemas
+const candidateQuerySchema = z.object({
+  search: z.string().max(500).optional(),
+  skill: z.string().max(100).optional(),
+  location: z.string().max(255).optional(),
+  status: z.string().max(50).optional(),
+  starred: z.enum(['true', 'false']).optional(),
+})
+
+const candidateStarSchema = z.object({
+  candidateId: z.string().uuid('Invalid candidate ID'),
+  action: z.enum(['star', 'unstar']),
+})
 
 export async function GET(request: NextRequest) {
+  const correlationId = randomUUID()
+  const log = createRequestLogger(correlationId)
+
   try {
-    console.log('=== Candidates API GET Started ===')
-    
+    log.info('Candidates API GET started')
+
     const user = await getCurrentUser()
     if (!user || !user.tenantId) {
+      log.warn('Unauthorized candidates access attempt')
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    console.log(`Fetching candidates for user: ${user.email} with role: ${user.role}`)
+    log.info('Fetching candidates', {
+      userId: user.id,
+      email: user.email,
+      role: user.role,
+      tenantId: user.tenantId
+    })
 
-    // Get query parameters for filtering
+    // Get and validate query parameters
     const { searchParams } = new URL(request.url)
-    const search = searchParams.get('search') || ''
-    const skillFilter = searchParams.get('skill') || 'all'
-    const locationFilter = searchParams.get('location') || 'all'
-    const statusFilter = searchParams.get('status') || 'all'
-    const starred = searchParams.get('starred') === 'true'
+    const requestQueryParams = {
+      search: searchParams.get('search'),
+      skill: searchParams.get('skill'),
+      location: searchParams.get('location'),
+      status: searchParams.get('status'),
+      starred: searchParams.get('starred'),
+    }
+
+    const validation = candidateQuerySchema.safeParse(requestQueryParams)
+    if (!validation.success) {
+      const errors = validation.error.errors.map(e => e.message).join(', ')
+      log.warn('Invalid query parameters', { errors })
+      return NextResponse.json({ error: errors }, { status: 400 })
+    }
+
+    const { search = '', skill = 'all', location = 'all', status = 'all', starred } = validation.data
+    const isStarred = starred === 'true'
 
     // Build base query for candidates using the candidates table
     let baseQuery = `
@@ -144,7 +182,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
     }
 
-    // Apply search filter
+    // Apply search filter (sanitized)
     if (search) {
       baseQuery += ` AND (
         LOWER(c.name) LIKE LOWER($${paramIndex}) OR
@@ -204,7 +242,7 @@ export async function GET(request: NextRequest) {
         try {
           return JSON.parse(value)
         } catch (e) {
-          console.error('JSON parse error for value:', value, e)
+          log.error('JSON parse error', e as Error, { value })
           return []
         }
       }
@@ -278,7 +316,11 @@ export async function GET(request: NextRequest) {
     const allSkills = [...new Set(candidates.flatMap(c => c.skills))].filter(Boolean)
     const allLocations = [...new Set(candidates.map(c => c.location))].filter(Boolean)
 
-    console.log(`Successfully fetched ${candidates.length} candidates`)
+    log.info('Successfully fetched candidates', {
+      count: candidates.length,
+      starred: starredCount,
+      interviewing: interviewingCount
+    })
 
     return NextResponse.json({
       candidates,
@@ -295,7 +337,7 @@ export async function GET(request: NextRequest) {
     })
 
   } catch (error) {
-    console.error('=== Candidates API Error ===')
+    log.error('Candidates API GET error', error as Error)
     const dbError = error as Error
     console.error('Error message:', dbError.message)
     console.error('Stack trace:', dbError.stack)
@@ -310,6 +352,9 @@ export async function GET(request: NextRequest) {
 
 // POST endpoint to star/unstar candidates
 export async function POST(request: NextRequest) {
+  const correlationId = randomUUID()
+  const log = createRequestLogger(correlationId)
+
   // Apply comprehensive security middleware
   const securityResult = await TokenSecurityMiddleware.validateTokenSecurity(request, {
     operationType: 'candidates',
@@ -324,18 +369,27 @@ export async function POST(request: NextRequest) {
   const { user, tokenUsage, consumeTokens } = securityResult
 
   try {
-    const user = await getCurrentUser()
-    if (!user || !user.tenantId) {
+    const currentUser = await getCurrentUser()
+    if (!currentUser || !currentUser.tenantId) {
+      log.warn('Unauthorized candidate star attempt')
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const { candidateId, action } = await request.json()
-
-    if (!candidateId || !action || !['star', 'unstar'].includes(action)) {
-      return NextResponse.json({ 
-        error: "Invalid request. candidateId and action (star/unstar) are required" 
-      }, { status: 400 })
+    // Validate request body
+    const body = await request.json()
+    const validation = candidateStarSchema.safeParse(body)
+    if (!validation.success) {
+      const errors = validation.error.errors.map(e => e.message).join(', ')
+      log.warn('Invalid candidate star request', { errors })
+      return NextResponse.json({ error: errors }, { status: 400 })
     }
+
+    const { candidateId, action } = validation.data
+    log.info('Candidate star action', {
+      candidateId,
+      action,
+      userId: currentUser.id
+    })
 
     // Verify candidate exists and user has access
     let checkQuery = `
@@ -344,25 +398,26 @@ export async function POST(request: NextRequest) {
     `
     const checkParams = [candidateId]
 
-    if (user.role === "recruiter") {
+    if (currentUser.role === "recruiter") {
       checkQuery += ` AND (
-        c.tenant_id = $2 OR 
+        c.tenant_id = $2 OR
         EXISTS (
-          SELECT 1 FROM applications a 
-          LEFT JOIN jobs j ON a.job_id = j.id 
-          WHERE a.candidate_id = c.id 
+          SELECT 1 FROM applications a
+          LEFT JOIN jobs j ON a.job_id = j.id
+          WHERE a.candidate_id = c.id
           AND (j.posted_by = $3 OR j.recruiter_id = $3)
         )
       )`
-      checkParams.push(user.tenantId, user.id)
-    } else if (user.role === "admin") {
+      checkParams.push(currentUser.tenantId, currentUser.id)
+    } else if (currentUser.role === "admin") {
       checkQuery += ` AND c.tenant_id = $2`
-      checkParams.push(user.tenantId)
+      checkParams.push(currentUser.tenantId)
     }
 
     const checkResult = await executeQuery(checkQuery, checkParams)
-    
+
     if (checkResult.rows.length === 0) {
+      log.warn('Candidate access denied', { candidateId, userId: currentUser.id })
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
     }
 
@@ -372,13 +427,15 @@ export async function POST(request: NextRequest) {
         INSERT INTO candidate_stars (candidate_id, recruiter_id, created_at)
         VALUES ($1, $2, CURRENT_TIMESTAMP)
         ON CONFLICT (candidate_id, recruiter_id) DO NOTHING
-      `, [candidateId, user.id])
+      `, [candidateId, currentUser.id])
+      log.info('Candidate starred', { candidateId, userId: currentUser.id })
     } else {
       // Remove star
       await executeQuery(`
-        DELETE FROM candidate_stars 
+        DELETE FROM candidate_stars
         WHERE candidate_id = $1 AND recruiter_id = $2
-      `, [candidateId, user.id])
+      `, [candidateId, currentUser.id])
+      log.info('Candidate unstarred', { candidateId, userId: currentUser.id })
     }
 
     return NextResponse.json({ 
