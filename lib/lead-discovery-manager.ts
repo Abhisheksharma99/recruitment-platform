@@ -3,8 +3,8 @@ import { Crawl4AIService } from './crawl4ai-integration'
 import { AgentCoordinator } from './agents/agent-coordinator'
 import { executeQuery } from './db'
 import { AIUsageLogger } from './ai-usage-logger'
-import { useLeadDiscoveryStore } from '@/stores/lead-discovery-store'
-import type { LeadDiscoveryTask } from '@/stores/lead-discovery-store'
+// Note: Task management uses in-memory tracking on server side
+// The client-side Zustand store is updated via API responses
 
 export interface ComprehensiveLeadCriteria {
   industries: string[]
@@ -134,10 +134,10 @@ export class LeadDiscoveryManager {
       {
         id: 'jobspy',
         name: 'Enhanced JobSpy Service',
-        enabled: true,
+        enabled: !!process.env.JOBSPY_URL,
         priority: 1,
         config: {
-          endpoint: 'http://localhost:5002',
+          endpoint: process.env.JOBSPY_URL || 'http://localhost:5002',
           timeout: 60000,
           maxResults: 50
         }
@@ -145,10 +145,10 @@ export class LeadDiscoveryManager {
       {
         id: 'custom_crawler',
         name: 'Custom Web Crawler',
-        enabled: true,
+        enabled: !!process.env.CUSTOM_CRAWLER_URL,
         priority: 2,
         config: {
-          endpoint: 'http://localhost:5003',
+          endpoint: process.env.CUSTOM_CRAWLER_URL || 'http://localhost:5003',
           timeout: 180000,
           maxResults: 50
         }
@@ -156,10 +156,10 @@ export class LeadDiscoveryManager {
       {
         id: 'crawl4ai',
         name: 'Crawl4AI Web Intelligence',
-        enabled: false, // Disabled as Docker is not running
+        enabled: !!process.env.CRAWL4AI_URL,
         priority: 3,
         config: {
-          endpoint: 'http://localhost:11235',
+          endpoint: process.env.CRAWL4AI_URL || 'http://localhost:11235',
           timeout: 180000,
           maxPages: 50
         }
@@ -170,7 +170,7 @@ export class LeadDiscoveryManager {
         enabled: true,
         priority: 4,
         config: {
-          model: 'gemini-2.5-flash',
+          model: 'gemini-2.0-flash',
           maxTokens: 2000,
           temperature: 0.3
         }
@@ -420,7 +420,8 @@ export class LeadDiscoveryManager {
             `Searching JobSpy: "${searchTerm}" in "${location}"`)
 
           try {
-            const response = await fetch('http://localhost:5002/get-companies', {
+            const jobspyEndpoint = this.sources.get('jobspy')?.config.endpoint || process.env.JOBSPY_URL || 'http://localhost:5002'
+            const response = await fetch(`${jobspyEndpoint}/get-companies`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
@@ -1066,44 +1067,54 @@ export class LeadDiscoveryManager {
     }
   }
 
-  // Task management methods
+  // Task management methods - in-memory tracking for server-side processing
   private createMasterTask(criteria: ComprehensiveLeadCriteria, sources: DiscoverySource[]): string {
-    const store = useLeadDiscoveryStore.getState()
-    return store.addTask({
+    const taskId = `master_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`
+    this.processingQueue.set(taskId, {
+      id: taskId,
       type: 'ai_search',
+      status: 'running',
+      progress: 0,
       message: `Discovering leads from ${sources.length} sources`,
       searchCriteria: criteria,
-      results: []
-    })
+      results: [],
+      startedAt: new Date().toISOString()
+    } as any)
+    return taskId
   }
 
   private createSourceTask(sourceId: string, criteria: ComprehensiveLeadCriteria): string {
-    const store = useLeadDiscoveryStore.getState()
-    return store.addTask({
-      type: sourceId as any,
+    const taskId = `${sourceId}_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`
+    this.processingQueue.set(taskId, {
+      id: taskId,
+      type: sourceId,
+      status: 'running',
+      progress: 0,
       message: `Initializing ${sourceId}`,
       searchCriteria: criteria,
-      results: []
-    })
+      results: [],
+      startedAt: new Date().toISOString()
+    } as any)
+    return taskId
   }
 
   private updateTaskProgress(taskId: string, progress: number, message: string, status?: string): void {
-    const store = useLeadDiscoveryStore.getState()
-    store.updateTask(taskId, {
-      progress,
-      message,
-      ...(status && { status: status as any })
-    })
+    const task = this.processingQueue.get(taskId)
+    if (task) {
+      (task as any).progress = progress;
+      (task as any).message = message
+      if (status) (task as any).status = status
+    }
   }
 
   private completeMasterTask(taskId: string, result: DiscoveryResult): void {
-    const store = useLeadDiscoveryStore.getState()
-    store.updateTask(taskId, {
-      status: result.success ? 'completed' : 'failed',
-      progress: 100,
-      message: `Completed: ${result.leads.length} quality leads found`,
-      results: result.leads
-    })
+    const task = this.processingQueue.get(taskId)
+    if (task) {
+      (task as any).status = result.success ? 'completed' : 'failed';
+      (task as any).progress = 100;
+      (task as any).message = `Completed: ${result.leads.length} quality leads found`;
+      (task as any).results = result.leads
+    }
   }
 
   // Utility methods
@@ -1210,14 +1221,17 @@ IMPORTANT:
         `, [this.tenantId, lead.companyName, lead.sources.primary, lead.companyDomain])
 
         if (existing.rows.length === 0) {
-          // Insert new enhanced lead
+          // Insert new enhanced lead with all fields
           await executeQuery(`
             INSERT INTO leads (
               id, tenant_id, source_id, company_name, company_website, company_domain,
               company_size, industry, location, contact_name, contact_title, contact_email,
               company_description, status, priority, quality_score, notes,
+              platform, hiring_urgency, employee_count, tech_stack,
+              hiring_likelihood, engagement_score, lead_score, confidence,
+              match_score, source_platforms, hiring_keywords,
               created_at, updated_at, created_by
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31)
           `, [
             lead.id, this.tenantId, lead.sources.primary, lead.companyName,
             lead.companyWebsite, lead.companyDomain, lead.companySize, lead.industry,
@@ -1227,11 +1241,23 @@ IMPORTANT:
               intelligence: lead.intelligence,
               enrichment: lead.enrichment,
               sources: lead.sources,
-              quality: lead.quality,
-              jobPostings: lead.hiringSignals
+              quality: lead.quality
             }),
             'new', 'high', lead.quality.score,
             `Enhanced lead from ${lead.sources.primary}. Quality: ${lead.quality.score}/100`,
+            lead.sources.primary, // platform
+            lead.hiringSignals.urgentPositions.length > 0 ? 'urgent' :
+              lead.hiringSignals.recentJobPostings > 5 ? 'high' :
+              lead.hiringSignals.totalJobPostings > 0 ? 'medium' : 'low', // hiring_urgency
+            lead.employeeCount || null, // employee_count
+            lead.intelligence.technologies.length > 0 ? JSON.stringify(lead.intelligence.technologies) : null, // tech_stack
+            lead.quality.relevance, // hiring_likelihood
+            Math.round(lead.quality.score * 0.8), // engagement_score
+            lead.quality.score / 100, // lead_score
+            lead.quality.confidence, // confidence
+            Math.round(lead.quality.relevance * 100), // match_score
+            lead.sources.secondary.length > 0 ? JSON.stringify([lead.sources.primary, ...lead.sources.secondary]) : JSON.stringify([lead.sources.primary]), // source_platforms
+            lead.hiringSignals.technicalRoles.length > 0 ? JSON.stringify(lead.hiringSignals.technicalRoles.slice(0, 10)) : null, // hiring_keywords
             lead.metadata.createdAt, lead.metadata.updatedAt, lead.sources.primary
           ])
           console.log(`✅ Inserted new lead: ${lead.companyName}`)

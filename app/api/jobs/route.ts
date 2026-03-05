@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
+import { requireResourceLimit } from "@/lib/subscription-guard"
 import { createRequestLogger } from "@/lib/logger"
 import { randomUUID } from 'crypto'
 import { z } from 'zod'
@@ -141,6 +142,10 @@ export async function POST(request: NextRequest) {
       log.warn('Unauthorized job creation attempt')
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
+
+    // Check resource limit for jobs
+    const limitDenied = await requireResourceLimit(user.tenantId, "jobs")
+    if (limitDenied) return limitDenied
 
     // Validate request body
     const body = await request.json()

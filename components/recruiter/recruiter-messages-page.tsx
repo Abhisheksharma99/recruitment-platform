@@ -257,7 +257,7 @@ export function MessagingComponent({ candidate, isOpen, onClose }: MessagingComp
       case "offered": return "bg-purple-100 text-purple-800"
       case "hired": return "bg-emerald-100 text-emerald-800"
       case "rejected": return "bg-red-100 text-red-800"
-      default: return "bg-gray-100 text-gray-800"
+      default: return "bg-muted text-foreground"
     }
   }
 
@@ -286,27 +286,27 @@ export function MessagingComponent({ candidate, isOpen, onClose }: MessagingComp
 
   return (
     <ResponsiveModal open={isOpen} onOpenChange={onClose}>
-      <ResponsiveModalContent className="max-w-2xl max-h-[80vh] p-0">
-        <ResponsiveModalHeader className="border-b p-4">
-          <ResponsiveModalTitle className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <Avatar className="h-10 w-10">
+ <ResponsiveModalContent className="max-w-2xl max-h-[80vh] p-0">
+ <ResponsiveModalHeader className="border-b p-4">
+ <ResponsiveModalTitle className="flex items-center justify-between">
+ <div className="flex items-center space-x-3">
+ <Avatar className="h-10 w-10">
                 <AvatarImage src={candidate.profilePicture || "/placeholder.svg"} />
                 <AvatarFallback>
                   {candidate.name.split(" ").map((n) => n[0]).join("")}
                 </AvatarFallback>
               </Avatar>
               <div>
-                <h3 className="font-semibold">{candidate.name}</h3>
-                <p className="text-sm text-gray-600">{candidate.title}</p>
+ <h3 className="font-semibold">{candidate.name}</h3>
+ <p className="text-sm text-muted-foreground">{candidate.title}</p>
                 {conversation?.jobTitle && (
-                  <p className="text-xs text-blue-600 font-medium">
+ <p className="text-xs text-blue-600 font-medium">
                     Re: {conversation.jobTitle}
                   </p>
                 )}
                 {conversation?.applicationStatus && (
                   <Badge 
-                    className={getStatusColor(conversation.applicationStatus)} 
+ className={getStatusColor(conversation.applicationStatus)} 
                     variant="outline"
                   >
                     {conversation.applicationStatus}
@@ -314,17 +314,17 @@ export function MessagingComponent({ candidate, isOpen, onClose }: MessagingComp
                 )}
               </div>
             </div>
-            <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
               <Button variant="ghost" size="sm">
-                <Phone className="h-4 w-4" />
+ <Phone className="h-4 w-4" />
               </Button>
               <Button variant="ghost" size="sm">
-                <Video className="h-4 w-4" />
+ <Video className="h-4 w-4" />
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="sm">
-                    <MoreVertical className="h-4 w-4" />
+ <MoreVertical className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
@@ -338,28 +338,28 @@ export function MessagingComponent({ candidate, isOpen, onClose }: MessagingComp
                 size="sm" 
                 onClick={onClose}
               >
-                <X className="h-4 w-4" />
+ <X className="h-4 w-4" />
               </Button>
             </div>
           </ResponsiveModalTitle>
         </ResponsiveModalHeader>
 
-        <div className="flex flex-col h-[60vh]">
+ <div className="flex flex-col h-[60vh]">
           {/* Messages Area */}
-          <ScrollArea className="flex-1 p-4">
+ <ScrollArea className="flex-1 p-4">
             {loading ? (
-              <div className="flex items-center justify-center h-32">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center h-32">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
               </div>
             ) : conversation ? (
-              <div className="space-y-4">
+ <div className="space-y-4">
                 {conversation.messages.length === 0 ? (
-                  <div className="text-center py-8">
-                    <MessageSquare className="h-12 w-12 mx-auto text-gray-400" />
-                    <h3 className="mt-4 text-lg font-medium text-gray-900">
+ <div className="text-center py-8">
+ <MessageSquare className="h-12 w-12 mx-auto text-muted-foreground" />
+ <h3 className="mt-4 text-lg font-medium text-foreground">
                       Start a conversation
                     </h3>
-                    <p className="text-gray-600">
+ <p className="text-muted-foreground">
                       Send a message to {candidate.name} to begin the conversation.
                     </p>
                   </div>
@@ -367,41 +367,41 @@ export function MessagingComponent({ candidate, isOpen, onClose }: MessagingComp
                   conversation.messages.map((message) => (
                     <div
                       key={message.id}
-                      className={`flex ${
+ className={`flex ${
                         message.senderRole === 'recruiter' || message.senderRole === 'admin' 
                           ? "justify-end" 
                           : "justify-start"
                       }`}
                     >
                       <div
-                        className={`max-w-[70%] p-3 rounded-lg ${
+ className={`max-w-[70%] p-3 rounded-lg ${
                           message.senderRole === 'recruiter' || message.senderRole === 'admin'
                             ? "bg-blue-600 text-white"
-                            : "bg-gray-100 dark:bg-gray-800"
+                            : "bg-muted"
                         }`}
                       >
-                        <p className="text-sm">{message.content}</p>
+ <p className="text-sm">{message.content}</p>
                         <p
-                          className={`text-xs mt-1 ${
+ className={`text-xs mt-1 ${
                             message.senderRole === 'recruiter' || message.senderRole === 'admin'
                               ? "text-blue-100"
-                              : "text-gray-500"
+                              : "text-muted-foreground"
                           }`}
                         >
                           {formatTimestamp(message.timestamp)}
                           {!message.read && message.senderRole !== 'recruiter' && (
-                            <span className="ml-2">●</span>
+ <span className="ml-2">●</span>
                           )}
                         </p>
                         {message.attachments && message.attachments.length > 0 && (
-                          <div className="mt-2 space-y-1">
+ <div className="mt-2 space-y-1">
                             {message.attachments.map((attachment) => (
                               <a
                                 key={attachment.id}
                                 href={attachment.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="block text-xs underline hover:no-underline"
+ className="block text-xs underline hover:no-underline"
                               >
                                 📎 {attachment.name}
                               </a>
@@ -414,12 +414,12 @@ export function MessagingComponent({ candidate, isOpen, onClose }: MessagingComp
                 )}
               </div>
             ) : (
-              <div className="text-center py-8">
-                <MessageSquare className="h-12 w-12 mx-auto text-gray-400" />
-                <h3 className="mt-4 text-lg font-medium text-gray-900">
+ <div className="text-center py-8">
+ <MessageSquare className="h-12 w-12 mx-auto text-muted-foreground" />
+ <h3 className="mt-4 text-lg font-medium text-foreground">
                   Unable to load conversation
                 </h3>
-                <p className="text-gray-600">
+ <p className="text-muted-foreground">
                   Please try again or contact support if the issue persists.
                 </p>
               </div>
@@ -427,22 +427,22 @@ export function MessagingComponent({ candidate, isOpen, onClose }: MessagingComp
           </ScrollArea>
 
           {/* Message Input */}
-          <div className="border-t p-4">
-            <div className="flex items-end space-x-2">
-              <div className="flex-1">
+ <div className="border-t p-4">
+ <div className="flex items-end space-x-2">
+ <div className="flex-1">
                 <Textarea
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
                   onKeyPress={handleKeyPress}
                   placeholder={`Message ${candidate.name}...`}
                   rows={3}
-                  className="resize-none"
+ className="resize-none"
                   disabled={sending || loading}
                 />
               </div>
-              <div className="flex flex-col space-y-2">
+ <div className="flex flex-col space-y-2">
                 <Button variant="ghost" size="sm" disabled={sending}>
-                  <Paperclip className="h-4 w-4" />
+ <Paperclip className="h-4 w-4" />
                 </Button>
                 <Button 
                   onClick={handleSendMessage} 
@@ -450,16 +450,16 @@ export function MessagingComponent({ candidate, isOpen, onClose }: MessagingComp
                   size="sm"
                 >
                   {sending ? (
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current"></div>
+ <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current"></div>
                   ) : (
-                    <Send className="h-4 w-4" />
+ <Send className="h-4 w-4" />
                   )}
                 </Button>
               </div>
             </div>
 
             {/* Quick Actions */}
-            <div className="flex flex-wrap gap-2 mt-3">
+ <div className="flex flex-wrap gap-2 mt-3">
               <Button variant="outline" size="sm" disabled={sending}>
                 Schedule Interview
               </Button>
@@ -482,24 +482,35 @@ export function RecruiterMessagesPage() {
   const [isMessagingOpen, setIsMessagingOpen] = useState(false)
   const [candidates, setCandidates] = useState<Candidate[]>([])
 
-  // Mock data for now - in real app this would be fetched from API
+  const [loading, setLoading] = useState(true)
+
   useEffect(() => {
-    setCandidates([
-      {
-        id: '1',
-        name: 'John Doe',
-        email: 'john@example.com',
-        title: 'Software Engineer',
-        status: 'interviewed'
-      },
-      {
-        id: '2',
-        name: 'Jane Smith',
-        email: 'jane@example.com',
-        title: 'Product Manager',
-        status: 'applied'
+    const fetchCandidates = async () => {
+      try {
+        const response = await fetch('/api/candidates?limit=50', {
+          credentials: 'include',
+        })
+
+        if (response.ok) {
+          const data = await response.json()
+          const candidateList: Candidate[] = (data.candidates || data.rows || []).map((c: any) => ({
+            id: c.id,
+            name: c.name || c.full_name || 'Unknown',
+            email: c.email || '',
+            title: c.title || c.current_title || 'Candidate',
+            profilePicture: c.profile_picture || c.avatar_url,
+            status: c.status || c.applicationStatus || 'applied',
+            appliedJobs: c.applied_jobs || [],
+          }))
+          setCandidates(candidateList)
+        }
+      } catch (error) {
+        console.error("Failed to fetch candidates:", error)
+      } finally {
+        setLoading(false)
       }
-    ])
+    }
+    fetchCandidates()
   }, [])
 
   const handleMessageCandidate = (candidate: Candidate) => {
@@ -508,22 +519,22 @@ export function RecruiterMessagesPage() {
   }
 
   return (
-    <div className="space-y-6">
+ <div className="space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Messages</h1>
-        <p className="text-gray-600 dark:text-gray-400">Communicate with candidates</p>
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Messages</h1>
+ <p className="text-muted-foreground">Communicate with candidates</p>
       </div>
 
-      <div className="grid gap-4">
+ <div className="grid gap-4">
         {candidates.map((candidate) => (
-          <div key={candidate.id} className="p-4 border rounded-lg">
-            <div className="flex justify-between items-center">
+ <div key={candidate.id} className="p-4 border rounded-lg">
+ <div className="flex justify-between items-center">
               <div>
-                <h3 className="font-medium">{candidate.name}</h3>
-                <p className="text-sm text-gray-600">{candidate.title}</p>
+ <h3 className="font-medium">{candidate.name}</h3>
+ <p className="text-sm text-muted-foreground">{candidate.title}</p>
               </div>
               <Button onClick={() => handleMessageCandidate(candidate)}>
-                <MessageSquare className="h-4 w-4 mr-2" />
+ <MessageSquare className="h-4 w-4 mr-2" />
                 Message
               </Button>
             </div>

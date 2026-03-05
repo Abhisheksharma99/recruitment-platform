@@ -79,7 +79,7 @@ export function AdminApplicationsPage() {
       case "hired":
         return "bg-purple-100 text-purple-800"
       default:
-        return "bg-gray-100 text-gray-800"
+        return "bg-muted text-foreground"
     }
   }
 
@@ -101,71 +101,71 @@ export function AdminApplicationsPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
+ <div className="space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Applications Management</h1>
-        <p className="text-gray-600 dark:text-gray-400">Monitor and manage all job applications</p>
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Applications Management</h1>
+ <p className="text-muted-foreground">Monitor and manage all job applications</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
+ <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <FileText className="h-8 w-8 text-blue-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Total Applications</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.total}</p>
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <FileText className="h-8 w-8 text-blue-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Total Applications</p>
+ <p className="text-2xl font-bold text-foreground">{stats.total}</p>
               </div>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Search className="h-8 w-8 text-yellow-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Applied</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.applied + stats.screening}</p>
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Search className="h-8 w-8 text-yellow-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Applied</p>
+ <p className="text-2xl font-bold text-foreground">{stats.applied + stats.screening}</p>
               </div>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <User className="h-8 w-8 text-blue-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Interview</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.interview}</p>
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <User className="h-8 w-8 text-blue-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Interview</p>
+ <p className="text-2xl font-bold text-foreground">{stats.interview}</p>
               </div>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <TrendingUp className="h-8 w-8 text-green-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Offers</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.offer}</p>
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <TrendingUp className="h-8 w-8 text-green-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Offers</p>
+ <p className="text-2xl font-bold text-foreground">{stats.offer}</p>
               </div>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Briefcase className="h-8 w-8 text-purple-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Hired</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.hired}</p>
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Briefcase className="h-8 w-8 text-purple-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Hired</p>
+ <p className="text-2xl font-bold text-foreground">{stats.hired}</p>
               </div>
             </div>
           </CardContent>
@@ -178,18 +178,18 @@ export function AdminApplicationsPage() {
           <CardDescription>View and manage job applications across all positions</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center space-x-4 mb-6">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+ <div className="flex items-center space-x-4 mb-6">
+ <div className="relative flex-1">
+ <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
                 placeholder="Search applications..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+ className="pl-10"
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-40">
+ <SelectTrigger className="w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -204,39 +204,39 @@ export function AdminApplicationsPage() {
             </Select>
           </div>
 
-          <div className="space-y-4">
+ <div className="space-y-4">
             {filteredApplications.map((application) => (
               <div
                 key={application.id}
-                className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800"
+ className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted dark:hover:bg-card"
               >
-                <div className="flex items-center space-x-4">
+ <div className="flex items-center space-x-4">
                   <Avatar>
                     <AvatarFallback>{(application.candidateName || "U").charAt(0)}</AvatarFallback>
                   </Avatar>
                   <div>
-                    <h3 className="font-medium">{application.candidateName || "Unknown Candidate"}</h3>
-                    <p className="text-sm text-gray-600">{application.candidateEmail || "No email"}</p>
-                    <p className="text-sm font-medium text-blue-600">{application.jobTitle || "No job title"}</p>
+ <h3 className="font-medium">{application.candidateName || "Unknown Candidate"}</h3>
+ <p className="text-sm text-muted-foreground">{application.candidateEmail || "No email"}</p>
+ <p className="text-sm font-medium text-blue-600">{application.jobTitle || "No job title"}</p>
                   </div>
                 </div>
-                <div className="flex items-center space-x-4">
-                  <div className="text-right">
-                    <p className="text-sm font-medium">{getStageDisplay(application.pipeline)}</p>
-                    <p className="text-xs text-gray-500">
+ <div className="flex items-center space-x-4">
+ <div className="text-right">
+ <p className="text-sm font-medium">{getStageDisplay(application.pipeline)}</p>
+ <p className="text-xs text-muted-foreground">
                       Applied {new Date(application.appliedAt).toLocaleDateString()}
                     </p>
                     {application.companyName && (
-                      <p className="text-xs text-gray-500">Company: {application.companyName}</p>
+ <p className="text-xs text-muted-foreground">Company: {application.companyName}</p>
                     )}
                   </div>
                   {application.aiMatchScore && (
-                    <div className="text-center">
-                      <p className="text-sm font-medium">AI Score</p>
-                      <p className="text-lg font-bold text-blue-600">{Math.round(application.aiMatchScore)}%</p>
+ <div className="text-center">
+ <p className="text-sm font-medium">AI Score</p>
+ <p className="text-lg font-bold text-blue-600">{Math.round(application.aiMatchScore)}%</p>
                     </div>
                   )}
-                  <Badge className={getStatusBadgeColor(application.status)}>{application.status}</Badge>
+ <Badge className={getStatusBadgeColor(application.status)}>{application.status}</Badge>
                 </div>
               </div>
             ))}

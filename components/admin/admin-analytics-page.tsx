@@ -124,10 +124,10 @@ export function AdminAnalyticsPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
-          <p className="text-gray-600">Loading analytics data...</p>
+ <div className="flex items-center justify-center h-64">
+ <div className="text-center">
+ <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
+ <p className="text-muted-foreground">Loading analytics data...</p>
         </div>
       </div>
     )
@@ -135,11 +135,11 @@ export function AdminAnalyticsPage() {
 
   if (error) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <p className="text-red-600 mb-4">{error}</p>
+ <div className="flex items-center justify-center h-64">
+ <div className="text-center">
+ <p className="text-red-600 mb-4">{error}</p>
           <Button onClick={() => fetchAnalytics()} variant="outline">
-            <RefreshCw className="h-4 w-4 mr-2" />
+ <RefreshCw className="h-4 w-4 mr-2" />
             Retry
           </Button>
         </div>
@@ -149,31 +149,31 @@ export function AdminAnalyticsPage() {
 
   if (!analyticsData) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <p className="text-gray-600">No analytics data available</p>
+ <div className="flex items-center justify-center h-64">
+ <p className="text-muted-foreground">No analytics data available</p>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-start">
+ <div className="space-y-6">
+ <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Analytics Dashboard</h1>
-          <p className="text-gray-600 dark:text-gray-400">
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Analytics Dashboard</h1>
+ <p className="text-muted-foreground">
             Comprehensive insights into recruitment performance
             {analyticsData && (
-              <span className="ml-2 text-sm">
+ <span className="ml-2 text-sm">
                 (Last updated: {new Date(analyticsData.generatedAt).toLocaleString()})
               </span>
             )}
           </p>
         </div>
-        <div className="flex gap-2">
+ <div className="flex gap-2">
           <select 
             value={timeframe} 
             onChange={(e) => handleTimeframeChange(e.target.value)}
-            className="px-3 py-2 border rounded-md bg-white dark:bg-gray-800"
+ className="px-3 py-2 border rounded-md bg-white dark:bg-card"
           >
             <option value="7d">Last 7 days</option>
             <option value="30d">Last 30 days</option>
@@ -181,86 +181,86 @@ export function AdminAnalyticsPage() {
             <option value="1y">Last year</option>
           </select>
           <Button onClick={() => fetchAnalytics()} variant="outline" size="sm">
-            <RefreshCw className="h-4 w-4" />
+ <RefreshCw className="h-4 w-4" />
           </Button>
         </div>
       </div>
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
+ <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Users className="h-8 w-8 text-blue-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Total Applications</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Users className="h-8 w-8 text-blue-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Total Applications</p>
+ <p className="text-2xl font-bold text-foreground">
                   {analyticsData.keyMetrics.totalApplications.toLocaleString()}
                 </p>
-                <p className="text-xs text-blue-600">{timeframe} period</p>
+ <p className="text-xs text-blue-600">{timeframe} period</p>
               </div>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Users className="h-8 w-8 text-indigo-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Total Candidates</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Users className="h-8 w-8 text-indigo-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Total Candidates</p>
+ <p className="text-2xl font-bold text-foreground">
                   {analyticsData.keyMetrics.totalCandidates.toLocaleString()}
                 </p>
-                <p className="text-xs text-indigo-600">In database</p>
+ <p className="text-xs text-indigo-600">In database</p>
               </div>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Award className="h-8 w-8 text-green-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Successful Hires</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Award className="h-8 w-8 text-green-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Successful Hires</p>
+ <p className="text-2xl font-bold text-foreground">
                   {analyticsData.keyMetrics.totalHires.toLocaleString()}
                 </p>
-                <p className="text-xs text-green-600">{timeframe} period</p>
+ <p className="text-xs text-green-600">{timeframe} period</p>
               </div>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Target className="h-8 w-8 text-purple-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Hire Rate</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Target className="h-8 w-8 text-purple-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Hire Rate</p>
+ <p className="text-2xl font-bold text-foreground">
                   {analyticsData.keyMetrics.hireRate.toFixed(1)}%
                 </p>
-                <p className="text-xs text-purple-600">Conversion rate</p>
+ <p className="text-xs text-purple-600">Conversion rate</p>
               </div>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Clock className="h-8 w-8 text-orange-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Avg. Time to Hire</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Clock className="h-8 w-8 text-orange-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Avg. Time to Hire</p>
+ <p className="text-2xl font-bold text-foreground">
                   {analyticsData.keyMetrics.avgTimeToHire} days
                 </p>
-                <p className="text-xs text-orange-600">Average duration</p>
+ <p className="text-xs text-orange-600">Average duration</p>
               </div>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      <Tabs defaultValue="overview" className="space-y-4">
+ <Tabs defaultValue="overview" className="space-y-4">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="applications">Applications</TabsTrigger>
@@ -269,8 +269,8 @@ export function AdminAnalyticsPage() {
           <TabsTrigger value="ai-insights">AI Insights</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview" className="space-y-4">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+ <TabsContent value="overview" className="space-y-4">
+ <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
               <CardHeader>
                 <CardTitle>Applications vs Hires</CardTitle>
@@ -282,7 +282,7 @@ export function AdminAnalyticsPage() {
                     applications: { label: "Applications", color: "hsl(var(--chart-1))" },
                     hired: { label: "Hired", color: "hsl(var(--chart-2))" },
                   }}
-                  className="h-[300px]"
+ className="h-[300px]"
                 >
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={analyticsData.applicationTrends}>
@@ -311,7 +311,7 @@ export function AdminAnalyticsPage() {
                     closed: { label: "Closed", color: "#6b7280" },
                     draft: { label: "Draft", color: "#3b82f6" },
                   }}
-                  className="h-[300px]"
+ className="h-[300px]"
                 >
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
@@ -336,7 +336,7 @@ export function AdminAnalyticsPage() {
           </div>
         </TabsContent>
 
-        <TabsContent value="applications" className="space-y-4">
+ <TabsContent value="applications" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>Application Trends</CardTitle>
@@ -347,7 +347,7 @@ export function AdminAnalyticsPage() {
                 config={{
                   applications: { label: "Applications", color: "hsl(var(--chart-1))" },
                 }}
-                className="h-[400px]"
+ className="h-[400px]"
               >
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={analyticsData.applicationTrends}>
@@ -363,97 +363,97 @@ export function AdminAnalyticsPage() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="departments" className="space-y-4">
+ <TabsContent value="departments" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>Department Performance</CardTitle>
               <CardDescription>Performance metrics by department</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+ <div className="space-y-4">
                 {analyticsData.departmentPerformance.length > 0 ? (
                   analyticsData.departmentPerformance.map((dept, index) => (
-                    <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
+ <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
                       <div>
-                        <h3 className="font-medium">{dept.department}</h3>
-                        <p className="text-sm text-gray-600">{dept.applications} applications</p>
+ <h3 className="font-medium">{dept.department}</h3>
+ <p className="text-sm text-muted-foreground">{dept.applications} applications</p>
                       </div>
-                      <div className="flex gap-4 items-center">
-                        <div className="text-right">
-                          <p className="text-lg font-bold text-green-600">{dept.hires} hires</p>
-                          <p className="text-sm text-gray-600">{dept.hireRate}% success rate</p>
+ <div className="flex gap-4 items-center">
+ <div className="text-right">
+ <p className="text-lg font-bold text-green-600">{dept.hires} hires</p>
+ <p className="text-sm text-muted-foreground">{dept.hireRate}% success rate</p>
                         </div>
                         {dept.avgTimeToHire && (
-                          <div className="text-right">
-                            <p className="text-lg font-bold text-blue-600">{dept.avgTimeToHire}d</p>
-                            <p className="text-sm text-gray-600">avg. time to hire</p>
+ <div className="text-right">
+ <p className="text-lg font-bold text-blue-600">{dept.avgTimeToHire}d</p>
+ <p className="text-sm text-muted-foreground">avg. time to hire</p>
                           </div>
                         )}
                       </div>
                     </div>
                   ))
                 ) : (
-                  <p className="text-gray-600 text-center py-8">No department data available</p>
+ <p className="text-muted-foreground text-center py-8">No department data available</p>
                 )}
               </div>
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="activity" className="space-y-4">
+ <TabsContent value="activity" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>Recent Activity</CardTitle>
               <CardDescription>Latest applications and hires in the last 7 days</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+ <div className="space-y-4">
                 {analyticsData.recentActivity.length > 0 ? (
                   analyticsData.recentActivity.map((activity, index) => (
-                    <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div className="flex items-center gap-3">
+ <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
+ <div className="flex items-center gap-3">
                         <Badge 
                           variant={activity.type === 'hire' ? 'default' : 'secondary'}
-                          className={activity.type === 'hire' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}
+ className={activity.type === 'hire' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}
                         >
                           {activity.type === 'hire' ? 'Hire' : 'Application'}
                         </Badge>
                         <div>
-                          <h3 className="font-medium">{activity.candidate_name || 'Unknown'}</h3>
-                          <p className="text-sm text-gray-600">{activity.job_title}</p>
+ <h3 className="font-medium">{activity.candidate_name || 'Unknown'}</h3>
+ <p className="text-sm text-muted-foreground">{activity.job_title}</p>
                         </div>
                       </div>
-                      <div className="text-right">
-                        <p className="text-sm text-gray-600">
+ <div className="text-right">
+ <p className="text-sm text-muted-foreground">
                           {new Date(activity.timestamp).toLocaleDateString()}
                         </p>
-                        <p className="text-xs text-gray-400">
+ <p className="text-xs text-muted-foreground">
                           {new Date(activity.timestamp).toLocaleTimeString()}
                         </p>
                       </div>
                     </div>
                   ))
                 ) : (
-                  <p className="text-gray-600 text-center py-8">No recent activity</p>
+ <p className="text-muted-foreground text-center py-8">No recent activity</p>
                 )}
               </div>
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="ai-insights" className="space-y-4">
+ <TabsContent value="ai-insights" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Brain className="h-5 w-5" />
+ <CardTitle className="flex items-center gap-2">
+ <Brain className="h-5 w-5" />
                 AI-Powered Insights
               </CardTitle>
               <CardDescription>
                 Get intelligent insights and recommendations based on your recruitment data
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex gap-2">
+ <CardContent className="space-y-4">
+ <div className="flex gap-2">
                 <Input
                   placeholder="Ask for insights (e.g., 'What are our recruitment bottlenecks?', 'How can we improve our hire rate?')"
                   value={insightPrompt}
@@ -465,26 +465,26 @@ export function AdminAnalyticsPage() {
                   disabled={!insightPrompt.trim() || aiLoading}
                 >
                   {aiLoading ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+ <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    <Brain className="h-4 w-4" />
+ <Brain className="h-4 w-4" />
                   )}
                 </Button>
               </div>
               
               {aiInsights && (
                 <Card>
-                  <CardContent className="p-4">
+ <CardContent className="p-4">
                     <AIInsightsMarkdown content={aiInsights} />
                   </CardContent>
                 </Card>
               )}
               
               {!aiInsights && !aiLoading && (
-                <div className="text-center py-8 text-gray-600">
-                  <Brain className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+ <div className="text-center py-8 text-muted-foreground">
+ <Brain className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
                   <p>Ask a question to get AI-powered insights about your recruitment data</p>
-                  <p className="text-sm text-gray-500 mt-2">
+ <p className="text-sm text-muted-foreground mt-2">
                     Try questions like: "What trends do you see?", "How can we improve our process?", "What are our strengths and weaknesses?"
                   </p>
                 </div>

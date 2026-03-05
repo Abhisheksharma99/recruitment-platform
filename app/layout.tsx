@@ -1,6 +1,6 @@
 import type React from "react"
-import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import type { Metadata, Viewport } from "next"
+import { Outfit } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
@@ -12,14 +12,25 @@ import { TokenProvider } from "@/components/tokens/token-provider"
 import { DiscoveryProgressWidget } from "@/components/leads/discovery-progress-widget"
 import { InstallPrompt } from "@/components/pwa/install-prompt"
 
-const inter = Inter({ subsets: ["latin"] })
+const outfit = Outfit({
+  subsets: ["latin"],
+  variable: "--font-outfit",
+  display: "swap",
+})
+
+export const viewport: Viewport = {
+  themeColor: "#0891B2",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+}
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://nchrecruitpro.com'),
-  title: "NCHRecruitPro - AI-Powered ATS & HRM Software | Recruitment Platform 2024",
-  description: "Revolutionary AI-powered Applicant Tracking System (ATS) and Human Resource Management (HRM) platform. Streamline hiring with resume matching, smart scheduling, payroll management, and performance tracking. Free trial available.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://forgecadneo.com'),
+  title: "NCHRecruitPro — AI-Powered Recruitment & HRM Platform",
+  description: "Next-generation AI-powered Applicant Tracking System (ATS) and Human Resource Management (HRM) platform. Streamline hiring with resume matching, smart scheduling, payroll management, and performance tracking.",
   manifest: "/manifest.json",
-  themeColor: "#0066FF",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -51,7 +62,7 @@ export const metadata: Metadata = {
   },
   keywords: [
     "ATS software",
-    "applicant tracking system", 
+    "applicant tracking system",
     "HRM software",
     "human resource management",
     "AI recruitment",
@@ -88,35 +99,30 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://nchrecruitpro.com',
-    title: 'NCHRecruitPro - AI-Powered ATS & HRM Software | Recruitment Platform 2024',
-    description: 'Revolutionary AI-powered Applicant Tracking System (ATS) and Human Resource Management (HRM) platform. Streamline hiring with resume matching, smart scheduling, payroll management, and performance tracking.',
+    url: 'https://forgecadneo.com',
+    title: 'NCHRecruitPro — AI-Powered Recruitment & HRM Platform',
+    description: 'Next-generation AI-powered Applicant Tracking System (ATS) and Human Resource Management (HRM) platform. Streamline hiring with resume matching, smart scheduling, payroll management, and performance tracking.',
     siteName: 'NCHRecruitPro',
     images: [
       {
         url: '/og-image.jpg',
         width: 1200,
         height: 630,
-        alt: 'NCHRecruitPro - AI-Powered Recruitment Platform',
+        alt: 'NCHRecruitPro — AI-Powered Recruitment Platform',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'NCHRecruitPro - AI-Powered ATS & HRM Software',
-    description: 'Revolutionary AI-powered recruitment platform with ATS and HRM features. Free trial available.',
+    title: 'NCHRecruitPro — AI-Powered ATS & HRM Software',
+    description: 'Next-generation AI-powered recruitment platform with ATS and HRM features. Free trial available.',
     images: ['/twitter-image.jpg'],
-    creator: '@nchrecruitpro',
-  },
-  verification: {
-    google: 'google-site-verification-code',
-    yandex: 'yandex-verification-code',
-    yahoo: 'yahoo-verification-code',
+    creator: '@forgecadneo',
   },
   category: 'Business Software',
   classification: 'HR Technology',
   alternates: {
-    canonical: 'https://nchrecruitpro.com',
+    canonical: 'https://forgecadneo.com',
   },
 }
 
@@ -127,8 +133,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={inter.className}>
+ <html lang="en" suppressHydrationWarning className={outfit.variable}>
+ <body className={`${outfit.className} min-h-screen`}>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           <QueryProvider>
             <TenantProvider>
@@ -138,7 +144,12 @@ export default function RootLayout({
                     {children}
                     <DiscoveryProgressWidget />
                     <InstallPrompt />
-                    <Toaster />
+                    <Toaster
+                      position="bottom-right"
+                      toastOptions={{
+ className: "font-sans",
+                      }}
+                    />
                   </TokenProvider>
                 </SubscriptionProvider>
               </AuthProvider>

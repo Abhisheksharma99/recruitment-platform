@@ -138,10 +138,10 @@ function withPermissions<T extends object>(
         return <Fallback />
       }
       return (
-        <div className="flex items-center justify-center h-64">
-          <div className="text-center">
-            <h3 className="text-lg font-medium text-gray-900">Authentication Required</h3>
-            <p className="text-gray-600 mt-1">Please log in to access this page</p>
+ <div className="flex items-center justify-center h-64">
+ <div className="text-center">
+ <h3 className="text-lg font-medium text-foreground">Authentication Required</h3>
+ <p className="text-muted-foreground mt-1">Please log in to access this page</p>
           </div>
         </div>
       )
@@ -151,10 +151,10 @@ function withPermissions<T extends object>(
       const { resource, action } = options.requiredPermission
       if (!hasPermission(resource, action)) {
         return (
-          <div className="flex items-center justify-center h-64">
-            <div className="text-center">
-              <h3 className="text-lg font-medium text-gray-900">Access Denied</h3>
-              <p className="text-gray-600 mt-1">You don't have permission to access this resource</p>
+ <div className="flex items-center justify-center h-64">
+ <div className="text-center">
+ <h3 className="text-lg font-medium text-foreground">Access Denied</h3>
+ <p className="text-muted-foreground mt-1">You don't have permission to access this resource</p>
             </div>
           </div>
         )
@@ -163,10 +163,10 @@ function withPermissions<T extends object>(
 
     if (options.requiredRole && !options.requiredRole.includes(user.role)) {
       return (
-        <div className="flex items-center justify-center h-64">
-          <div className="text-center">
-            <h3 className="text-lg font-medium text-gray-900">Access Denied</h3>
-            <p className="text-gray-600 mt-1">Your role doesn't have access to this feature</p>
+ <div className="flex items-center justify-center h-64">
+ <div className="text-center">
+ <h3 className="text-lg font-medium text-foreground">Access Denied</h3>
+ <p className="text-muted-foreground mt-1">Your role doesn't have access to this feature</p>
           </div>
         </div>
       )
@@ -255,7 +255,7 @@ function DraggableCandidate({
 }) {
   return (
     <Card
-      className="cursor-move hover:shadow-lg dark:hover:shadow-gray-900/20 transition-all duration-200 bg-white dark:bg-gray-800 border-l-4 border-l-blue-500 dark:border-l-blue-400 border-gray-200 dark:border-gray-700"
+ className="cursor-move hover:shadow-lg dark:hover:shadow-gray-900/20 transition-all duration-200 bg-white dark:bg-card border-l-4 border-l-blue-500 dark:border-l-blue-400 border-border"
       draggable
       onDragStart={(e) => {
         e.dataTransfer.setData('candidateId', candidate.id)
@@ -264,48 +264,48 @@ function DraggableCandidate({
       }}
       onDragEnd={onDragEnd}
     >
-      <CardContent className="p-4">
-        <div className="flex items-start space-x-3">
-          <div className="flex-shrink-0">
-            <Avatar className="h-12 w-12 ring-2 ring-gray-100 dark:ring-gray-600">
+ <CardContent className="p-4">
+ <div className="flex items-start space-x-3">
+ <div className="flex-shrink-0">
+ <Avatar className="h-12 w-12 ring-2 ring-gray-100 dark:ring-gray-600">
               <AvatarImage src={candidate.avatar || "/placeholder.svg"} />
-              <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white">
+ <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white">
                 {candidate.name.split(" ").map((n) => n[0]).join("")}
               </AvatarFallback>
             </Avatar>
           </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between">
-              <div className="min-w-0 flex-1">
-                <h3 className="font-semibold text-sm truncate text-gray-900 dark:text-white">
+ <div className="flex-1 min-w-0">
+ <div className="flex items-start justify-between">
+ <div className="min-w-0 flex-1">
+ <h3 className="font-semibold text-sm truncate text-foreground">
                   {candidate.name}
                 </h3>
-                <p className="text-xs text-gray-600 dark:text-gray-400 truncate">
+ <p className="text-xs text-muted-foreground truncate">
                   {candidate.title}
                 </p>
-                <p className="text-xs text-blue-600 dark:text-blue-400 font-medium truncate mt-1">
+ <p className="text-xs text-blue-600 dark:text-blue-400 font-medium truncate mt-1">
                   {candidate.jobTitle}
                 </p>
               </div>
-              <div className="flex items-center space-x-1 ml-2">
+ <div className="flex items-center space-x-1 ml-2">
                 {/* Removed star functionality */}
-                <GripVertical className="h-4 w-4 text-gray-400 dark:text-gray-500" />
+ <GripVertical className="h-4 w-4 text-muted-foreground" />
               </div>
             </div>
 
             {/* Skills */}
-            <div className="mt-2 space-y-2">
+ <div className="mt-2 space-y-2">
               
               {/* Skills - Show only first 2 */}
               {candidate.skills && candidate.skills.length > 0 && (
-                <div className="flex flex-wrap gap-1">
+ <div className="flex flex-wrap gap-1">
                   {candidate.skills.slice(0, 2).map((skill) => (
-                    <Badge key={skill} variant="secondary" className="text-xs px-1 py-0 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
+ <Badge key={skill} variant="secondary" className="text-xs px-1 py-0 bg-muted text-muted-foreground">
                       {skill}
                     </Badge>
                   ))}
                   {candidate.skills.length > 2 && (
-                    <Badge variant="secondary" className="text-xs px-1 py-0 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
+ <Badge variant="secondary" className="text-xs px-1 py-0 bg-muted text-muted-foreground">
                       +{candidate.skills.length - 2}
                     </Badge>
                   )}
@@ -314,26 +314,26 @@ function DraggableCandidate({
             </div>
 
             {/* Location and Experience */}
-            <div className="mt-2 space-y-1">
-              <div className="flex items-center text-xs text-gray-500 dark:text-gray-400">
-                <MapPin className="h-3 w-3 mr-1" />
-                <span className="truncate">{candidate.location}</span>
+ <div className="mt-2 space-y-1">
+ <div className="flex items-center text-xs text-muted-foreground">
+ <MapPin className="h-3 w-3 mr-1" />
+ <span className="truncate">{candidate.location}</span>
               </div>
-              <div className="flex items-center text-xs text-gray-500 dark:text-gray-400">
-                <Briefcase className="h-3 w-3 mr-1" />
+ <div className="flex items-center text-xs text-muted-foreground">
+ <Briefcase className="h-3 w-3 mr-1" />
                 <span>{candidate.experience}</span>
               </div>
             </div>
 
             {/* Next Action */}
             {candidate.nextAction && (
-              <div className="mt-2 p-2 bg-gray-50 dark:bg-gray-700 rounded text-xs border border-gray-100 dark:border-gray-600">
-                <p className="text-gray-700 dark:text-gray-300 font-medium">
+ <div className="mt-2 p-2 bg-muted rounded text-xs border border-border ">
+ <p className="text-muted-foreground font-medium">
                   Next: {candidate.nextAction}
                 </p>
                 {candidate.nextActionDate && (
-                  <div className="flex items-center mt-1 text-orange-600 dark:text-orange-400">
-                    <Calendar className="h-3 w-3 mr-1" />
+ <div className="flex items-center mt-1 text-orange-600 dark:text-orange-400">
+ <Calendar className="h-3 w-3 mr-1" />
                     <span>{new Date(candidate.nextActionDate).toLocaleDateString()}</span>
                   </div>
                 )}
@@ -342,13 +342,13 @@ function DraggableCandidate({
                   <Button 
                     variant="outline" 
                     size="sm" 
-                    className="mt-2 w-full text-xs border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-600"
+ className="mt-2 w-full text-xs border-border hover:bg-muted "
                     onClick={(e) => {
                       e.stopPropagation()
                       onOpenJobAssignment(candidate)
                     }}
                   >
-                    <Briefcase className="h-3 w-3 mr-1" />
+ <Briefcase className="h-3 w-3 mr-1" />
                     Assign to Job
                   </Button>
                 )}
@@ -356,63 +356,63 @@ function DraggableCandidate({
             )}
 
             {/* Applied Date */}
-            <div className="mt-3 flex justify-between items-center">
-              <span className="text-xs text-gray-500 dark:text-gray-400">
+ <div className="mt-3 flex justify-between items-center">
+ <span className="text-xs text-muted-foreground">
                 Applied {new Date(candidate.appliedDate).toLocaleDateString()}
               </span>
-              <div className="flex space-x-1">
+ <div className="flex space-x-1">
                 {canViewDetails && (
                   <Button 
                     variant="ghost" 
                     size="icon" 
-                    className="h-6 w-6 hover:bg-gray-100 dark:hover:bg-gray-700"
+ className="h-6 w-6 hover:bg-muted "
                     onClick={(e) => {
                       e.stopPropagation()
                       onViewDetails(candidate)
                     }}
                     title="View Details"
                   >
-                    <Eye className="h-3 w-3 text-gray-600 dark:text-gray-400" />
+ <Eye className="h-3 w-3 text-muted-foreground" />
                   </Button>
                 )}
                 {canSendMessages && (
                   <Button 
                     variant="ghost" 
                     size="icon" 
-                    className="h-6 w-6 hover:bg-gray-100 dark:hover:bg-gray-700"
+ className="h-6 w-6 hover:bg-muted "
                     onClick={(e) => {
                       e.stopPropagation()
                       onOpenMessaging(candidate)
                     }}
                     title="Send Message"
                   >
-                    <MessageSquare className="h-3 w-3 text-gray-600 dark:text-gray-400" />
+ <MessageSquare className="h-3 w-3 text-muted-foreground" />
                   </Button>
                 )}
                 <Button 
                   variant="ghost" 
                   size="icon" 
-                  className="h-6 w-6 hover:bg-gray-100 dark:hover:bg-gray-700"
+ className="h-6 w-6 hover:bg-muted "
                   onClick={(e) => {
                     e.stopPropagation()
                     onSendEmail(candidate)
                   }}
                   title="Send Email"
                 >
-                  <Mail className="h-3 w-3 text-gray-600 dark:text-gray-400" />
+ <Mail className="h-3 w-3 text-muted-foreground" />
                 </Button>
                 {candidate.resumeUrl && (
                   <Button 
                     variant="ghost" 
                     size="icon" 
-                    className="h-6 w-6 hover:bg-gray-100 dark:hover:bg-gray-700"
+ className="h-6 w-6 hover:bg-muted "
                     onClick={(e) => {
                       e.stopPropagation()
                       onDownloadResume(candidate)
                     }}
                     title="Download Resume"
                   >
-                    <Download className="h-3 w-3 text-gray-600 dark:text-gray-400" />
+ <Download className="h-3 w-3 text-muted-foreground" />
                   </Button>
                 )}
               </div>
@@ -461,8 +461,8 @@ function DroppableStage({
 
   return (
     <Card 
-      className={`${stage.color} dark:bg-gray-800 border-2 transition-all duration-200 ${
-        isDragOver ? 'border-blue-500 shadow-lg scale-105 dark:shadow-gray-900/30' : 'dark:border-gray-700'
+ className={`${stage.color} dark:bg-card border-2 transition-all duration-200 ${
+        isDragOver ? 'border-blue-500 shadow-lg scale-105 dark:shadow-gray-900/30' : ''
       }`}
       onDrop={(e) => {
         e.preventDefault()
@@ -482,30 +482,30 @@ function DroppableStage({
       }}
       onDragLeave={() => setIsDragOver(false)}
     >
-      <CardHeader className="pb-3">
-        <CardTitle className="text-lg flex items-center justify-between">
-          <span className="font-semibold text-gray-900 dark:text-white">{stage.name}</span>
-          <Badge variant="secondary" className="bg-white/70 dark:bg-gray-700/70 text-gray-900 dark:text-gray-100">
+ <CardHeader className="pb-3">
+ <CardTitle className="text-lg flex items-center justify-between">
+ <span className="font-semibold text-foreground">{stage.name}</span>
+ <Badge variant="secondary" className="bg-white/70 /70 text-foreground ">
             {stage.candidates.length}
           </Badge>
         </CardTitle>
       </CardHeader>
-      <CardContent className="p-0">
-        <ScrollArea className="h-[calc(100vh-300px)] min-h-[500px]">
-          <div className="space-y-3 p-4">
+ <CardContent className="p-0">
+ <ScrollArea className="h-[calc(100vh-300px)] min-h-[500px]">
+ <div className="space-y-3 p-4">
             {stage.candidates.length === 0 ? (
-              <div className="text-center py-8 text-gray-500 dark:text-gray-400">
-                <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                <p className="text-sm">No candidates in this stage</p>
+ <div className="text-center py-8 text-muted-foreground">
+ <Users className="h-8 w-8 mx-auto mb-2 opacity-50" />
+ <p className="text-sm">No candidates in this stage</p>
                 {canManagePipeline && (
-                  <p className="text-xs mt-1">Drag candidates here to move them</p>
+ <p className="text-xs mt-1">Drag candidates here to move them</p>
                 )}
               </div>
             ) : (
               stage.candidates.map((candidate) => (
                 <div 
                   key={`${stage.id}-${candidate.id}`}
-                  className={`transition-opacity duration-200 ${
+ className={`transition-opacity duration-200 ${
                     draggedCandidate === candidate.id ? 'opacity-50' : ''
                   }`}
                 >
@@ -1021,10 +1021,10 @@ function PipelinePage() {
 
   if (authLoading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-          <p className="text-gray-600">Loading...</p>
+ <div className="flex items-center justify-center h-64">
+ <div className="text-center space-y-4">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+ <p className="text-muted-foreground">Loading...</p>
         </div>
       </div>
     )
@@ -1032,11 +1032,11 @@ function PipelinePage() {
 
   if (!isAuthenticated || !user) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center space-y-4">
+ <div className="flex items-center justify-center h-64">
+ <div className="text-center space-y-4">
           <div>
-            <h3 className="text-lg font-medium text-gray-900">Authentication Required</h3>
-            <p className="text-gray-600 mt-1">Please log in to access this page</p>
+ <h3 className="text-lg font-medium text-foreground">Authentication Required</h3>
+ <p className="text-muted-foreground mt-1">Please log in to access this page</p>
           </div>
         </div>
       </div>
@@ -1045,11 +1045,11 @@ function PipelinePage() {
 
   if (!['admin', 'recruiter', 'super_admin', 'hiring_manager'].includes(user.role)) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center space-y-4">
+ <div className="flex items-center justify-center h-64">
+ <div className="text-center space-y-4">
           <div>
-            <h3 className="text-lg font-medium text-gray-900">Access Denied</h3>
-            <p className="text-gray-600 mt-1">You don't have permission to access the pipeline</p>
+ <h3 className="text-lg font-medium text-foreground">Access Denied</h3>
+ <p className="text-muted-foreground mt-1">You don't have permission to access the pipeline</p>
           </div>
         </div>
       </div>
@@ -1058,14 +1058,14 @@ function PipelinePage() {
 
   if (error) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center space-y-4">
-          <AlertCircle className="h-12 w-12 text-red-500 mx-auto" />
+ <div className="flex items-center justify-center h-64">
+ <div className="text-center space-y-4">
+ <AlertCircle className="h-12 w-12 text-red-500 mx-auto" />
           <div>
-            <h3 className="text-lg font-medium text-gray-900">Failed to load pipeline</h3>
-            <p className="text-gray-600 mt-1">{error}</p>
-            <Button onClick={fetchPipelineData} className="mt-4">
-              <RefreshCw className="h-4 w-4 mr-2" />
+ <h3 className="text-lg font-medium text-foreground">Failed to load pipeline</h3>
+ <p className="text-muted-foreground mt-1">{error}</p>
+ <Button onClick={fetchPipelineData} className="mt-4">
+ <RefreshCw className="h-4 w-4 mr-2" />
               Try Again
             </Button>
           </div>
@@ -1075,38 +1075,38 @@ function PipelinePage() {
   }
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+ <div className="space-y-6 p-6">
+ <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white flex items-center">
-            <Users className="h-8 w-8 mr-3 text-blue-600" />
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center">
+ <Users className="h-8 w-8 mr-3 text-blue-600" />
             Recruitment Pipeline
             <Button
               variant="outline"
               size="sm"
-              className="ml-4 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 border-blue-200 dark:border-blue-800 hover:from-blue-100 hover:to-purple-100 dark:hover:from-blue-900/30 dark:hover:to-purple-900/30"
+ className="ml-4 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 border-blue-200 dark:border-blue-800 hover:from-blue-100 hover:to-purple-100 dark:hover:from-blue-900/30 dark:hover:to-purple-900/30"
               onClick={() => {
                 // Generate AI insights for pipeline
                 toast.success('AI Pipeline insights coming soon!')
               }}
             >
-              <Brain className="h-4 w-4 mr-2 text-blue-600" />
+ <Brain className="h-4 w-4 mr-2 text-blue-600" />
               AI Insights
             </Button>
           </h1>
-          <p className="text-gray-600 dark:text-gray-400">
+ <p className="text-muted-foreground">
             Track candidates through your hiring process with AI-powered insights and drag & drop
           </p>
         </div>
-        <div className="flex flex-col sm:flex-row items-center gap-3">
+ <div className="flex flex-col sm:flex-row items-center gap-3">
           <Input
             placeholder="Search candidates..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full sm:w-64"
+ className="w-full sm:w-64"
           />
           <Select value={selectedJob} onValueChange={setSelectedJob}>
-            <SelectTrigger className="w-full sm:w-64">
+ <SelectTrigger className="w-full sm:w-64">
               <SelectValue placeholder="Filter by job" />
             </SelectTrigger>
             <SelectContent>
@@ -1123,54 +1123,54 @@ function PipelinePage() {
             onClick={fetchPipelineData}
             disabled={loading}
           >
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+ <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
         </div>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card className="bg-gradient-to-r from-blue-500 to-blue-600 text-white">
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Users className="h-8 w-8 text-blue-100" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-blue-100">Total Candidates</p>
-                <p className="text-2xl font-bold">{getTotalCandidates()}</p>
+ <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+ <Card className="bg-gradient-to-r from-primary to-primary/80 text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Users className="h-8 w-8 text-blue-100" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-blue-100">Total Candidates</p>
+ <p className="text-2xl font-bold">{getTotalCandidates()}</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-r from-green-500 to-green-600 text-white">
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Calendar className="h-8 w-8 text-green-100" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-green-100">In Process</p>
-                <p className="text-2xl font-bold">{getInProcessCandidates()}</p>
+ <Card className="bg-gradient-to-r from-green-500 to-green-600 text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Calendar className="h-8 w-8 text-green-100" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-green-100">In Process</p>
+ <p className="text-2xl font-bold">{getInProcessCandidates()}</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-r from-orange-500 to-orange-600 text-white">
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <ChevronRight className="h-8 w-8 text-orange-100" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-orange-100">Offers Extended</p>
-                <p className="text-2xl font-bold">{getOffersExtended()}</p>
+ <Card className="bg-gradient-to-r from-orange-500 to-orange-600 text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <ChevronRight className="h-8 w-8 text-orange-100" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-orange-100">Offers Extended</p>
+ <p className="text-2xl font-bold">{getOffersExtended()}</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-r from-purple-500 to-purple-600 text-white">
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Users className="h-8 w-8 text-purple-100" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-purple-100">Unassigned</p>
-                <p className="text-2xl font-bold">{getUnassignedCount()}</p>
+ <Card className="bg-gradient-to-r from-chart-4 to-chart-4/80 text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Users className="h-8 w-8 text-purple-100" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-purple-100">Unassigned</p>
+ <p className="text-2xl font-bold">{getUnassignedCount()}</p>
               </div>
             </div>
           </CardContent>
@@ -1179,14 +1179,14 @@ function PipelinePage() {
 
       {/* Pipeline Stages */}
       {loading && pipeline.length === 0 ? (
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <div className="flex gap-6 min-w-max pb-4">
+ <div className="overflow-x-auto">
+ <div className="flex gap-6 min-w-max pb-4">
             {pipeline.map((stage) => (
-              <div key={stage.id} className="w-80 flex-shrink-0">
+ <div key={stage.id} className="w-80 flex-shrink-0">
                 <DroppableStage
                   stage={stage}
                   onDrop={handleMoveCandidate}
@@ -1211,10 +1211,10 @@ function PipelinePage() {
       )}
 
       {pipeline.length === 0 && !loading && (
-        <div className="text-center py-10">
-          <Users className="h-12 w-12 mx-auto text-gray-400" />
-          <h3 className="mt-4 text-lg font-medium text-gray-900 dark:text-white">No candidates found</h3>
-          <p className="mt-1 text-gray-600">
+ <div className="text-center py-10">
+ <Users className="h-12 w-12 mx-auto text-muted-foreground" />
+ <h3 className="mt-4 text-lg font-medium text-foreground">No candidates found</h3>
+ <p className="mt-1 text-muted-foreground">
             {searchTerm || selectedJob !== 'all'
               ? "Try adjusting your search criteria or filters."
               : "No candidates have been added to the pipeline yet."}
@@ -1250,105 +1250,105 @@ function PipelinePage() {
 
       {/* Job Assignment Dialog */}
       <ResponsiveModal open={isJobAssignmentOpen} onOpenChange={setIsJobAssignmentOpen}>
-        <ResponsiveModalContent className="max-w-lg bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700">
+ <ResponsiveModalContent className="max-w-lg bg-white dark:bg-card border-border">
           <ResponsiveModalHeader>
-            <ResponsiveModalTitle className="text-gray-900 dark:text-white">Assign Job to Candidate</ResponsiveModalTitle>
-            <ResponsiveModalDescription className="text-gray-600 dark:text-gray-400">
+ <ResponsiveModalTitle className="text-foreground">Assign Job to Candidate</ResponsiveModalTitle>
+ <ResponsiveModalDescription className="text-muted-foreground">
               Select a job position to assign to {selectedCandidateForJobAssignment?.name}
             </ResponsiveModalDescription>
           </ResponsiveModalHeader>
           {selectedCandidateForJobAssignment && (
-            <div className="space-y-4">
+ <div className="space-y-4">
               <div>
-                <Label className="text-gray-900 dark:text-white">Candidate</Label>
-                <div className="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-100 dark:border-gray-700">
-                  <Avatar className="h-10 w-10">
+ <Label className="text-foreground">Candidate</Label>
+ <div className="flex items-center space-x-3 p-3 bg-muted rounded-lg border border-border ">
+ <Avatar className="h-10 w-10">
                     <AvatarImage src={selectedCandidateForJobAssignment.avatar || "/placeholder.svg"} />
-                    <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white">
+ <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white">
                       {selectedCandidateForJobAssignment.name.split(" ").map((n) => n[0]).join("")}
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <p className="font-medium text-gray-900 dark:text-white">{selectedCandidateForJobAssignment.name}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">{selectedCandidateForJobAssignment.title}</p>
+ <p className="font-medium text-foreground">{selectedCandidateForJobAssignment.name}</p>
+ <p className="text-sm text-muted-foreground">{selectedCandidateForJobAssignment.title}</p>
                   </div>
                 </div>
               </div>
               
               <div>
-                <Label className="text-gray-900 dark:text-white">Search and Select Job Position</Label>
-                <div className="space-y-2">
+ <Label className="text-foreground">Search and Select Job Position</Label>
+ <div className="space-y-2">
                   <Input
                     placeholder="Search jobs by title, company, or location..."
                     value={jobSearchTerm}
                     onChange={(e) => setJobSearchTerm(e.target.value)}
-                    className="w-full bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
+ className="w-full bg-white dark:bg-card border-border text-foreground placeholder:text-muted-foreground dark:placeholder:text-muted-foreground"
                   />
                   
                   {loadingJobs ? (
-                    <div className="flex items-center justify-center py-4">
-                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
-                      <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">Loading jobs...</span>
+ <div className="flex items-center justify-center py-4">
+ <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
+ <span className="ml-2 text-sm text-muted-foreground">Loading jobs...</span>
                     </div>
                   ) : (
-                    <ScrollArea className="h-64 border rounded-md border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+ <ScrollArea className="h-64 border rounded-md border-border bg-white dark:bg-card">
                       {filteredJobs.length === 0 ? (
-                        <div className="p-4 text-center text-gray-500 dark:text-gray-400">
+ <div className="p-4 text-center text-muted-foreground">
                           {allJobs.length === 0 ? (
                             <>
-                              <Briefcase className="h-8 w-8 mx-auto mb-2 opacity-50" />
+ <Briefcase className="h-8 w-8 mx-auto mb-2 opacity-50" />
                               <p>No jobs available</p>
-                              <p className="text-xs mt-1">Please create some job positions first</p>
+ <p className="text-xs mt-1">Please create some job positions first</p>
                             </>
                           ) : (
                             <>
                               <p>No jobs match your search</p>
-                              <p className="text-xs mt-1">Try adjusting your search terms</p>
+ <p className="text-xs mt-1">Try adjusting your search terms</p>
                             </>
                           )}
                         </div>
                       ) : (
-                        <div className="space-y-2 p-2">
+ <div className="space-y-2 p-2">
                           {filteredJobs.map((job) => (
                             <div
                               key={job.id}
-                              className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+ className={`p-3 rounded-lg border cursor-pointer transition-colors ${
                                 selectedJobForMove === job.id
                                   ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 dark:border-blue-400'
-                                  : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-700'
+                                  : 'border-border  hover:border-border dark:hover:border-border hover:bg-muted '
                               }`}
                               onClick={() => setSelectedJobForMove(job.id)}
                             >
-                              <div className="flex items-start justify-between">
-                                <div className="flex-1">
-                                  <h4 className="font-medium text-sm text-gray-900 dark:text-white">{job.title}</h4>
+ <div className="flex items-start justify-between">
+ <div className="flex-1">
+ <h4 className="font-medium text-sm text-foreground">{job.title}</h4>
                                   {job.companyName && (
-                                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{job.companyName}</p>
+ <p className="text-xs text-muted-foreground mt-1">{job.companyName}</p>
                                   )}
-                                  <div className="flex items-center gap-3 mt-2 text-xs text-gray-500 dark:text-gray-400">
+ <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
                                     {job.location && (
-                                      <div className="flex items-center">
-                                        <MapPin className="h-3 w-3 mr-1" />
+ <div className="flex items-center">
+ <MapPin className="h-3 w-3 mr-1" />
                                         <span>{job.location}</span>
                                       </div>
                                     )}
                                     {job.type && (
-                                      <div className="flex items-center">
-                                        <Briefcase className="h-3 w-3 mr-1" />
+ <div className="flex items-center">
+ <Briefcase className="h-3 w-3 mr-1" />
                                         <span>{job.type}</span>
                                       </div>
                                     )}
                                     {job.department && (
-                                      <Badge variant="secondary" className="text-xs bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
+ <Badge variant="secondary" className="text-xs bg-muted text-muted-foreground">
                                         {job.department}
                                       </Badge>
                                     )}
                                   </div>
                                 </div>
                                 {selectedJobForMove === job.id && (
-                                  <div className="ml-2">
-                                    <div className="w-4 h-4 bg-blue-500 dark:bg-blue-400 rounded-full flex items-center justify-center">
-                                      <div className="w-2 h-2 bg-white rounded-full"></div>
+ <div className="ml-2">
+ <div className="w-4 h-4 bg-blue-500 dark:bg-primary/80 rounded-full flex items-center justify-center">
+ <div className="w-2 h-2 bg-white rounded-full"></div>
                                     </div>
                                   </div>
                                 )}
@@ -1362,10 +1362,10 @@ function PipelinePage() {
                 </div>
               </div>
 
-              <div className="flex justify-end space-x-2 pt-4">
+ <div className="flex justify-end space-x-2 pt-4">
                 <Button 
                   variant="outline" 
-                  className="border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-900 dark:text-white"
+ className="border-border hover:bg-muted text-foreground"
                   onClick={() => {
                     setIsJobAssignmentOpen(false)
                     setSelectedCandidateForJobAssignment(null)
@@ -1384,9 +1384,9 @@ function PipelinePage() {
                     }
                   }}
                   disabled={!selectedJobForMove || loadingJobs}
-                  className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
+ className="bg-primary hover:bg-primary/90 dark:bg-primary dark:hover:bg-primary/90"
                 >
-                  <Briefcase className="h-4 w-4 mr-2" />
+ <Briefcase className="h-4 w-4 mr-2" />
                   Assign Job
                 </Button>
               </div>

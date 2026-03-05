@@ -348,16 +348,28 @@ export async function PUT(request: NextRequest) {
     }
 
     // Build update query
-    const allowedFields = ['name', 'status', 'configuration', 'api_credentials', 'rate_limits']
+    const allowedFields = ['name', 'status', 'configuration', 'api_credentials', 'rate_limits', 'last_sync_at', 'sync_status', 'total_leads_collected']
+    const jsonFields = ['configuration', 'api_credentials', 'rate_limits']
+
+    // Map camelCase from frontend to snake_case DB columns
+    const fieldMapping: Record<string, string> = {
+      lastSyncAt: 'last_sync_at',
+      syncStatus: 'sync_status',
+      totalLeadsCollected: 'total_leads_collected',
+      apiCredentials: 'api_credentials',
+      rateLimits: 'rate_limits',
+    }
+
     const updateFields = []
     const updateValues = []
     let paramIndex = 1
 
     for (const [key, value] of Object.entries(updateData)) {
-      if (allowedFields.includes(key)) {
-        updateFields.push(`${key} = $${paramIndex}`)
+      const dbField = fieldMapping[key] || key
+      if (allowedFields.includes(dbField)) {
+        updateFields.push(`${dbField} = $${paramIndex}`)
         updateValues.push(
-          key === 'configuration' || key === 'api_credentials' || key === 'rate_limits'
+          jsonFields.includes(dbField)
             ? JSON.stringify(value)
             : value
         )

@@ -252,17 +252,41 @@ export default function LeadSources() {
 
       toast.info(`Starting ${source.name} sync...`)
 
-      // Use the lead discovery API endpoint instead of direct backend calls
+      // Map source type to discovery source names
+      const sourceTypeMapping: Record<string, string> = {
+        'linkedin': 'ai_search',
+        'naukri': 'jobspy',
+        'indeed': 'jobspy',
+        'google': 'crawl4ai',
+        'reddit': 'crawl4ai',
+        'github': 'crawl4ai',
+        'custom_crawler': 'custom_crawler',
+        'jobspy': 'jobspy',
+        'crawl4ai': 'crawl4ai',
+        'ai_search': 'ai_search',
+        'phantombuster': 'ai_search',
+      }
+
+      const mappedSource = sourceTypeMapping[source.type] || 'ai_search'
+
+      // Use the lead discovery API endpoint with correct request format
       const response = await fetch('/api/leads/discovery', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          sourceId: sourceId,
-          sourceType: source.type,
-          keywords: source.configuration?.searchKeywords || ['hiring', 'recruitment'],
-          locations: source.configuration?.locations || [],
-          industries: source.configuration?.industries || [],
-          maxResults: source.rateLimits?.requestsPerDay || 50
+          searchCriteria: {
+            industries: source.configuration?.industries || [],
+            locations: source.configuration?.locations || [],
+            companySizes: [],
+            keywords: source.configuration?.searchKeywords || ['hiring', 'recruitment'],
+            jobTitles: [],
+            technologies: []
+          },
+          sources: [mappedSource],
+          limits: {
+            maxResults: Math.min(source.rateLimits?.requestsPerDay || 50, 100),
+            maxTimeMinutes: 10
+          }
         })
       })
 
@@ -361,49 +385,49 @@ export default function LeadSources() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'active': return 'bg-green-100 text-green-800'
-      case 'inactive': return 'bg-gray-100 text-gray-800'
+      case 'inactive': return 'bg-muted text-foreground'
       case 'error': return 'bg-red-100 text-red-800'
-      default: return 'bg-gray-100 text-gray-800'
+      default: return 'bg-muted text-foreground'
     }
   }
 
   const getSyncStatusIcon = (syncStatus?: string) => {
     switch (syncStatus) {
-      case 'syncing': return <RefreshCw className="h-4 w-4 animate-spin text-blue-500" />
-      case 'completed': return <CheckCircle className="h-4 w-4 text-green-500" />
-      case 'error': return <AlertCircle className="h-4 w-4 text-red-500" />
-      default: return <Clock className="h-4 w-4 text-gray-400" />
+ case 'syncing': return <RefreshCw className="h-4 w-4 animate-spin text-blue-500" />
+ case 'completed': return <CheckCircle className="h-4 w-4 text-green-500" />
+ case 'error': return <AlertCircle className="h-4 w-4 text-red-500" />
+ default: return <Clock className="h-4 w-4 text-muted-foreground" />
     }
   }
 
   return (
-    <div className="container mx-auto p-6">
-      <div className="flex justify-between items-center mb-6">
+ <div className="container mx-auto p-6">
+ <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Lead Sources</h1>
-          <p className="text-muted-foreground">Manage your lead generation sources and configurations</p>
+ <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Lead Sources</h1>
+ <p className="text-muted-foreground">Manage your lead generation sources and configurations</p>
         </div>
         <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
           <DialogTrigger asChild>
             <Button>
-              <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
               Add Source
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+ <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Add Lead Source</DialogTitle>
               <DialogDescription>Configure a new lead generation source</DialogDescription>
             </DialogHeader>
-            <Tabs defaultValue="basic" className="space-y-4">
-              <TabsList className="grid w-full grid-cols-3">
+ <Tabs defaultValue="basic" className="space-y-4">
+ <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="basic">Basic Info</TabsTrigger>
                 <TabsTrigger value="config">Configuration</TabsTrigger>
                 <TabsTrigger value="credentials">Credentials</TabsTrigger>
               </TabsList>
 
-              <TabsContent value="basic" className="space-y-4">
-                <div className="space-y-4">
+ <TabsContent value="basic" className="space-y-4">
+ <div className="space-y-4">
                   <div>
                     <Label htmlFor="name">Source Name</Label>
                     <Input
@@ -423,11 +447,11 @@ export default function LeadSources() {
                       <SelectContent>
                         {sourceTypes.map(type => (
                           <SelectItem key={type.id} value={type.id}>
-                            <div className="flex items-center">
-                              <type.icon className="h-4 w-4 mr-2" />
+ <div className="flex items-center">
+ <type.icon className="h-4 w-4 mr-2" />
                               <div>
-                                <div className="font-medium">{type.name}</div>
-                                <div className="text-xs text-muted-foreground">{type.description}</div>
+ <div className="font-medium">{type.name}</div>
+ <div className="text-xs text-muted-foreground">{type.description}</div>
                               </div>
                             </div>
                           </SelectItem>
@@ -438,8 +462,8 @@ export default function LeadSources() {
                 </div>
               </TabsContent>
 
-              <TabsContent value="config" className="space-y-4">
-                <div className="space-y-4">
+ <TabsContent value="config" className="space-y-4">
+ <div className="space-y-4">
                   <div>
                     <Label>Search Keywords</Label>
                     <Textarea
@@ -488,7 +512,7 @@ export default function LeadSources() {
                     />
                   </div>
 
-                  <div className="grid grid-cols-3 gap-4">
+ <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                       <Label>Requests/Minute</Label>
                       <Input
@@ -535,8 +559,8 @@ export default function LeadSources() {
                 </div>
               </TabsContent>
 
-              <TabsContent value="credentials" className="space-y-4">
-                <div className="space-y-4">
+ <TabsContent value="credentials" className="space-y-4">
+ <div className="space-y-4">
                   {formData.type && (
                     <>
                       {(formData.type === 'linkedin' || formData.type === 'phantombuster') && (
@@ -582,7 +606,7 @@ export default function LeadSources() {
                         </>
                       )}
 
-                      <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                         <Switch
                           id="autoSync"
                           checked={formData.autoSync}
@@ -634,18 +658,18 @@ export default function LeadSources() {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="space-y-3">
+ <div className="space-y-3">
               {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-12 bg-gray-200 rounded animate-pulse"></div>
+ <div key={i} className="h-12 bg-muted rounded animate-pulse"></div>
               ))}
             </div>
           ) : sources.length === 0 ? (
-            <div className="text-center py-12">
-              <Globe className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <p className="text-lg font-medium">No lead sources configured</p>
-              <p className="text-muted-foreground mb-4">Add your first lead source to start generating leads</p>
+ <div className="text-center py-12">
+ <Globe className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <p className="text-lg font-medium">No lead sources configured</p>
+ <p className="text-muted-foreground mb-4">Add your first lead source to start generating leads</p>
               <Button onClick={() => setIsCreateDialogOpen(true)}>
-                <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
                 Add First Source
               </Button>
             </div>
@@ -659,11 +683,11 @@ export default function LeadSources() {
                   render: (source) => {
                     const typeInfo = getSourceTypeInfo(source.type)
                     return (
-                      <div className="flex items-center space-x-3">
-                        <typeInfo.icon className="h-6 w-6 text-muted-foreground" />
+ <div className="flex items-center space-x-3">
+ <typeInfo.icon className="h-6 w-6 text-muted-foreground" />
                         <div>
-                          <div className="font-medium">{source.name}</div>
-                          <div className="text-sm text-muted-foreground">{typeInfo.description}</div>
+ <div className="font-medium">{source.name}</div>
+ <div className="text-sm text-muted-foreground">{typeInfo.description}</div>
                         </div>
                       </div>
                     )
@@ -683,8 +707,8 @@ export default function LeadSources() {
                   label: 'Status',
                   mobileOrder: 3,
                   render: (source) => (
-                    <div className="flex items-center space-x-2">
-                      <Badge className={getStatusColor(source.status)}>
+ <div className="flex items-center space-x-2">
+ <Badge className={getStatusColor(source.status)}>
                         {source.status}
                       </Badge>
                       {getSyncStatusIcon(source.syncStatus)}
@@ -696,9 +720,9 @@ export default function LeadSources() {
                   label: 'Performance',
                   mobileOrder: 4,
                   render: (source) => (
-                    <div className="space-y-1">
-                      <div className="text-sm font-medium">{source.leadsCount.toLocaleString()} total leads</div>
-                      <div className="text-xs text-muted-foreground">
+ <div className="space-y-1">
+ <div className="text-sm font-medium">{source.leadsCount.toLocaleString()} total leads</div>
+ <div className="text-xs text-muted-foreground">
                         {source.leadsThisMonth} this month • Quality: {source.avgQualityScore.toFixed(1)}
                       </div>
                     </div>
@@ -709,7 +733,7 @@ export default function LeadSources() {
                   label: 'Last Sync',
                   mobileOrder: 5,
                   render: (source) => (
-                    <div className="text-sm">
+ <div className="text-sm">
                       {source.lastSyncAt
                         ? new Date(source.lastSyncAt).toLocaleDateString()
                         : 'Never'
@@ -722,7 +746,7 @@ export default function LeadSources() {
                   label: 'Actions',
                   mobileOrder: 6,
                   render: (source) => (
-                    <div className="flex items-center gap-1">
+ <div className="flex items-center gap-1">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -732,7 +756,7 @@ export default function LeadSources() {
                         }}
                         disabled={source.status !== 'active'}
                       >
-                        <RefreshCw className="h-4 w-4" />
+ <RefreshCw className="h-4 w-4" />
                       </Button>
                       <Button
                         variant="ghost"
@@ -742,7 +766,7 @@ export default function LeadSources() {
                           handleToggleSourceStatus(source.id, source.status)
                         }}
                       >
-                        {source.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+ {source.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                       </Button>
                       <Button
                         variant="ghost"
@@ -752,7 +776,7 @@ export default function LeadSources() {
                           openEditDialog(source)
                         }}
                       >
-                        <Edit className="h-4 w-4" />
+ <Edit className="h-4 w-4" />
                       </Button>
                       <Button
                         variant="ghost"
@@ -762,7 +786,7 @@ export default function LeadSources() {
                           toast.info('Source details feature coming soon')
                         }}
                       >
-                        <Eye className="h-4 w-4" />
+ <Eye className="h-4 w-4" />
                       </Button>
                     </div>
                   )
@@ -780,12 +804,12 @@ export default function LeadSources() {
 
       {/* Edit Source Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+ <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edit Lead Source</DialogTitle>
             <DialogDescription>Update source configuration and settings</DialogDescription>
           </DialogHeader>
-          <div className="space-y-4">
+ <div className="space-y-4">
             <div>
               <Label htmlFor="editName">Source Name</Label>
               <Input
@@ -812,7 +836,7 @@ export default function LeadSources() {
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-4">
+ <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <Label>Requests/Minute</Label>
                 <Input

@@ -152,7 +152,7 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
   }
 
   const getMatchScoreColor = (score?: number) => {
-    if (!score) return "bg-gray-100 text-gray-800"
+    if (!score) return "bg-muted text-foreground"
     if (score >= 0.8) return "bg-green-100 text-green-800"
     if (score >= 0.6) return "bg-yellow-100 text-yellow-800"
     return "bg-red-100 text-red-800"
@@ -167,12 +167,12 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
 
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
-      <div className="flex gap-6 overflow-x-auto pb-4">
+ <div className="flex gap-6 overflow-x-auto pb-4">
         {stages.map((stage) => (
-          <div key={stage.id} className="flex-shrink-0 w-80">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold text-gray-900 dark:text-white">{stage.title}</h3>
-              <Badge variant="secondary" className={stage.color}>
+ <div key={stage.id} className="flex-shrink-0 w-80">
+ <div className="flex items-center justify-between mb-4">
+ <h3 className="font-semibold text-foreground">{stage.title}</h3>
+ <Badge variant="secondary" className={stage.color}>
                 {items[stage.id]?.length || 0}
               </Badge>
             </div>
@@ -182,11 +182,11 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
                 <div
                   ref={provided.innerRef}
                   {...provided.droppableProps}
-                  className={`min-h-[200px] p-2 rounded-lg border-2 border-dashed transition-colors ${
-                    snapshot.isDraggingOver ? "border-primary bg-primary/5" : "border-gray-200 dark:border-gray-700"
+ className={`min-h-[200px] p-2 rounded-lg border-2 border-dashed transition-colors ${
+                    snapshot.isDraggingOver ? "border-primary bg-primary/5" : "border-border"
                   }`}
                 >
-                  <div className="space-y-3">
+ <div className="space-y-3">
                     {items[stage.id]?.map((application, index) => (
                       <Draggable key={application.id} draggableId={application.id} index={index}>
                         {(provided, snapshot) => (
@@ -196,56 +196,56 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
                             {...provided.dragHandleProps}
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className={`${snapshot.isDragging ? "rotate-2 shadow-lg" : ""}`}
+ className={`${snapshot.isDragging ? "rotate-2 shadow-lg" : ""}`}
                           >
-                            <Card className="cursor-move hover:shadow-md transition-shadow">
-                              <CardHeader className="pb-2">
-                                <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-2">
-                                    <Avatar className="h-8 w-8">
+ <Card className="cursor-move hover:shadow-md transition-shadow">
+ <CardHeader className="pb-2">
+ <div className="flex items-center justify-between">
+ <div className="flex items-center gap-2">
+ <Avatar className="h-8 w-8">
                                       <AvatarImage src="/placeholder.svg" />
                                       <AvatarFallback>
                                         {application.candidateName?.split(' ').map(n => n[0]).join('') || 'U'}
                                       </AvatarFallback>
                                     </Avatar>
                                     <div>
-                                      <CardTitle className="text-sm">
+ <CardTitle className="text-sm">
                                         {application.candidateName || 'Unknown Candidate'}
                                       </CardTitle>
-                                      <p className="text-xs text-gray-600 dark:text-gray-400">
+ <p className="text-xs text-muted-foreground">
                                         {application.candidateTitle || 'No title'}
                                       </p>
                                     </div>
                                   </div>
-                                  <div className="flex items-center gap-1">
+ <div className="flex items-center gap-1">
                                     <Button
                                       variant="ghost"
                                       size="icon"
-                                      className="h-6 w-6"
+ className="h-6 w-6"
                                       onClick={(e) => {
                                         e.stopPropagation()
                                         generateAiInsights(application)
                                       }}
                                       disabled={loadingInsights}
                                     >
-                                      <Brain className="h-3 w-3 text-purple-600" />
+ <Brain className="h-3 w-3 text-purple-600" />
                                     </Button>
-                                    <Button variant="ghost" size="icon" className="h-6 w-6">
-                                      <MoreHorizontal className="h-3 w-3" />
+ <Button variant="ghost" size="icon" className="h-6 w-6">
+ <MoreHorizontal className="h-3 w-3" />
                                     </Button>
                                   </div>
                                 </div>
                               </CardHeader>
-                              <CardContent className="pt-0 space-y-2">
-                                <div className="text-xs text-gray-500">
+ <CardContent className="pt-0 space-y-2">
+ <div className="text-xs text-muted-foreground">
                                   Applied {new Date(application.appliedAt).toLocaleDateString()}
                                 </div>
 
                                 {/* AI Match Score */}
                                 {application.aiMatchScore && (
-                                  <div className="flex items-center justify-between">
-                                    <span className="text-xs text-gray-600 dark:text-gray-400">AI Match</span>
-                                    <Badge className={`text-xs ${getMatchScoreColor(application.aiMatchScore)}`}>
+ <div className="flex items-center justify-between">
+ <span className="text-xs text-muted-foreground">AI Match</span>
+ <Badge className={`text-xs ${getMatchScoreColor(application.aiMatchScore)}`}>
                                       {getMatchScoreLabel(application.aiMatchScore)}
                                     </Badge>
                                   </div>
@@ -253,14 +253,14 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
 
                                 {/* Culture Fit Score */}
                                 {application.cultureFitScore && (
-                                  <div className="flex items-center justify-between">
-                                    <span className="text-xs text-gray-600">Culture Fit</span>
-                                    <div className="flex items-center gap-1">
+ <div className="flex items-center justify-between">
+ <span className="text-xs text-muted-foreground">Culture Fit</span>
+ <div className="flex items-center gap-1">
                                       <Progress
                                         value={application.cultureFitScore * 100}
-                                        className="w-12 h-1"
+ className="w-12 h-1"
                                       />
-                                      <span className="text-xs text-gray-500">
+ <span className="text-xs text-muted-foreground">
                                         {Math.round(application.cultureFitScore * 100)}%
                                       </span>
                                     </div>
@@ -268,7 +268,7 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
                                 )}
 
                                 {application.pipeline?.notes && (
-                                  <div className="mt-2 text-xs text-gray-600 bg-gray-50 dark:bg-gray-800 p-2 rounded">
+ <div className="mt-2 text-xs text-muted-foreground bg-muted p-2 rounded">
                                     {application.pipeline.notes}
                                   </div>
                                 )}
@@ -289,84 +289,84 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
 
       {/* AI Insights Panel */}
       <ResponsiveModal open={showAiPanel} onOpenChange={setShowAiPanel}>
-        <ResponsiveModalContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+ <ResponsiveModalContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <ResponsiveModalHeader>
-            <ResponsiveModalTitle className="flex items-center gap-2">
-              <Brain className="h-5 w-5 text-purple-600" />
+ <ResponsiveModalTitle className="flex items-center gap-2">
+ <Brain className="h-5 w-5 text-purple-600" />
               AI Pipeline Insights
             </ResponsiveModalTitle>
           </ResponsiveModalHeader>
 
           {aiInsights && (
-            <Tabs defaultValue="match" className="w-full">
-              <TabsList className="grid w-full grid-cols-4">
+ <Tabs defaultValue="match" className="w-full">
+ <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="match">Match Analysis</TabsTrigger>
                 <TabsTrigger value="prediction">Predictions</TabsTrigger>
                 <TabsTrigger value="similar">Similar Candidates</TabsTrigger>
                 <TabsTrigger value="actions">Recommendations</TabsTrigger>
               </TabsList>
 
-              <TabsContent value="match" className="space-y-4">
+ <TabsContent value="match" className="space-y-4">
                 {aiInsights.candidateMatch && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Card>
                       <CardHeader>
-                        <CardTitle className="text-sm flex items-center gap-2">
-                          <Target className="h-4 w-4" />
+ <CardTitle className="text-sm flex items-center gap-2">
+ <Target className="h-4 w-4" />
                           Overall Match Score
                         </CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <div className="text-2xl sm:text-3xl font-bold text-center">
+ <div className="text-2xl sm:text-3xl font-bold text-center">
                           {Math.round(aiInsights.candidateMatch.overallScore * 100)}%
                         </div>
-                        <Progress value={aiInsights.candidateMatch.overallScore * 100} className="mt-2" />
+ <Progress value={aiInsights.candidateMatch.overallScore * 100} className="mt-2" />
                       </CardContent>
                     </Card>
 
                     <Card>
                       <CardHeader>
-                        <CardTitle className="text-sm">Skills Breakdown</CardTitle>
+ <CardTitle className="text-sm">Skills Breakdown</CardTitle>
                       </CardHeader>
-                      <CardContent className="space-y-2">
-                        <div className="flex justify-between text-sm">
+ <CardContent className="space-y-2">
+ <div className="flex justify-between text-sm">
                           <span>Skill Match</span>
                           <span>{Math.round(aiInsights.candidateMatch.skillMatch.score * 100)}%</span>
                         </div>
-                        <div className="flex justify-between text-sm">
+ <div className="flex justify-between text-sm">
                           <span>Experience</span>
                           <span>{Math.round(aiInsights.candidateMatch.experienceRelevance.score * 100)}%</span>
                         </div>
-                        <div className="flex justify-between text-sm">
+ <div className="flex justify-between text-sm">
                           <span>Location</span>
                           <span>{Math.round(aiInsights.candidateMatch.locationCompatibility.score * 100)}%</span>
                         </div>
                       </CardContent>
                     </Card>
 
-                    <Card className="md:col-span-2">
+ <Card className="md:col-span-2">
                       <CardHeader>
-                        <CardTitle className="text-sm">Strengths & Concerns</CardTitle>
+ <CardTitle className="text-sm">Strengths & Concerns</CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div>
-                            <h4 className="text-sm font-medium text-green-700 mb-2">Strengths</h4>
-                            <ul className="text-sm space-y-1">
+ <h4 className="text-sm font-medium text-green-700 mb-2">Strengths</h4>
+ <ul className="text-sm space-y-1">
                               {aiInsights.candidateMatch.strengths?.map((strength: string, i: number) => (
-                                <li key={i} className="flex items-center gap-2">
-                                  <CheckCircle className="h-3 w-3 text-green-600" />
+ <li key={i} className="flex items-center gap-2">
+ <CheckCircle className="h-3 w-3 text-green-600" />
                                   {strength}
                                 </li>
                               ))}
                             </ul>
                           </div>
                           <div>
-                            <h4 className="text-sm font-medium text-orange-700 mb-2">Concerns</h4>
-                            <ul className="text-sm space-y-1">
+ <h4 className="text-sm font-medium text-orange-700 mb-2">Concerns</h4>
+ <ul className="text-sm space-y-1">
                               {aiInsights.candidateMatch.concerns?.map((concern: string, i: number) => (
-                                <li key={i} className="flex items-center gap-2">
-                                  <AlertTriangle className="h-3 w-3 text-orange-600" />
+ <li key={i} className="flex items-center gap-2">
+ <AlertTriangle className="h-3 w-3 text-orange-600" />
                                   {concern}
                                 </li>
                               ))}
@@ -379,24 +379,24 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
                 )}
               </TabsContent>
 
-              <TabsContent value="prediction" className="space-y-4">
+ <TabsContent value="prediction" className="space-y-4">
                 {aiInsights.stagePrediction && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Card>
                       <CardHeader>
-                        <CardTitle className="text-sm flex items-center gap-2">
-                          <TrendingUp className="h-4 w-4" />
+ <CardTitle className="text-sm flex items-center gap-2">
+ <TrendingUp className="h-4 w-4" />
                           Next Stage Prediction
                         </CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <div className="text-lg font-semibold">
+ <div className="text-lg font-semibold">
                           {aiInsights.stagePrediction.recommendedNext?.next}
                         </div>
-                        <div className="text-sm text-gray-600">
+ <div className="text-sm text-muted-foreground">
                           {aiInsights.stagePrediction.recommendedNext?.probability * 100}% probability
                         </div>
-                        <div className="text-sm text-gray-500 mt-2">
+ <div className="text-sm text-muted-foreground mt-2">
                           Estimated time: {aiInsights.stagePrediction.recommendedNext?.timeEstimate}
                         </div>
                       </CardContent>
@@ -404,16 +404,16 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
 
                     <Card>
                       <CardHeader>
-                        <CardTitle className="text-sm flex items-center gap-2">
-                          <Clock className="h-4 w-4" />
+ <CardTitle className="text-sm flex items-center gap-2">
+ <Clock className="h-4 w-4" />
                           Timeline Estimate
                         </CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <div className="text-lg font-semibold">
+ <div className="text-lg font-semibold">
                           {aiInsights.timelineEstimate?.totalEstimate}
                         </div>
-                        <div className="text-sm text-gray-600">
+ <div className="text-sm text-muted-foreground">
                           Total hiring time
                         </div>
                       </CardContent>
@@ -422,26 +422,26 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
                 )}
               </TabsContent>
 
-              <TabsContent value="similar" className="space-y-4">
+ <TabsContent value="similar" className="space-y-4">
                 {aiInsights.similarCandidates && aiInsights.similarCandidates.length > 0 && (
                   <Card>
                     <CardHeader>
-                      <CardTitle className="text-sm flex items-center gap-2">
-                        <Users className="h-4 w-4" />
+ <CardTitle className="text-sm flex items-center gap-2">
+ <Users className="h-4 w-4" />
                         Similar Candidates
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="space-y-3">
+ <div className="space-y-3">
                         {aiInsights.similarCandidates.map((candidate: any, i: number) => (
-                          <div key={i} className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-800 rounded">
+ <div key={i} className="flex items-center justify-between p-2 bg-muted rounded">
                             <div>
-                              <div className="font-medium text-sm">{candidate.name}</div>
-                              <div className="text-xs text-gray-600">{candidate.title}</div>
+ <div className="font-medium text-sm">{candidate.name}</div>
+ <div className="text-xs text-muted-foreground">{candidate.title}</div>
                             </div>
-                            <div className="text-right">
-                              <div className="text-sm font-medium">{Math.round(candidate.matchScore * 100)}%</div>
-                              <div className="text-xs text-gray-500">{candidate.status}</div>
+ <div className="text-right">
+ <div className="text-sm font-medium">{Math.round(candidate.matchScore * 100)}%</div>
+ <div className="text-xs text-muted-foreground">{candidate.status}</div>
                             </div>
                           </div>
                         ))}
@@ -451,27 +451,27 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
                 )}
               </TabsContent>
 
-              <TabsContent value="actions" className="space-y-4">
+ <TabsContent value="actions" className="space-y-4">
                 {aiInsights.recommendedActions && (
                   <Card>
                     <CardHeader>
-                      <CardTitle className="text-sm flex items-center gap-2">
-                        <Zap className="h-4 w-4" />
+ <CardTitle className="text-sm flex items-center gap-2">
+ <Zap className="h-4 w-4" />
                         Recommended Actions
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="space-y-3">
+ <div className="space-y-3">
                         {aiInsights.recommendedActions.map((action: any, i: number) => (
-                          <div key={i} className="border rounded-lg p-3">
-                            <div className="flex items-center justify-between mb-2">
-                              <h4 className="font-medium text-sm">{action.action}</h4>
+ <div key={i} className="border rounded-lg p-3">
+ <div className="flex items-center justify-between mb-2">
+ <h4 className="font-medium text-sm">{action.action}</h4>
                               <Badge variant={action.priority === 'high' ? 'destructive' : action.priority === 'medium' ? 'default' : 'secondary'}>
                                 {action.priority}
                               </Badge>
                             </div>
-                            <p className="text-sm text-gray-600">{action.description}</p>
-                            <div className="text-xs text-gray-500 mt-1">
+ <p className="text-sm text-muted-foreground">{action.description}</p>
+ <div className="text-xs text-muted-foreground mt-1">
                               Estimated time: {action.timeEstimate}
                             </div>
                           </div>

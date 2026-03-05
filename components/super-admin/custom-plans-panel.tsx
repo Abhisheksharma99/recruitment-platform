@@ -307,38 +307,38 @@ export function CustomPlansPanel() {
   }
 
   return (
-    <div className="space-y-6">
+ <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+ <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
             Custom Plans
           </h1>
-          <p className="text-gray-600 dark:text-gray-400">
+ <p className="text-muted-foreground">
             Create and manage custom subscription plans for specific tenants
           </p>
         </div>
         <Button onClick={() => { resetForm(); setShowCreateDialog(true) }}>
-          <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
           Create Custom Plan
         </Button>
       </div>
 
       {/* Custom Plans List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {loading ? (
-          <div className="col-span-full flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="col-span-full flex items-center justify-center py-12">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
           </div>
         ) : customPlans.length === 0 ? (
-          <Card className="col-span-full">
-            <CardContent className="p-12 text-center">
-              <CreditCard className="h-12 w-12 mx-auto mb-4 text-gray-400" />
-              <p className="text-gray-500">No custom plans created yet</p>
+ <Card className="col-span-full">
+ <CardContent className="p-12 text-center">
+ <CreditCard className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+ <p className="text-muted-foreground">No custom plans created yet</p>
               <Button
                 onClick={() => { resetForm(); setShowCreateDialog(true) }}
                 variant="outline"
-                className="mt-4"
+ className="mt-4"
               >
                 Create Your First Plan
               </Button>
@@ -346,57 +346,57 @@ export function CustomPlansPanel() {
           </Card>
         ) : (
           customPlans.map((plan) => (
-            <Card key={plan.id} className={!plan.isActive ? "opacity-60" : ""}>
+ <Card key={plan.id} className={!plan.isActive ? "opacity-60" : ""}>
               <CardHeader>
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <CardTitle className="flex items-center space-x-2">
+ <div className="flex items-start justify-between">
+ <div className="flex-1">
+ <CardTitle className="flex items-center space-x-2">
                       <span>{plan.name}</span>
                       {!plan.isActive && (
                         <Badge variant="secondary">Inactive</Badge>
                       )}
                     </CardTitle>
                     {plan.description && (
-                      <CardDescription className="mt-2">
+ <CardDescription className="mt-2">
                         {plan.description}
                       </CardDescription>
                     )}
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-baseline space-x-2">
-                  <DollarSign className="h-6 w-6 text-green-600" />
-                  <span className="text-3xl font-bold">${plan.price}</span>
-                  <span className="text-gray-600">/{plan.billingCycle}</span>
+ <CardContent className="space-y-4">
+ <div className="flex items-baseline space-x-2">
+ <DollarSign className="h-6 w-6 text-green-600" />
+ <span className="text-3xl font-bold">${plan.price}</span>
+ <span className="text-muted-foreground">/{plan.billingCycle}</span>
                 </div>
 
                 {plan.tenantName && (
-                  <div className="flex items-center space-x-2 text-sm text-gray-600">
-                    <Building2 className="h-4 w-4" />
+ <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+ <Building2 className="h-4 w-4" />
                     <span>{plan.tenantName}</span>
                   </div>
                 )}
 
-                <div className="space-y-2">
-                  <div className="flex items-center space-x-2 text-sm">
-                    <Layers className="h-4 w-4 text-gray-600" />
-                    <span className="font-medium">{plan.features.length} features included</span>
+ <div className="space-y-2">
+ <div className="flex items-center space-x-2 text-sm">
+ <Layers className="h-4 w-4 text-muted-foreground" />
+ <span className="font-medium">{plan.features.length} features included</span>
                   </div>
 
-                  <div className="flex items-center space-x-2 text-sm text-gray-600">
-                    <Calendar className="h-4 w-4" />
+ <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+ <Calendar className="h-4 w-4" />
                     <span>Created {format(new Date(plan.createdAt), "PP")}</span>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-2 pt-4 border-t">
+ <div className="flex items-center space-x-2 pt-4 border-t">
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => openEditDialog(plan)}
                   >
-                    <Edit2 className="h-4 w-4 mr-2" />
+ <Edit2 className="h-4 w-4 mr-2" />
                     Edit
                   </Button>
                   <Button
@@ -404,16 +404,16 @@ export function CustomPlansPanel() {
                     size="sm"
                     onClick={() => openAssignDialog(plan)}
                   >
-                    <Building2 className="h-4 w-4 mr-2" />
+ <Building2 className="h-4 w-4 mr-2" />
                     Assign
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => handleDelete(plan.id, plan.name)}
-                    className="text-red-600 hover:text-red-700"
+ className="text-red-600 hover:text-red-700"
                   >
-                    <Trash2 className="h-4 w-4" />
+ <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
               </CardContent>
@@ -424,7 +424,7 @@ export function CustomPlansPanel() {
 
       {/* Create Dialog */}
       <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+ <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Create Custom Plan</DialogTitle>
             <DialogDescription>
@@ -432,8 +432,8 @@ export function CustomPlansPanel() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="space-y-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="name">Plan Name *</Label>
                 <Input
@@ -468,7 +468,7 @@ export function CustomPlansPanel() {
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="billingCycle">Billing Cycle *</Label>
                 <Select
@@ -507,24 +507,24 @@ export function CustomPlansPanel() {
             </div>
 
             <div>
-              <Label className="mb-3 block">Features to Include</Label>
-              <div className="border rounded-lg p-4 max-h-60 overflow-y-auto space-y-4">
+ <Label className="mb-3 block">Features to Include</Label>
+ <div className="border rounded-lg p-4 max-h-60 overflow-y-auto space-y-4">
                 {Object.entries(groupFeaturesByCategory()).map(([category, features]) => (
                   <div key={category}>
-                    <h4 className="font-medium text-sm mb-2">{category}</h4>
-                    <div className="space-y-2">
+ <h4 className="font-medium text-sm mb-2">{category}</h4>
+ <div className="space-y-2">
                       {features.map((feature) => (
-                        <div key={feature.id} className="flex items-center space-x-2">
+ <div key={feature.id} className="flex items-center space-x-2">
                           <input
                             type="checkbox"
                             id={`feature-${feature.id}`}
                             checked={formData.features.includes(feature.id)}
                             onChange={() => toggleFeature(feature.id)}
-                            className="rounded"
+ className="rounded"
                           />
                           <label
                             htmlFor={`feature-${feature.id}`}
-                            className="text-sm cursor-pointer flex-1"
+ className="text-sm cursor-pointer flex-1"
                           >
                             {feature.name}
                           </label>
@@ -534,7 +534,7 @@ export function CustomPlansPanel() {
                   </div>
                 ))}
               </div>
-              <p className="text-xs text-gray-600 mt-2">
+ <p className="text-xs text-muted-foreground mt-2">
                 {formData.features.length} features selected
               </p>
             </div>
@@ -545,7 +545,7 @@ export function CustomPlansPanel() {
               Cancel
             </Button>
             <Button onClick={handleCreate}>
-              <CheckCircle2 className="h-4 w-4 mr-2" />
+ <CheckCircle2 className="h-4 w-4 mr-2" />
               Create Plan
             </Button>
           </DialogFooter>
@@ -554,7 +554,7 @@ export function CustomPlansPanel() {
 
       {/* Edit Dialog */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+ <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edit Custom Plan</DialogTitle>
             <DialogDescription>
@@ -563,8 +563,8 @@ export function CustomPlansPanel() {
           </DialogHeader>
 
           {/* Same form fields as Create Dialog */}
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="space-y-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="edit-name">Plan Name *</Label>
                 <Input
@@ -612,13 +612,13 @@ export function CustomPlansPanel() {
               </Select>
             </div>
 
-            <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
               <input
                 type="checkbox"
                 id="edit-isActive"
                 checked={formData.isActive}
                 onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                className="rounded"
+ className="rounded"
               />
               <Label htmlFor="edit-isActive">Plan is active</Label>
             </div>
@@ -629,7 +629,7 @@ export function CustomPlansPanel() {
               Cancel
             </Button>
             <Button onClick={handleEdit}>
-              <CheckCircle2 className="h-4 w-4 mr-2" />
+ <CheckCircle2 className="h-4 w-4 mr-2" />
               Update Plan
             </Button>
           </DialogFooter>
@@ -646,12 +646,12 @@ export function CustomPlansPanel() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4">
+ <div className="space-y-4">
             {selectedPlan && (
-              <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                <p className="font-medium">{selectedPlan.name}</p>
-                <p className="text-2xl font-bold">${selectedPlan.price}/{selectedPlan.billingCycle}</p>
-                <p className="text-sm text-gray-600 mt-2">
+ <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+ <p className="font-medium">{selectedPlan.name}</p>
+ <p className="text-2xl font-bold">${selectedPlan.price}/{selectedPlan.billingCycle}</p>
+ <p className="text-sm text-muted-foreground mt-2">
                   {selectedPlan.features.length} features included
                 </p>
               </div>
@@ -682,7 +682,7 @@ export function CustomPlansPanel() {
               Cancel
             </Button>
             <Button onClick={handleAssignPlan}>
-              <CheckCircle2 className="h-4 w-4 mr-2" />
+ <CheckCircle2 className="h-4 w-4 mr-2" />
               Assign Plan
             </Button>
           </DialogFooter>

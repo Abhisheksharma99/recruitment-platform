@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth"
 // POST - Send a message in an application conversation
 export async function POST(
   request: NextRequest,
-  { params }: { params: { applicationId: string } }
+  { params }: { params: Promise<{ applicationId: string }> }
 ) {
   try {
     console.log('=== Send Message API POST Started ===')
@@ -16,7 +16,7 @@ export async function POST(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const { applicationId } = params
+    const { applicationId } = await params
     const body = await request.json()
     const { content } = body
 

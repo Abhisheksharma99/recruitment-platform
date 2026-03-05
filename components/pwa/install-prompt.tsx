@@ -60,21 +60,21 @@ export function InstallPrompt() {
   if (!showPrompt || !deferredPrompt) return null
 
   return (
-    <Card className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 p-4 shadow-lg z-50 animate-in slide-in-from-bottom-5">
-      <div className="flex items-start gap-3">
-        <div className="p-2 rounded-full bg-primary/10">
-          <Download className="h-5 w-5 text-primary" />
+ <Card className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 p-4 shadow-lg z-50 animate-in slide-in-from-bottom-5">
+ <div className="flex items-start gap-3">
+ <div className="p-2 rounded-full bg-primary/10">
+ <Download className="h-5 w-5 text-primary" />
         </div>
-        <div className="flex-1">
-          <h3 className="font-semibold mb-1 text-sm">Install NCHRecruitPro</h3>
-          <p className="text-xs text-muted-foreground mb-3">
+ <div className="flex-1">
+ <h3 className="font-semibold mb-1 text-sm">Install NCHRecruitPro</h3>
+ <p className="text-xs text-muted-foreground mb-3">
             Install our app for quick access and offline support
           </p>
-          <div className="flex gap-2">
-            <Button size="sm" onClick={handleInstall} className="h-8 text-xs">
+ <div className="flex gap-2">
+ <Button size="sm" onClick={handleInstall} className="h-8 text-xs">
               Install
             </Button>
-            <Button size="sm" variant="outline" onClick={handleDismiss} className="h-8 text-xs">
+ <Button size="sm" variant="outline" onClick={handleDismiss} className="h-8 text-xs">
               Not now
             </Button>
           </div>
@@ -82,11 +82,11 @@ export function InstallPrompt() {
         <Button
           variant="ghost"
           size="icon"
-          className="h-6 w-6 shrink-0"
+ className="h-6 w-6 shrink-0"
           onClick={handleDismiss}
         >
-          <X className="h-3 w-3" />
-          <span className="sr-only">Close</span>
+ <X className="h-3 w-3" />
+ <span className="sr-only">Close</span>
         </Button>
       </div>
     </Card>

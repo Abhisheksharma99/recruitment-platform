@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth"
 import { CultureFitAgent } from "@/lib/agents/culture-fit-agent"
 import { executeQuery } from "@/lib/db"
 import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
+import { requireFeature } from "@/lib/subscription-guard"
 
 export async function POST(request: NextRequest) {
   // Apply comprehensive security middleware
@@ -17,6 +18,10 @@ export async function POST(request: NextRequest) {
   }
 
   const { user, tokenUsage, consumeTokens } = securityResult
+
+  // Check feature access for culture fit scoring
+  const featureDenied = await requireFeature(user.tenantId, "culture_fit_scoring")
+  if (featureDenied) return featureDenied
 
   try {
   const encoder = new TextEncoder()

@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth"
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { candidateId: string } }
+  { params }: { params: Promise<{ candidateId: string }> }
 ) {
   try {
     const user = await getCurrentUser()
@@ -12,24 +12,24 @@ export async function GET(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const candidateId = params.candidateId
+    const { candidateId } = await params
 
     console.log(`Fetching conversation for candidate ${candidateId} and user ${user.id}`)
 
     // Check if candidate exists and user has access
     let candidateCheck = `
-      SELECT c.id, c.name, c.email FROM candidates c 
+      SELECT c.id, c.name, c.email FROM candidates c
       WHERE c.id = $1
     `
-    const checkParams = [candidateId]
+    const checkParams: any[] = [candidateId]
 
     if (user.role === "recruiter") {
       candidateCheck += ` AND (
-        c.tenant_id = $2 OR 
+        c.tenant_id = $2 OR
         EXISTS (
-          SELECT 1 FROM applications a 
-          LEFT JOIN jobs j ON a.job_id = j.id 
-          WHERE a.candidate_id = c.id 
+          SELECT 1 FROM applications a
+          LEFT JOIN jobs j ON a.job_id = j.id
+          WHERE a.candidate_id = c.id
           AND (j.posted_by = $3 OR j.recruiter_id = $3)
         )
       )`
@@ -40,7 +40,7 @@ export async function GET(
     }
 
     const candidateResult = await executeQuery(candidateCheck, checkParams)
-    
+
     if (candidateResult.rows.length === 0) {
       return NextResponse.json({ error: "Candidate not found or access denied" }, { status: 404 })
     }
@@ -49,21 +49,21 @@ export async function GET(
 
     // Look for existing conversation
     const conversationResult = await executeQuery(`
-      SELECT 
+      SELECT
         c.id,
-        c.participant1_id as "participant1Id",
-        c.participant2_id as "participant2Id",
+        c.candidate_id as "candidateId",
+        c.recruiter_id as "recruiterId",
+        c.subject,
+        c.status,
         c.created_at as "createdAt",
         c.updated_at as "updatedAt"
       FROM conversations c
-      WHERE (c.participant1_id = $1 AND c.participant2_id = $2)
-         OR (c.participant1_id = $2 AND c.participant2_id = $1)
+      WHERE c.candidate_id = $1 AND c.recruiter_id = $2
       ORDER BY c.updated_at DESC
       LIMIT 1
-    `, [user.id, candidateId])
+    `, [candidateId, user.id])
 
     if (conversationResult.rows.length === 0) {
-      // No conversation found
       return NextResponse.json({ error: "Conversation not found" }, { status: 404 })
     }
 
@@ -71,27 +71,27 @@ export async function GET(
 
     // Get messages for this conversation
     const messagesResult = await executeQuery(`
-      SELECT 
+      SELECT
         m.id,
         m.conversation_id as "conversationId",
         m.sender_id as "senderId",
-        m.recipient_id as "recipientId",
         m.content,
-        m.sent_at as "timestamp",
-        m.read,
+        m.created_at as "timestamp",
+        m.read_at IS NOT NULL as "read",
+        m.message_type as "messageType",
         u.name as "senderName",
         u.role as "senderRole"
       FROM messages m
       LEFT JOIN users u ON m.sender_id = u.id
       WHERE m.conversation_id = $1
-      ORDER BY m.sent_at ASC
+      ORDER BY m.created_at ASC
     `, [conversation.id])
 
-    // Count unread messages
+    // Count unread messages (messages not sent by current user that haven't been read)
     const unreadResult = await executeQuery(`
       SELECT COUNT(*) as count
       FROM messages
-      WHERE conversation_id = $1 AND recipient_id = $2 AND read = false
+      WHERE conversation_id = $1 AND sender_id != $2 AND read_at IS NULL
     `, [conversation.id, user.id])
 
     const response = {
@@ -113,7 +113,7 @@ export async function GET(
 
   } catch (error) {
     console.error('Failed to fetch conversation:', error)
-    return NextResponse.json({ 
+    return NextResponse.json({
       error: "Failed to fetch conversation",
       details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined
     }, { status: 500 })

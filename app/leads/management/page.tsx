@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -165,6 +166,7 @@ interface HiringPost {
 }
 
 export default function LeadManagement() {
+  const router = useRouter()
   const [leads, setLeads] = useState<Lead[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null)
@@ -372,7 +374,7 @@ export default function LeadManagement() {
       if (response.ok) {
         toast.success('Email activity logged')
         // Redirect to outreach page for full email composition
-        window.location.href = `/leads/outreach?leadId=${leadId}`
+        router.push(`/leads/outreach?leadId=${leadId}`)
       } else {
         toast.error('Failed to log email activity')
       }
@@ -447,7 +449,7 @@ export default function LeadManagement() {
       case 'medium': return 'bg-yellow-100 text-yellow-800'
       case 'low': return 'bg-green-100 text-green-800'
       case 'urgent': return 'bg-purple-100 text-purple-800'
-      default: return 'bg-gray-100 text-gray-800'
+      default: return 'bg-muted text-foreground'
     }
   }
 
@@ -460,12 +462,12 @@ export default function LeadManagement() {
       case 'proposal_sent': return 'bg-orange-100 text-orange-800'
       case 'closed_won': return 'bg-emerald-100 text-emerald-800'
       case 'closed_lost': return 'bg-red-100 text-red-800'
-      default: return 'bg-gray-100 text-gray-800'
+      default: return 'bg-muted text-foreground'
     }
   }
 
   const getQualityScoreColor = (score?: number) => {
-    if (!score) return 'text-gray-500'
+    if (!score) return 'text-muted-foreground'
     if (score >= 80) return 'text-green-600'
     if (score >= 60) return 'text-yellow-600'
     return 'text-red-600'
@@ -477,7 +479,7 @@ export default function LeadManagement() {
       case 'high': return 'bg-orange-100 text-orange-800'
       case 'medium': return 'bg-yellow-100 text-yellow-800'
       case 'low': return 'bg-green-100 text-green-800'
-      default: return 'bg-gray-100 text-gray-800'
+      default: return 'bg-muted text-foreground'
     }
   }
 
@@ -590,29 +592,29 @@ export default function LeadManagement() {
     switch (field.type) {
       case 'url':
         return (
-          <a href={value} target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80 hover:underline flex items-center gap-1">
-            <ExternalLink className="h-3 w-3" />
+ <a href={value} target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80 hover:underline flex items-center gap-1">
+ <ExternalLink className="h-3 w-3" />
             {field.label === 'Email' ? value : 'Visit'}
           </a>
         )
       case 'email':
         return (
-          <a href={`mailto:${value}`} className="text-primary hover:text-primary/80 hover:underline flex items-center gap-1">
-            <Mail className="h-3 w-3" />
+ <a href={`mailto:${value}`} className="text-primary hover:text-primary/80 hover:underline flex items-center gap-1">
+ <Mail className="h-3 w-3" />
             {value}
           </a>
         )
       case 'phone':
         return (
-          <a href={`tel:${value}`} className="text-primary hover:text-primary/80 hover:underline flex items-center gap-1">
-            <Phone className="h-3 w-3" />
+ <a href={`tel:${value}`} className="text-primary hover:text-primary/80 hover:underline flex items-center gap-1">
+ <Phone className="h-3 w-3" />
             {value}
           </a>
         )
       case 'location':
         return (
-          <div className="flex items-center gap-1">
-            <MapPin className="h-3 w-3 text-muted-foreground" />
+ <div className="flex items-center gap-1">
+ <MapPin className="h-3 w-3 text-muted-foreground" />
             {value}
           </div>
         )
@@ -624,19 +626,19 @@ export default function LeadManagement() {
         )
       case 'status':
         return (
-          <Badge className={getStatusColor(value)}>
+ <Badge className={getStatusColor(value)}>
             {value.replace('_', ' ').toUpperCase()}
           </Badge>
         )
       case 'priority':
         return (
-          <Badge className={getPriorityColor(value)}>
+ <Badge className={getPriorityColor(value)}>
             {value.toUpperCase()}
           </Badge>
         )
       case 'urgency':
         return (
-          <Badge className={getHiringUrgencyColor(value)}>
+ <Badge className={getHiringUrgencyColor(value)}>
             {value.toUpperCase()}
           </Badge>
         )
@@ -647,35 +649,35 @@ export default function LeadManagement() {
           cold: 'bg-chart-3/10 text-chart-3'
         }
         return (
-          <Badge className={tempColors[value as keyof typeof tempColors] || 'bg-muted text-muted-foreground'}>
+ <Badge className={tempColors[value as keyof typeof tempColors] || 'bg-muted text-muted-foreground'}>
             {value.toUpperCase()}
           </Badge>
         )
       case 'score':
       case 'percentage':
         return (
-          <div className="flex items-center gap-2">
-            <span className={`font-bold ${getQualityScoreColor(value)}`}>{value}{field.type === 'percentage' ? '%' : ''}</span>
-            {value >= 80 && <Star className="h-3 w-3 text-yellow-500" />}
+ <div className="flex items-center gap-2">
+ <span className={`font-bold ${getQualityScoreColor(value)}`}>{value}{field.type === 'percentage' ? '%' : ''}</span>
+ {value >= 80 && <Star className="h-3 w-3 text-yellow-500" />}
           </div>
         )
       case 'platform':
         return (
-          <div className="flex items-center gap-2">
-            <span className="text-lg">{getPlatformIcon(value)}</span>
-            <span className="capitalize">{value}</span>
+ <div className="flex items-center gap-2">
+ <span className="text-lg">{getPlatformIcon(value)}</span>
+ <span className="capitalize">{value}</span>
           </div>
         )
       case 'array':
         return (
-          <div className="flex flex-wrap gap-1">
+ <div className="flex flex-wrap gap-1">
             {value.slice(0, 3).map((item: string, idx: number) => (
-              <Badge key={idx} variant="outline" className="text-xs">
+ <Badge key={idx} variant="outline" className="text-xs">
                 {field.key === 'sourcePlatforms' ? `${getPlatformIcon(item)} ${item}` : item}
               </Badge>
             ))}
             {value.length > 3 && (
-              <Badge variant="outline" className="text-xs">
+ <Badge variant="outline" className="text-xs">
                 +{value.length - 3} more
               </Badge>
             )}
@@ -683,14 +685,14 @@ export default function LeadManagement() {
         )
       case 'keywords':
         return (
-          <div className="flex flex-wrap gap-1">
+ <div className="flex flex-wrap gap-1">
             {value.slice(0, 4).map((keyword: string, idx: number) => (
-              <Badge key={idx} variant="secondary" className="text-xs">
+ <Badge key={idx} variant="secondary" className="text-xs">
                 {keyword}
               </Badge>
             ))}
             {value.length > 4 && (
-              <Badge variant="secondary" className="text-xs">
+ <Badge variant="secondary" className="text-xs">
                 +{value.length - 4} more
               </Badge>
             )}
@@ -698,14 +700,14 @@ export default function LeadManagement() {
         )
       case 'techstack':
         return (
-          <div className="flex flex-wrap gap-1">
+ <div className="flex flex-wrap gap-1">
             {value.slice(0, 4).map((tech: string, idx: number) => (
-              <Badge key={idx} variant="secondary" className="text-xs">
+ <Badge key={idx} variant="secondary" className="text-xs">
                 {tech}
               </Badge>
             ))}
             {value.length > 4 && (
-              <Badge variant="secondary" className="text-xs">
+ <Badge variant="secondary" className="text-xs">
                 +{value.length - 4} more
               </Badge>
             )}
@@ -713,21 +715,21 @@ export default function LeadManagement() {
         )
       case 'date':
         return (
-          <div className="flex items-center gap-1 text-muted-foreground">
-            <Clock className="h-3 w-3" />
+ <div className="flex items-center gap-1 text-muted-foreground">
+ <Clock className="h-3 w-3" />
             {formatTimeAgo(value)}
           </div>
         )
       case 'textarea':
         return (
-          <div className="text-sm text-foreground bg-muted p-2 rounded">
+ <div className="text-sm text-foreground bg-muted p-2 rounded">
             {value.length > 150 ? `${value.substring(0, 150)}...` : value}
           </div>
         )
       case 'number':
-        return <span className="font-medium text-foreground">{value}</span>
+ return <span className="font-medium text-foreground">{value}</span>
       default:
-        return <span className="font-medium text-foreground">{value}</span>
+ return <span className="font-medium text-foreground">{value}</span>
     }
   }
 
@@ -757,41 +759,41 @@ export default function LeadManagement() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+ <div className="min-h-screen bg-background">
       {/* Modern Header with Theme Background */}
-      <div className="bg-card/80 backdrop-blur-sm border-b border-border sticky top-0 z-10">
-        <div className="container mx-auto px-6 py-4">
-          <div className="flex justify-between items-center">
-            <div className="space-y-1">
-              <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
+ <div className="bg-card/80 backdrop-blur-sm border-b border-border sticky top-0 z-10">
+ <div className="container mx-auto px-6 py-4">
+ <div className="flex justify-between items-center">
+ <div className="space-y-1">
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
                 Lead Management Dashboard
               </h1>
-              <p className="text-muted-foreground font-medium">Manage and track your lead generation pipeline</p>
+ <p className="text-muted-foreground font-medium">Manage and track your lead generation pipeline</p>
             </div>
-            <div className="flex items-center gap-3">
+ <div className="flex items-center gap-3">
               <Button variant="outline" size="sm">
-                <Upload className="h-4 w-4 mr-2" />
+ <Upload className="h-4 w-4 mr-2" />
                 Import
               </Button>
               <Button variant="outline" size="sm">
-                <Download className="h-4 w-4 mr-2" />
+ <Download className="h-4 w-4 mr-2" />
                 Export
               </Button>
               <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
                 <DialogTrigger asChild>
                   <Button size="sm">
-                    <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
                     Add Lead
                   </Button>
                 </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+ <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Add New Lead</DialogTitle>
                 <DialogDescription>Create a new lead record with company and contact information</DialogDescription>
               </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
+ <div className="grid gap-4 py-4">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+ <div className="space-y-2">
                     <Label htmlFor="companyName">Company Name *</Label>
                     <Input
                       id="companyName"
@@ -800,7 +802,7 @@ export default function LeadManagement() {
                       placeholder="Enter company name"
                     />
                   </div>
-                  <div className="space-y-2">
+ <div className="space-y-2">
                     <Label htmlFor="companyWebsite">Company Website</Label>
                     <Input
                       id="companyWebsite"
@@ -810,8 +812,8 @@ export default function LeadManagement() {
                     />
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+ <div className="space-y-2">
                     <Label htmlFor="industry">Industry</Label>
                     <Select value={newLead.industry} onValueChange={(value) => setNewLead({...newLead, industry: value})}>
                       <SelectTrigger>
@@ -829,7 +831,7 @@ export default function LeadManagement() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="space-y-2">
+ <div className="space-y-2">
                     <Label htmlFor="companySize">Company Size</Label>
                     <Select value={newLead.companySize} onValueChange={(value) => setNewLead({...newLead, companySize: value})}>
                       <SelectTrigger>
@@ -846,7 +848,7 @@ export default function LeadManagement() {
                     </Select>
                   </div>
                 </div>
-                <div className="space-y-2">
+ <div className="space-y-2">
                   <Label htmlFor="location">Location</Label>
                   <Input
                     id="location"
@@ -855,8 +857,8 @@ export default function LeadManagement() {
                     placeholder="City, Country"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+ <div className="space-y-2">
                     <Label htmlFor="contactName">Contact Name</Label>
                     <Input
                       id="contactName"
@@ -865,7 +867,7 @@ export default function LeadManagement() {
                       placeholder="Contact person name"
                     />
                   </div>
-                  <div className="space-y-2">
+ <div className="space-y-2">
                     <Label htmlFor="contactTitle">Contact Title</Label>
                     <Input
                       id="contactTitle"
@@ -875,8 +877,8 @@ export default function LeadManagement() {
                     />
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+ <div className="space-y-2">
                     <Label htmlFor="contactEmail">Contact Email</Label>
                     <Input
                       id="contactEmail"
@@ -886,7 +888,7 @@ export default function LeadManagement() {
                       placeholder="email@company.com"
                     />
                   </div>
-                  <div className="space-y-2">
+ <div className="space-y-2">
                     <Label htmlFor="contactPhone">Contact Phone</Label>
                     <Input
                       id="contactPhone"
@@ -896,7 +898,7 @@ export default function LeadManagement() {
                     />
                   </div>
                 </div>
-                <div className="space-y-2">
+ <div className="space-y-2">
                   <Label htmlFor="contactLinkedin">LinkedIn Profile</Label>
                   <Input
                     id="contactLinkedin"
@@ -905,7 +907,7 @@ export default function LeadManagement() {
                     placeholder="https://linkedin.com/in/contact"
                   />
                 </div>
-                <div className="space-y-2">
+ <div className="space-y-2">
                   <Label htmlFor="priority">Priority</Label>
                   <Select value={newLead.priority} onValueChange={(value) => setNewLead({...newLead, priority: value})}>
                     <SelectTrigger>
@@ -919,7 +921,7 @@ export default function LeadManagement() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-2">
+ <div className="space-y-2">
                   <Label htmlFor="notes">Notes</Label>
                   <Textarea
                     id="notes"
@@ -945,70 +947,70 @@ export default function LeadManagement() {
         </div>
       </div>
 
-      <div className="container mx-auto px-6 py-6 space-y-6">
+ <div className="container mx-auto px-6 py-6 space-y-6">
         {/* Dashboard Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-shadow">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+ <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-shadow">
+ <CardContent className="p-6">
+ <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-primary text-sm font-medium uppercase tracking-wide">Total Leads</p>
-                  <p className="text-2xl sm:text-3xl font-bold text-foreground">{leads.length}</p>
-                  <p className="text-muted-foreground text-sm mt-1">Active opportunities</p>
+ <p className="text-primary text-sm font-medium uppercase tracking-wide">Total Leads</p>
+ <p className="text-2xl sm:text-3xl font-bold text-foreground">{leads.length}</p>
+ <p className="text-muted-foreground text-sm mt-1">Active opportunities</p>
                 </div>
-                <div className="bg-primary p-3 rounded-lg">
-                  <Users className="h-6 w-6 text-primary-foreground" />
+ <div className="bg-primary p-3 rounded-lg">
+ <Users className="h-6 w-6 text-primary-foreground" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-shadow">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
+ <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-shadow">
+ <CardContent className="p-6">
+ <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-chart-2 text-sm font-medium uppercase tracking-wide">High Quality</p>
-                  <p className="text-2xl sm:text-3xl font-bold text-foreground">
+ <p className="text-chart-2 text-sm font-medium uppercase tracking-wide">High Quality</p>
+ <p className="text-2xl sm:text-3xl font-bold text-foreground">
                     {leads.filter(lead => (lead.leadScore || lead.qualityScore || 0) >= 80).length}
                   </p>
-                  <p className="text-muted-foreground text-sm mt-1">Score 80+</p>
+ <p className="text-muted-foreground text-sm mt-1">Score 80+</p>
                 </div>
-                <div className="bg-chart-2 p-3 rounded-lg">
-                  <Star className="h-6 w-6 text-white" />
+ <div className="bg-chart-2 p-3 rounded-lg">
+ <Star className="h-6 w-6 text-white" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-shadow">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
+ <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-shadow">
+ <CardContent className="p-6">
+ <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-chart-4 text-sm font-medium uppercase tracking-wide">Urgent Hiring</p>
-                  <p className="text-2xl sm:text-3xl font-bold text-foreground">
+ <p className="text-chart-4 text-sm font-medium uppercase tracking-wide">Urgent Hiring</p>
+ <p className="text-2xl sm:text-3xl font-bold text-foreground">
                     {leads.filter(lead => lead.hiringUrgency === 'urgent' || lead.hiringUrgency === 'high').length}
                   </p>
-                  <p className="text-muted-foreground text-sm mt-1">Need attention</p>
+ <p className="text-muted-foreground text-sm mt-1">Need attention</p>
                 </div>
-                <div className="bg-chart-4 p-3 rounded-lg">
-                  <Zap className="h-6 w-6 text-white" />
+ <div className="bg-chart-4 p-3 rounded-lg">
+ <Zap className="h-6 w-6 text-white" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-shadow">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
+ <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-shadow">
+ <CardContent className="p-6">
+ <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-chart-1 text-sm font-medium uppercase tracking-wide">Avg Score</p>
-                  <p className="text-2xl sm:text-3xl font-bold text-foreground">
+ <p className="text-chart-1 text-sm font-medium uppercase tracking-wide">Avg Score</p>
+ <p className="text-2xl sm:text-3xl font-bold text-foreground">
                     {leads.length > 0 ? Math.round(leads.reduce((sum, lead) => sum + (lead.leadScore || lead.qualityScore || 0), 0) / leads.length) : 0}
                   </p>
-                  <p className="text-muted-foreground text-sm mt-1">Lead quality</p>
+ <p className="text-muted-foreground text-sm mt-1">Lead quality</p>
                 </div>
-                <div className="bg-chart-1 p-3 rounded-lg">
-                  <TrendingUp className="h-6 w-6 text-white" />
+ <div className="bg-chart-1 p-3 rounded-lg">
+ <TrendingUp className="h-6 w-6 text-white" />
                 </div>
               </div>
             </CardContent>
@@ -1019,8 +1021,8 @@ export default function LeadManagement() {
         <LeadDeduplicationManager />
 
         {/* Usage Monitoring Alerts */}
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-foreground">Usage & Alerts</h3>
+ <div className="space-y-4">
+ <h3 className="text-lg font-semibold text-foreground">Usage & Alerts</h3>
           <TenantUsageMonitoringDashboard />
         </div>
 
@@ -1034,35 +1036,35 @@ export default function LeadManagement() {
         />
 
         {/* Modern Filters Section */}
-        <Card className="bg-card border-border shadow-lg">
-          <CardHeader className="pb-4">
-            <div className="flex items-center gap-2">
-              <Filter className="h-5 w-5 text-primary" />
-              <CardTitle className="text-foreground">Advanced Filters</CardTitle>
+ <Card className="bg-card border-border shadow-lg">
+ <CardHeader className="pb-4">
+ <div className="flex items-center gap-2">
+ <Filter className="h-5 w-5 text-primary" />
+ <CardTitle className="text-foreground">Advanced Filters</CardTitle>
             </div>
           </CardHeader>
-          <CardContent className="space-y-4">
+ <CardContent className="space-y-4">
             {/* Search Bar - Full Width */}
-            <div className="w-full">
-              <Label htmlFor="search" className="text-foreground font-medium">Search Leads</Label>
-              <div className="relative mt-1">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+ <div className="w-full">
+ <Label htmlFor="search" className="text-foreground font-medium">Search Leads</Label>
+ <div className="relative mt-1">
+ <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Input
                   id="search"
                   placeholder="Search by company, contact, email, location, or keywords..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-12 h-12"
+ className="pl-12 h-12"
                 />
               </div>
             </div>
 
             {/* Filter Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-4">
-              <div className="space-y-2">
-                <Label className="text-foreground font-medium">Status</Label>
+ <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-4">
+ <div className="space-y-2">
+ <Label className="text-foreground font-medium">Status</Label>
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="h-11">
+ <SelectTrigger className="h-11">
                     <SelectValue />
                   </SelectTrigger>
                 <SelectContent>
@@ -1077,10 +1079,10 @@ export default function LeadManagement() {
                 </SelectContent>
               </Select>
             </div>
-              <div className="space-y-2">
-                <Label className="text-foreground font-medium">Priority</Label>
+ <div className="space-y-2">
+ <Label className="text-foreground font-medium">Priority</Label>
                 <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-                  <SelectTrigger className="h-11">
+ <SelectTrigger className="h-11">
                     <SelectValue />
                   </SelectTrigger>
                 <SelectContent>
@@ -1092,10 +1094,10 @@ export default function LeadManagement() {
                 </SelectContent>
               </Select>
             </div>
-              <div className="space-y-2">
-                <Label className="text-foreground font-medium">Industry</Label>
+ <div className="space-y-2">
+ <Label className="text-foreground font-medium">Industry</Label>
                 <Select value={industryFilter} onValueChange={setIndustryFilter}>
-                  <SelectTrigger className="h-11">
+ <SelectTrigger className="h-11">
                     <SelectValue />
                   </SelectTrigger>
                 <SelectContent>
@@ -1109,10 +1111,10 @@ export default function LeadManagement() {
                 </SelectContent>
               </Select>
             </div>
-              <div className="space-y-2">
-                <Label className="text-foreground font-medium">Platform</Label>
+ <div className="space-y-2">
+ <Label className="text-foreground font-medium">Platform</Label>
                 <Select value={platformFilter} onValueChange={setPlatformFilter}>
-                  <SelectTrigger className="h-11">
+ <SelectTrigger className="h-11">
                     <SelectValue />
                   </SelectTrigger>
                 <SelectContent>
@@ -1129,10 +1131,10 @@ export default function LeadManagement() {
                 </SelectContent>
               </Select>
             </div>
-              <div className="space-y-2">
-                <Label className="text-foreground font-medium">Time Period</Label>
+ <div className="space-y-2">
+ <Label className="text-foreground font-medium">Time Period</Label>
                 <Select value={timeFilter} onValueChange={setTimeFilter}>
-                  <SelectTrigger className="h-11">
+ <SelectTrigger className="h-11">
                     <SelectValue />
                   </SelectTrigger>
                 <SelectContent>
@@ -1144,10 +1146,10 @@ export default function LeadManagement() {
                 </SelectContent>
               </Select>
             </div>
-              <div className="space-y-2">
-                <Label className="text-foreground font-medium">Urgency</Label>
+ <div className="space-y-2">
+ <Label className="text-foreground font-medium">Urgency</Label>
                 <Select value={hiringUrgencyFilter} onValueChange={setHiringUrgencyFilter}>
-                  <SelectTrigger className="h-11">
+ <SelectTrigger className="h-11">
                     <SelectValue />
                   </SelectTrigger>
                 <SelectContent>
@@ -1159,8 +1161,8 @@ export default function LeadManagement() {
                 </SelectContent>
               </Select>
             </div>
-              <div className="space-y-2">
-                <Label className="text-foreground font-medium">Actions</Label>
+ <div className="space-y-2">
+ <Label className="text-foreground font-medium">Actions</Label>
                 <Button
                   variant="default"
                   onClick={() => {
@@ -1170,9 +1172,9 @@ export default function LeadManagement() {
                     }
                   }}
                   disabled={leads.length === 0}
-                  className="h-11"
+ className="h-11"
                 >
-                  <Brain className="h-4 w-4 mr-2" />
+ <Brain className="h-4 w-4 mr-2" />
                   AI Score All
                 </Button>
               </div>
@@ -1181,17 +1183,17 @@ export default function LeadManagement() {
         </Card>
 
         {/* Modern Leads Table */}
-        <Card className="bg-card border-border shadow-xl overflow-hidden">
-          <CardHeader className="bg-muted/50 border-b border-border">
-            <div className="flex items-center justify-between">
+ <Card className="bg-card border-border shadow-xl overflow-hidden">
+ <CardHeader className="bg-muted/50 border-b border-border">
+ <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-xl text-foreground flex items-center gap-2">
-                  <Building className="h-5 w-5 text-primary" />
+ <CardTitle className="text-xl text-foreground flex items-center gap-2">
+ <Building className="h-5 w-5 text-primary" />
                   Leads Database ({leads.length})
                 </CardTitle>
-                <CardDescription className="text-muted-foreground mt-1">Manage your pipeline and track lead progress</CardDescription>
+ <CardDescription className="text-muted-foreground mt-1">Manage your pipeline and track lead progress</CardDescription>
               </div>
-              <div className="flex items-center gap-2">
+ <div className="flex items-center gap-2">
                 <Badge variant="secondary">
                   {leads.filter(lead => lead.status === 'new').length} New
                 </Badge>
@@ -1201,58 +1203,58 @@ export default function LeadManagement() {
               </div>
             </div>
           </CardHeader>
-          <CardContent className="p-0">
+ <CardContent className="p-0">
             {loading ? (
-              <div className="p-6">
-                <div className="space-y-4">
+ <div className="p-6">
+ <div className="space-y-4">
                   {[...Array(5)].map((_, i) => (
-                    <div key={i} className="flex items-center space-x-4">
-                      <div className="h-12 w-12 bg-gray-200 rounded-lg animate-pulse"></div>
-                      <div className="flex-1 space-y-2">
-                        <div className="h-4 bg-gray-200 rounded animate-pulse w-1/3"></div>
-                        <div className="h-3 bg-gray-100 rounded animate-pulse w-1/4"></div>
+ <div key={i} className="flex items-center space-x-4">
+ <div className="h-12 w-12 bg-muted rounded-lg animate-pulse"></div>
+ <div className="flex-1 space-y-2">
+ <div className="h-4 bg-muted rounded animate-pulse w-1/3"></div>
+ <div className="h-3 bg-muted rounded animate-pulse w-1/4"></div>
                       </div>
-                      <div className="h-8 w-20 bg-gray-200 rounded animate-pulse"></div>
+ <div className="h-8 w-20 bg-muted rounded animate-pulse"></div>
                     </div>
                   ))}
                 </div>
               </div>
             ) : leads.length === 0 ? (
-              <div className="text-center py-16">
-                <div className="bg-muted rounded-full w-24 h-24 mx-auto mb-6 flex items-center justify-center">
-                  <Building className="h-12 w-12 text-muted-foreground" />
+ <div className="text-center py-16">
+ <div className="bg-muted rounded-full w-24 h-24 mx-auto mb-6 flex items-center justify-center">
+ <Building className="h-12 w-12 text-muted-foreground" />
                 </div>
-                <p className="text-xl font-semibold text-foreground mb-2">No leads found</p>
-                <p className="text-muted-foreground mb-6 max-w-md mx-auto">Get started by adding your first lead or discover new prospects from our integrated sources</p>
-                <div className="flex gap-3 justify-center">
+ <p className="text-xl font-semibold text-foreground mb-2">No leads found</p>
+ <p className="text-muted-foreground mb-6 max-w-md mx-auto">Get started by adding your first lead or discover new prospects from our integrated sources</p>
+ <div className="flex gap-3 justify-center">
                   <Button onClick={() => setIsCreateDialogOpen(true)}>
-                    <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
                     Add Lead
                   </Button>
                   <Button variant="outline">
-                    <Search className="h-4 w-4 mr-2" />
+ <Search className="h-4 w-4 mr-2" />
                     Discover Leads
                   </Button>
                 </div>
               </div>
             ) : (
-              <div className="overflow-x-auto">
+ <div className="overflow-x-auto">
                 {/* Bulk Actions Bar */}
                 {selectedLeads.length > 0 && (
-                  <div className="bg-primary/10 border border-primary/20 rounded-lg p-4 mb-4 flex items-center justify-between">
-                    <div className="flex items-center space-x-4">
-                      <span className="text-sm font-medium text-primary">
+ <div className="bg-primary/10 border border-primary/20 rounded-lg p-4 mb-4 flex items-center justify-between">
+ <div className="flex items-center space-x-4">
+ <span className="text-sm font-medium text-primary">
                         {selectedLeads.length} lead{selectedLeads.length > 1 ? 's' : ''} selected
                       </span>
                     </div>
-                    <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={handleBulkShare}
-                        className="flex items-center space-x-2"
+ className="flex items-center space-x-2"
                       >
-                        <Share2 className="h-4 w-4" />
+ <Share2 className="h-4 w-4" />
                         <span>Share Selected</span>
                       </Button>
                       <Button
@@ -1260,93 +1262,93 @@ export default function LeadManagement() {
                         size="sm"
                         onClick={() => setSelectedLeads([])}
                       >
-                        <X className="h-4 w-4" />
+ <X className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>
                 )}
-                <Table className="min-w-full">
+ <Table className="min-w-full">
                   <TableHeader>
-                    <TableRow className="bg-muted/50 border-b border-border">
-                      <TableHead className="w-[50px] text-foreground font-semibold px-6 py-4">
+ <TableRow className="bg-muted/50 border-b border-border">
+ <TableHead className="w-[50px] text-foreground font-semibold px-6 py-4">
                         <Button
                           variant="ghost"
                           size="sm"
                           onClick={handleSelectAll}
-                          className="h-8 w-8 p-0"
+ className="h-8 w-8 p-0"
                         >
                           {selectedLeads.length === leads.length && leads.length > 0 ? (
-                            <CheckSquare className="h-4 w-4" />
+ <CheckSquare className="h-4 w-4" />
                           ) : (
-                            <Square className="h-4 w-4" />
+ <Square className="h-4 w-4" />
                           )}
                         </Button>
                       </TableHead>
-                      <TableHead className="w-[280px] text-foreground font-semibold px-6 py-4">Company Information</TableHead>
-                      <TableHead className="w-[220px] text-foreground font-semibold px-6 py-4">Contact Details</TableHead>
-                      <TableHead className="text-foreground font-semibold px-6 py-4">Status & Priority</TableHead>
-                      <TableHead className="text-foreground font-semibold px-6 py-4">Lead Intelligence</TableHead>
-                      <TableHead className="text-foreground font-semibold px-6 py-4">Source & Platform</TableHead>
-                      <TableHead className="text-foreground font-semibold px-6 py-4">Hiring Signals</TableHead>
-                      <TableHead className="text-foreground font-semibold px-6 py-4">Performance</TableHead>
-                      <TableHead className="w-[140px] text-foreground font-semibold px-6 py-4">Actions</TableHead>
+ <TableHead className="w-[280px] text-foreground font-semibold px-6 py-4">Company Information</TableHead>
+ <TableHead className="w-[220px] text-foreground font-semibold px-6 py-4">Contact Details</TableHead>
+ <TableHead className="text-foreground font-semibold px-6 py-4">Status & Priority</TableHead>
+ <TableHead className="text-foreground font-semibold px-6 py-4">Lead Intelligence</TableHead>
+ <TableHead className="text-foreground font-semibold px-6 py-4">Source & Platform</TableHead>
+ <TableHead className="text-foreground font-semibold px-6 py-4">Hiring Signals</TableHead>
+ <TableHead className="text-foreground font-semibold px-6 py-4">Performance</TableHead>
+ <TableHead className="w-[140px] text-foreground font-semibold px-6 py-4">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {leads.map((lead) => (
                       <React.Fragment key={lead.id}>
-                        <TableRow className="hover:bg-muted/50 border-b border-border transition-all duration-200">
-                          <TableCell className="px-6 py-5">
+ <TableRow className="hover:bg-muted/50 border-b border-border transition-all duration-200">
+ <TableCell className="px-6 py-5">
                             <Button
                               variant="ghost"
                               size="sm"
                               onClick={() => handleSelectLead(lead.id)}
-                              className="h-8 w-8 p-0"
+ className="h-8 w-8 p-0"
                             >
                               {selectedLeads.includes(lead.id) ? (
-                                <CheckSquare className="h-4 w-4 text-primary" />
+ <CheckSquare className="h-4 w-4 text-primary" />
                               ) : (
-                                <Square className="h-4 w-4" />
+ <Square className="h-4 w-4" />
                               )}
                             </Button>
                           </TableCell>
-                          <TableCell className="px-6 py-5">
-                            <div className="flex items-start space-x-4">
-                              <div className="flex-shrink-0">
-                                <div className="h-12 w-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">
+ <TableCell className="px-6 py-5">
+ <div className="flex items-start space-x-4">
+ <div className="flex-shrink-0">
+ <div className="h-12 w-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">
                                   {lead.companyName.charAt(0).toUpperCase()}
                                 </div>
                               </div>
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center space-x-2">
-                                  <h3 className="text-lg font-semibold text-gray-900 truncate">{lead.companyName}</h3>
+ <div className="flex-1 min-w-0">
+ <div className="flex items-center space-x-2">
+ <h3 className="text-lg font-semibold text-foreground truncate">{lead.companyName}</h3>
                                   {(lead as any)?.isSharedWithMe && (
-                                    <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200 flex items-center gap-1">
-                                      <Users2 className="h-3 w-3" />
+ <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200 flex items-center gap-1">
+ <Users2 className="h-3 w-3" />
                                       Shared by {(lead as any)?.sharedByName}
                                     </Badge>
                                   )}
                                   {lead.companyWebsite && (
-                                    <Button variant="ghost" size="sm" asChild className="h-6 w-6 p-0">
+ <Button variant="ghost" size="sm" asChild className="h-6 w-6 p-0">
                                       <a href={lead.companyWebsite} target="_blank" rel="noopener noreferrer">
-                                        <ExternalLink className="h-3 w-3 text-gray-400" />
+ <ExternalLink className="h-3 w-3 text-muted-foreground" />
                                       </a>
                                     </Button>
                                   )}
                                 </div>
-                                <div className="mt-1 flex items-center space-x-4 text-sm text-gray-600">
-                                  <div className="flex items-center">
-                                    <Users className="h-4 w-4 mr-1 text-gray-400" />
+ <div className="mt-1 flex items-center space-x-4 text-sm text-muted-foreground">
+ <div className="flex items-center">
+ <Users className="h-4 w-4 mr-1 text-muted-foreground" />
                                     <span>{lead.companySize || 'Unknown size'}</span>
                                   </div>
-                                  <div className="flex items-center">
-                                    <MapPin className="h-4 w-4 mr-1 text-gray-400" />
+ <div className="flex items-center">
+ <MapPin className="h-4 w-4 mr-1 text-muted-foreground" />
                                     <span>{lead.location || 'Unknown'}</span>
                                   </div>
                                 </div>
                                 {lead.industry && (
-                                  <div className="mt-2">
-                                    <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 text-xs">
+ <div className="mt-2">
+ <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 text-xs">
                                       {lead.industry}
                                     </Badge>
                                   </div>
@@ -1354,100 +1356,100 @@ export default function LeadManagement() {
                               </div>
                             </div>
                           </TableCell>
-                          <TableCell className="px-6 py-5">
-                            <div className="space-y-2">
-                              <div className="flex items-center space-x-2">
-                                <div className="h-8 w-8 bg-gray-100 rounded-full flex items-center justify-center">
-                                  <Users className="h-4 w-4 text-gray-600" />
+ <TableCell className="px-6 py-5">
+ <div className="space-y-2">
+ <div className="flex items-center space-x-2">
+ <div className="h-8 w-8 bg-muted rounded-full flex items-center justify-center">
+ <Users className="h-4 w-4 text-muted-foreground" />
                                 </div>
                                 <div>
-                                  <p className="font-medium text-gray-900">{lead.contactName || 'No contact'}</p>
-                                  <p className="text-sm text-gray-600">{lead.contactTitle || 'No title'}</p>
+ <p className="font-medium text-foreground">{lead.contactName || 'No contact'}</p>
+ <p className="text-sm text-muted-foreground">{lead.contactTitle || 'No title'}</p>
                                 </div>
                               </div>
                               {lead.contactEmail && (
-                                <div className="flex items-center space-x-1 text-xs">
-                                  <Mail className="h-3 w-3 text-gray-400" />
-                                  <span className="text-gray-600 truncate max-w-[160px]">{lead.contactEmail}</span>
+ <div className="flex items-center space-x-1 text-xs">
+ <Mail className="h-3 w-3 text-muted-foreground" />
+ <span className="text-muted-foreground truncate max-w-[160px]">{lead.contactEmail}</span>
                                 </div>
                               )}
                               {lead.contactPhone && (
-                                <div className="flex items-center space-x-1 text-xs">
-                                  <Phone className="h-3 w-3 text-gray-400" />
-                                  <span className="text-gray-600">{lead.contactPhone}</span>
+ <div className="flex items-center space-x-1 text-xs">
+ <Phone className="h-3 w-3 text-muted-foreground" />
+ <span className="text-muted-foreground">{lead.contactPhone}</span>
                                 </div>
                               )}
                             </div>
                           </TableCell>
-                          <TableCell className="px-6 py-5">
-                            <div className="space-y-3">
-                              <div className="flex flex-col space-y-2">
-                                <Badge className={`${getStatusColor(lead.status)} font-medium`}>
+ <TableCell className="px-6 py-5">
+ <div className="space-y-3">
+ <div className="flex flex-col space-y-2">
+ <Badge className={`${getStatusColor(lead.status)} font-medium`}>
                                   {lead.status.replace('_', ' ').toUpperCase()}
                                 </Badge>
                                 {(lead.priority || lead.hiringUrgency) && (
-                                  <Badge className={`${getPriorityColor(lead.priority || lead.hiringUrgency || 'medium')} text-xs`}>
+ <Badge className={`${getPriorityColor(lead.priority || lead.hiringUrgency || 'medium')} text-xs`}>
                                     {(lead.priority || lead.hiringUrgency || 'medium').toUpperCase()}
                                   </Badge>
                                 )}
                               </div>
-                              <div className="flex items-center text-xs text-gray-500">
-                                <Clock className="h-3 w-3 mr-1" />
+ <div className="flex items-center text-xs text-muted-foreground">
+ <Clock className="h-3 w-3 mr-1" />
                                 {formatTimeAgo(lead.createdAt)}
                               </div>
                             </div>
                           </TableCell>
-                          <TableCell className="px-6 py-5">
-                            <div className="space-y-3">
-                              <div className="flex items-center space-x-3">
-                                <div className="text-center">
-                                  <div className={`text-2xl font-bold ${getQualityScoreColor(lead.leadScore || lead.qualityScore)}`}>
+ <TableCell className="px-6 py-5">
+ <div className="space-y-3">
+ <div className="flex items-center space-x-3">
+ <div className="text-center">
+ <div className={`text-2xl font-bold ${getQualityScoreColor(lead.leadScore || lead.qualityScore)}`}>
                                     {lead.leadScore || lead.qualityScore || 0}
                                   </div>
-                                  <div className="text-xs text-gray-500">Score</div>
+ <div className="text-xs text-muted-foreground">Score</div>
                                 </div>
                                 {(lead.leadScore || lead.qualityScore) && (lead.leadScore || lead.qualityScore)! >= 80 && (
-                                  <div className="flex items-center justify-center w-6 h-6 bg-yellow-100 rounded-full">
-                                    <Star className="h-3 w-3 text-yellow-600" />
+ <div className="flex items-center justify-center w-6 h-6 bg-yellow-100 rounded-full">
+ <Star className="h-3 w-3 text-yellow-600" />
                                   </div>
                                 )}
                               </div>
-                              <div className="grid grid-cols-1 gap-1 text-xs">
-                                <div className="flex justify-between">
-                                  <span className="text-gray-500">Confidence:</span>
-                                  <span className="font-medium text-gray-700">{lead.confidence || 0}%</span>
+ <div className="grid grid-cols-1 gap-1 text-xs">
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Confidence:</span>
+ <span className="font-medium text-muted-foreground">{lead.confidence || 0}%</span>
                                 </div>
-                                <div className="flex justify-between">
-                                  <span className="text-gray-500">Match:</span>
-                                  <span className="font-medium text-gray-700">{lead.matchScore || 0}%</span>
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Match:</span>
+ <span className="font-medium text-muted-foreground">{lead.matchScore || 0}%</span>
                                 </div>
                               </div>
                             </div>
                           </TableCell>
-                          <TableCell className="px-6 py-5">
-                            <div className="space-y-3">
+ <TableCell className="px-6 py-5">
+ <div className="space-y-3">
                               {lead.platform && (
-                                <div className="flex items-center space-x-2">
-                                  <div className="h-8 w-8 bg-gray-100 rounded-lg flex items-center justify-center">
-                                    <span className="text-lg">{getPlatformIcon(lead.platform)}</span>
+ <div className="flex items-center space-x-2">
+ <div className="h-8 w-8 bg-muted rounded-lg flex items-center justify-center">
+ <span className="text-lg">{getPlatformIcon(lead.platform)}</span>
                                   </div>
                                   <div>
-                                    <p className="font-medium text-gray-900 capitalize">{lead.platform}</p>
-                                    <p className="text-xs text-gray-500">Primary source</p>
+ <p className="font-medium text-foreground capitalize">{lead.platform}</p>
+ <p className="text-xs text-muted-foreground">Primary source</p>
                                   </div>
                                 </div>
                               )}
                               {lead.sourcePlatforms && lead.sourcePlatforms.length > 0 && (
-                                <div className="space-y-1">
-                                  <p className="text-xs text-gray-500 font-medium">All Sources:</p>
-                                  <div className="flex flex-wrap gap-1">
+ <div className="space-y-1">
+ <p className="text-xs text-muted-foreground font-medium">All Sources:</p>
+ <div className="flex flex-wrap gap-1">
                                     {lead.sourcePlatforms.slice(0, 2).map((platform, idx) => (
-                                      <Badge key={idx} variant="outline" className="text-xs bg-gray-50 text-gray-700 border-gray-200">
+ <Badge key={idx} variant="outline" className="text-xs bg-muted text-muted-foreground border-border">
                                         {getPlatformIcon(platform)} {platform}
                                       </Badge>
                                     ))}
                                     {lead.sourcePlatforms.length > 2 && (
-                                      <Badge variant="outline" className="text-xs bg-gray-50 text-gray-700 border-gray-200">
+ <Badge variant="outline" className="text-xs bg-muted text-muted-foreground border-border">
                                         +{lead.sourcePlatforms.length - 2}
                                       </Badge>
                                     )}
@@ -1456,30 +1458,30 @@ export default function LeadManagement() {
                               )}
                             </div>
                           </TableCell>
-                          <TableCell className="px-6 py-5">
-                            <div className="space-y-3">
+ <TableCell className="px-6 py-5">
+ <div className="space-y-3">
                               {(lead.postCount && lead.postCount > 0) && (
-                                <div className="flex items-center space-x-2">
-                                  <div className="h-8 w-8 bg-green-100 rounded-lg flex items-center justify-center">
-                                    <Hash className="h-4 w-4 text-green-600" />
+ <div className="flex items-center space-x-2">
+ <div className="h-8 w-8 bg-green-100 rounded-lg flex items-center justify-center">
+ <Hash className="h-4 w-4 text-green-600" />
                                   </div>
                                   <div>
-                                    <p className="font-semibold text-green-700">{lead.postCount} posts</p>
-                                    <p className="text-xs text-gray-500">Hiring activity</p>
+ <p className="font-semibold text-green-700">{lead.postCount} posts</p>
+ <p className="text-xs text-muted-foreground">Hiring activity</p>
                                   </div>
                                 </div>
                               )}
                               {lead.hiringKeywords && lead.hiringKeywords.length > 0 && (
-                                <div className="space-y-1">
-                                  <p className="text-xs text-gray-500 font-medium">Keywords:</p>
-                                  <div className="flex flex-wrap gap-1">
+ <div className="space-y-1">
+ <p className="text-xs text-muted-foreground font-medium">Keywords:</p>
+ <div className="flex flex-wrap gap-1">
                                     {lead.hiringKeywords.slice(0, 2).map((keyword, idx) => (
-                                      <Badge key={idx} variant="secondary" className="text-xs bg-blue-50 text-blue-700">
+ <Badge key={idx} variant="secondary" className="text-xs bg-blue-50 text-blue-700">
                                         {keyword}
                                       </Badge>
                                     ))}
                                     {lead.hiringKeywords.length > 2 && (
-                                      <Badge variant="secondary" className="text-xs bg-blue-50 text-blue-700">
+ <Badge variant="secondary" className="text-xs bg-blue-50 text-blue-700">
                                         +{lead.hiringKeywords.length - 2}
                                       </Badge>
                                     )}
@@ -1487,41 +1489,41 @@ export default function LeadManagement() {
                                 </div>
                               )}
                               {lead.hiringUrgency && (
-                                <Badge className={`${getHiringUrgencyColor(lead.hiringUrgency)} text-xs font-medium`}>
+ <Badge className={`${getHiringUrgencyColor(lead.hiringUrgency)} text-xs font-medium`}>
                                   {lead.hiringUrgency.toUpperCase()}
                                 </Badge>
                               )}
                             </div>
                           </TableCell>
-                          <TableCell className="px-6 py-5">
-                            <div className="space-y-3">
-                              <div className="grid grid-cols-1 gap-2">
-                                <div className="flex items-center space-x-2">
-                                  <div className="h-8 w-8 bg-orange-100 rounded-lg flex items-center justify-center">
-                                    <TrendingUp className="h-4 w-4 text-orange-600" />
+ <TableCell className="px-6 py-5">
+ <div className="space-y-3">
+ <div className="grid grid-cols-1 gap-2">
+ <div className="flex items-center space-x-2">
+ <div className="h-8 w-8 bg-orange-100 rounded-lg flex items-center justify-center">
+ <TrendingUp className="h-4 w-4 text-orange-600" />
                                   </div>
                                   <div>
-                                    <p className="font-semibold text-orange-700">{lead.engagementScore || 0}</p>
-                                    <p className="text-xs text-gray-500">Engagement</p>
+ <p className="font-semibold text-orange-700">{lead.engagementScore || 0}</p>
+ <p className="text-xs text-muted-foreground">Engagement</p>
                                   </div>
                                 </div>
-                                <div className="text-xs space-y-1">
-                                  <div className="flex justify-between">
-                                    <span className="text-gray-500">Activities:</span>
-                                    <span className="font-medium text-gray-700">{lead.totalActivities || 0}</span>
+ <div className="text-xs space-y-1">
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Activities:</span>
+ <span className="font-medium text-muted-foreground">{lead.totalActivities || 0}</span>
                                   </div>
                                   {lead.lastActivityDate && (
-                                    <div className="flex justify-between">
-                                      <span className="text-gray-500">Last:</span>
-                                      <span className="font-medium text-gray-700">{formatTimeAgo(lead.lastActivityDate)}</span>
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Last:</span>
+ <span className="font-medium text-muted-foreground">{formatTimeAgo(lead.lastActivityDate)}</span>
                                     </div>
                                   )}
                                 </div>
                               </div>
                             </div>
                           </TableCell>
-                          <TableCell className="px-6 py-5">
-                            <div className="flex items-center space-x-1">
+ <TableCell className="px-6 py-5">
+ <div className="flex items-center space-x-1">
                               <Button
                                 variant="ghost"
                                 size="sm"
@@ -1530,17 +1532,17 @@ export default function LeadManagement() {
                                   setIsViewDialogOpen(true)
                                   fetchHiringPosts(lead.id)
                                 }}
-                                className="h-8 w-8 p-0"
+ className="h-8 w-8 p-0"
                               >
-                                <Eye className="h-4 w-4 text-primary" />
+ <Eye className="h-4 w-4 text-primary" />
                               </Button>
                               <Button
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleSendEmail(lead.id)}
-                                className="h-8 w-8 p-0"
+ className="h-8 w-8 p-0"
                               >
-                                <Mail className="h-4 w-4 text-chart-2" />
+ <Mail className="h-4 w-4 text-chart-2" />
                               </Button>
                               <LeadSharingModal
                                 leadId={lead.id}
@@ -1549,9 +1551,9 @@ export default function LeadManagement() {
                                   <Button
                                     variant="ghost"
                                     size="sm"
-                                    className="h-8 w-8 p-0"
+ className="h-8 w-8 p-0"
                                   >
-                                    <Share2 className="h-4 w-4 text-blue-600" />
+ <Share2 className="h-4 w-4 text-blue-600" />
                                   </Button>
                                 }
                               />
@@ -1562,9 +1564,9 @@ export default function LeadManagement() {
                                   setLeadToDelete(lead)
                                   setIsDeleteDialogOpen(true)
                                 }}
-                                className="h-8 w-8 p-0"
+ className="h-8 w-8 p-0"
                               >
-                                <Trash2 className="h-4 w-4 text-destructive" />
+ <Trash2 className="h-4 w-4 text-destructive" />
                               </Button>
                               <Button
                                 variant="ghost"
@@ -1577,12 +1579,12 @@ export default function LeadManagement() {
                                     fetchHiringPosts(lead.id)
                                   }
                                 }}
-                                className="h-8 w-8 p-0"
+ className="h-8 w-8 p-0"
                               >
                                 {expandedLeadId === lead.id ? (
-                                  <ChevronUp className="h-4 w-4 text-muted-foreground" />
+ <ChevronUp className="h-4 w-4 text-muted-foreground" />
                                 ) : (
-                                  <ChevronDown className="h-4 w-4 text-muted-foreground" />
+ <ChevronDown className="h-4 w-4 text-muted-foreground" />
                                 )}
                               </Button>
                             </div>
@@ -1590,147 +1592,147 @@ export default function LeadManagement() {
                         </TableRow>
                         {expandedLeadId === lead.id && (
                           <TableRow>
-                            <TableCell colSpan={8} className="bg-muted/30 border-t border-border">
-                            <div className="p-8 space-y-8">
+ <TableCell colSpan={8} className="bg-muted/30 border-t border-border">
+ <div className="p-8 space-y-8">
                               {/* Modern Stats Cards */}
-                              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                <div className="bg-card border-border rounded-xl p-4 text-center border">
-                                  <div className="text-2xl sm:text-3xl font-bold text-primary">{lead.leadScore || lead.qualityScore || 0}</div>
-                                  <div className="text-sm font-medium text-foreground mt-1">Lead Score</div>
-                                  <div className="text-xs text-muted-foreground mt-1">Quality rating</div>
+ <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+ <div className="bg-card border-border rounded-xl p-4 text-center border">
+ <div className="text-2xl sm:text-3xl font-bold text-primary">{lead.leadScore || lead.qualityScore || 0}</div>
+ <div className="text-sm font-medium text-foreground mt-1">Lead Score</div>
+ <div className="text-xs text-muted-foreground mt-1">Quality rating</div>
                                 </div>
-                                <div className="bg-card border-border rounded-xl p-4 text-center border">
-                                  <div className="text-2xl sm:text-3xl font-bold text-chart-2">{lead.engagementScore || 0}</div>
-                                  <div className="text-sm font-medium text-foreground mt-1">Engagement</div>
-                                  <div className="text-xs text-muted-foreground mt-1">Activity level</div>
+ <div className="bg-card border-border rounded-xl p-4 text-center border">
+ <div className="text-2xl sm:text-3xl font-bold text-chart-2">{lead.engagementScore || 0}</div>
+ <div className="text-sm font-medium text-foreground mt-1">Engagement</div>
+ <div className="text-xs text-muted-foreground mt-1">Activity level</div>
                                 </div>
-                                <div className="bg-card border-border rounded-xl p-4 text-center border">
-                                  <div className="text-2xl sm:text-3xl font-bold text-chart-4">{lead.postCount || 0}</div>
-                                  <div className="text-sm font-medium text-foreground mt-1">Posts Found</div>
-                                  <div className="text-xs text-muted-foreground mt-1">Hiring signals</div>
+ <div className="bg-card border-border rounded-xl p-4 text-center border">
+ <div className="text-2xl sm:text-3xl font-bold text-chart-4">{lead.postCount || 0}</div>
+ <div className="text-sm font-medium text-foreground mt-1">Posts Found</div>
+ <div className="text-xs text-muted-foreground mt-1">Hiring signals</div>
                                 </div>
-                                <div className="bg-card border-border rounded-xl p-4 text-center border">
-                                  <div className="text-2xl sm:text-3xl font-bold text-chart-1">{lead.confidence || 0}%</div>
-                                  <div className="text-sm font-medium text-foreground mt-1">Confidence</div>
-                                  <div className="text-xs text-muted-foreground mt-1">AI certainty</div>
+ <div className="bg-card border-border rounded-xl p-4 text-center border">
+ <div className="text-2xl sm:text-3xl font-bold text-chart-1">{lead.confidence || 0}%</div>
+ <div className="text-sm font-medium text-foreground mt-1">Confidence</div>
+ <div className="text-xs text-muted-foreground mt-1">AI certainty</div>
                                 </div>
                               </div>
 
-                              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+ <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                                 {/* Company Information Card */}
-                                <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
-                                  <h4 className="text-lg font-semibold flex items-center gap-2 text-gray-900 mb-4">
-                                    <div className="h-8 w-8 bg-blue-100 rounded-lg flex items-center justify-center">
-                                      <Building className="h-4 w-4 text-blue-600" />
+ <div className="bg-white rounded-2xl p-6 shadow-lg border border-border">
+ <h4 className="text-lg font-semibold flex items-center gap-2 text-foreground mb-4">
+ <div className="h-8 w-8 bg-blue-100 rounded-lg flex items-center justify-center">
+ <Building className="h-4 w-4 text-blue-600" />
                                     </div>
                                     Company Information
                                   </h4>
-                                  <div className="space-y-4">
-                                    <div className="space-y-3">
-                                      <div className="flex items-center justify-between py-2 border-b border-gray-100">
-                                        <span className="text-gray-600 font-medium">Company:</span>
-                                        <span className="font-semibold text-gray-900">{lead.companyName}</span>
+ <div className="space-y-4">
+ <div className="space-y-3">
+ <div className="flex items-center justify-between py-2 border-b border-border">
+ <span className="text-muted-foreground font-medium">Company:</span>
+ <span className="font-semibold text-foreground">{lead.companyName}</span>
                                       </div>
-                                      <div className="flex items-center justify-between py-2 border-b border-gray-100">
-                                        <span className="text-gray-600 font-medium">Website:</span>
-                                        <div className="font-medium">
+ <div className="flex items-center justify-between py-2 border-b border-border">
+ <span className="text-muted-foreground font-medium">Website:</span>
+ <div className="font-medium">
                                           {lead.companyWebsite ? (
                                             <a
                                               href={lead.companyWebsite}
                                               target="_blank"
                                               rel="noopener noreferrer"
-                                              className="text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1"
+ className="text-primary hover:text-primary/80 hover:underline flex items-center gap-1"
                                             >
-                                              <Globe className="h-3 w-3" />
+ <Globe className="h-3 w-3" />
                                               Visit site
                                             </a>
                                           ) : 'Not available'}
                                         </div>
                                       </div>
-                                      <div className="flex items-center justify-between py-2 border-b border-gray-100">
-                                        <span className="text-gray-600 font-medium">Industry:</span>
-                                        <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+ <div className="flex items-center justify-between py-2 border-b border-border">
+ <span className="text-muted-foreground font-medium">Industry:</span>
+ <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
                                           {lead.industry || 'Unknown'}
                                         </Badge>
                                       </div>
-                                      <div className="flex items-center justify-between py-2 border-b border-gray-100">
-                                        <span className="text-gray-600 font-medium">Size:</span>
-                                        <span className="font-medium text-gray-900">{lead.companySize || 'Unknown'}</span>
+ <div className="flex items-center justify-between py-2 border-b border-border">
+ <span className="text-muted-foreground font-medium">Size:</span>
+ <span className="font-medium text-foreground">{lead.companySize || 'Unknown'}</span>
                                       </div>
-                                      <div className="flex items-center justify-between py-2 border-b border-gray-100">
-                                        <span className="text-gray-600 font-medium">Location:</span>
-                                        <div className="flex items-center gap-1 font-medium text-gray-900">
-                                          <MapPin className="h-3 w-3 text-gray-500" />
+ <div className="flex items-center justify-between py-2 border-b border-border">
+ <span className="text-muted-foreground font-medium">Location:</span>
+ <div className="flex items-center gap-1 font-medium text-foreground">
+ <MapPin className="h-3 w-3 text-muted-foreground" />
                                           {lead.location || 'Unknown'}
                                         </div>
                                       </div>
-                                      <div className="flex items-center justify-between py-2">
-                                        <span className="text-gray-600 font-medium">Status:</span>
-                                        <Badge className={getStatusColor(lead.status)}>
+ <div className="flex items-center justify-between py-2">
+ <span className="text-muted-foreground font-medium">Status:</span>
+ <Badge className={getStatusColor(lead.status)}>
                                           {lead.status.replace('_', ' ').toUpperCase()}
                                         </Badge>
                                       </div>
                                     </div>
                                     {lead.companyDescription && (
-                                      <div className="mt-4 p-3 bg-gray-50 rounded-lg">
-                                        <span className="text-gray-600 text-sm font-medium">Description:</span>
-                                        <p className="text-sm mt-1 text-gray-700 leading-relaxed">{lead.companyDescription}</p>
+ <div className="mt-4 p-3 bg-muted rounded-lg">
+ <span className="text-muted-foreground text-sm font-medium">Description:</span>
+ <p className="text-sm mt-1 text-muted-foreground leading-relaxed">{lead.companyDescription}</p>
                                       </div>
                                     )}
                                   </div>
                                 </div>
 
                                 {/* Contact & Lead Intelligence Card */}
-                                <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
-                                  <h4 className="text-lg font-semibold flex items-center gap-2 text-gray-900 mb-4">
-                                    <div className="h-8 w-8 bg-green-100 rounded-lg flex items-center justify-center">
-                                      <Users className="h-4 w-4 text-green-600" />
+ <div className="bg-white rounded-2xl p-6 shadow-lg border border-border">
+ <h4 className="text-lg font-semibold flex items-center gap-2 text-foreground mb-4">
+ <div className="h-8 w-8 bg-green-100 rounded-lg flex items-center justify-center">
+ <Users className="h-4 w-4 text-green-600" />
                                     </div>
                                     Contact & Intelligence
                                   </h4>
-                                  <div className="space-y-4">
-                                    <div className="space-y-3">
-                                      <div className="flex items-center justify-between py-2 border-b border-gray-100">
-                                        <span className="text-gray-600 font-medium">Contact Name:</span>
-                                        <span className="font-semibold text-gray-900">{lead.contactName || 'Not available'}</span>
+ <div className="space-y-4">
+ <div className="space-y-3">
+ <div className="flex items-center justify-between py-2 border-b border-border">
+ <span className="text-muted-foreground font-medium">Contact Name:</span>
+ <span className="font-semibold text-foreground">{lead.contactName || 'Not available'}</span>
                                       </div>
-                                      <div className="flex items-center justify-between py-2 border-b border-gray-100">
-                                        <span className="text-gray-600 font-medium">Title:</span>
-                                        <span className="font-medium text-gray-900">{lead.contactTitle || 'Not available'}</span>
+ <div className="flex items-center justify-between py-2 border-b border-border">
+ <span className="text-muted-foreground font-medium">Title:</span>
+ <span className="font-medium text-foreground">{lead.contactTitle || 'Not available'}</span>
                                       </div>
-                                      <div className="flex items-center justify-between py-2 border-b border-gray-100">
-                                        <span className="text-gray-600 font-medium">Email:</span>
-                                        <div className="font-medium">
+ <div className="flex items-center justify-between py-2 border-b border-border">
+ <span className="text-muted-foreground font-medium">Email:</span>
+ <div className="font-medium">
                                           {lead.contactEmail ? (
-                                            <a href={`mailto:${lead.contactEmail}`} className="text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1">
-                                              <Mail className="h-3 w-3" />
+ <a href={`mailto:${lead.contactEmail}`} className="text-primary hover:text-primary/80 hover:underline flex items-center gap-1">
+ <Mail className="h-3 w-3" />
                                               {lead.contactEmail}
                                             </a>
                                           ) : 'Not available'}
                                         </div>
                                       </div>
-                                      <div className="flex items-center justify-between py-2 border-b border-gray-100">
-                                        <span className="text-gray-600 font-medium">Phone:</span>
-                                        <div className="font-medium">
+ <div className="flex items-center justify-between py-2 border-b border-border">
+ <span className="text-muted-foreground font-medium">Phone:</span>
+ <div className="font-medium">
                                           {lead.contactPhone ? (
-                                            <a href={`tel:${lead.contactPhone}`} className="text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1">
-                                              <Phone className="h-3 w-3" />
+ <a href={`tel:${lead.contactPhone}`} className="text-primary hover:text-primary/80 hover:underline flex items-center gap-1">
+ <Phone className="h-3 w-3" />
                                               {lead.contactPhone}
                                             </a>
                                           ) : 'Not available'}
                                         </div>
                                       </div>
-                                      <div className="flex items-center justify-between py-2">
-                                        <span className="text-gray-600 font-medium">LinkedIn:</span>
-                                        <div className="font-medium">
+ <div className="flex items-center justify-between py-2">
+ <span className="text-muted-foreground font-medium">LinkedIn:</span>
+ <div className="font-medium">
                                           {lead.contactLinkedin ? (
                                             <a
                                               href={lead.contactLinkedin}
                                               target="_blank"
                                               rel="noopener noreferrer"
-                                              className="text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1"
+ className="text-primary hover:text-primary/80 hover:underline flex items-center gap-1"
                                             >
-                                              <Link2 className="h-3 w-3" />
+ <Link2 className="h-3 w-3" />
                                               View Profile
                                             </a>
                                           ) : 'Not available'}
@@ -1742,30 +1744,30 @@ export default function LeadManagement() {
                               </div>
 
                               {/* Source Platforms & Keywords */}
-                              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                                <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
-                                  <h4 className="text-lg font-semibold flex items-center gap-2 text-gray-900 mb-4">
-                                    <div className="h-8 w-8 bg-purple-100 rounded-lg flex items-center justify-center">
-                                      <Hash className="h-4 w-4 text-purple-600" />
+ <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+ <div className="bg-white rounded-2xl p-6 shadow-lg border border-border">
+ <h4 className="text-lg font-semibold flex items-center gap-2 text-foreground mb-4">
+ <div className="h-8 w-8 bg-purple-100 rounded-lg flex items-center justify-center">
+ <Hash className="h-4 w-4 text-purple-600" />
                                     </div>
                                     Source Platforms
                                   </h4>
-                                  <div className="space-y-4">
+ <div className="space-y-4">
                                     {lead.platform && (
-                                      <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
-                                        <span className="text-2xl">{getPlatformIcon(lead.platform)}</span>
+ <div className="flex items-center space-x-3 p-3 bg-muted rounded-lg">
+ <span className="text-2xl">{getPlatformIcon(lead.platform)}</span>
                                         <div>
-                                          <p className="font-semibold text-gray-900 capitalize">{lead.platform}</p>
-                                          <p className="text-sm text-gray-600">Primary source</p>
+ <p className="font-semibold text-foreground capitalize">{lead.platform}</p>
+ <p className="text-sm text-muted-foreground">Primary source</p>
                                         </div>
                                       </div>
                                     )}
                                     {lead.sourcePlatforms && lead.sourcePlatforms.length > 0 && (
                                       <div>
-                                        <p className="text-sm font-medium text-gray-700 mb-2">All detected sources:</p>
-                                        <div className="flex flex-wrap gap-2">
+ <p className="text-sm font-medium text-muted-foreground mb-2">All detected sources:</p>
+ <div className="flex flex-wrap gap-2">
                                           {lead.sourcePlatforms.map((platform, idx) => (
-                                            <Badge key={idx} variant="outline" className="bg-purple-50 text-purple-700 border-purple-200">
+ <Badge key={idx} variant="outline" className="bg-purple-50 text-purple-700 border-purple-200">
                                               {getPlatformIcon(platform)} {platform}
                                             </Badge>
                                           ))}
@@ -1775,44 +1777,44 @@ export default function LeadManagement() {
                                   </div>
                                 </div>
 
-                                <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
-                                  <h4 className="text-lg font-semibold flex items-center gap-2 text-gray-900 mb-4">
-                                    <div className="h-8 w-8 bg-orange-100 rounded-lg flex items-center justify-center">
-                                      <Tag className="h-4 w-4 text-orange-600" />
+ <div className="bg-white rounded-2xl p-6 shadow-lg border border-border">
+ <h4 className="text-lg font-semibold flex items-center gap-2 text-foreground mb-4">
+ <div className="h-8 w-8 bg-orange-100 rounded-lg flex items-center justify-center">
+ <Tag className="h-4 w-4 text-orange-600" />
                                     </div>
                                     Hiring Intelligence
                                   </h4>
-                                  <div className="space-y-4">
+ <div className="space-y-4">
                                     {lead.hiringKeywords && lead.hiringKeywords.length > 0 ? (
                                       <div>
-                                        <p className="text-sm font-medium text-gray-700 mb-2">Detected keywords:</p>
-                                        <div className="flex flex-wrap gap-2">
+ <p className="text-sm font-medium text-muted-foreground mb-2">Detected keywords:</p>
+ <div className="flex flex-wrap gap-2">
                                           {lead.hiringKeywords.map((keyword, idx) => (
-                                            <Badge key={idx} variant="secondary" className="bg-orange-50 text-orange-700">
+ <Badge key={idx} variant="secondary" className="bg-orange-50 text-orange-700">
                                               {keyword}
                                             </Badge>
                                           ))}
                                         </div>
                                       </div>
                                     ) : (
-                                      <p className="text-sm text-gray-500">No hiring keywords detected</p>
+ <p className="text-sm text-muted-foreground">No hiring keywords detected</p>
                                     )}
 
-                                    <div className="grid grid-cols-2 gap-4 mt-4">
-                                      <div className="text-center p-3 bg-gray-50 rounded-lg">
-                                        <div className="text-2xl font-bold text-gray-900">{lead.postCount || 0}</div>
-                                        <div className="text-sm text-gray-600">Posts found</div>
+ <div className="grid grid-cols-2 gap-4 mt-4">
+ <div className="text-center p-3 bg-muted rounded-lg">
+ <div className="text-2xl font-bold text-foreground">{lead.postCount || 0}</div>
+ <div className="text-sm text-muted-foreground">Posts found</div>
                                       </div>
-                                      <div className="text-center p-3 bg-gray-50 rounded-lg">
-                                        <div className="text-2xl font-bold text-gray-900">{lead.totalActivities || 0}</div>
-                                        <div className="text-sm text-gray-600">Activities</div>
+ <div className="text-center p-3 bg-muted rounded-lg">
+ <div className="text-2xl font-bold text-foreground">{lead.totalActivities || 0}</div>
+ <div className="text-sm text-muted-foreground">Activities</div>
                                       </div>
                                     </div>
 
                                     {lead.hiringUrgency && (
-                                      <div className="mt-4">
-                                        <p className="text-sm font-medium text-gray-700 mb-2">Hiring urgency:</p>
-                                        <Badge className={`${getHiringUrgencyColor(lead.hiringUrgency)} text-sm font-medium px-3 py-1`}>
+ <div className="mt-4">
+ <p className="text-sm font-medium text-muted-foreground mb-2">Hiring urgency:</p>
+ <Badge className={`${getHiringUrgencyColor(lead.hiringUrgency)} text-sm font-medium px-3 py-1`}>
                                           {lead.hiringUrgency.toUpperCase()}
                                         </Badge>
                                       </div>
@@ -1823,30 +1825,30 @@ export default function LeadManagement() {
 
 
                               {/* Hiring Posts Section */}
-                              <div className="bg-card rounded-2xl p-6 shadow-lg border border-border">
-                                <h4 className="text-lg font-semibold mb-4 flex items-center gap-2 text-foreground">
-                                  <div className="h-8 w-8 bg-primary/10 text-primary rounded-lg flex items-center justify-center">
-                                    <Hash className="h-4 w-4" />
+ <div className="bg-card rounded-2xl p-6 shadow-lg border border-border">
+ <h4 className="text-lg font-semibold mb-4 flex items-center gap-2 text-foreground">
+ <div className="h-8 w-8 bg-primary/10 text-primary rounded-lg flex items-center justify-center">
+ <Hash className="h-4 w-4" />
                                   </div>
                                   Related Hiring Posts ({hiringPosts.length})
                                 </h4>
                                 {loadingHiringPosts ? (
-                                  <div className="flex items-center justify-center py-8">
-                                    <div className="flex items-center gap-3 text-muted-foreground">
-                                      <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+ <div className="flex items-center justify-center py-8">
+ <div className="flex items-center gap-3 text-muted-foreground">
+ <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                                       <span>Loading hiring posts...</span>
                                     </div>
                                   </div>
                                 ) : hiringPosts.length > 0 ? (
-                                  <div className="space-y-4">
+ <div className="space-y-4">
                                     {hiringPosts.map((post) => (
-                                      <div key={post.id} className="border border-border rounded-xl p-4 bg-muted/30 hover:shadow-md transition-shadow">
-                                    <div className="flex items-start justify-between mb-2">
-                                      <div className="flex items-center gap-2">
+ <div key={post.id} className="border border-border rounded-xl p-4 bg-muted/30 hover:shadow-md transition-shadow">
+ <div className="flex items-start justify-between mb-2">
+ <div className="flex items-center gap-2">
                                         <span>{getPlatformIcon(post.platform)}</span>
-                                        <span className="font-medium">{post.postTitle || 'Untitled Post'}</span>
+ <span className="font-medium">{post.postTitle || 'Untitled Post'}</span>
                                         {post.confidenceScore && (
-                                          <Badge variant="outline" className="text-xs">
+ <Badge variant="outline" className="text-xs">
                                             {Math.round(post.confidenceScore * 100)}% confidence
                                           </Badge>
                                         )}
@@ -1854,47 +1856,47 @@ export default function LeadManagement() {
                                       {post.postUrl && (
                                         <Button variant="ghost" size="sm" asChild>
                                           <a href={post.postUrl} target="_blank" rel="noopener noreferrer">
-                                            <ExternalLink className="h-3 w-3" />
+ <ExternalLink className="h-3 w-3" />
                                           </a>
                                         </Button>
                                       )}
                                     </div>
                                     {post.postContent && (
-                                      <p className="text-sm text-muted-foreground mb-2 line-clamp-2">
+ <p className="text-sm text-muted-foreground mb-2 line-clamp-2">
                                         {post.postContent.substring(0, 200)}...
                                       </p>
                                     )}
-                                    <div className="flex items-center gap-4 text-xs text-muted-foreground">
+ <div className="flex items-center gap-4 text-xs text-muted-foreground">
                                       {post.postedDate && (
-                                        <span className="flex items-center gap-1">
-                                          <Clock className="h-3 w-3" />
+ <span className="flex items-center gap-1">
+ <Clock className="h-3 w-3" />
                                           {formatTimeAgo(post.postedDate)}
                                         </span>
                                       )}
                                       {post.techStack && post.techStack.length > 0 && (
-                                        <span className="flex items-center gap-1">
-                                          <Target className="h-3 w-3" />
+ <span className="flex items-center gap-1">
+ <Target className="h-3 w-3" />
                                           {post.techStack.slice(0, 3).join(', ')}
                                           {post.techStack.length > 3 && ` +${post.techStack.length - 3} more`}
                                         </span>
                                       )}
                                       {post.engagementMetrics && (
-                                        <div className="flex items-center gap-2">
+ <div className="flex items-center gap-2">
                                           {post.engagementMetrics.upvotes && (
-                                            <span className="flex items-center gap-1">
-                                              <ThumbsUp className="h-3 w-3" />
+ <span className="flex items-center gap-1">
+ <ThumbsUp className="h-3 w-3" />
                                               {post.engagementMetrics.upvotes}
                                             </span>
                                           )}
                                           {post.engagementMetrics.comments && (
-                                            <span className="flex items-center gap-1">
-                                              <MessageSquare className="h-3 w-3" />
+ <span className="flex items-center gap-1">
+ <MessageSquare className="h-3 w-3" />
                                               {post.engagementMetrics.comments}
                                             </span>
                                           )}
                                           {post.engagementMetrics.views && (
-                                            <span className="flex items-center gap-1">
-                                              <Eye className="h-3 w-3" />
+ <span className="flex items-center gap-1">
+ <Eye className="h-3 w-3" />
                                               {post.engagementMetrics.views}
                                             </span>
                                           )}
@@ -1905,12 +1907,12 @@ export default function LeadManagement() {
                                 ))}
                               </div>
                                 ) : (
-                                  <div className="text-center py-12">
-                                    <div className="bg-muted rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-                                      <Hash className="h-8 w-8 text-muted-foreground" />
+ <div className="text-center py-12">
+ <div className="bg-muted rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+ <Hash className="h-8 w-8 text-muted-foreground" />
                                     </div>
-                                    <p className="text-foreground font-medium">No hiring posts found</p>
-                                    <p className="text-muted-foreground text-sm mt-1">This lead doesn't have any associated hiring posts yet</p>
+ <p className="text-foreground font-medium">No hiring posts found</p>
+ <p className="text-muted-foreground text-sm mt-1">This lead doesn't have any associated hiring posts yet</p>
                                   </div>
                                 )}
                               </div>
@@ -1929,10 +1931,10 @@ export default function LeadManagement() {
 
         {/* Lead Details Dialog */}
       <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+ <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Building className="h-5 w-5" />
+ <DialogTitle className="flex items-center gap-2">
+ <Building className="h-5 w-5" />
               {selectedLead?.companyName}
             </DialogTitle>
             <DialogDescription>
@@ -1940,7 +1942,7 @@ export default function LeadManagement() {
             </DialogDescription>
           </DialogHeader>
           {selectedLead && (
-            <Tabs defaultValue="overview" className="space-y-4">
+ <Tabs defaultValue="overview" className="space-y-4">
               <TabsList>
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="contact">Contact Info</TabsTrigger>
@@ -1949,35 +1951,35 @@ export default function LeadManagement() {
                 <TabsTrigger value="activities">Activities</TabsTrigger>
               </TabsList>
 
-              <TabsContent value="overview" className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+ <TabsContent value="overview" className="space-y-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   <Card>
                     <CardHeader>
-                      <CardTitle className="text-lg">Company Information</CardTitle>
+ <CardTitle className="text-lg">Company Information</CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-2">
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Industry:</span>
+ <CardContent className="space-y-2">
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Industry:</span>
                         <span>{selectedLead.industry || 'Unknown'}</span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Size:</span>
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Size:</span>
                         <span>{selectedLead.companySize || 'Unknown'}</span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Location:</span>
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Location:</span>
                         <span>{selectedLead.location || 'Unknown'}</span>
                       </div>
                       {selectedLead.companyWebsite && (
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Website:</span>
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Website:</span>
                           <a
                             href={selectedLead.companyWebsite}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-blue-600 hover:underline"
+ className="text-blue-600 hover:underline"
                           >
-                            <Globe className="h-4 w-4 inline mr-1" />
+ <Globe className="h-4 w-4 inline mr-1" />
                             Visit
                           </a>
                         </div>
@@ -1987,40 +1989,40 @@ export default function LeadManagement() {
 
                   <Card>
                     <CardHeader>
-                      <CardTitle className="text-lg">Hiring Intelligence</CardTitle>
+ <CardTitle className="text-lg">Hiring Intelligence</CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-2">
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Primary Platform:</span>
-                        <span className="flex items-center gap-1">
+ <CardContent className="space-y-2">
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Primary Platform:</span>
+ <span className="flex items-center gap-1">
                           {selectedLead.platform && getPlatformIcon(selectedLead.platform)}
                           {selectedLead.platform || 'Unknown'}
                         </span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Hiring Posts:</span>
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Hiring Posts:</span>
                         <span>{selectedLead.postCount || 0} posts</span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Urgency:</span>
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Urgency:</span>
                         {selectedLead.hiringUrgency ? (
-                          <Badge className={getHiringUrgencyColor(selectedLead.hiringUrgency)}>
+ <Badge className={getHiringUrgencyColor(selectedLead.hiringUrgency)}>
                             {selectedLead.hiringUrgency}
                           </Badge>
                         ) : (
                           <span>Unknown</span>
                         )}
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Engagement Score:</span>
-                        <span className="font-medium">{selectedLead.engagementScore || 0}</span>
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Engagement Score:</span>
+ <span className="font-medium">{selectedLead.engagementScore || 0}</span>
                       </div>
                       {selectedLead.sourcePlatforms && selectedLead.sourcePlatforms.length > 0 && (
                         <div>
-                          <span className="text-muted-foreground text-sm">Source Platforms:</span>
-                          <div className="flex flex-wrap gap-1 mt-1">
+ <span className="text-muted-foreground text-sm">Source Platforms:</span>
+ <div className="flex flex-wrap gap-1 mt-1">
                             {selectedLead.sourcePlatforms.map((platform, idx) => (
-                              <Badge key={idx} variant="outline" className="text-xs">
+ <Badge key={idx} variant="outline" className="text-xs">
                                 {getPlatformIcon(platform)} {platform}
                               </Badge>
                             ))}
@@ -2029,15 +2031,15 @@ export default function LeadManagement() {
                       )}
                       {selectedLead.hiringKeywords && selectedLead.hiringKeywords.length > 0 && (
                         <div>
-                          <span className="text-muted-foreground text-sm">Hiring Keywords:</span>
-                          <div className="flex flex-wrap gap-1 mt-1">
+ <span className="text-muted-foreground text-sm">Hiring Keywords:</span>
+ <div className="flex flex-wrap gap-1 mt-1">
                             {selectedLead.hiringKeywords.slice(0, 5).map((keyword, idx) => (
-                              <Badge key={idx} variant="secondary" className="text-xs">
+ <Badge key={idx} variant="secondary" className="text-xs">
                                 {keyword}
                               </Badge>
                             ))}
                             {selectedLead.hiringKeywords.length > 5 && (
-                              <Badge variant="secondary" className="text-xs">
+ <Badge variant="secondary" className="text-xs">
                                 +{selectedLead.hiringKeywords.length - 5} more
                               </Badge>
                             )}
@@ -2049,37 +2051,37 @@ export default function LeadManagement() {
 
                   <Card>
                     <CardHeader>
-                      <CardTitle className="text-lg">Lead Status & Performance</CardTitle>
+ <CardTitle className="text-lg">Lead Status & Performance</CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-3">
-                      <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground">Status:</span>
-                        <Badge className={getStatusColor(selectedLead.status)}>
+ <CardContent className="space-y-3">
+ <div className="flex justify-between items-center">
+ <span className="text-muted-foreground">Status:</span>
+ <Badge className={getStatusColor(selectedLead.status)}>
                           {selectedLead.status.replace('_', ' ')}
                         </Badge>
                       </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground">Priority:</span>
-                        <Badge className={getPriorityColor(selectedLead.priority)}>
+ <div className="flex justify-between items-center">
+ <span className="text-muted-foreground">Priority:</span>
+ <Badge className={getPriorityColor(selectedLead.priority)}>
                           {selectedLead.priority}
                         </Badge>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Lead Score:</span>
-                        <span className={`font-bold ${getQualityScoreColor(selectedLead.leadScore || selectedLead.qualityScore)}`}>
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Lead Score:</span>
+ <span className={`font-bold ${getQualityScoreColor(selectedLead.leadScore || selectedLead.qualityScore)}`}>
                           {selectedLead.leadScore || selectedLead.qualityScore || 0}
                         </span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Confidence:</span>
-                        <span className="font-medium">{selectedLead.confidence || 0}%</span>
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Confidence:</span>
+ <span className="font-medium">{selectedLead.confidence || 0}%</span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Created:</span>
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Created:</span>
                         <span>{formatTimeAgo(selectedLead.createdAt)}</span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Activities:</span>
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Activities:</span>
                         <span>{selectedLead.totalActivities || 0}</span>
                       </div>
                     </CardContent>
@@ -2087,26 +2089,26 @@ export default function LeadManagement() {
                 </div>
               </TabsContent>
 
-              <TabsContent value="contact" className="space-y-4">
+ <TabsContent value="contact" className="space-y-4">
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-lg">Contact Information</CardTitle>
+ <CardTitle className="text-lg">Contact Information</CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-3">
-                    <div className="grid grid-cols-2 gap-4">
+ <CardContent className="space-y-3">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <Label>Contact Name</Label>
-                        <p className="text-sm">{selectedLead.contactName || 'Not available'}</p>
+ <p className="text-sm">{selectedLead.contactName || 'Not available'}</p>
                       </div>
                       <div>
                         <Label>Job Title</Label>
-                        <p className="text-sm">{selectedLead.contactTitle || 'Not available'}</p>
+ <p className="text-sm">{selectedLead.contactTitle || 'Not available'}</p>
                       </div>
                       <div>
                         <Label>Email</Label>
-                        <p className="text-sm">
+ <p className="text-sm">
                           {selectedLead.contactEmail ? (
-                            <a href={`mailto:${selectedLead.contactEmail}`} className="text-blue-600 hover:underline">
+ <a href={`mailto:${selectedLead.contactEmail}`} className="text-blue-600 hover:underline">
                               {selectedLead.contactEmail}
                             </a>
                           ) : (
@@ -2116,9 +2118,9 @@ export default function LeadManagement() {
                       </div>
                       <div>
                         <Label>Phone</Label>
-                        <p className="text-sm">
+ <p className="text-sm">
                           {selectedLead.contactPhone ? (
-                            <a href={`tel:${selectedLead.contactPhone}`} className="text-blue-600 hover:underline">
+ <a href={`tel:${selectedLead.contactPhone}`} className="text-blue-600 hover:underline">
                               {selectedLead.contactPhone}
                             </a>
                           ) : (
@@ -2126,15 +2128,15 @@ export default function LeadManagement() {
                           )}
                         </p>
                       </div>
-                      <div className="col-span-2">
+ <div className="col-span-2">
                         <Label>LinkedIn</Label>
-                        <p className="text-sm">
+ <p className="text-sm">
                           {selectedLead.contactLinkedin ? (
                             <a
                               href={selectedLead.contactLinkedin}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-blue-600 hover:underline"
+ className="text-blue-600 hover:underline"
                             >
                               View LinkedIn Profile
                             </a>
@@ -2148,99 +2150,99 @@ export default function LeadManagement() {
                 </Card>
               </TabsContent>
 
-              <TabsContent value="scoring" className="space-y-4">
+ <TabsContent value="scoring" className="space-y-4">
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-lg">AI Scoring & Analysis</CardTitle>
+ <CardTitle className="text-lg">AI Scoring & Analysis</CardTitle>
                   </CardHeader>
                   <CardContent>
                     {(selectedLead.qualityScore || selectedLead.leadScore) ? (
-                      <div className="space-y-4">
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                          <div className="text-center">
-                            <div className={`text-2xl font-bold ${getQualityScoreColor(selectedLead.leadScore || selectedLead.qualityScore)}`}>
+ <div className="space-y-4">
+ <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+ <div className="text-center">
+ <div className={`text-2xl font-bold ${getQualityScoreColor(selectedLead.leadScore || selectedLead.qualityScore)}`}>
                               {selectedLead.leadScore || selectedLead.qualityScore}%
                             </div>
-                            <p className="text-sm text-muted-foreground">Lead Score</p>
+ <p className="text-sm text-muted-foreground">Lead Score</p>
                           </div>
-                          <div className="text-center">
-                            <div className={`text-2xl font-bold ${getQualityScoreColor(selectedLead.matchScore)}`}>
+ <div className="text-center">
+ <div className={`text-2xl font-bold ${getQualityScoreColor(selectedLead.matchScore)}`}>
                               {selectedLead.matchScore || 0}%
                             </div>
-                            <p className="text-sm text-muted-foreground">Match Score</p>
+ <p className="text-sm text-muted-foreground">Match Score</p>
                           </div>
-                          <div className="text-center">
-                            <div className="text-2xl font-bold text-blue-600">
+ <div className="text-center">
+ <div className="text-2xl font-bold text-blue-600">
                               {selectedLead.confidence || 0}%
                             </div>
-                            <p className="text-sm text-muted-foreground">Confidence</p>
+ <p className="text-sm text-muted-foreground">Confidence</p>
                           </div>
-                          <div className="text-center">
-                            <div className="text-2xl font-bold text-green-600">
+ <div className="text-center">
+ <div className="text-2xl font-bold text-green-600">
                               {selectedLead.engagementScore || 0}
                             </div>
-                            <p className="text-sm text-muted-foreground">Engagement</p>
+ <p className="text-sm text-muted-foreground">Engagement</p>
                           </div>
                         </div>
                         {selectedLead.budgetEstimate && (
-                          <div className="text-center">
-                            <div className="text-lg font-medium">Estimated Budget: {selectedLead.budgetEstimate}</div>
+ <div className="text-center">
+ <div className="text-lg font-medium">Estimated Budget: {selectedLead.budgetEstimate}</div>
                           </div>
                         )}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
                           <div>
-                            <h5 className="font-medium mb-2">Hiring Indicators</h5>
-                            <div className="space-y-2 text-sm">
-                              <div className="flex justify-between">
+ <h5 className="font-medium mb-2">Hiring Indicators</h5>
+ <div className="space-y-2 text-sm">
+ <div className="flex justify-between">
                                 <span>Posts Found:</span>
-                                <span className="font-medium">{selectedLead.postCount || 0}</span>
+ <span className="font-medium">{selectedLead.postCount || 0}</span>
                               </div>
-                              <div className="flex justify-between">
+ <div className="flex justify-between">
                                 <span>Urgency Level:</span>
                                 {selectedLead.hiringUrgency ? (
-                                  <Badge className={getHiringUrgencyColor(selectedLead.hiringUrgency)}>
+ <Badge className={getHiringUrgencyColor(selectedLead.hiringUrgency)}>
                                     {selectedLead.hiringUrgency}
                                   </Badge>
                                 ) : (
                                   <span>Unknown</span>
                                 )}
                               </div>
-                              <div className="flex justify-between">
+ <div className="flex justify-between">
                                 <span>Platforms Active:</span>
-                                <span className="font-medium">{selectedLead.sourcePlatforms?.length || 0}</span>
+ <span className="font-medium">{selectedLead.sourcePlatforms?.length || 0}</span>
                               </div>
                             </div>
                           </div>
                           <div>
-                            <h5 className="font-medium mb-2">Performance Metrics</h5>
-                            <div className="space-y-2 text-sm">
-                              <div className="flex justify-between">
+ <h5 className="font-medium mb-2">Performance Metrics</h5>
+ <div className="space-y-2 text-sm">
+ <div className="flex justify-between">
                                 <span>Quality Score:</span>
-                                <span className={`font-medium ${getQualityScoreColor(selectedLead.qualityScore)}`}>
+ <span className={`font-medium ${getQualityScoreColor(selectedLead.qualityScore)}`}>
                                   {selectedLead.qualityScore || 0}%
                                 </span>
                               </div>
-                              <div className="flex justify-between">
+ <div className="flex justify-between">
                                 <span>Hiring Likelihood:</span>
-                                <span className="font-medium text-purple-600">
+ <span className="font-medium text-purple-600">
                                   {Math.round((selectedLead.hiringLikelihood || 0) * 100)}%
                                 </span>
                               </div>
-                              <div className="flex justify-between">
+ <div className="flex justify-between">
                                 <span>Keywords Found:</span>
-                                <span className="font-medium">{selectedLead.hiringKeywords?.length || 0}</span>
+ <span className="font-medium">{selectedLead.hiringKeywords?.length || 0}</span>
                               </div>
                             </div>
                           </div>
                         </div>
                       </div>
                     ) : (
-                      <div className="text-center py-8">
-                        <Brain className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                        <p className="text-lg font-medium">No AI analysis available</p>
-                        <p className="text-muted-foreground mb-4">Run AI scoring to get detailed insights</p>
+ <div className="text-center py-8">
+ <Brain className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <p className="text-lg font-medium">No AI analysis available</p>
+ <p className="text-muted-foreground mb-4">Run AI scoring to get detailed insights</p>
                         <Button onClick={() => handleAIScoring([selectedLead.id])}>
-                          <Brain className="h-4 w-4 mr-2" />
+ <Brain className="h-4 w-4 mr-2" />
                           Run AI Analysis
                         </Button>
                       </div>
@@ -2249,35 +2251,35 @@ export default function LeadManagement() {
                 </Card>
               </TabsContent>
 
-              <TabsContent value="hiring" className="space-y-4">
+ <TabsContent value="hiring" className="space-y-4">
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <Hash className="h-5 w-5" />
+ <CardTitle className="text-lg flex items-center gap-2">
+ <Hash className="h-5 w-5" />
                       Hiring Posts ({hiringPosts.length})
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     {loadingHiringPosts ? (
-                      <div className="flex items-center justify-center py-12">
-                        <div className="flex items-center gap-2 text-muted-foreground">
-                          <div className="w-6 h-6 border-2 border-current border-t-transparent rounded-full animate-spin" />
+ <div className="flex items-center justify-center py-12">
+ <div className="flex items-center gap-2 text-muted-foreground">
+ <div className="w-6 h-6 border-2 border-current border-t-transparent rounded-full animate-spin" />
                           Loading hiring posts...
                         </div>
                       </div>
                     ) : hiringPosts.length > 0 ? (
-                      <div className="space-y-4">
+ <div className="space-y-4">
                         {hiringPosts.map((post) => (
-                          <div key={post.id} className="border rounded-lg p-4 space-y-3">
-                            <div className="flex items-start justify-between">
-                              <div className="flex items-center gap-2">
-                                <span className="text-lg">{getPlatformIcon(post.platform)}</span>
+ <div key={post.id} className="border rounded-lg p-4 space-y-3">
+ <div className="flex items-start justify-between">
+ <div className="flex items-center gap-2">
+ <span className="text-lg">{getPlatformIcon(post.platform)}</span>
                                 <div>
-                                  <h5 className="font-medium">{post.postTitle || 'Untitled Post'}</h5>
-                                  <p className="text-sm text-muted-foreground capitalize">{post.platform}</p>
+ <h5 className="font-medium">{post.postTitle || 'Untitled Post'}</h5>
+ <p className="text-sm text-muted-foreground capitalize">{post.platform}</p>
                                 </div>
                               </div>
-                              <div className="flex items-center gap-2">
+ <div className="flex items-center gap-2">
                                 {post.confidenceScore && (
                                   <Badge variant="outline">
                                     {Math.round(post.confidenceScore * 100)}% confidence
@@ -2286,7 +2288,7 @@ export default function LeadManagement() {
                                 {post.postUrl && (
                                   <Button variant="ghost" size="sm" asChild>
                                     <a href={post.postUrl} target="_blank" rel="noopener noreferrer">
-                                      <ExternalLink className="h-4 w-4" />
+ <ExternalLink className="h-4 w-4" />
                                     </a>
                                   </Button>
                                 )}
@@ -2294,7 +2296,7 @@ export default function LeadManagement() {
                             </div>
 
                             {post.postContent && (
-                              <p className="text-sm text-muted-foreground bg-muted/30 p-3 rounded">
+ <p className="text-sm text-muted-foreground bg-muted/30 p-3 rounded">
                                 {post.postContent.length > 300
                                   ? `${post.postContent.substring(0, 300)}...`
                                   : post.postContent
@@ -2302,20 +2304,20 @@ export default function LeadManagement() {
                               </p>
                             )}
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                              <div className="space-y-2">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+ <div className="space-y-2">
                                 {post.postedDate && (
-                                  <div className="flex items-center gap-2">
-                                    <Clock className="h-4 w-4 text-muted-foreground" />
+ <div className="flex items-center gap-2">
+ <Clock className="h-4 w-4 text-muted-foreground" />
                                     <span>Posted {formatTimeAgo(post.postedDate)}</span>
                                   </div>
                                 )}
                                 {post.techStack && post.techStack.length > 0 && (
-                                  <div className="flex items-start gap-2">
-                                    <Target className="h-4 w-4 text-muted-foreground mt-0.5" />
-                                    <div className="flex flex-wrap gap-1">
+ <div className="flex items-start gap-2">
+ <Target className="h-4 w-4 text-muted-foreground mt-0.5" />
+ <div className="flex flex-wrap gap-1">
                                       {post.techStack.map((tech, idx) => (
-                                        <Badge key={idx} variant="secondary" className="text-xs">
+ <Badge key={idx} variant="secondary" className="text-xs">
                                           {tech}
                                         </Badge>
                                       ))}
@@ -2325,33 +2327,33 @@ export default function LeadManagement() {
                               </div>
 
                               {post.engagementMetrics && (
-                                <div className="space-y-2">
-                                  <div className="flex items-center gap-2">
-                                    <BarChart3 className="h-4 w-4 text-muted-foreground" />
-                                    <span className="font-medium">Engagement</span>
+ <div className="space-y-2">
+ <div className="flex items-center gap-2">
+ <BarChart3 className="h-4 w-4 text-muted-foreground" />
+ <span className="font-medium">Engagement</span>
                                   </div>
-                                  <div className="grid grid-cols-2 gap-2 text-xs">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                                     {post.engagementMetrics.upvotes && (
-                                      <div className="flex items-center gap-1">
-                                        <ThumbsUp className="h-3 w-3" />
+ <div className="flex items-center gap-1">
+ <ThumbsUp className="h-3 w-3" />
                                         {post.engagementMetrics.upvotes} upvotes
                                       </div>
                                     )}
                                     {post.engagementMetrics.comments && (
-                                      <div className="flex items-center gap-1">
-                                        <MessageSquare className="h-3 w-3" />
+ <div className="flex items-center gap-1">
+ <MessageSquare className="h-3 w-3" />
                                         {post.engagementMetrics.comments} comments
                                       </div>
                                     )}
                                     {post.engagementMetrics.views && (
-                                      <div className="flex items-center gap-1">
-                                        <Eye className="h-3 w-3" />
+ <div className="flex items-center gap-1">
+ <Eye className="h-3 w-3" />
                                         {post.engagementMetrics.views} views
                                       </div>
                                     )}
                                     {post.engagementMetrics.applications && (
-                                      <div className="flex items-center gap-1">
-                                        <Users className="h-3 w-3" />
+ <div className="flex items-center gap-1">
+ <Users className="h-3 w-3" />
                                         {post.engagementMetrics.applications} applications
                                       </div>
                                     )}
@@ -2363,37 +2365,37 @@ export default function LeadManagement() {
                         ))}
                       </div>
                     ) : (
-                      <div className="text-center py-12">
-                        <Hash className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                        <p className="text-lg font-medium">No hiring posts found</p>
-                        <p className="text-muted-foreground">This lead doesn't have any associated hiring posts yet</p>
+ <div className="text-center py-12">
+ <Hash className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <p className="text-lg font-medium">No hiring posts found</p>
+ <p className="text-muted-foreground">This lead doesn't have any associated hiring posts yet</p>
                       </div>
                     )}
                   </CardContent>
                 </Card>
               </TabsContent>
 
-              <TabsContent value="activities" className="space-y-4">
+ <TabsContent value="activities" className="space-y-4">
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-lg">Activity History</CardTitle>
+ <CardTitle className="text-lg">Activity History</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="text-center py-8">
-                      <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                      <p className="text-lg font-medium">No activities yet</p>
-                      <p className="text-muted-foreground mb-4">Start engaging with this lead</p>
-                      <div className="flex gap-2 justify-center">
+ <div className="text-center py-8">
+ <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <p className="text-lg font-medium">No activities yet</p>
+ <p className="text-muted-foreground mb-4">Start engaging with this lead</p>
+ <div className="flex gap-2 justify-center">
                         <Button variant="outline" size="sm" onClick={() => handleSendEmail(selectedLead.id)}>
-                          <Mail className="h-4 w-4 mr-2" />
+ <Mail className="h-4 w-4 mr-2" />
                           Send Email
                         </Button>
                         <Button variant="outline" size="sm" onClick={() => handleLogCall(selectedLead.id)}>
-                          <Phone className="h-4 w-4 mr-2" />
+ <Phone className="h-4 w-4 mr-2" />
                           Log Call
                         </Button>
                         <Button variant="outline" size="sm" onClick={() => handleScheduleMeeting(selectedLead.id)}>
-                          <Calendar className="h-4 w-4 mr-2" />
+ <Calendar className="h-4 w-4 mr-2" />
                           Schedule Meeting
                         </Button>
                       </div>
@@ -2408,10 +2410,10 @@ export default function LeadManagement() {
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <DialogContent className="max-w-md">
+ <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-red-600">
-              <Trash2 className="h-5 w-5" />
+ <DialogTitle className="flex items-center gap-2 text-red-600">
+ <Trash2 className="h-5 w-5" />
               Delete Lead
             </DialogTitle>
             <DialogDescription>
@@ -2423,7 +2425,7 @@ export default function LeadManagement() {
               Cancel
             </Button>
             <Button variant="destructive" onClick={handleDeleteLead}>
-              <Trash2 className="h-4 w-4 mr-2" />
+ <Trash2 className="h-4 w-4 mr-2" />
               Delete Lead
             </Button>
           </DialogFooter>

@@ -33,7 +33,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       const result = await executeQuery(`
         SELECT COUNT(*) as attempt_count
         FROM login_attempts 
-        WHERE email = $1 AND success = false AND attempted_at > $2
+        WHERE email = $1 AND success = false AND created_at > $2
       `, [email, windowStart])
 
       const attemptCount = parseInt(result.rows[0]?.attempt_count || '0')
@@ -94,8 +94,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     // Update last login (if exists in database)
     try {
       await executeQuery(
-        'UPDATE users SET last_login_at = CURRENT_TIMESTAMP, last_login_ip = $1 WHERE id = $2',
-        [ip, superAdmin!.id]
+        'UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = $1',
+        [superAdmin!.id]
       )
     } catch (updateError) {
       // Ignore error - super admin might not be in users table if using env credentials

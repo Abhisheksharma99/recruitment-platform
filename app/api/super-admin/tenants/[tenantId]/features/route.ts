@@ -5,11 +5,11 @@ import { getCurrentUser } from "@/lib/auth"
 // GET - Get tenant features
 export async function GET(
   request: NextRequest,
-  { params }: { params: { tenantId: string } }
+  { params }: { params: Promise<{ tenantId: string }> }
 ) {
   try {
     console.log('=== Tenant Features GET Started ===')
-    
+
     const user = await getCurrentUser()
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
@@ -20,7 +20,7 @@ export async function GET(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 })
     }
 
-    const tenantId = params.tenantId
+    const { tenantId } = await params
 
     console.log(`Fetching features for tenant: ${tenantId}`)
 
@@ -86,11 +86,11 @@ export async function GET(
 // PUT - Update tenant features
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { tenantId: string } }
+  { params }: { params: Promise<{ tenantId: string }> }
 ) {
   try {
     console.log('=== Tenant Features UPDATE Started ===')
-    
+
     const user = await getCurrentUser()
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
@@ -102,7 +102,7 @@ export async function PUT(
     }
 
     const { features } = await request.json()
-    const tenantId = params.tenantId
+    const { tenantId } = await params
 
     if (!Array.isArray(features)) {
       return NextResponse.json({ 

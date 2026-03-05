@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Briefcase, FileText, Users, Calendar, Clock, CheckCircle, Plus, Eye, MessageSquare } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
+import { PageTransition, StaggerChild } from "@/components/ui/page-transition"
 
 interface RecruiterStats {
   activeJobs: number
@@ -130,16 +131,20 @@ export function RecruiterDashboard() {
   if (loading) {
     return (
       <div className="space-y-6">
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3">
+        <div>
+          <div className="h-8 bg-muted rounded-lg w-52 animate-shimmer mb-2" />
+          <div className="h-4 bg-muted rounded w-80 animate-shimmer" />
+        </div>
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {[...Array(6)].map((_, i) => (
-            <Card key={i}>
+            <Card key={i} className="overflow-hidden">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <div className="h-4 bg-gray-200 rounded w-24 animate-pulse" />
-                <div className="h-4 w-4 bg-gray-200 rounded animate-pulse" />
+                <div className="h-4 bg-muted rounded-md w-24 animate-shimmer" style={{ animationDelay: `${i * 100}ms` }} />
+                <div className="h-4 w-4 bg-muted rounded animate-shimmer" style={{ animationDelay: `${i * 100 + 50}ms` }} />
               </CardHeader>
               <CardContent>
-                <div className="h-8 bg-gray-200 rounded w-16 animate-pulse mb-2" />
-                <div className="h-3 bg-gray-200 rounded w-20 animate-pulse" />
+                <div className="h-7 bg-muted rounded-md w-20 animate-shimmer mb-2" style={{ animationDelay: `${i * 100 + 100}ms` }} />
+                <div className="h-3 bg-muted rounded w-28 animate-shimmer" style={{ animationDelay: `${i * 100 + 150}ms` }} />
               </CardContent>
             </Card>
           ))}
@@ -150,18 +155,18 @@ export function RecruiterDashboard() {
 
   if (error) {
     return (
-      <div className="space-y-6">
+ <div className="space-y-6">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Recruiter Dashboard</h1>
-          <p className="text-gray-600 dark:text-gray-400">Manage your recruitment pipeline and track your progress.</p>
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Recruiter Dashboard</h1>
+ <p className="text-muted-foreground">Manage your recruitment pipeline and track your progress.</p>
         </div>
         <Card>
-          <CardContent className="p-6">
-            <div className="text-center">
-              <p className="text-red-600 dark:text-red-400 mb-4">{error}</p>
+ <CardContent className="p-6">
+ <div className="text-center">
+ <p className="text-red-600 dark:text-red-400 mb-4">{error}</p>
               <button
                 onClick={() => window.location.reload()}
-                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
               >
                 Retry
               </button>
@@ -179,11 +184,12 @@ export function RecruiterDashboard() {
   const statCards = getStatCards(dashboardData.stats)
 
   return (
+    <PageTransition>
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Recruiter Dashboard</h1>
-        <p className="text-gray-600 dark:text-gray-400">Manage your recruitment pipeline and track your progress.</p>
+        <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Recruiter Dashboard</h1>
+        <p className="text-muted-foreground">Manage your recruitment pipeline and track your progress.</p>
       </div>
 
       {/* Post Job Button */}
@@ -198,138 +204,116 @@ export function RecruiterDashboard() {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
         {statCards.map((stat, index) => (
-          <Card key={index}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-              <stat.icon className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stat.value}</div>
-              <p className="text-xs text-muted-foreground">{stat.description}</p>
-            </CardContent>
-          </Card>
+          <StaggerChild key={index} index={index}>
+            <Card className="group hover:shadow-lg transition-all duration-300 hover:-translate-y-1 card-interactive h-full">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">{stat.title}</CardTitle>
+                <stat.icon className="h-4 w-4 text-primary/60 group-hover:text-primary transition-colors" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold text-foreground">{stat.value}</div>
+                <p className="text-xs text-muted-foreground">{stat.description}</p>
+              </CardContent>
+            </Card>
+          </StaggerChild>
         ))}
       </div>
 
       {/* Quick Actions */}
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3">
-        <Link href="/ai/resume-matching">
-          <Card className="hover:shadow-md transition-shadow cursor-pointer">
-            <CardContent className="p-4">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 rounded-lg bg-blue-500">
-                  <Users className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="font-medium text-sm">AI Resume Match</h3>
-                  <p className="text-xs text-gray-500">Find best candidates</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </Link>
-
-        <Link href="/ai/culture-fit-scoring">
-          <Card className="hover:shadow-md transition-shadow cursor-pointer">
-            <CardContent className="p-4">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 rounded-lg bg-green-500">
-                  <CheckCircle className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="font-medium text-sm">Culture Fit</h3>
-                  <p className="text-xs text-gray-500">Score candidates</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </Link>
-
-        <Link href="/scheduling/smart-scheduler">
-          <Card className="hover:shadow-md transition-shadow cursor-pointer">
-            <CardContent className="p-4">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 rounded-lg bg-purple-500">
-                  <Calendar className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="font-medium text-sm">Smart Scheduler</h3>
-                  <p className="text-xs text-gray-500">Schedule interviews</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </Link>
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+        {[
+          { href: "/ai/resume-matching", icon: Users, color: "bg-primary", title: "AI Resume Match", desc: "Find best candidates" },
+          { href: "/ai/culture-fit-scoring", icon: CheckCircle, color: "bg-emerald-500", title: "Culture Fit", desc: "Score candidates" },
+          { href: "/scheduling/smart-scheduler", icon: Calendar, color: "bg-chart-4", title: "Smart Scheduler", desc: "Schedule interviews" },
+        ].map((action, index) => (
+          <StaggerChild key={index} index={index + 6}>
+            <Link href={action.href}>
+              <Card className="hover:shadow-md transition-all duration-300 cursor-pointer hover:-translate-y-0.5 h-full">
+                <CardContent className="p-4">
+                  <div className="flex items-center space-x-3">
+                    <div className={`p-2.5 rounded-xl ${action.color} shadow-sm`}>
+                      <action.icon className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="font-medium text-sm">{action.title}</h3>
+                      <p className="text-xs text-muted-foreground">{action.desc}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          </StaggerChild>
+        ))}
       </div>
 
       {/* Main Content Tabs */}
-      <Tabs defaultValue="pipeline" className="space-y-4">
+ <Tabs defaultValue="pipeline" className="space-y-4">
         <TabsList>
           <TabsTrigger value="pipeline">Pipeline</TabsTrigger>
           <TabsTrigger value="interviews">Interviews</TabsTrigger>
           <TabsTrigger value="jobs">My Jobs</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="pipeline" className="space-y-4">
+ <TabsContent value="pipeline" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>Recruitment Pipeline</CardTitle>
               <CardDescription>Track candidates through your hiring process</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+ <div className="space-y-4">
                 {dashboardData.pipeline.length > 0 ? (
                   dashboardData.pipeline.map((job, index) => (
-                  <div key={index} className="p-4 border rounded-lg">
-                    <h3 className="font-medium mb-3">{job.job}</h3>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+ <div key={index} className="p-4 border rounded-lg">
+ <h3 className="font-medium mb-3">{job.job}</h3>
+ <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
                       <div>
-                        <p className="text-2xl font-bold text-blue-600">{job.candidates.applied}</p>
-                        <p className="text-xs text-gray-500">Applied</p>
+ <p className="text-2xl font-bold text-blue-600">{job.candidates.applied}</p>
+ <p className="text-xs text-muted-foreground">Applied</p>
                       </div>
                       <div>
-                        <p className="text-2xl font-bold text-yellow-600">{job.candidates.screening}</p>
-                        <p className="text-xs text-gray-500">Screening</p>
+ <p className="text-2xl font-bold text-yellow-600">{job.candidates.screening}</p>
+ <p className="text-xs text-muted-foreground">Screening</p>
                       </div>
                       <div>
-                        <p className="text-2xl font-bold text-purple-600">{job.candidates.interview}</p>
-                        <p className="text-xs text-gray-500">Interview</p>
+ <p className="text-2xl font-bold text-purple-600">{job.candidates.interview}</p>
+ <p className="text-xs text-muted-foreground">Interview</p>
                       </div>
                       <div>
-                        <p className="text-2xl font-bold text-green-600">{job.candidates.offer}</p>
-                        <p className="text-xs text-gray-500">Offer</p>
+ <p className="text-2xl font-bold text-green-600">{job.candidates.offer}</p>
+ <p className="text-xs text-muted-foreground">Offer</p>
                       </div>
                     </div>
                   </div>
                   ))
                 ) : (
-                  <p className="text-gray-500 text-center py-4">No active recruitment pipelines</p>
+ <p className="text-muted-foreground text-center py-4">No active recruitment pipelines</p>
                 )}
               </div>
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="interviews" className="space-y-4">
+ <TabsContent value="interviews" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>Upcoming Interviews</CardTitle>
               <CardDescription>Your scheduled interviews for this week</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+ <div className="space-y-4">
                 {dashboardData.interviews.length > 0 ? (
                   dashboardData.interviews.map((interview, index) => (
-                  <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
+ <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
                     <div>
-                      <p className="font-medium">{interview.candidate}</p>
-                      <p className="text-sm text-gray-500">{interview.job}</p>
-                      <p className="text-xs text-gray-400">{interview.type}</p>
+ <p className="font-medium">{interview.candidate}</p>
+ <p className="text-sm text-muted-foreground">{interview.job}</p>
+ <p className="text-xs text-muted-foreground">{interview.type}</p>
                     </div>
-                    <div className="text-right">
-                      <p className="text-sm font-medium">{interview.time}</p>
+ <div className="text-right">
+ <p className="text-sm font-medium">{interview.time}</p>
                       <Badge variant={interview.status === "confirmed" ? "default" : "secondary"}>
                         {interview.status}
                       </Badge>
@@ -337,38 +321,38 @@ export function RecruiterDashboard() {
                   </div>
                   ))
                 ) : (
-                  <p className="text-gray-500 text-center py-4">No upcoming interviews</p>
+ <p className="text-muted-foreground text-center py-4">No upcoming interviews</p>
                 )}
               </div>
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="jobs" className="space-y-4">
+ <TabsContent value="jobs" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>My Job Postings</CardTitle>
               <CardDescription>Jobs you're currently managing</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+ <div className="space-y-4">
                 {dashboardData.jobPostings.length > 0 ? (
                   dashboardData.jobPostings.map((job, index) => (
-                  <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
+ <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
                     <div>
-                      <p className="font-medium">{job.title}</p>
-                      <p className="text-sm text-gray-500">
+ <p className="font-medium">{job.title}</p>
+ <p className="text-sm text-muted-foreground">
                         {job.applications} applications • Posted {job.posted}
                       </p>
                     </div>
-                    <div className="text-right">
+ <div className="text-right">
                       <Badge variant={job.status === "Active" ? "default" : "secondary"}>{job.status}</Badge>
-                      <p className="text-xs text-gray-500 mt-1">Expires {job.expires}</p>
+ <p className="text-xs text-muted-foreground mt-1">Expires {job.expires}</p>
                     </div>
                   </div>
                   ))
                 ) : (
-                  <p className="text-gray-500 text-center py-4">No job postings</p>
+ <p className="text-muted-foreground text-center py-4">No job postings</p>
                 )}
               </div>
             </CardContent>
@@ -376,5 +360,6 @@ export function RecruiterDashboard() {
         </TabsContent>
       </Tabs>
     </div>
+    </PageTransition>
   )
 }

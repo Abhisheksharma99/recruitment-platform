@@ -163,50 +163,50 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
   return (
     <>
       {/* Modal Overlay */}
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-        <div className="bg-background rounded-lg w-full max-w-sm mx-auto max-h-[95vh] overflow-y-auto shadow-2xl">
+ <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+ <div className="bg-background rounded-lg w-full max-w-sm mx-auto max-h-[95vh] overflow-y-auto shadow-2xl">
           {/* Close Button */}
-          <div className="flex justify-end p-4 pb-0">
+ <div className="flex justify-end p-4 pb-0">
             <Button
               variant="ghost"
               size="sm"
               onClick={handleClose}
-              className="h-8 w-8 p-0 hover:bg-muted"
+ className="h-8 w-8 p-0 hover:bg-muted"
               disabled={loading}
             >
-              <X className="h-4 w-4" />
+ <X className="h-4 w-4" />
             </Button>
           </div>
 
           {/* Login Form Content */}
-          <Card className="border-0 shadow-none">
-            <CardHeader className="text-center pb-4">
-              <div className="mx-auto w-16 h-16 flex items-center justify-center mb-4">
+ <Card className="border-0 shadow-none">
+ <CardHeader className="text-center pb-4">
+ <div className="mx-auto w-16 h-16 flex items-center justify-center mb-4">
                 <Image
                   src="/assets/nch_logo.png"
                   alt="NCHRecruitPro Logo"
                   width={64}
                   height={64}
-                  className="rounded-lg"
+ className="rounded-lg"
                 />
               </div>
-              <CardTitle className="text-2xl font-bold">Welcome Back</CardTitle>
+ <CardTitle className="text-2xl font-bold">Welcome Back</CardTitle>
               <CardDescription>
                 Sign in to NCHRecruitPro
               </CardDescription>
             </CardHeader>
 
-            <CardContent className="px-6 pb-6">
+ <CardContent className="px-6 pb-6">
               {error && (
-                <Alert variant="destructive" className="mb-4">
-                  <AlertCircle className="h-4 w-4" />
+ <Alert variant="destructive" className="mb-4">
+ <AlertCircle className="h-4 w-4" />
                   <AlertDescription>{error}</AlertDescription>
                 </Alert>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-3">
-                <div className="space-y-2">
-                  <Label htmlFor="modal-email" className="text-sm font-medium">
+ <form onSubmit={handleSubmit} className="space-y-3">
+ <div className="space-y-2">
+ <Label htmlFor="modal-email" className="text-sm font-medium">
                     Email Address
                   </Label>
                   <Input
@@ -218,7 +218,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
                       setError("")
                     }}
                     placeholder="your.email@company.com"
-                    className="h-10"
+ className="h-10"
                     disabled={loading}
                     required
                     autoComplete="email"
@@ -226,11 +226,11 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="modal-password" className="text-sm font-medium">
+ <div className="space-y-2">
+ <Label htmlFor="modal-password" className="text-sm font-medium">
                     Password
                   </Label>
-                  <div className="relative">
+ <div className="relative">
                     <Input
                       id="modal-password"
                       type={showPassword ? "text" : "password"}
@@ -240,36 +240,36 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
                         setError("")
                       }}
                       placeholder="Enter your password"
-                      className="h-10 pr-10"
+ className="h-10 pr-10"
                       disabled={loading}
                       required
                       autoComplete="current-password"
                     />
                     <button
                       type="button"
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center"
+ className="absolute inset-y-0 right-0 pr-3 flex items-center"
                       onClick={() => setShowPassword(!showPassword)}
                       disabled={loading}
                     >
                       {showPassword ? (
-                        <EyeOff className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+ <EyeOff className="h-4 w-4 text-muted-foreground hover:text-foreground" />
                       ) : (
-                        <Eye className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+ <Eye className="h-4 w-4 text-muted-foreground hover:text-foreground" />
                       )}
                     </button>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center">
+ <div className="flex items-center justify-between">
+ <div className="flex items-center">
                     <input
                       id="modal-remember-me"
                       name="remember-me"
                       type="checkbox"
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded"
+ className="h-4 w-4 text-primary focus:ring-primary border-border rounded"
                       disabled={loading}
                     />
-                    <label htmlFor="modal-remember-me" className="ml-2 block text-sm text-muted-foreground">
+ <label htmlFor="modal-remember-me" className="ml-2 block text-sm text-muted-foreground">
                       Remember me
                     </label>
                   </div>
@@ -277,7 +277,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   <button
                     type="button"
                     onClick={handleForgotPassword}
-                    className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-500 dark:hover:text-blue-300 disabled:opacity-50"
+ className="text-sm font-medium text-primary hover:text-primary/80 disabled:opacity-50"
                     disabled={loading}
                   >
                     Forgot password?
@@ -286,21 +286,21 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
                 <Button
                   type="submit"
-                  className="w-full h-10 text-base"
+ className="w-full h-10 text-base"
                   disabled={loading}
                 >
-                  {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+ {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   {loading ? "Signing in..." : "Sign In"}
                 </Button>
               </form>
 
-              <div className="mt-3 text-center">
-                <p className="text-xs text-muted-foreground">
+ <div className="mt-3 text-center">
+ <p className="text-xs text-muted-foreground">
                   Need help?{" "}
                   <button
                     type="button"
                     onClick={() => toast.info("Please contact your system administrator or IT support.")}
-                    className="font-medium text-blue-600 dark:text-blue-400 hover:text-blue-500 dark:hover:text-blue-300"
+ className="font-medium text-primary hover:text-primary/80"
                   >
                     Contact Support
                   </button>

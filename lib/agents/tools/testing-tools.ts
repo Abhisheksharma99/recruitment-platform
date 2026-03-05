@@ -122,12 +122,12 @@ Return the test in a structured JSON format with questions, options (for multipl
       // TIER 2: Fallback to Gemini if Groq failed
       if (!responseText) {
         try {
-          console.log('🚀 TIER 2: Trying Gemini (gemini-2.5-flash) as fallback...')
+          console.log('🚀 TIER 2: Trying Gemini (gemini-2.0-flash) as fallback...')
           const model = createAIModel({ temperature: 0.4, modelType: "balanced" });
 
           const response = await model.invoke(prompt)
           responseText = response.content.toString()
-          modelUsed = 'gemini/gemini-2.5-flash'
+          modelUsed = 'gemini/gemini-2.0-flash'
           console.log('✅ Gemini succeeded for test generation')
         } catch (geminiError) {
           console.error('❌ Gemini TIER 2 also failed:', geminiError)
@@ -542,12 +542,12 @@ Return as JSON with score, correctAnswers, totalQuestions, detailedFeedback, ove
         // TIER 2: Fallback to Gemini if Groq failed
         if (!evaluationText) {
           try {
-            console.log('🚀 TIER 2: Trying Gemini (gemini-2.5-flash) as fallback...')
+            console.log('🚀 TIER 2: Trying Gemini (gemini-2.0-flash) as fallback...')
             const model = createAIModel({ temperature: 0.2, modelType: "balanced" });
 
             const response = await model.invoke(prompt)
             evaluationText = response.content.toString()
-            modelUsed = 'gemini/gemini-2.5-flash'
+            modelUsed = 'gemini/gemini-2.0-flash'
             console.log('✅ Gemini succeeded for test evaluation')
           } catch (geminiError) {
             console.error('❌ Gemini TIER 2 also failed:', geminiError)

@@ -154,28 +154,19 @@ const navigationGroups: NavGroup[] = [
     icon: UserCheck,
     roles: ["admin", "recruiter"],
     items: [
-      // Core Employee Management (Market-ready HRM features)
       { title: "Employees", href: "/hrm/employees", icon: Users, roles: ["admin", "recruiter"] },
       { title: "Departments", href: "/hrm/departments", icon: Building, roles: ["admin", "recruiter"] },
       { title: "My Profile", href: "/hrm/employees", icon: UserCheck, roles: ["candidate"] },
-      
-      // Time & Attendance (Market-ready HRM feature)
       { title: "Time & Attendance", href: "/hrm/attendance", icon: Clock, roles: ["admin", "recruiter"] },
       { title: "Timesheets", href: "/hrm/timesheets", icon: FileText, roles: ["admin", "recruiter"] },
       { title: "My Time", href: "/hrm/attendance", icon: Clock, roles: ["candidate"] },
-      
-      // Performance Management (Market-ready HRM feature)
       { title: "Performance Dashboard", href: "/hrm/performance", icon: Target, roles: ["admin", "recruiter"] },
       { title: "Goals", href: "/hrm/performance/goals", icon: Target, roles: ["admin", "recruiter", "candidate"] },
       { title: "Reviews", href: "/hrm/performance/reviews", icon: FileText, roles: ["admin", "recruiter", "candidate"] },
       { title: "My Performance", href: "/hrm/performance", icon: Target, roles: ["candidate"] },
-      
-      // Payroll & Compensation (Market-ready HRM feature)
       { title: "Payroll Dashboard", href: "/hrm/payroll", icon: DollarSign, roles: ["admin", "recruiter"] },
       { title: "Compensation Management", href: "/hrm/compensation", icon: Calculator, roles: ["admin", "recruiter"] },
       { title: "My Pay & Benefits", href: "/hrm/compensation", icon: DollarSign, roles: ["candidate"] },
-      
-      // Advanced HRM features
       { title: "Skill Gap Analysis", href: "/hrm/skill-gap-analysis", icon: BarChart3, roles: ["admin", "recruiter"] },
       { title: "Onboarding Workflows", href: "/hrm/onboarding-workflows", icon: UserCheck, roles: ["admin", "recruiter"] },
       { title: "Compensation Modeling", href: "/hrm/compensation-modeling", icon: Award, roles: ["admin", "recruiter"] },
@@ -235,7 +226,7 @@ function AppSidebar() {
     subscriptionLoading = subscription.loading
 
   } catch (error: any) {
-    console.error('❌ Subscription provider error:', error)
+    console.error('Subscription provider error:', error)
     setSubscriptionError(error?.message || 'Unknown subscription error')
     hasFeature = () => false
     subscriptionLoading = false
@@ -246,8 +237,10 @@ function AppSidebar() {
     return (
       <Sidebar>
         <SidebarContent>
-          <div className="p-4 text-center text-muted-foreground">
-            Loading...
+ <div className="p-6 space-y-3">
+            {[...Array(6)].map((_, i) => (
+ <div key={i} className="h-8 rounded-lg bg-muted animate-pulse" style={{ animationDelay: `${i * 100}ms` }} />
+            ))}
           </div>
         </SidebarContent>
       </Sidebar>
@@ -256,19 +249,16 @@ function AppSidebar() {
 
   // Show error state but still render sidebar
   if (subscriptionError) {
-    console.warn('⚠️ Subscription error, falling back to basic navigation:', subscriptionError)
+    console.warn('Subscription error, falling back to basic navigation:', subscriptionError)
   }
 
   // Helper function to check if a navigation item should be shown
   const shouldShowNavItem = (item: NavItem): boolean => {
-    // First check role permissions
     if (!user?.role || !item.roles.includes(user.role)) {
       return false
     }
 
-    // Special handling for lead generation routes
     if (item.href.includes('/leads/')) {
-      // If user has any lead generation feature, show basic lead routes
       const hasAnyLeadFeature = hasFeature('lead_generation') ||
                                 hasFeature('lead_discovery') ||
                                 hasFeature('lead_management') ||
@@ -277,8 +267,6 @@ function AppSidebar() {
                                 hasFeature('lead_analytics') ||
                                 hasFeature('lead_sources')
 
-
-      // For advanced features, check specific requirements
       if (item.href.includes('/automation') || item.href.includes('/campaigns')) {
         return hasFeature('lead_automation') || hasFeature('lead_campaigns')
       }
@@ -286,45 +274,37 @@ function AppSidebar() {
       return hasAnyLeadFeature
     }
 
-    // Check if the route requires a specific feature
     const requiredFeature = ROUTE_TO_FEATURE[item.href]
     if (requiredFeature) {
       return hasFeature(requiredFeature)
     }
 
-    // If no feature requirement, show the item (role check passed)
     return true
   }
 
   const toggleGroup = (groupTitle: string) => {
-    setManuallyOpenedGroups(prev => 
-      prev.includes(groupTitle) 
+    setManuallyOpenedGroups(prev =>
+      prev.includes(groupTitle)
         ? prev.filter(title => title !== groupTitle)
         : [...prev, groupTitle]
     )
   }
 
-  // Determine which groups should be open
   const getOpenGroups = () => {
     const activeGroups = navigationGroups
       .filter(group => group.items.some(item => pathname === item.href))
       .map(group => group.title)
-    
-    // Combine manually opened groups with groups containing active items
+
     return [...new Set([...manuallyOpenedGroups, ...activeGroups])]
   }
 
   const openGroups = getOpenGroups()
-
   const filteredCoreItems = coreNavItems.filter(shouldShowNavItem)
 
   const filteredGroups = navigationGroups
     .map(group => {
       const filteredItems = group.items.filter(shouldShowNavItem)
-      return {
-        ...group,
-        items: filteredItems
-      }
+      return { ...group, items: filteredItems }
     })
     .filter(group =>
       group.items.length > 0 && (user?.role ? group.roles.includes(user.role) : false)
@@ -332,34 +312,48 @@ function AppSidebar() {
 
   return (
     <Sidebar>
-      <SidebarHeader className="border-b border-sidebar-border">
-        <div className="flex items-center gap-3 px-2 py-2">
-          <div className="flex h-8 w-8 items-center justify-center">
+      {/* Sidebar Header — Brand */}
+ <SidebarHeader className="border-b border-sidebar-border">
+ <Link href="/" className="flex items-center gap-3 px-3 py-3 group">
+ <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/80 shadow-md shadow-primary/20 group-hover:shadow-lg group-hover:shadow-primary/30 transition-all duration-300">
             <Image
               src="/assets/nch_logo.png"
-              alt="NCHRecruitPro Logo"
-              width={32}
-              height={32}
-              className="rounded-md"
+              alt="NCHRecruitPro"
+              width={36}
+              height={36}
+ className="rounded-lg"
             />
           </div>
-          <span className="text-lg font-semibold truncate">NCHRecruitPro</span>
-        </div>
+ <div className="flex flex-col">
+ <span className="text-sm font-bold tracking-tight">NCHRecruitPro</span>
+ <span className="text-2xs text-muted-foreground font-medium">Recruitment Platform</span>
+          </div>
+        </Link>
       </SidebarHeader>
-      
-      <SidebarContent>
+
+ <SidebarContent className="px-2">
         {/* Core Navigation */}
         {filteredCoreItems.length > 0 && (
-          <SidebarGroup>
+ <SidebarGroup className="py-2">
             <SidebarMenu>
               {filteredCoreItems.map((item) => {
                 const Icon = item.icon
                 const isActive = pathname === item.href
                 return (
                   <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton asChild isActive={isActive}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={isActive}
+ className={cn(
+                        "h-10 rounded-xl transition-all duration-200",
+                        isActive && "bg-primary/10 text-primary font-semibold shadow-sm"
+                      )}
+                    >
                       <Link href={item.href}>
-                        <Icon className="h-4 w-4" />
+ <Icon className={cn(
+                          "h-4 w-4 shrink-0",
+                          isActive ? "text-primary" : "text-muted-foreground"
+                        )} />
                         <span>{item.title}</span>
                       </Link>
                     </SidebarMenuButton>
@@ -375,21 +369,19 @@ function AppSidebar() {
           const GroupIcon = group.icon
           const isOpen = openGroups.includes(group.title)
           const hasActiveItem = group.items.some(item => pathname === item.href)
-          
+
           return (
-            <SidebarGroup key={group.title}>
-              <Collapsible 
-                open={isOpen} 
+ <SidebarGroup key={group.title} className="py-0.5">
+              <Collapsible
+                open={isOpen}
                 onOpenChange={(open) => {
                   if (open) {
-                    // Add to manually opened groups
-                    setManuallyOpenedGroups(prev => 
+                    setManuallyOpenedGroups(prev =>
                       prev.includes(group.title) ? prev : [...prev, group.title]
                     )
                   } else {
-                    // Only close if it doesn't contain active item
                     if (!hasActiveItem) {
-                      setManuallyOpenedGroups(prev => 
+                      setManuallyOpenedGroups(prev =>
                         prev.filter(title => title !== group.title)
                       )
                     }
@@ -397,32 +389,51 @@ function AppSidebar() {
                 }}
               >
                 <CollapsibleTrigger asChild>
-                  <SidebarGroupLabel 
-                    className={cn(
-                      "group/label cursor-pointer hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                      hasActiveItem && "text-sidebar-accent-foreground bg-sidebar-accent"
+                  <SidebarGroupLabel
+ className={cn(
+                      "group/label cursor-pointer rounded-xl px-3 py-2 transition-all duration-200",
+                      "hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
+                      hasActiveItem && "text-primary font-semibold"
                     )}
                   >
-                    <GroupIcon className="h-4 w-4" />
-                    <span className="flex-1">{group.title}</span>
-                    <ChevronDown className={cn(
-                      "h-4 w-4 transition-transform",
+ <GroupIcon className={cn(
+                      "h-4 w-4 shrink-0 transition-colors",
+                      hasActiveItem ? "text-primary" : "text-muted-foreground"
+                    )} />
+ <span className="flex-1 text-xs">{group.title}</span>
+ <ChevronDown className={cn(
+                      "h-3.5 w-3.5 text-muted-foreground transition-transform duration-200",
                       isOpen && "rotate-180"
                     )} />
                   </SidebarGroupLabel>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
                   <SidebarGroupContent>
-                    <SidebarMenu>
+ <SidebarMenu className="pl-1">
                       {group.items.map((item) => {
                         const Icon = item.icon
                         const isActive = pathname === item.href
                         return (
                           <SidebarMenuItem key={`${group.title}-${item.href}`}>
-                            <SidebarMenuButton asChild isActive={isActive} size="sm">
+                            <SidebarMenuButton
+                              asChild
+                              isActive={isActive}
+                              size="sm"
+ className={cn(
+                                "h-9 rounded-lg transition-all duration-200",
+                                isActive && "bg-primary/10 text-primary font-medium"
+                              )}
+                            >
                               <Link href={item.href}>
-                                <Icon className="h-4 w-4" />
-                                <span>{item.title}</span>
+ <div className={cn(
+                                  "flex items-center justify-center w-1 h-1 rounded-full mr-1 shrink-0",
+                                  isActive ? "bg-primary" : "bg-transparent"
+                                )} />
+ <Icon className={cn(
+                                  "h-3.5 w-3.5 shrink-0",
+                                  isActive ? "text-primary" : "text-muted-foreground"
+                                )} />
+ <span className="truncate">{item.title}</span>
                               </Link>
                             </SidebarMenuButton>
                           </SidebarMenuItem>
@@ -442,46 +453,48 @@ function AppSidebar() {
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user } = useAuth()
-  
+
   return (
     <SidebarProvider>
-      <div className="flex h-screen w-full">
+ <div className="flex h-screen w-full overflow-hidden">
         <AppSidebar />
-        
-        <div className="flex flex-1 flex-col overflow-hidden">
+
+ <div className="flex flex-1 flex-col overflow-hidden">
           {/* Header */}
-          <header className="flex h-16 items-center justify-between border-b bg-card px-6">
-            <div className="flex items-center space-x-4">
-              <SidebarTrigger />
-              <div className="flex items-center gap-2 lg:hidden">
-                <Image
-                  src="/assets/nch_logo.png"
-                  alt="NCHRecruitPro Logo"
-                  width={24}
-                  height={24}
-                  className="rounded-md"
-                />
-                <h2 className="text-lg font-semibold">NCHRecruitPro</h2>
+ <header className="flex h-14 items-center justify-between border-b bg-card/80 backdrop-blur-lg px-4 md:px-6 shrink-0">
+ <div className="flex items-center gap-3">
+ <SidebarTrigger className="h-9 w-9" />
+ <div className="flex items-center gap-2 lg:hidden">
+ <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10">
+                  <Image
+                    src="/assets/nch_logo.png"
+                    alt="NCHRecruitPro"
+                    width={20}
+                    height={20}
+ className="rounded"
+                  />
+                </div>
+ <span className="text-sm font-bold tracking-tight">NCHRecruitPro</span>
               </div>
             </div>
-            <div className="flex items-center space-x-4">
+ <div className="flex items-center gap-2 md:gap-3">
               <ThemeToggle />
               <UserNav />
             </div>
           </header>
 
-          {/* Global Token Warning - Only show on route navigation when tokens are below 5000 */}
+          {/* Token Warning */}
           {user && (user.role === 'admin' || user.role === 'recruiter' || user.role === 'super_admin') && (
-            <GlobalTokenWarning
-              className="m-4 mb-0"
-            />
+ <GlobalTokenWarning className="mx-4 mt-3" />
           )}
 
           {/* Page Content */}
-          <main className="flex-1 overflow-auto p-6">{children}</main>
+ <main className="flex-1 overflow-auto">
+ <div className="p-4 md:p-6">{children}</div>
+          </main>
         </div>
-        
-        {/* AI Chatbot Widget - Only show for admin and recruiter roles */}
+
+        {/* AI Chatbot Widget */}
         {user && (user.role === 'admin' || user.role === 'recruiter') && (
           <EnhancedChatbotWidget />
         )}

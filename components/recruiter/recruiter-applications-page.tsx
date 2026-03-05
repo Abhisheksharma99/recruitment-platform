@@ -76,7 +76,7 @@ export function RecruiterApplicationsPage() {
       case "hired":
         return "bg-purple-100 text-purple-800"
       default:
-        return "bg-gray-100 text-gray-800"
+        return "bg-muted text-foreground"
     }
   }
 
@@ -104,38 +104,38 @@ export function RecruiterApplicationsPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
+ <div className="space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Applications</h1>
-        <p className="text-gray-600 dark:text-gray-400">Review and manage candidate applications</p>
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Applications</h1>
+ <p className="text-muted-foreground">Review and manage candidate applications</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+ <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <FileText className="h-8 w-8 text-blue-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Total Applications</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{applications.length}</p>
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <FileText className="h-8 w-8 text-blue-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Total Applications</p>
+ <p className="text-2xl font-bold text-foreground">{applications.length}</p>
               </div>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Search className="h-8 w-8 text-yellow-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">In Review</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Search className="h-8 w-8 text-yellow-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">In Review</p>
+ <p className="text-2xl font-bold text-foreground">
                   {applications.filter((a) => a.status === "screening" || a.status === "interview").length}
                 </p>
               </div>
@@ -143,12 +143,12 @@ export function RecruiterApplicationsPage() {
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <CheckCircle className="h-8 w-8 text-green-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Offers Extended</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <CheckCircle className="h-8 w-8 text-green-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Offers Extended</p>
+ <p className="text-2xl font-bold text-foreground">
                   {applications.filter((a) => a.status === "offer").length}
                 </p>
               </div>
@@ -156,12 +156,12 @@ export function RecruiterApplicationsPage() {
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <XCircle className="h-8 w-8 text-red-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Rejected</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <XCircle className="h-8 w-8 text-red-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Rejected</p>
+ <p className="text-2xl font-bold text-foreground">
                   {applications.filter((a) => a.status === "rejected").length}
                 </p>
               </div>
@@ -176,18 +176,18 @@ export function RecruiterApplicationsPage() {
           <CardDescription>Manage candidate applications through your hiring process</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center space-x-4 mb-6">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+ <div className="flex items-center space-x-4 mb-6">
+ <div className="relative flex-1">
+ <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
                 placeholder="Search applications..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+ className="pl-10"
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-40">
+ <SelectTrigger className="w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -201,47 +201,47 @@ export function RecruiterApplicationsPage() {
             </Select>
           </div>
 
-          <div className="space-y-4">
+ <div className="space-y-4">
             {filteredApplications.map((application) => (
-              <div key={application.id} className="p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-4">
-                    <Avatar className="h-12 w-12">
+ <div key={application.id} className="p-4 border rounded-lg hover:bg-muted dark:hover:bg-card">
+ <div className="flex items-center justify-between">
+ <div className="flex items-center space-x-4">
+ <Avatar className="h-12 w-12">
                       <AvatarFallback>{application.candidateName.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div>
-                      <h3 className="font-medium text-lg">{application.candidateName}</h3>
-                      <p className="text-sm text-blue-600 font-medium">{application.jobTitle}</p>
-                      <div className="flex items-center space-x-4 text-sm text-gray-600 mt-1">
-                        <span className="flex items-center">
-                          <Mail className="h-3 w-3 mr-1" />
+ <h3 className="font-medium text-lg">{application.candidateName}</h3>
+ <p className="text-sm text-blue-600 font-medium">{application.jobTitle}</p>
+ <div className="flex items-center space-x-4 text-sm text-muted-foreground mt-1">
+ <span className="flex items-center">
+ <Mail className="h-3 w-3 mr-1" />
                           {application.candidateEmail}
                         </span>
-                        <span className="flex items-center">
-                          <Phone className="h-3 w-3 mr-1" />
+ <span className="flex items-center">
+ <Phone className="h-3 w-3 mr-1" />
                           {application.candidatePhone}
                         </span>
-                        <span className="flex items-center">
-                          <Calendar className="h-3 w-3 mr-1" />
+ <span className="flex items-center">
+ <Calendar className="h-3 w-3 mr-1" />
                           Applied {new Date(application.appliedDate).toLocaleDateString()}
                         </span>
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center space-x-4">
+ <div className="flex items-center space-x-4">
                     {application.score && (
-                      <div className="text-center">
-                        <p className="text-sm font-medium">Match Score</p>
-                        <p className="text-lg font-bold text-blue-600">{application.score}%</p>
+ <div className="text-center">
+ <p className="text-sm font-medium">Match Score</p>
+ <p className="text-lg font-bold text-blue-600">{application.score}%</p>
                       </div>
                     )}
-                    <div className="flex flex-col space-y-2">
-                      <Badge className={getStatusBadgeColor(application.status)}>{application.status}</Badge>
+ <div className="flex flex-col space-y-2">
+ <Badge className={getStatusBadgeColor(application.status)}>{application.status}</Badge>
                       <Select
                         value={application.status}
                         onValueChange={(value) => handleStatusChange(application.id, value)}
                       >
-                        <SelectTrigger className="w-32">
+ <SelectTrigger className="w-32">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -253,13 +253,13 @@ export function RecruiterApplicationsPage() {
                         </SelectContent>
                       </Select>
                     </div>
-                    <div className="flex flex-col space-y-2">
+ <div className="flex flex-col space-y-2">
                       <Button variant="outline" size="sm">
-                        <Download className="h-4 w-4 mr-2" />
+ <Download className="h-4 w-4 mr-2" />
                         Resume
                       </Button>
                       <Button variant="outline" size="sm">
-                        <MessageSquare className="h-4 w-4 mr-2" />
+ <MessageSquare className="h-4 w-4 mr-2" />
                         Message
                       </Button>
                     </div>

@@ -115,7 +115,6 @@ export async function GET(request: NextRequest) {
     console.log(`Fetching analytics for user: ${user.email} with filters:`, filters)
 
     // Calculate date range
-    let dateFilter = ''
     const now = new Date()
     let startDate: Date
 
@@ -136,23 +135,39 @@ export async function GET(request: NextRequest) {
         startDate = new Date('2020-01-01')
     }
 
+    // Build parameterized filters
+    const queryParams: any[] = [user.tenantId]
+    let paramIndex = 2
+    let dateFilter = ''
+    let dateFilterHP = ''
+
     if (filters.dateRange !== 'all') {
-      dateFilter = `AND l.created_at >= '${startDate.toISOString()}'`
+      dateFilter = ` AND l.created_at >= $${paramIndex}`
+      dateFilterHP = ` AND hp.created_at >= $${paramIndex}`
+      queryParams.push(startDate.toISOString())
+      paramIndex++
     }
 
-    // Build additional filters
     let additionalFilters = ''
     if (filters.sources && filters.sources.length > 0) {
-      additionalFilters += ` AND ls.type = ANY(ARRAY[${filters.sources.map(s => `'${s}'`).join(',')}])`
+      additionalFilters += ` AND ls.type = ANY($${paramIndex})`
+      queryParams.push(filters.sources)
+      paramIndex++
     }
     if (filters.industries && filters.industries.length > 0) {
-      additionalFilters += ` AND l.industry = ANY(ARRAY[${filters.industries.map(i => `'${i}'`).join(',')}])`
+      additionalFilters += ` AND l.industry = ANY($${paramIndex})`
+      queryParams.push(filters.industries)
+      paramIndex++
     }
     if (filters.priorities && filters.priorities.length > 0) {
-      additionalFilters += ` AND l.priority = ANY(ARRAY[${filters.priorities.map(p => `'${p}'`).join(',')}])`
+      additionalFilters += ` AND l.priority = ANY($${paramIndex})`
+      queryParams.push(filters.priorities)
+      paramIndex++
     }
     if (filters.assignedTo) {
-      additionalFilters += ` AND l.assigned_to = '${filters.assignedTo}'`
+      additionalFilters += ` AND l.assigned_to = $${paramIndex}`
+      queryParams.push(filters.assignedTo)
+      paramIndex++
     }
 
     // Overview Analytics
@@ -166,7 +181,7 @@ export async function GET(request: NextRequest) {
           ELSE 0
         END), 0) as total_value,
         COALESCE(AVG(l.quality_score), 0) as avg_quality_score,
-        COALESCE(AVG(l.quality_score), 0) as avg_lead_score,
+        COALESCE(AVG(l.lead_score), 0) as avg_lead_score,
         COALESCE(AVG(l.engagement_score), 0) as avg_engagement_score,
         CASE
           WHEN COUNT(*) > 0 THEN
@@ -182,14 +197,14 @@ export async function GET(request: NextRequest) {
         (
           SELECT COUNT(*)
           FROM hiring_posts hp
-          WHERE hp.tenant_id = $1 ${dateFilter.replace('l.created_at', 'hp.created_at')}
+          WHERE hp.tenant_id = $1 ${dateFilterHP}
         ) as total_hiring_posts
       FROM leads l
       LEFT JOIN lead_sources ls ON l.source_id = ls.id
       WHERE l.tenant_id = $1 ${dateFilter} ${additionalFilters}
     `
 
-    const overviewResult = await executeQuery(overviewQuery, [user.tenantId])
+    const overviewResult = await executeQuery(overviewQuery, queryParams)
     const overview = overviewResult.rows[0] || {}
 
     // Pipeline Analytics
@@ -207,10 +222,34 @@ export async function GET(request: NextRequest) {
       WHERE l.tenant_id = $1 ${dateFilter} ${additionalFilters}
     `
 
-    const pipelineResult = await executeQuery(pipelineQuery, [user.tenantId])
+    const pipelineResult = await executeQuery(pipelineQuery, queryParams)
     const pipeline = pipelineResult.rows[0] || {}
 
-    // Trends Analytics (last 30 days)
+    // Trends Analytics (last 30 days) - uses only tenant_id and additional filters (not date filter)
+    const trendsParams: any[] = [user.tenantId]
+    let trendsParamIndex = 2
+    let trendsAdditionalFilters = ''
+    if (filters.sources && filters.sources.length > 0) {
+      trendsAdditionalFilters += ` AND ls.type = ANY($${trendsParamIndex})`
+      trendsParams.push(filters.sources)
+      trendsParamIndex++
+    }
+    if (filters.industries && filters.industries.length > 0) {
+      trendsAdditionalFilters += ` AND l.industry = ANY($${trendsParamIndex})`
+      trendsParams.push(filters.industries)
+      trendsParamIndex++
+    }
+    if (filters.priorities && filters.priorities.length > 0) {
+      trendsAdditionalFilters += ` AND l.priority = ANY($${trendsParamIndex})`
+      trendsParams.push(filters.priorities)
+      trendsParamIndex++
+    }
+    if (filters.assignedTo) {
+      trendsAdditionalFilters += ` AND l.assigned_to = $${trendsParamIndex}`
+      trendsParams.push(filters.assignedTo)
+      trendsParamIndex++
+    }
+
     const trendsQuery = `
       SELECT
         DATE(l.created_at) as date,
@@ -227,13 +266,13 @@ export async function GET(request: NextRequest) {
       LEFT JOIN lead_sources ls ON l.source_id = ls.id
       WHERE l.tenant_id = $1
         AND l.created_at >= CURRENT_DATE - INTERVAL '30 days'
-        ${additionalFilters}
+        ${trendsAdditionalFilters}
       GROUP BY DATE(l.created_at)
       ORDER BY date DESC
       LIMIT 30
     `
 
-    const trendsResult = await executeQuery(trendsQuery, [user.tenantId])
+    const trendsResult = await executeQuery(trendsQuery, trendsParams)
     const trends = trendsResult.rows.map(row => ({
       date: row.date,
       newLeads: parseInt(row.new_leads),
@@ -270,7 +309,7 @@ export async function GET(request: NextRequest) {
       LIMIT 10
     `
 
-    const sourcesResult = await executeQuery(sourcesQuery, [user.tenantId])
+    const sourcesResult = await executeQuery(sourcesQuery, queryParams)
     const sources = sourcesResult.rows.map(row => ({
       source: row.source,
       leads: parseInt(row.leads),
@@ -304,7 +343,7 @@ export async function GET(request: NextRequest) {
       LIMIT 10
     `
 
-    const industriesResult = await executeQuery(industriesQuery, [user.tenantId])
+    const industriesResult = await executeQuery(industriesQuery, queryParams)
     const industries = industriesResult.rows.map(row => ({
       industry: row.industry,
       leads: parseInt(row.leads),
@@ -332,7 +371,7 @@ export async function GET(request: NextRequest) {
       LIMIT 10
     `
 
-    const platformsResult = await executeQuery(platformsQuery, [user.tenantId])
+    const platformsResult = await executeQuery(platformsQuery, queryParams.slice(0, filters.dateRange !== 'all' ? 2 : 1))
     const platforms = platformsResult.rows.map(row => ({
       platform: row.platform,
       leads: parseInt(row.leads),
@@ -352,7 +391,7 @@ export async function GET(request: NextRequest) {
       WHERE l.tenant_id = $1 ${dateFilter}
     `
 
-    const urgencyResult = await executeQuery(urgencyQuery, [user.tenantId])
+    const urgencyResult = await executeQuery(urgencyQuery, queryParams.slice(0, filters.dateRange !== 'all' ? 2 : 1))
     const urgency = urgencyResult.rows[0] || {}
 
     // Tech Stack Analytics
@@ -377,7 +416,7 @@ export async function GET(request: NextRequest) {
       LIMIT 15
     `
 
-    const techStackResult = await executeQuery(techStackQuery, [user.tenantId])
+    const techStackResult = await executeQuery(techStackQuery, queryParams.slice(0, filters.dateRange !== 'all' ? 2 : 1))
     const techStack = techStackResult.rows.map(row => ({
       technology: row.tech,
       occurrences: parseInt(row.occurrences),
@@ -400,7 +439,7 @@ export async function GET(request: NextRequest) {
       WHERE l.tenant_id = $1 ${dateFilter} ${additionalFilters}
     `
 
-    const performanceResult = await executeQuery(performanceQuery, [user.tenantId])
+    const performanceResult = await executeQuery(performanceQuery, queryParams)
     const performance = performanceResult.rows[0] || {}
 
     // Simplified forecast query to avoid GROUP BY issues
@@ -416,7 +455,7 @@ export async function GET(request: NextRequest) {
       WHERE l.tenant_id = $1 ${dateFilter} ${additionalFilters}
     `
 
-    const forecastResult = await executeQuery(forecastQuery, [user.tenantId])
+    const forecastResult = await executeQuery(forecastQuery, queryParams)
     const forecastData = forecastResult.rows[0] || {}
 
     // Simplified forecast calculation
@@ -511,11 +550,11 @@ export async function GET(request: NextRequest) {
       tenantId: user.tenantId!,
       userId: user.id,
       operationType: 'lead_analytics',
-      requestData: { filters: {} },
+      requestData: {},
       tokensUsed: 0,
       success: false,
       errorMessage: error instanceof Error ? error.message : 'Unknown error'
-    })
+    }).catch(() => {})
 
     return NextResponse.json({
       error: "Failed to generate analytics"

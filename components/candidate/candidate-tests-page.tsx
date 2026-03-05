@@ -58,11 +58,11 @@ export function CandidateTestsPage() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "pending":
-        return <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200">Pending</Badge>
+ return <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200">Pending</Badge>
       case "completed":
-        return <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">Completed</Badge>
+ return <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">Completed</Badge>
       case "expired":
-        return <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">Expired</Badge>
+ return <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">Expired</Badge>
       default:
         return <Badge variant="outline">{status}</Badge>
     }
@@ -92,11 +92,11 @@ export function CandidateTestsPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto py-6">
-        <div className="flex items-center justify-center h-64">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-            <p className="mt-4 text-muted-foreground">Loading tests...</p>
+ <div className="container mx-auto py-6">
+ <div className="flex items-center justify-center h-64">
+ <div className="text-center">
+ <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+ <p className="mt-4 text-muted-foreground">Loading tests...</p>
           </div>
         </div>
       </div>
@@ -104,52 +104,52 @@ export function CandidateTestsPage() {
   }
 
   return (
-    <div className="container mx-auto py-6 space-y-6">
-      <div className="flex items-center justify-between">
+ <div className="container mx-auto py-6 space-y-6">
+ <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold">My Tests & Assessments</h1>
-          <p className="text-muted-foreground">View and take your assigned tests</p>
+ <h1 className="text-2xl sm:text-3xl font-bold">My Tests & Assessments</h1>
+ <p className="text-muted-foreground">View and take your assigned tests</p>
         </div>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => setFilter("pending")}>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Pending Tests</CardTitle>
-            <Timer className="h-4 w-4 text-yellow-600" />
+ <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+ <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => setFilter("pending")}>
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Pending Tests</CardTitle>
+ <Timer className="h-4 w-4 text-yellow-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{pendingCount}</div>
-            <p className="text-xs text-muted-foreground">Tests awaiting completion</p>
+ <div className="text-2xl font-bold">{pendingCount}</div>
+ <p className="text-xs text-muted-foreground">Tests awaiting completion</p>
           </CardContent>
         </Card>
 
-        <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => setFilter("completed")}>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Completed</CardTitle>
-            <CheckCircle className="h-4 w-4 text-green-600" />
+ <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => setFilter("completed")}>
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Completed</CardTitle>
+ <CheckCircle className="h-4 w-4 text-green-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{completedCount}</div>
-            <p className="text-xs text-muted-foreground">Tests completed</p>
+ <div className="text-2xl font-bold">{completedCount}</div>
+ <p className="text-xs text-muted-foreground">Tests completed</p>
           </CardContent>
         </Card>
 
-        <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => setFilter("expired")}>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Expired</CardTitle>
-            <XCircle className="h-4 w-4 text-red-600" />
+ <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => setFilter("expired")}>
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Expired</CardTitle>
+ <XCircle className="h-4 w-4 text-red-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{expiredCount}</div>
-            <p className="text-xs text-muted-foreground">Tests expired</p>
+ <div className="text-2xl font-bold">{expiredCount}</div>
+ <p className="text-xs text-muted-foreground">Tests expired</p>
           </CardContent>
         </Card>
       </div>
 
       {/* Filter Buttons */}
-      <div className="flex gap-2">
+ <div className="flex gap-2">
         <Button
           variant={filter === "all" ? "default" : "outline"}
           size="sm"
@@ -198,10 +198,10 @@ export function CandidateTestsPage() {
                 label: 'Test Details',
                 mobileOrder: 1,
                 render: (test) => (
-                  <div className="flex flex-col">
-                    <span className="font-medium">{test.role}</span>
+ <div className="flex flex-col">
+ <span className="font-medium">{test.role}</span>
                     {test.jobTitle && (
-                      <span className="text-sm text-muted-foreground">{test.jobTitle}</span>
+ <span className="text-sm text-muted-foreground">{test.jobTitle}</span>
                     )}
                   </div>
                 )
@@ -225,8 +225,8 @@ export function CandidateTestsPage() {
                 label: 'Duration',
                 mobileOrder: 4,
                 render: (test) => (
-                  <div className="flex items-center gap-1">
-                    <Clock className="h-3 w-3" />
+ <div className="flex items-center gap-1">
+ <Clock className="h-3 w-3" />
                     <span>{test.duration} min</span>
                   </div>
                 )
@@ -248,8 +248,8 @@ export function CandidateTestsPage() {
                 label: 'Assigned Date',
                 mobileOrder: 7,
                 render: (test) => (
-                  <div className="flex items-center gap-1 text-sm">
-                    <Calendar className="h-3 w-3" />
+ <div className="flex items-center gap-1 text-sm">
+ <Calendar className="h-3 w-3" />
                     <span>{formatDistanceToNow(new Date(test.createdAt), { addSuffix: true })}</span>
                   </div>
                 )
@@ -259,7 +259,7 @@ export function CandidateTestsPage() {
                 label: 'Expires',
                 mobileOrder: 8,
                 render: (test) => (
-                  <span className="text-sm">
+ <span className="text-sm">
                     {formatDistanceToNow(new Date(test.expiresAt), { addSuffix: true })}
                   </span>
                 )
@@ -272,18 +272,18 @@ export function CandidateTestsPage() {
                   test.status === "pending" ? (
                     <Link href={`/test/${test.uuid}`}>
                       <Button size="sm">
-                        <ExternalLink className="h-4 w-4 mr-2" />
+ <ExternalLink className="h-4 w-4 mr-2" />
                         Take Test
                       </Button>
                     </Link>
                   ) : test.status === "completed" ? (
-                    <div className="flex flex-col items-end gap-1">
+ <div className="flex flex-col items-end gap-1">
                       {test.score !== null && test.score !== undefined && (
-                        <Badge variant="outline" className="bg-green-50">
+ <Badge variant="outline" className="bg-green-50">
                           Score: {test.score}%
                         </Badge>
                       )}
-                      <span className="text-xs text-muted-foreground">
+ <span className="text-xs text-muted-foreground">
                         {formatDistanceToNow(new Date(test.completedAt!), { addSuffix: true })}
                       </span>
                     </div>

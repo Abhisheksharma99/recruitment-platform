@@ -238,33 +238,33 @@ export default function DepartmentsPage() {
     const canManageDepartments = currentUser?.role === 'admin' || currentUser?.role === 'super_admin'
 
     return (
-      <div className={`border-l-2 border-gray-200 ${level > 0 ? 'ml-4' : ''}`}>
-        <div className="flex items-center justify-between p-4 hover:bg-gray-50 rounded-lg">
-          <div className="flex-1">
-            <div className="flex items-center space-x-3">
-              <Building2 className="h-5 w-5 text-blue-600" />
+ <div className={`border-l-2 border-border ${level > 0 ? 'ml-4' : ''}`}>
+ <div className="flex items-center justify-between p-4 hover:bg-muted rounded-lg">
+ <div className="flex-1">
+ <div className="flex items-center space-x-3">
+ <Building2 className="h-5 w-5 text-blue-600" />
               <div>
-                <h3 className="font-medium">{dept.name}</h3>
+ <h3 className="font-medium">{dept.name}</h3>
                 {dept.description && (
-                  <p className="text-sm text-muted-foreground">{dept.description}</p>
+ <p className="text-sm text-muted-foreground">{dept.description}</p>
                 )}
-                <div className="flex items-center space-x-4 mt-1">
-                  <div className="flex items-center space-x-1">
-                    <Users className="h-4 w-4 text-muted-foreground" />
-                    <span className="text-sm text-muted-foreground">
+ <div className="flex items-center space-x-4 mt-1">
+ <div className="flex items-center space-x-1">
+ <Users className="h-4 w-4 text-muted-foreground" />
+ <span className="text-sm text-muted-foreground">
                       {dept.employeeCount || 0} employees
                     </span>
                   </div>
                   {dept.budget && (
-                    <div className="flex items-center space-x-1">
-                      <DollarSign className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm text-muted-foreground">
+ <div className="flex items-center space-x-1">
+ <DollarSign className="h-4 w-4 text-muted-foreground" />
+ <span className="text-sm text-muted-foreground">
                         ${dept.budget.toLocaleString()}
                       </span>
                     </div>
                   )}
                   {dept.headOfDepartmentName && (
-                    <div className="text-sm text-muted-foreground">
+ <div className="text-sm text-muted-foreground">
                       Head: {dept.headOfDepartmentName}
                     </div>
                   )}
@@ -276,13 +276,13 @@ export default function DepartmentsPage() {
           {canManageDepartments && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-8 w-8 p-0">
-                  <MoreHorizontal className="h-4 w-4" />
+ <Button variant="ghost" className="h-8 w-8 p-0">
+ <MoreHorizontal className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem>
-                  <Eye className="mr-2 h-4 w-4" />
+ <Eye className="mr-2 h-4 w-4" />
                   View Details
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -300,15 +300,15 @@ export default function DepartmentsPage() {
                     setShowEditDialog(true)
                   }}
                 >
-                  <Edit className="mr-2 h-4 w-4" />
+ <Edit className="mr-2 h-4 w-4" />
                   Edit Department
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  className="text-red-600"
+ className="text-red-600"
                   onClick={() => handleDeleteDepartment(dept)}
                 >
-                  <Trash2 className="mr-2 h-4 w-4" />
+ <Trash2 className="mr-2 h-4 w-4" />
                   Delete Department
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -317,7 +317,7 @@ export default function DepartmentsPage() {
         </div>
         
         {dept.subDepartments && dept.subDepartments.length > 0 && (
-          <div className="ml-4">
+ <div className="ml-4">
             {dept.subDepartments.map((subDept) => (
               <DepartmentTreeItem key={subDept.id} dept={subDept} level={level + 1} />
             ))}
@@ -331,27 +331,27 @@ export default function DepartmentsPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto p-6">
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="container mx-auto p-6">
+ <div className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+ <div className="container mx-auto p-6 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+ <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Department Management</h1>
-          <p className="text-muted-foreground">
+ <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Department Management</h1>
+ <p className="text-muted-foreground">
             Manage organizational departments and hierarchy
           </p>
         </div>
-        <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
           <Select value={viewMode} onValueChange={(value: 'list' | 'hierarchy') => setViewMode(value)}>
-            <SelectTrigger className="w-[140px]">
+ <SelectTrigger className="w-[140px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -363,19 +363,19 @@ export default function DepartmentsPage() {
             <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
               <DialogTrigger asChild>
                 <Button>
-                  <Plus className="mr-2 h-4 w-4" />
+ <Plus className="mr-2 h-4 w-4" />
                   Create Department
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-2xl">
+ <DialogContent className="max-w-2xl">
                 <DialogHeader>
                   <DialogTitle>Create Department</DialogTitle>
                   <DialogDescription>
                     Create a new department in your organization
                   </DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleCreateDepartment} className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
+ <form onSubmit={handleCreateDepartment} className="space-y-4">
+ <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="name">Department Name</Label>
                       <Input
@@ -408,7 +408,7 @@ export default function DepartmentsPage() {
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+ <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="headOfDepartment">Head of Department</Label>
                       <Select
@@ -449,7 +449,7 @@ export default function DepartmentsPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+ <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="budget">Budget</Label>
                       <Input
@@ -473,7 +473,7 @@ export default function DepartmentsPage() {
                     </div>
                   </div>
 
-                  <div className="flex justify-end space-x-2">
+ <div className="flex justify-end space-x-2">
                     <Button type="button" variant="outline" onClick={() => setShowCreateDialog(false)}>
                       Cancel
                     </Button>
@@ -488,41 +488,41 @@ export default function DepartmentsPage() {
 
       {/* Stats Cards */}
       {stats && (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Departments</CardTitle>
-              <Building2 className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Total Departments</CardTitle>
+ <Building2 className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.totalDepartments}</div>
+ <div className="text-2xl font-bold">{stats.totalDepartments}</div>
             </CardContent>
           </Card>
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Active Departments</CardTitle>
-              <Building2 className="h-4 w-4 text-green-600" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Active Departments</CardTitle>
+ <Building2 className="h-4 w-4 text-green-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-green-600">{stats.activeDepartments}</div>
+ <div className="text-2xl font-bold text-green-600">{stats.activeDepartments}</div>
             </CardContent>
           </Card>
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Avg. Employees</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Avg. Employees</CardTitle>
+ <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.averageEmployeesPerDepartment.toFixed(1)}</div>
+ <div className="text-2xl font-bold">{stats.averageEmployeesPerDepartment.toFixed(1)}</div>
             </CardContent>
           </Card>
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Budget</CardTitle>
-              <DollarSign className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Total Budget</CardTitle>
+ <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">${stats.totalBudget.toLocaleString()}</div>
+ <div className="text-2xl font-bold">${stats.totalBudget.toLocaleString()}</div>
             </CardContent>
           </Card>
         </div>
@@ -530,22 +530,22 @@ export default function DepartmentsPage() {
 
       {/* Filters */}
       <Card>
-        <CardContent className="pt-6">
-          <div className="flex flex-col space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+ <CardContent className="pt-6">
+ <div className="flex flex-col space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4">
+ <div className="flex-1">
+ <div className="relative">
+ <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Search departments..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-8"
+ className="pl-8"
                 />
               </div>
             </div>
             {viewMode === 'list' && (
               <Select value={selectedParent} onValueChange={setSelectedParent}>
-                <SelectTrigger className="w-[180px]">
+ <SelectTrigger className="w-[180px]">
                   <SelectValue placeholder="Parent Department" />
                 </SelectTrigger>
                 <SelectContent>
@@ -578,37 +578,37 @@ export default function DepartmentsPage() {
         </CardHeader>
         <CardContent>
           {viewMode === 'hierarchy' ? (
-            <div className="space-y-2">
+ <div className="space-y-2">
               {departmentHierarchy.length > 0 ? (
                 departmentHierarchy.map((dept) => (
                   <DepartmentTreeItem key={dept.id} dept={dept} />
                 ))
               ) : (
-                <div className="text-center py-8 text-muted-foreground">
+ <div className="text-center py-8 text-muted-foreground">
                   No department hierarchy found
                 </div>
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {departments.map((dept) => (
-                <Card key={dept.id} className="relative">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-center space-x-2">
-                        <Building2 className="h-5 w-5 text-blue-600" />
-                        <CardTitle className="text-lg">{dept.name}</CardTitle>
+ <Card key={dept.id} className="relative">
+ <CardHeader className="pb-3">
+ <div className="flex items-start justify-between">
+ <div className="flex items-center space-x-2">
+ <Building2 className="h-5 w-5 text-blue-600" />
+ <CardTitle className="text-lg">{dept.name}</CardTitle>
                       </div>
                       {canManageDepartments && (
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0">
-                              <MoreHorizontal className="h-4 w-4" />
+ <Button variant="ghost" className="h-8 w-8 p-0">
+ <MoreHorizontal className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem>
-                              <Eye className="mr-2 h-4 w-4" />
+ <Eye className="mr-2 h-4 w-4" />
                               View Details
                             </DropdownMenuItem>
                             <DropdownMenuItem
@@ -626,15 +626,15 @@ export default function DepartmentsPage() {
                                 setShowEditDialog(true)
                               }}
                             >
-                              <Edit className="mr-2 h-4 w-4" />
+ <Edit className="mr-2 h-4 w-4" />
                               Edit Department
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
-                              className="text-red-600"
+ className="text-red-600"
                               onClick={() => handleDeleteDepartment(dept)}
                             >
-                              <Trash2 className="mr-2 h-4 w-4" />
+ <Trash2 className="mr-2 h-4 w-4" />
                               Delete Department
                             </DropdownMenuItem>
                           </DropdownMenuContent>
@@ -646,33 +646,33 @@ export default function DepartmentsPage() {
                     )}
                   </CardHeader>
                   <CardContent>
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">Employees</span>
+ <div className="space-y-2">
+ <div className="flex items-center justify-between text-sm">
+ <span className="text-muted-foreground">Employees</span>
                         <Badge variant="outline">{dept.employeeCount || 0}</Badge>
                       </div>
                       {dept.headOfDepartmentName && (
-                        <div className="flex items-center justify-between text-sm">
-                          <span className="text-muted-foreground">Head</span>
-                          <span className="font-medium">{dept.headOfDepartmentName}</span>
+ <div className="flex items-center justify-between text-sm">
+ <span className="text-muted-foreground">Head</span>
+ <span className="font-medium">{dept.headOfDepartmentName}</span>
                         </div>
                       )}
                       {dept.budget && (
-                        <div className="flex items-center justify-between text-sm">
-                          <span className="text-muted-foreground">Budget</span>
-                          <span className="font-medium">${dept.budget.toLocaleString()}</span>
+ <div className="flex items-center justify-between text-sm">
+ <span className="text-muted-foreground">Budget</span>
+ <span className="font-medium">${dept.budget.toLocaleString()}</span>
                         </div>
                       )}
                       {dept.location && (
-                        <div className="flex items-center justify-between text-sm">
-                          <span className="text-muted-foreground">Location</span>
-                          <span className="font-medium">{dept.location}</span>
+ <div className="flex items-center justify-between text-sm">
+ <span className="text-muted-foreground">Location</span>
+ <span className="font-medium">{dept.location}</span>
                         </div>
                       )}
                       {dept.parentDepartmentName && (
-                        <div className="flex items-center justify-between text-sm">
-                          <span className="text-muted-foreground">Parent</span>
-                          <span className="font-medium">{dept.parentDepartmentName}</span>
+ <div className="flex items-center justify-between text-sm">
+ <span className="text-muted-foreground">Parent</span>
+ <span className="font-medium">{dept.parentDepartmentName}</span>
                         </div>
                       )}
                     </div>
@@ -683,7 +683,7 @@ export default function DepartmentsPage() {
           )}
           
           {departments.length === 0 && (
-            <div className="text-center py-8 text-muted-foreground">
+ <div className="text-center py-8 text-muted-foreground">
               No departments found matching your criteria
             </div>
           )}
@@ -692,15 +692,15 @@ export default function DepartmentsPage() {
 
       {/* Edit Dialog */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-        <DialogContent className="max-w-2xl">
+ <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Edit Department</DialogTitle>
             <DialogDescription>
               Update department information for {selectedDepartment?.name}
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleUpdateDepartment} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+ <form onSubmit={handleUpdateDepartment} className="space-y-4">
+ <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="edit-name">Department Name</Label>
                 <Input
@@ -733,7 +733,7 @@ export default function DepartmentsPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+ <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="edit-headOfDepartment">Head of Department</Label>
                 <Select 
@@ -776,7 +776,7 @@ export default function DepartmentsPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+ <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="edit-budget">Budget</Label>
                 <Input
@@ -800,7 +800,7 @@ export default function DepartmentsPage() {
               </div>
             </div>
 
-            <div className="flex justify-end space-x-2">
+ <div className="flex justify-end space-x-2">
               <Button type="button" variant="outline" onClick={() => setShowEditDialog(false)}>
                 Cancel
               </Button>

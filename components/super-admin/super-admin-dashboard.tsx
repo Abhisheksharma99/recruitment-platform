@@ -483,37 +483,37 @@ export function SuperAdminDashboard() {
     switch (status) {
       case "active":
         return (
-          <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-            <CheckCircle className="w-3 h-3 mr-1" />
+ <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+ <CheckCircle className="w-3 h-3 mr-1" />
             Active
           </Badge>
         )
       case "trial":
         return (
-          <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-            <Clock className="w-3 h-3 mr-1" />
+ <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+ <Clock className="w-3 h-3 mr-1" />
             Trial
           </Badge>
         )
       case "suspended":
         return (
-          <Badge className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
-            <XCircle className="w-3 h-3 mr-1" />
+ <Badge className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
+ <XCircle className="w-3 h-3 mr-1" />
             Suspended
           </Badge>
         )
       default:
-        return <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">{status}</Badge>
+ return <Badge className="bg-muted text-foreground ">{status}</Badge>
     }
   }
 
   const getPlanBadge = (plan: string) => {
     const colors = {
-      free: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200",
+      free: "bg-muted text-foreground  ",
       pro: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
       enterprise: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
     }
-    return <Badge className={colors[plan as keyof typeof colors] || colors.free}>{plan.toUpperCase()}</Badge>
+ return <Badge className={colors[plan as keyof typeof colors] || colors.free}>{plan.toUpperCase()}</Badge>
   }
 
   const getRoleBadge = (role: string) => {
@@ -524,7 +524,7 @@ export function SuperAdminDashboard() {
       super_admin: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
     }
     return (
-      <Badge className={colors[role as keyof typeof colors] || colors.candidate}>
+ <Badge className={colors[role as keyof typeof colors] || colors.candidate}>
         {role === 'super_admin' ? 'Super Admin' : role.charAt(0).toUpperCase() + role.slice(1)}
       </Badge>
     )
@@ -537,15 +537,15 @@ export function SuperAdminDashboard() {
     
     switch (status.toLowerCase()) {
       case "active":
-        return <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">Active</Badge>
+ return <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">Active</Badge>
       case "suspended":
-        return <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">Suspended</Badge>
+ return <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">Suspended</Badge>
       case "applied":
-        return <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">Applied</Badge>
+ return <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">Applied</Badge>
       case "interviewed":
-        return <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">Interviewed</Badge>
+ return <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">Interviewed</Badge>
       case "hired":
-        return <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">Hired</Badge>
+ return <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">Hired</Badge>
       default:
         return <Badge variant="secondary">{status}</Badge>
     }
@@ -553,11 +553,11 @@ export function SuperAdminDashboard() {
 
   const getCompanyBadge = (companyName: string | null) => {
     if (!companyName) {
-      return <Badge variant="outline" className="text-gray-600">No Company</Badge>
+ return <Badge variant="outline" className="text-muted-foreground">No Company</Badge>
     }
     return (
-      <Badge className="bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
-        <Building className="h-3 w-3 mr-1" />
+ <Badge className="bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
+ <Building className="h-3 w-3 mr-1" />
         {companyName}
       </Badge>
     )
@@ -565,30 +565,30 @@ export function SuperAdminDashboard() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-600"></div>
+ <div className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-600"></div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <main className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
+ <div className="min-h-screen bg-muted">
+ <main className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+ <div className="space-y-6">
+ <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Super Admin Dashboard</h1>
-              <p className="text-gray-600 dark:text-gray-400">Monitor and manage your multi-tenant recruitment platform</p>
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Super Admin Dashboard</h1>
+ <p className="text-muted-foreground">Monitor and manage your multi-tenant recruitment platform</p>
             </div>
-            <div className="flex space-x-2">
+ <div className="flex space-x-2">
               <ResponsiveModal open={showAddUserModal} onOpenChange={setShowAddUserModal}>
                 <ResponsiveModalTrigger asChild>
                   <Button>
-                    <UserPlus className="h-4 w-4 mr-2" />
+ <UserPlus className="h-4 w-4 mr-2" />
                     Add New User
                   </Button>
                 </ResponsiveModalTrigger>
-                <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+ <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                   <ResponsiveModalHeader>
                     <ResponsiveModalTitle>Add New User</ResponsiveModalTitle>
                     <ResponsiveModalDescription>
@@ -596,23 +596,23 @@ export function SuperAdminDashboard() {
                     </ResponsiveModalDescription>
                   </ResponsiveModalHeader>
                   {addUserSuccess && createdUser ? (
-                    <div className="space-y-6">
-                      <Alert className="border-green-200 bg-green-50 dark:bg-green-950 dark:border-green-800">
-                        <CheckCircle className="h-4 w-4" />
-                        <AlertDescription className="text-green-800 dark:text-green-200">
+ <div className="space-y-6">
+ <Alert className="border-green-200 bg-green-50 dark:bg-green-950 dark:border-green-800">
+ <CheckCircle className="h-4 w-4" />
+ <AlertDescription className="text-green-800 dark:text-green-200">
                           User created successfully! Default password: Welcome2025!
                         </AlertDescription>
                       </Alert>
-                      <div className="bg-white dark:bg-gray-900 rounded-lg p-4 border">
-                        <h3 className="font-medium mb-2">User Details</h3>
-                        <div className="grid grid-cols-2 gap-4 text-sm">
+ <div className="bg-white dark:bg-card rounded-lg p-4 border">
+ <h3 className="font-medium mb-2">User Details</h3>
+ <div className="grid grid-cols-2 gap-4 text-sm">
                           <div>
                             <Label>Name</Label>
-                            <p className="font-medium">{createdUser.name}</p>
+ <p className="font-medium">{createdUser.name}</p>
                           </div>
                           <div>
                             <Label>Email</Label>
-                            <p className="font-medium">{createdUser.email}</p>
+ <p className="font-medium">{createdUser.email}</p>
                           </div>
                         </div>
                       </div>
@@ -624,18 +624,18 @@ export function SuperAdminDashboard() {
                       </Button>
                     </div>
                   ) : (
-                    <div className="space-y-6">
+ <div className="space-y-6">
                       {addUserError && (
                         <Alert variant="destructive">
-                          <AlertCircle className="h-4 w-4" />
+ <AlertCircle className="h-4 w-4" />
                           <AlertDescription>{addUserError}</AlertDescription>
                         </Alert>
                       )}
 
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
+ <div className="grid grid-cols-2 gap-4">
+ <div className="space-y-2">
                           <Label htmlFor="name">
-                            <User className="h-4 w-4 inline mr-1" />
+ <User className="h-4 w-4 inline mr-1" />
                             Full Name *
                           </Label>
                           <Input
@@ -647,9 +647,9 @@ export function SuperAdminDashboard() {
                             required
                           />
                         </div>
-                        <div className="space-y-2">
+ <div className="space-y-2">
                           <Label htmlFor="email">
-                            <Mail className="h-4 w-4 inline mr-1" />
+ <Mail className="h-4 w-4 inline mr-1" />
                             Email Address *
                           </Label>
                           <Input
@@ -664,16 +664,16 @@ export function SuperAdminDashboard() {
                         </div>
                       </div>
 
-                      <div className="space-y-2">
+ <div className="space-y-2">
                         <Label htmlFor="role">
-                          <Shield className="h-4 w-4 inline mr-1" />
+ <Shield className="h-4 w-4 inline mr-1" />
                           Role *
                         </Label>
                         <select
                           id="role"
                           value={formData.role}
                           onChange={(e) => handleInputChange('role', e.target.value as 'admin' | 'recruiter' | 'candidate')}
-                          className="w-full h-10 px-3 rounded-md border border-input bg-background"
+ className="w-full h-10 px-3 rounded-md border border-input bg-background"
                           required
                         >
                           <option value="candidate">Candidate</option>
@@ -682,10 +682,10 @@ export function SuperAdminDashboard() {
                         </select>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
+ <div className="grid grid-cols-2 gap-4">
+ <div className="space-y-2">
                           <Label htmlFor="phone">
-                            <Phone className="h-4 w-4 inline mr-1" />
+ <Phone className="h-4 w-4 inline mr-1" />
                             Phone Number
                           </Label>
                           <Input
@@ -696,9 +696,9 @@ export function SuperAdminDashboard() {
                             placeholder="+1 (555) 123-4567"
                           />
                         </div>
-                        <div className="space-y-2">
+ <div className="space-y-2">
                           <Label htmlFor="location">
-                            <MapPin className="h-4 w-4 inline mr-1" />
+ <MapPin className="h-4 w-4 inline mr-1" />
                             Location
                           </Label>
                           <Input
@@ -710,10 +710,10 @@ export function SuperAdminDashboard() {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
+ <div className="grid grid-cols-2 gap-4">
+ <div className="space-y-2">
                           <Label htmlFor="tenantId">
-                            <Building className="h-4 w-4 inline mr-1" />
+ <Building className="h-4 w-4 inline mr-1" />
                             Tenant ID
                           </Label>
                           <Input
@@ -723,9 +723,9 @@ export function SuperAdminDashboard() {
                             placeholder="tech-company"
                           />
                         </div>
-                        <div className="space-y-2">
+ <div className="space-y-2">
                           <Label htmlFor="title">
-                            <Briefcase className="h-4 w-4 inline mr-1" />
+ <Briefcase className="h-4 w-4 inline mr-1" />
                             Job Title
                           </Label>
                           <Input
@@ -737,22 +737,22 @@ export function SuperAdminDashboard() {
                         </div>
                       </div>
 
-                      <div className="p-4 bg-blue-50 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800">
-                        <h3 className="font-medium text-blue-800 dark:text-blue-200 mb-2">
-                          <Shield className="h-4 w-4 inline mr-1" />
+ <div className="p-4 bg-blue-50 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800">
+ <h3 className="font-medium text-blue-800 dark:text-blue-200 mb-2">
+ <Shield className="h-4 w-4 inline mr-1" />
                           Default Password
                         </h3>
-                        <p className="text-sm text-blue-700 dark:text-blue-300">
-                          The user will be created with password: <code className="bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">Welcome2025!</code>
+ <p className="text-sm text-blue-700 dark:text-blue-300">
+ The user will be created with password: <code className="bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">Welcome2025!</code>
                         </p>
                       </div>
 
                       <Button 
                         onClick={handleAddUser}
-                        className="w-full" 
+ className="w-full" 
                         disabled={addUserLoading}
                       >
-                        {addUserLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+ {addUserLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         {addUserLoading ? "Creating User..." : "Create User Account"}
                       </Button>
                     </div>
@@ -768,59 +768,59 @@ export function SuperAdminDashboard() {
             </div>
           </div>
 
-          <Tabs defaultValue="overview" className="space-y-6">
+ <Tabs defaultValue="overview" className="space-y-6">
             <TabsList>
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="users">User Management</TabsTrigger>
               <TabsTrigger value="tenants">Tenant Activity</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="overview" className="space-y-6">
+ <TabsContent value="overview" className="space-y-6">
               {/* Platform Statistics */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <Card>
-                  <CardContent className="p-6">
-                    <div className="flex items-center">
-                      <Building2 className="h-8 w-8 text-blue-600" />
-                      <div className="ml-4">
-                        <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Tenants</p>
-                        <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats?.totalTenants}</p>
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Building2 className="h-8 w-8 text-blue-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Total Tenants</p>
+ <p className="text-2xl font-bold text-foreground">{stats?.totalTenants}</p>
                       </div>
                     </div>
                   </CardContent>
                 </Card>
 
                 <Card>
-                  <CardContent className="p-6">
-                    <div className="flex items-center">
-                      <Users className="h-8 w-8 text-green-600" />
-                      <div className="ml-4">
-                        <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Users</p>
-                        <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats?.totalUsers}</p>
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Users className="h-8 w-8 text-green-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Total Users</p>
+ <p className="text-2xl font-bold text-foreground">{stats?.totalUsers}</p>
                       </div>
                     </div>
                   </CardContent>
                 </Card>
 
                 <Card>
-                  <CardContent className="p-6">
-                    <div className="flex items-center">
-                      <DollarSign className="h-8 w-8 text-green-600" />
-                      <div className="ml-4">
-                        <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Monthly Revenue</p>
-                        <p className="text-2xl font-bold text-gray-900 dark:text-white">${stats?.monthlyRevenue}</p>
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <DollarSign className="h-8 w-8 text-green-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Monthly Revenue</p>
+ <p className="text-2xl font-bold text-foreground">${stats?.monthlyRevenue}</p>
                       </div>
                     </div>
                   </CardContent>
                 </Card>
 
                 <Card>
-                  <CardContent className="p-6">
-                    <div className="flex items-center">
-                      <TrendingUp className="h-8 w-8 text-blue-600" />
-                      <div className="ml-4">
-                        <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Revenue Growth</p>
-                        <p className="text-2xl font-bold text-gray-900 dark:text-white">+{stats?.revenueGrowth}%</p>
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <TrendingUp className="h-8 w-8 text-blue-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Revenue Growth</p>
+ <p className="text-2xl font-bold text-foreground">+{stats?.revenueGrowth}%</p>
                       </div>
                     </div>
                   </CardContent>
@@ -828,26 +828,26 @@ export function SuperAdminDashboard() {
               </div>
 
               {/* Status Overview */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+ <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <Card>
-                  <CardContent className="p-6">
-                    <div className="flex items-center">
-                      <CheckCircle className="h-8 w-8 text-green-600" />
-                      <div className="ml-4">
-                        <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Active Tenants</p>
-                        <p className="text-2xl font-bold text-green-600">{stats?.activeTenants || 0}</p>
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <CheckCircle className="h-8 w-8 text-green-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Active Tenants</p>
+ <p className="text-2xl font-bold text-green-600">{stats?.activeTenants || 0}</p>
                       </div>
                     </div>
                   </CardContent>
                 </Card>
 
                 <Card>
-                  <CardContent className="p-6">
-                    <div className="flex items-center">
-                      <AlertTriangle className="h-8 w-8 text-yellow-600" />
-                      <div className="ml-4">
-                        <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Trial Tenants</p>
-                        <p className="text-2xl font-bold text-yellow-600">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <AlertTriangle className="h-8 w-8 text-yellow-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Trial Tenants</p>
+ <p className="text-2xl font-bold text-yellow-600">
                           {recentTenants.filter((t) => t.subscriptionStatus === "trial").length}
                         </p>
                       </div>
@@ -856,12 +856,12 @@ export function SuperAdminDashboard() {
                 </Card>
 
                 <Card>
-                  <CardContent className="p-6">
-                    <div className="flex items-center">
-                      <XCircle className="h-8 w-8 text-red-600" />
-                      <div className="ml-4">
-                        <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Suspended</p>
-                        <p className="text-2xl font-bold text-red-600">{stats?.suspendedTenants || 0}</p>
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <XCircle className="h-8 w-8 text-red-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Suspended</p>
+ <p className="text-2xl font-bold text-red-600">{stats?.suspendedTenants || 0}</p>
                       </div>
                     </div>
                   </CardContent>
@@ -869,62 +869,62 @@ export function SuperAdminDashboard() {
               </div>
 
               {/* Quick Actions */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <Button asChild className="h-20">
-                  <Link href="/super-admin/tenants/new" className="flex flex-col items-center justify-center">
-                    <Building2 className="h-6 w-6 mb-2" />
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+ <Button asChild className="h-20">
+ <Link href="/super-admin/tenants/new" className="flex flex-col items-center justify-center">
+ <Building2 className="h-6 w-6 mb-2" />
                     Add New Tenant
                   </Link>
                 </Button>
-                <Button variant="outline" asChild className="h-20">
-                  <Link href="/super-admin/subscriptions" className="flex flex-col items-center justify-center">
-                    <DollarSign className="h-6 w-6 mb-2" />
+ <Button variant="outline" asChild className="h-20">
+ <Link href="/super-admin/subscriptions" className="flex flex-col items-center justify-center">
+ <DollarSign className="h-6 w-6 mb-2" />
                     Manage Subscriptions
                   </Link>
                 </Button>
-                <Button variant="outline" asChild className="h-20">
-                  <Link href="/super-admin/analytics" className="flex flex-col items-center justify-center">
-                    <BarChart3 className="h-6 w-6 mb-2" />
+ <Button variant="outline" asChild className="h-20">
+ <Link href="/super-admin/analytics" className="flex flex-col items-center justify-center">
+ <BarChart3 className="h-6 w-6 mb-2" />
                     View Analytics
                   </Link>
                 </Button>
-                <Button variant="outline" asChild className="h-20">
-                  <Link href="/super-admin/audit-logs" className="flex flex-col items-center justify-center">
-                    <Activity className="h-6 w-6 mb-2" />
+ <Button variant="outline" asChild className="h-20">
+ <Link href="/super-admin/audit-logs" className="flex flex-col items-center justify-center">
+ <Activity className="h-6 w-6 mb-2" />
                     Audit Logs
                   </Link>
                 </Button>
               </div>
             </TabsContent>
 
-            <TabsContent value="users" className="space-y-6">
+ <TabsContent value="users" className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <Users className="h-5 w-5 mr-2" />
+ <CardTitle className="flex items-center">
+ <Users className="h-5 w-5 mr-2" />
                     User Management ({filteredUsers.length})
                   </CardTitle>
                   <CardDescription>Manage user accounts, passwords, and access permissions</CardDescription>
                 </CardHeader>
                 <CardContent>
                   {/* User Filters */}
-                  <div className="flex flex-col sm:flex-row gap-4 mb-6">
-                    <div className="flex-1">
-                      <div className="relative">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+ <div className="flex flex-col sm:flex-row gap-4 mb-6">
+ <div className="flex-1">
+ <div className="relative">
+ <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
                           placeholder="Search users by name or email..."
                           value={searchTerm}
                           onChange={(e) => setSearchTerm(e.target.value)}
-                          className="pl-10"
+ className="pl-10"
                         />
                       </div>
                     </div>
-                    <div className="sm:w-48">
+ <div className="sm:w-48">
                       <select
                         value={selectedRole}
                         onChange={(e) => setSelectedRole(e.target.value)}
-                        className="w-full h-10 px-3 rounded-md border border-input bg-background"
+ className="w-full h-10 px-3 rounded-md border border-input bg-background"
                       >
                         <option value="all">All Roles</option>
                         <option value="admin">Admin</option>
@@ -933,11 +933,11 @@ export function SuperAdminDashboard() {
                         <option value="super_admin">Super Admin</option>
                       </select>
                     </div>
-                    <div className="sm:w-48">
+ <div className="sm:w-48">
                       <select
                         value={selectedCompany}
                         onChange={(e) => setSelectedCompany(e.target.value)}
-                        className="w-full h-10 px-3 rounded-md border border-input bg-background"
+ className="w-full h-10 px-3 rounded-md border border-input bg-background"
                       >
                         <option value="all">All Companies</option>
                         {companies.map((company) => (
@@ -951,27 +951,27 @@ export function SuperAdminDashboard() {
 
                   {/* Filter Summary */}
                   {(selectedRole !== "all" || selectedCompany !== "all" || searchTerm) && (
-                    <div className="mb-4 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+ <div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
                       <span>Active filters:</span>
                       {searchTerm && (
-                        <Badge variant="secondary" className="text-xs">
+ <Badge variant="secondary" className="text-xs">
                           Search: "{searchTerm}"
                         </Badge>
                       )}
                       {selectedRole !== "all" && (
-                        <Badge variant="secondary" className="text-xs">
+ <Badge variant="secondary" className="text-xs">
                           Role: {selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1)}
                         </Badge>
                       )}
                       {selectedCompany !== "all" && (
-                        <Badge variant="secondary" className="text-xs">
+ <Badge variant="secondary" className="text-xs">
                           Company: {companies.find(c => c.id === selectedCompany)?.name || "Unknown"}
                         </Badge>
                       )}
                       <Button 
                         variant="ghost" 
                         size="sm" 
-                        className="h-6 px-2 text-xs"
+ className="h-6 px-2 text-xs"
                         onClick={() => {
                           setSearchTerm("")
                           setSelectedRole("all")
@@ -984,25 +984,25 @@ export function SuperAdminDashboard() {
                   )}
 
                   {/* Users List */}
-                  <div className="space-y-4">
+ <div className="space-y-4">
                     {filteredUsers.map((user) => (
-                      <div key={user.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-                        <div className="flex items-center space-x-4">
-                          <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center">
+ <div key={user.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted dark:hover:bg-card transition-colors">
+ <div className="flex items-center space-x-4">
+ <div className="w-10 h-10 bg-muted rounded-full flex items-center justify-center">
                             {user.role === 'super_admin' ? (
-                              <Shield className="h-5 w-5 text-purple-600" />
+ <Shield className="h-5 w-5 text-purple-600" />
                             ) : user.role === 'admin' ? (
-                              <Shield className="h-5 w-5 text-red-600" />
+ <Shield className="h-5 w-5 text-red-600" />
                             ) : user.role === 'recruiter' ? (
-                              <Building className="h-5 w-5 text-blue-600" />
+ <Building className="h-5 w-5 text-blue-600" />
                             ) : (
-                              <User className="h-5 w-5 text-green-600" />
+ <User className="h-5 w-5 text-green-600" />
                             )}
                           </div>
                           <div>
-                            <h3 className="font-medium text-gray-900 dark:text-white">{user.name}</h3>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">{user.email}</p>
-                            <div className="flex items-center space-x-2 mt-1 flex-wrap gap-1">
+ <h3 className="font-medium text-foreground">{user.name}</h3>
+ <p className="text-sm text-muted-foreground">{user.email}</p>
+ <div className="flex items-center space-x-2 mt-1 flex-wrap gap-1">
                               {getRoleBadge(user.role)}
                               {getStatusBadgeForUser(user.status, user.isActive)}
                               {getCompanyBadge(user.companyName)}
@@ -1010,15 +1010,15 @@ export function SuperAdminDashboard() {
                           </div>
                         </div>
                         
-                        <div className="flex items-center space-x-4">
-                          <div className="text-right text-sm">
-                            <p className="font-medium">
+ <div className="flex items-center space-x-4">
+ <div className="text-right text-sm">
+ <p className="font-medium">
                               {user.lastLogin 
                                 ? `Last login: ${new Date(user.lastLogin).toLocaleDateString()}`
                                 : "Never logged in"
                               }
                             </p>
-                            <p className="text-gray-600 dark:text-gray-400">
+ <p className="text-muted-foreground">
                               Created: {new Date(user.createdAt).toLocaleDateString()}
                             </p>
                           </div>
@@ -1026,29 +1026,29 @@ export function SuperAdminDashboard() {
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="outline" size="sm" disabled={statusChangeLoading}>
-                                <MoreHorizontal className="h-4 w-4" />
+ <MoreHorizontal className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-48">
+ <DropdownMenuContent align="end" className="w-48">
                               <DropdownMenuItem 
                                 onClick={() => openPasswordChangeModal(user)}
-                                className="flex items-center space-x-2"
+ className="flex items-center space-x-2"
                               >
-                                <Key className="h-4 w-4" />
+ <Key className="h-4 w-4" />
                                 <span>Change Password</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem 
                                 onClick={() => openEditUserModal(user)}
-                                className="flex items-center space-x-2"
+ className="flex items-center space-x-2"
                               >
-                                <User className="h-4 w-4" />
+ <User className="h-4 w-4" />
                                 <span>Edit Profile</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem 
                                 onClick={() => openUserActivityModal(user)}
-                                className="flex items-center space-x-2"
+ className="flex items-center space-x-2"
                               >
-                                <Calendar className="h-4 w-4" />
+ <Calendar className="h-4 w-4" />
                                 <span>View Activity</span>
                               </DropdownMenuItem>
                               
@@ -1057,28 +1057,28 @@ export function SuperAdminDashboard() {
                                 <>
                                   <DropdownMenuItem 
                                     onClick={() => handleStatusChange(user, 'suspended', false)}
-                                    className="flex items-center space-x-2 text-orange-600"
+ className="flex items-center space-x-2 text-orange-600"
                                     disabled={statusChangeLoading}
                                   >
-                                    <Ban className="h-4 w-4" />
+ <Ban className="h-4 w-4" />
                                     <span>Suspend User</span>
                                   </DropdownMenuItem>
                                   <DropdownMenuItem 
                                     onClick={() => handleStatusChange(user, 'inactive', false)}
-                                    className="flex items-center space-x-2 text-yellow-600"
+ className="flex items-center space-x-2 text-yellow-600"
                                     disabled={statusChangeLoading}
                                   >
-                                    <UserX className="h-4 w-4" />
+ <UserX className="h-4 w-4" />
                                     <span>Deactivate User</span>
                                   </DropdownMenuItem>
                                 </>
                               ) : (
                                 <DropdownMenuItem 
                                   onClick={() => handleStatusChange(user, 'active', true)}
-                                  className="flex items-center space-x-2 text-green-600"
+ className="flex items-center space-x-2 text-green-600"
                                   disabled={statusChangeLoading}
                                 >
-                                  <UserCheck className="h-4 w-4" />
+ <UserCheck className="h-4 w-4" />
                                   <span>Activate User</span>
                                 </DropdownMenuItem>
                               )}
@@ -1086,10 +1086,10 @@ export function SuperAdminDashboard() {
                               {/* Delete Action */}
                               <DropdownMenuItem 
                                 onClick={() => openDeleteModal(user)}
-                                className="flex items-center space-x-2 text-red-600 focus:text-red-600"
+ className="flex items-center space-x-2 text-red-600 focus:text-red-600"
                                 disabled={statusChangeLoading}
                               >
-                                <Trash2 className="h-4 w-4" />
+ <Trash2 className="h-4 w-4" />
                                 <span>Delete User</span>
                               </DropdownMenuItem>
                             </DropdownMenuContent>
@@ -1099,10 +1099,10 @@ export function SuperAdminDashboard() {
                     ))}
                     
                     {filteredUsers.length === 0 && (
-                      <div className="text-center py-12">
-                        <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                        <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No users found</h3>
-                        <p className="text-gray-600 dark:text-gray-400">
+ <div className="text-center py-12">
+ <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <h3 className="text-lg font-medium text-foreground mb-2">No users found</h3>
+ <p className="text-muted-foreground">
                           {searchTerm ? "Try adjusting your search terms" : "No users match the selected filters"}
                         </p>
                       </div>
@@ -1112,25 +1112,25 @@ export function SuperAdminDashboard() {
               </Card>
             </TabsContent>
 
-            <TabsContent value="tenants" className="space-y-6">
+ <TabsContent value="tenants" className="space-y-6">
               {/* Recent Tenants */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <Activity className="h-5 w-5 mr-2" />
+ <CardTitle className="flex items-center">
+ <Activity className="h-5 w-5 mr-2" />
                     Recent Tenant Activity
                   </CardTitle>
                   <CardDescription>Latest tenant registrations and status changes</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-4">
+ <div className="space-y-4">
                     {recentTenants.map((tenant) => (
-                      <div key={tenant.id} className="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
-                        <div className="flex items-center space-x-4">
-                          <Building2 className="h-8 w-8 text-gray-400" />
+ <div key={tenant.id} className="flex items-center justify-between p-4 border border-border rounded-lg">
+ <div className="flex items-center space-x-4">
+ <Building2 className="h-8 w-8 text-muted-foreground" />
                           <div>
-                            <h3 className="font-medium text-gray-900 dark:text-white">{tenant.companyName}</h3>
-                            <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+ <h3 className="font-medium text-foreground">{tenant.companyName}</h3>
+ <div className="flex items-center space-x-2 text-sm text-muted-foreground">
                               <span>{tenant.usage.activeUsers} users</span>
                               <span>•</span>
                               <span>{tenant.usage.jobsPosted} jobs</span>
@@ -1139,18 +1139,18 @@ export function SuperAdminDashboard() {
                             </div>
                           </div>
                         </div>
-                        <div className="flex items-center space-x-4">
+ <div className="flex items-center space-x-4">
                           {getStatusBadge(tenant.subscriptionStatus)}
                           {getPlanBadge(tenant.plan)}
-                          <div className="text-right">
-                            <p className="font-medium text-gray-900 dark:text-white">${tenant.billing.monthlyPrice}/mo</p>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">{tenant.billing.paymentStatus}</p>
+ <div className="text-right">
+ <p className="font-medium text-foreground">${tenant.billing.monthlyPrice}/mo</p>
+ <p className="text-sm text-muted-foreground">{tenant.billing.paymentStatus}</p>
                           </div>
                         </div>
                       </div>
                     ))}
                   </div>
-                  <div className="mt-4 text-center">
+ <div className="mt-4 text-center">
                     <Button variant="outline" asChild>
                       <Link href="/super-admin/tenants">View All Tenants</Link>
                     </Button>
@@ -1162,10 +1162,10 @@ export function SuperAdminDashboard() {
 
           {/* Password Change Modal */}
           <ResponsiveModal open={showPasswordModal} onOpenChange={setShowPasswordModal}>
-            <ResponsiveModalContent className="sm:max-w-md">
+ <ResponsiveModalContent className="sm:max-w-md">
               <ResponsiveModalHeader>
-                <ResponsiveModalTitle className="flex items-center space-x-2">
-                  <Key className="h-5 w-5" />
+ <ResponsiveModalTitle className="flex items-center space-x-2">
+ <Key className="h-5 w-5" />
                   <span>Change Password</span>
                 </ResponsiveModalTitle>
                 <ResponsiveModalDescription>
@@ -1173,47 +1173,47 @@ export function SuperAdminDashboard() {
                 </ResponsiveModalDescription>
               </ResponsiveModalHeader>
               
-              <div className="space-y-6">
+ <div className="space-y-6">
                 {passwordError && (
                   <Alert variant="destructive">
-                    <AlertCircle className="h-4 w-4" />
+ <AlertCircle className="h-4 w-4" />
                     <AlertDescription>{passwordError}</AlertDescription>
                   </Alert>
                 )}
 
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="newPassword" className="text-sm font-medium">
+ <div className="space-y-4">
+ <div className="space-y-2">
+ <Label htmlFor="newPassword" className="text-sm font-medium">
                       New Password
                     </Label>
-                    <div className="relative">
+ <div className="relative">
                       <Input
                         id="newPassword"
                         type={showNewPassword ? "text" : "password"}
                         value={newPassword}
                         onChange={handleNewPasswordChange}
                         placeholder="Enter new password"
-                        className="pr-10"
+ className="pr-10"
                         disabled={passwordChangeLoading}
                       />
                       <button
                         type="button"
-                        className="absolute inset-y-0 right-0 pr-3 flex items-center"
+ className="absolute inset-y-0 right-0 pr-3 flex items-center"
                         onClick={() => setShowNewPassword(!showNewPassword)}
                         disabled={passwordChangeLoading}
                       >
                         {showNewPassword ? (
-                          <EyeOff className="h-4 w-4 text-gray-400" />
+ <EyeOff className="h-4 w-4 text-muted-foreground" />
                         ) : (
-                          <Eye className="h-4 w-4 text-gray-400" />
+ <Eye className="h-4 w-4 text-muted-foreground" />
                         )}
                       </button>
                     </div>
                     
                     {/* Password Requirements */}
-                    <div className="mt-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border">
-                      <p className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">Password Requirements:</p>
-                      <div className="grid grid-cols-1 gap-1">
+ <div className="mt-3 p-3 bg-muted rounded-lg border">
+ <p className="text-xs font-medium text-muted-foreground mb-2">Password Requirements:</p>
+ <div className="grid grid-cols-1 gap-1">
                         {[
                           { key: 'length', text: 'At least 8 characters' },
                           { key: 'uppercase', text: 'One uppercase letter' },
@@ -1221,16 +1221,16 @@ export function SuperAdminDashboard() {
                           { key: 'number', text: 'One number' },
                           { key: 'special', text: 'One special character' }
                         ].map(({ key, text }) => (
-                          <div key={key} className="flex items-center space-x-2">
+ <div key={key} className="flex items-center space-x-2">
                             {passwordStrength[key as keyof typeof passwordStrength] ? (
-                              <CheckCircle2 className="h-3 w-3 text-green-500 flex-shrink-0" />
+ <CheckCircle2 className="h-3 w-3 text-green-500 flex-shrink-0" />
                             ) : (
-                              <div className="h-3 w-3 border border-gray-400 rounded-full flex-shrink-0" />
+ <div className="h-3 w-3 border border-border rounded-full flex-shrink-0" />
                             )}
-                            <span className={`text-xs ${
+ <span className={`text-xs ${
                               passwordStrength[key as keyof typeof passwordStrength] 
                                 ? 'text-green-600 dark:text-green-400' 
-                                : 'text-gray-600 dark:text-gray-400'
+                                : 'text-muted-foreground'
                             }`}>
                               {text}
                             </span>
@@ -1240,11 +1240,11 @@ export function SuperAdminDashboard() {
                     </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="confirmPassword" className="text-sm font-medium">
+ <div className="space-y-2">
+ <Label htmlFor="confirmPassword" className="text-sm font-medium">
                       Confirm New Password
                     </Label>
-                    <div className="relative">
+ <div className="relative">
                       <Input
                         id="confirmPassword"
                         type={showConfirmPassword ? "text" : "password"}
@@ -1254,35 +1254,35 @@ export function SuperAdminDashboard() {
                           setPasswordError("")
                         }}
                         placeholder="Confirm new password"
-                        className="pr-10"
+ className="pr-10"
                         disabled={passwordChangeLoading}
                       />
                       <button
                         type="button"
-                        className="absolute inset-y-0 right-0 pr-3 flex items-center"
+ className="absolute inset-y-0 right-0 pr-3 flex items-center"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                         disabled={passwordChangeLoading}
                       >
                         {showConfirmPassword ? (
-                          <EyeOff className="h-4 w-4 text-gray-400" />
+ <EyeOff className="h-4 w-4 text-muted-foreground" />
                         ) : (
-                          <Eye className="h-4 w-4 text-gray-400" />
+ <Eye className="h-4 w-4 text-muted-foreground" />
                         )}
                       </button>
                     </div>
                     {newPassword && confirmPassword && newPassword !== confirmPassword && (
-                      <p className="text-sm text-red-600">Passwords do not match</p>
+ <p className="text-sm text-red-600">Passwords do not match</p>
                     )}
                   </div>
                 </div>
 
-                <div className="flex space-x-2">
+ <div className="flex space-x-2">
                   <Button 
                     onClick={handlePasswordChange}
                     disabled={passwordChangeLoading || !isPasswordValid || newPassword !== confirmPassword}
-                    className="flex-1"
+ className="flex-1"
                   >
-                    {passwordChangeLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+ {passwordChangeLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     {passwordChangeLoading ? "Changing..." : "Change Password"}
                   </Button>
                   <Button 
@@ -1294,8 +1294,8 @@ export function SuperAdminDashboard() {
                   </Button>
                 </div>
 
-                <div className="p-3 bg-yellow-50 dark:bg-yellow-950 rounded-lg border border-yellow-200 dark:border-yellow-800">
-                  <p className="text-xs text-yellow-800 dark:text-yellow-200">
+ <div className="p-3 bg-yellow-50 dark:bg-yellow-950 rounded-lg border border-yellow-200 dark:border-yellow-800">
+ <p className="text-xs text-yellow-800 dark:text-yellow-200">
                     <strong>Note:</strong> The user will be logged out of all sessions and must log in with the new password.
                   </p>
                 </div>
@@ -1305,7 +1305,7 @@ export function SuperAdminDashboard() {
 
           {/* Edit User Modal */}
           <ResponsiveModal open={showEditUserModal} onOpenChange={setShowEditUserModal}>
-            <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+ <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <ResponsiveModalHeader>
                 <ResponsiveModalTitle>Edit User Profile</ResponsiveModalTitle>
                 <ResponsiveModalDescription>
@@ -1313,18 +1313,18 @@ export function SuperAdminDashboard() {
                 </ResponsiveModalDescription>
               </ResponsiveModalHeader>
               
-              <div className="space-y-6">
+ <div className="space-y-6">
                 {addUserError && (
                   <Alert variant="destructive">
-                    <AlertCircle className="h-4 w-4" />
+ <AlertCircle className="h-4 w-4" />
                     <AlertDescription>{addUserError}</AlertDescription>
                   </Alert>
                 )}
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
+ <div className="grid grid-cols-2 gap-4">
+ <div className="space-y-2">
                     <Label htmlFor="editName">
-                      <User className="h-4 w-4 inline mr-1" />
+ <User className="h-4 w-4 inline mr-1" />
                       Full Name *
                     </Label>
                     <Input
@@ -1335,9 +1335,9 @@ export function SuperAdminDashboard() {
                       required
                     />
                   </div>
-                  <div className="space-y-2">
+ <div className="space-y-2">
                     <Label htmlFor="editEmail">
-                      <Mail className="h-4 w-4 inline mr-1" />
+ <Mail className="h-4 w-4 inline mr-1" />
                       Email Address *
                     </Label>
                     <Input
@@ -1351,16 +1351,16 @@ export function SuperAdminDashboard() {
                   </div>
                 </div>
 
-                <div className="space-y-2">
+ <div className="space-y-2">
                   <Label htmlFor="editRole">
-                    <Shield className="h-4 w-4 inline mr-1" />
+ <Shield className="h-4 w-4 inline mr-1" />
                     Role *
                   </Label>
                   <select
                     id="editRole"
                     value={formData.role}
                     onChange={(e) => handleInputChange('role', e.target.value as 'admin' | 'recruiter' | 'candidate')}
-                    className="w-full h-10 px-3 rounded-md border border-input bg-background"
+ className="w-full h-10 px-3 rounded-md border border-input bg-background"
                     required
                   >
                     <option value="candidate">Candidate</option>
@@ -1369,10 +1369,10 @@ export function SuperAdminDashboard() {
                   </select>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
+ <div className="grid grid-cols-2 gap-4">
+ <div className="space-y-2">
                     <Label htmlFor="editTenantId">
-                      <Building className="h-4 w-4 inline mr-1" />
+ <Building className="h-4 w-4 inline mr-1" />
                       Tenant ID
                     </Label>
                     <Input
@@ -1382,9 +1382,9 @@ export function SuperAdminDashboard() {
                       placeholder="tech-company"
                     />
                   </div>
-                  <div className="space-y-2">
+ <div className="space-y-2">
                     <Label htmlFor="editTitle">
-                      <Briefcase className="h-4 w-4 inline mr-1" />
+ <Briefcase className="h-4 w-4 inline mr-1" />
                       Job Title
                     </Label>
                     <Input
@@ -1396,13 +1396,13 @@ export function SuperAdminDashboard() {
                   </div>
                 </div>
 
-                <div className="flex space-x-2">
+ <div className="flex space-x-2">
                   <Button 
                     onClick={handleEditUser}
                     disabled={addUserLoading}
-                    className="flex-1"
+ className="flex-1"
                   >
-                    {addUserLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+ {addUserLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     {addUserLoading ? "Updating..." : "Update User"}
                   </Button>
                   <Button 
@@ -1419,7 +1419,7 @@ export function SuperAdminDashboard() {
 
           {/* User Activity Modal */}
           <ResponsiveModal open={showUserActivityModal} onOpenChange={setShowUserActivityModal}>
-            <ResponsiveModalContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+ <ResponsiveModalContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
               <ResponsiveModalHeader>
                 <ResponsiveModalTitle>User Activity</ResponsiveModalTitle>
                 <ResponsiveModalDescription>
@@ -1427,31 +1427,31 @@ export function SuperAdminDashboard() {
                 </ResponsiveModalDescription>
               </ResponsiveModalHeader>
               
-              <div className="space-y-6">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="text-center p-4 bg-blue-50 dark:bg-blue-950 rounded-lg">
-                    <div className="text-2xl font-bold text-blue-600">
+ <div className="space-y-6">
+ <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+ <div className="text-center p-4 bg-blue-50 dark:bg-blue-950 rounded-lg">
+ <div className="text-2xl font-bold text-blue-600">
                       {selectedUser?.lastLogin ? new Date(selectedUser.lastLogin).toLocaleDateString() : "Never"}
                     </div>
-                    <div className="text-sm text-blue-800 dark:text-blue-200">Last Login</div>
+ <div className="text-sm text-blue-800 dark:text-blue-200">Last Login</div>
                   </div>
-                  <div className="text-center p-4 bg-green-50 dark:bg-green-950 rounded-lg">
-                    <div className="text-2xl font-bold text-green-600">
+ <div className="text-center p-4 bg-green-50 dark:bg-green-950 rounded-lg">
+ <div className="text-2xl font-bold text-green-600">
                       {selectedUser ? new Date(selectedUser.createdAt).toLocaleDateString() : ""}
                     </div>
-                    <div className="text-sm text-green-800 dark:text-green-200">Account Created</div>
+ <div className="text-sm text-green-800 dark:text-green-200">Account Created</div>
                   </div>
-                  <div className="text-center p-4 bg-purple-50 dark:bg-purple-950 rounded-lg">
-                    <div className="text-2xl font-bold text-purple-600">
+ <div className="text-center p-4 bg-purple-50 dark:bg-purple-950 rounded-lg">
+ <div className="text-2xl font-bold text-purple-600">
                       {selectedUser?.isActive ? "Active" : "Inactive"}
                     </div>
-                    <div className="text-sm text-purple-800 dark:text-purple-200">Status</div>
+ <div className="text-sm text-purple-800 dark:text-purple-200">Status</div>
                   </div>
-                  <div className="text-center p-4 bg-orange-50 dark:bg-orange-950 rounded-lg">
-                    <div className="text-2xl font-bold text-orange-600">
+ <div className="text-center p-4 bg-orange-50 dark:bg-orange-950 rounded-lg">
+ <div className="text-2xl font-bold text-orange-600">
                       {selectedUser?.role.charAt(0).toUpperCase() + selectedUser?.role.slice(1)}
                     </div>
-                    <div className="text-sm text-orange-800 dark:text-orange-200">Role</div>
+ <div className="text-sm text-orange-800 dark:text-orange-200">Role</div>
                   </div>
                 </div>
 
@@ -1460,25 +1460,25 @@ export function SuperAdminDashboard() {
                     <CardTitle>Recent Activity</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="space-y-4">
-                      <div className="flex items-center space-x-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                        <Calendar className="h-5 w-5 text-gray-600" />
+ <div className="space-y-4">
+ <div className="flex items-center space-x-4 p-3 bg-muted rounded-lg">
+ <Calendar className="h-5 w-5 text-muted-foreground" />
                         <div>
-                          <p className="font-medium">Account Created</p>
-                          <p className="text-sm text-gray-600">{selectedUser ? new Date(selectedUser.createdAt).toLocaleString() : ""}</p>
+ <p className="font-medium">Account Created</p>
+ <p className="text-sm text-muted-foreground">{selectedUser ? new Date(selectedUser.createdAt).toLocaleString() : ""}</p>
                         </div>
                       </div>
                       {selectedUser?.lastLogin && (
-                        <div className="flex items-center space-x-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                          <Activity className="h-5 w-5 text-gray-600" />
+ <div className="flex items-center space-x-4 p-3 bg-muted rounded-lg">
+ <Activity className="h-5 w-5 text-muted-foreground" />
                           <div>
-                            <p className="font-medium">Last Login</p>
-                            <p className="text-sm text-gray-600">{new Date(selectedUser.lastLogin).toLocaleString()}</p>
+ <p className="font-medium">Last Login</p>
+ <p className="text-sm text-muted-foreground">{new Date(selectedUser.lastLogin).toLocaleString()}</p>
                           </div>
                         </div>
                       )}
-                      <div className="text-center text-gray-500 py-8">
-                        <Activity className="h-12 w-12 mx-auto mb-4 opacity-50" />
+ <div className="text-center text-muted-foreground py-8">
+ <Activity className="h-12 w-12 mx-auto mb-4 opacity-50" />
                         <p>Detailed activity logs will be implemented with audit trail functionality</p>
                       </div>
                     </div>
@@ -1488,7 +1488,7 @@ export function SuperAdminDashboard() {
                 <Button 
                   variant="outline" 
                   onClick={() => setShowUserActivityModal(false)}
-                  className="w-full"
+ className="w-full"
                 >
                   Close
                 </Button>
@@ -1498,10 +1498,10 @@ export function SuperAdminDashboard() {
 
           {/* Delete Confirmation Modal */}
           <ResponsiveModal open={deleteModalOpen} onOpenChange={setDeleteModalOpen}>
-            <ResponsiveModalContent className="sm:max-w-md">
+ <ResponsiveModalContent className="sm:max-w-md">
               <ResponsiveModalHeader>
-                <ResponsiveModalTitle className="flex items-center space-x-2 text-red-600">
-                  <Trash2 className="h-5 w-5" />
+ <ResponsiveModalTitle className="flex items-center space-x-2 text-red-600">
+ <Trash2 className="h-5 w-5" />
                   <span>Delete User</span>
                 </ResponsiveModalTitle>
                 <ResponsiveModalDescription>
@@ -1510,20 +1510,20 @@ export function SuperAdminDashboard() {
                 </ResponsiveModalDescription>
               </ResponsiveModalHeader>
               
-              <div className="space-y-4">
+ <div className="space-y-4">
                 {addUserError && (
                   <Alert variant="destructive">
-                    <AlertCircle className="h-4 w-4" />
+ <AlertCircle className="h-4 w-4" />
                     <AlertDescription>{addUserError}</AlertDescription>
                   </Alert>
                 )}
 
-                <div className="p-4 bg-red-50 dark:bg-red-950 rounded-lg border border-red-200 dark:border-red-800">
-                  <div className="flex items-start space-x-2">
-                    <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" />
+ <div className="p-4 bg-red-50 dark:bg-red-950 rounded-lg border border-red-200 dark:border-red-800">
+ <div className="flex items-start space-x-2">
+ <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" />
                     <div>
-                      <h4 className="font-medium text-red-800 dark:text-red-200">Warning</h4>
-                      <p className="text-sm text-red-700 dark:text-red-300 mt-1">
+ <h4 className="font-medium text-red-800 dark:text-red-200">Warning</h4>
+ <p className="text-sm text-red-700 dark:text-red-300 mt-1">
                         This will permanently delete the user account and all associated data. 
                         The user will lose access to the platform immediately.
                       </p>
@@ -1531,21 +1531,21 @@ export function SuperAdminDashboard() {
                   </div>
                 </div>
 
-                <div className="flex space-x-2">
+ <div className="flex space-x-2">
                   <Button 
                     variant="destructive"
                     onClick={handleDeleteUser}
                     disabled={deleteLoading}
-                    className="flex-1"
+ className="flex-1"
                   >
-                    {deleteLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+ {deleteLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     {deleteLoading ? "Deleting..." : "Delete User"}
                   </Button>
                   <Button 
                     variant="outline" 
                     onClick={() => setDeleteModalOpen(false)}
                     disabled={deleteLoading}
-                    className="flex-1"
+ className="flex-1"
                   >
                     Cancel
                   </Button>

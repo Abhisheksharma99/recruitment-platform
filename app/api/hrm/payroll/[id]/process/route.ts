@@ -4,7 +4,7 @@ import { getCurrentUser } from '@/lib/auth'
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const user = await getCurrentUser()
@@ -12,7 +12,7 @@ export async function POST(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const payrollRunId = params.id
+    const { id: payrollRunId } = await params
 
     // Get the payroll run details
     const payrollRunResult = await executeQuery(`

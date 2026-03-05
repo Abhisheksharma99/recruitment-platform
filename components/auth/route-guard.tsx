@@ -28,7 +28,7 @@ export function RouteGuard({ children, allowedRoles = [], requireAuth = true }: 
   if (loading) {
     console.log("⏳ RouteGuard: Loading...")
     return (
-      <div className="flex items-center justify-center min-h-screen">
+ <div className="flex items-center justify-center min-h-screen">
         <LoadingSpinner />
       </div>
     )

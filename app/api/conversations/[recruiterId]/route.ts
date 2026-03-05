@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth"
 // GET or CREATE a conversation with a specific recruiter
 export async function GET(
   request: NextRequest,
-  { params }: { params: { recruiterId: string } }
+  { params }: { params: Promise<{ recruiterId: string }> }
 ) {
   try {
     console.log('=== Get/Create Conversation API Started ===')
@@ -16,7 +16,7 @@ export async function GET(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const { recruiterId } = params
+    const { recruiterId } = await params
 
     console.log(`Finding or creating conversation between ${user.id} and ${recruiterId}`)
 

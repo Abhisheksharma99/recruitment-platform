@@ -212,11 +212,11 @@ export function FeatureManagementPanel({
 
   const getPlanBadgeColor = (plan: SubscriptionPlan) => {
     switch (plan) {
-      case SubscriptionPlan.FREE: return 'bg-gray-100 text-gray-700'
+      case SubscriptionPlan.FREE: return 'bg-muted text-muted-foreground'
       case SubscriptionPlan.STARTER: return 'bg-blue-100 text-blue-700'
       case SubscriptionPlan.PROFESSIONAL: return 'bg-purple-100 text-purple-700'
       case SubscriptionPlan.ENTERPRISE: return 'bg-orange-100 text-orange-700'
-      default: return 'bg-gray-100 text-gray-700'
+      default: return 'bg-muted text-muted-foreground'
     }
   }
 
@@ -234,48 +234,48 @@ export function FeatureManagementPanel({
   if (loading) {
     return (
       <Card>
-        <CardContent className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+ <CardContent className="flex items-center justify-center py-12">
+ <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </CardContent>
       </Card>
     )
   }
 
   return (
-    <div className="space-y-6">
+ <div className="space-y-6">
       {/* Header */}
       <Card>
         <CardHeader>
-          <div className="flex items-start justify-between">
+ <div className="flex items-start justify-between">
             <div>
-              <CardTitle className="flex items-center gap-2">
-                <Settings2 className="h-5 w-5" />
+ <CardTitle className="flex items-center gap-2">
+ <Settings2 className="h-5 w-5" />
                 Feature Management - {tenantName}
               </CardTitle>
               <CardDescription>
                 Manage enabled features for this tenant's {currentPlan} plan
               </CardDescription>
             </div>
-            <Badge className={getPlanBadgeColor(currentPlan)}>
+ <Badge className={getPlanBadgeColor(currentPlan)}>
               {currentPlan.toUpperCase()}
             </Badge>
           </div>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center gap-4">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+ <div className="flex items-center gap-4">
+ <div className="flex-1">
+ <div className="relative">
+ <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   placeholder="Search features..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9"
+ className="pl-9"
                 />
               </div>
             </div>
             <Select value={selectedCategory} onValueChange={(val) => setSelectedCategory(val as any)}>
-              <SelectTrigger className="w-[200px]">
+ <SelectTrigger className="w-[200px]">
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
               <SelectContent>
@@ -290,13 +290,13 @@ export function FeatureManagementPanel({
           </div>
 
           {/* Quick Actions */}
-          <div className="mt-4 flex flex-wrap gap-2">
+ <div className="mt-4 flex flex-wrap gap-2">
             <Button onClick={enablePlanDefaults} variant="outline" size="sm" disabled={saving}>
-              <CheckCircle className="h-4 w-4 mr-2" />
+ <CheckCircle className="h-4 w-4 mr-2" />
               Enable Plan Defaults
             </Button>
             <Button onClick={disableAllFeatures} variant="outline" size="sm" disabled={saving || enabledFeatures.length === 0}>
-              <XCircle className="h-4 w-4 mr-2" />
+ <XCircle className="h-4 w-4 mr-2" />
               Disable All
             </Button>
             <Button
@@ -336,25 +336,25 @@ export function FeatureManagementPanel({
           </div>
 
           {/* Statistics */}
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="text-center p-3 bg-muted rounded-lg">
-              <p className="text-2xl font-bold">{enabledFeatures.length}</p>
-              <p className="text-xs text-muted-foreground">Enabled</p>
+ <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+ <div className="text-center p-3 bg-muted rounded-lg">
+ <p className="text-2xl font-bold">{enabledFeatures.length}</p>
+ <p className="text-xs text-muted-foreground">Enabled</p>
             </div>
-            <div className="text-center p-3 bg-muted rounded-lg">
-              <p className="text-2xl font-bold">{availableFeatures.length}</p>
-              <p className="text-xs text-muted-foreground">Available in Plan</p>
+ <div className="text-center p-3 bg-muted rounded-lg">
+ <p className="text-2xl font-bold">{availableFeatures.length}</p>
+ <p className="text-xs text-muted-foreground">Available in Plan</p>
             </div>
-            <div className="text-center p-3 bg-muted rounded-lg">
-              <p className="text-2xl font-bold">{ALL_FEATURES.length}</p>
-              <p className="text-xs text-muted-foreground">Total Features</p>
+ <div className="text-center p-3 bg-muted rounded-lg">
+ <p className="text-2xl font-bold">{ALL_FEATURES.length}</p>
+ <p className="text-xs text-muted-foreground">Total Features</p>
             </div>
           </div>
         </CardContent>
       </Card>
 
       {/* Features List by Category */}
-      <div className="space-y-6">
+ <div className="space-y-6">
         {Object.entries(featuresByCategory).map(([category, features]) => {
           const categoryInfo = FEATURE_CATEGORIES_INFO[category as FeatureCategory]
           const Icon = categoryIcons[category as FeatureCategory]
@@ -362,15 +362,15 @@ export function FeatureManagementPanel({
           return (
             <Card key={category}>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-lg">
-                  <Icon className="h-5 w-5" />
+ <CardTitle className="flex items-center gap-2 text-lg">
+ <Icon className="h-5 w-5" />
                   {categoryInfo.name}
                   <Badge variant="outline">{features.length}</Badge>
                 </CardTitle>
                 <CardDescription>{categoryInfo.description}</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-3">
+ <div className="space-y-3">
                   {features.map(feature => {
                     const status = getFeatureStatus(feature)
                     const isAvailableInPlan = feature.availableIn.includes(currentPlan)
@@ -378,7 +378,7 @@ export function FeatureManagementPanel({
                     return (
                       <div
                         key={feature.id}
-                        className={`flex items-start gap-4 p-4 rounded-lg border transition-colors ${
+ className={`flex items-start gap-4 p-4 rounded-lg border transition-colors ${
                           status.isEnabled ? 'bg-green-50 border-green-200' : 'bg-muted/30'
                         } ${!isAvailableInPlan ? 'opacity-50' : ''}`}
                       >
@@ -392,45 +392,45 @@ export function FeatureManagementPanel({
                                 setSelectedForBulk(selectedForBulk.filter(id => id !== feature.id))
                               }
                             }}
-                            className="mt-1"
+ className="mt-1"
                           />
                         )}
 
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between gap-4">
-                            <div className="flex-1">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <h4 className="font-medium">{feature.name}</h4>
+ <div className="flex-1 min-w-0">
+ <div className="flex items-start justify-between gap-4">
+ <div className="flex-1">
+ <div className="flex items-center gap-2 flex-wrap">
+ <h4 className="font-medium">{feature.name}</h4>
                                 {status.isEnabled && (
-                                  <Badge className="bg-green-100 text-green-700">
-                                    <CheckCircle className="h-3 w-3 mr-1" />
+ <Badge className="bg-green-100 text-green-700">
+ <CheckCircle className="h-3 w-3 mr-1" />
                                     Enabled
                                   </Badge>
                                 )}
                                 {feature.requiresSetup && (
-                                  <Badge variant="outline" className="text-orange-600">
-                                    <AlertTriangle className="h-3 w-3 mr-1" />
+ <Badge variant="outline" className="text-orange-600">
+ <AlertTriangle className="h-3 w-3 mr-1" />
                                     Requires Setup
                                   </Badge>
                                 )}
                                 {feature.dependencies && feature.dependencies.length > 0 && (
-                                  <Badge variant="outline" className="text-blue-600">
-                                    <Info className="h-3 w-3 mr-1" />
+ <Badge variant="outline" className="text-blue-600">
+ <Info className="h-3 w-3 mr-1" />
                                     Has Dependencies
                                   </Badge>
                                 )}
                               </div>
-                              <p className="text-sm text-muted-foreground mt-1">
+ <p className="text-sm text-muted-foreground mt-1">
                                 {feature.description}
                               </p>
 
                               {/* Plan Availability */}
-                              <div className="flex flex-wrap gap-1 mt-2">
+ <div className="flex flex-wrap gap-1 mt-2">
                                 {feature.availableIn.map(plan => (
                                   <Badge
                                     key={plan}
                                     variant="outline"
-                                    className={getPlanBadgeColor(plan)}
+ className={getPlanBadgeColor(plan)}
                                     style={{ fontSize: '10px' }}
                                   >
                                     {plan}
@@ -440,8 +440,8 @@ export function FeatureManagementPanel({
 
                               {/* Dependencies */}
                               {feature.dependencies && feature.dependencies.length > 0 && (
-                                <div className="mt-2">
-                                  <p className="text-xs text-muted-foreground">
+ <div className="mt-2">
+ <p className="text-xs text-muted-foreground">
                                     Requires: {feature.dependencies.map(dep => {
                                       const depFeature = ALL_FEATURES.find(f => f.id === dep)
                                       return depFeature?.name || dep
@@ -452,9 +452,9 @@ export function FeatureManagementPanel({
 
                               {/* Error Message */}
                               {!status.canEnable && status.reason && (
-                                <Alert className="mt-2">
-                                  <AlertTriangle className="h-4 w-4" />
-                                  <AlertDescription className="text-xs">
+ <Alert className="mt-2">
+ <AlertTriangle className="h-4 w-4" />
+ <AlertDescription className="text-xs">
                                     {status.reason}
                                   </AlertDescription>
                                 </Alert>
@@ -462,9 +462,9 @@ export function FeatureManagementPanel({
                             </div>
 
                             {/* Toggle Switch */}
-                            <div className="flex items-center gap-2">
+ <div className="flex items-center gap-2">
                               {!isAvailableInPlan ? (
-                                <Badge variant="outline" className="whitespace-nowrap">
+ <Badge variant="outline" className="whitespace-nowrap">
                                   Not Available
                                 </Badge>
                               ) : (
@@ -489,8 +489,8 @@ export function FeatureManagementPanel({
 
       {filteredFeatures.length === 0 && (
         <Card>
-          <CardContent className="text-center py-12">
-            <p className="text-muted-foreground">No features found matching your search.</p>
+ <CardContent className="text-center py-12">
+ <p className="text-muted-foreground">No features found matching your search.</p>
           </CardContent>
         </Card>
       )}

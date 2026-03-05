@@ -100,8 +100,8 @@ async function getUserStats(rangeStart: Date, previousRangeStart: Date) {
       COUNT(*) FILTER (WHERE role = 'recruiter') as recruiters,
       COUNT(*) FILTER (WHERE role = 'candidate') as candidates,
       COUNT(*) FILTER (WHERE is_active = true) as active_users,
-      COUNT(*) FILTER (WHERE last_login_at >= NOW() - INTERVAL '7 days') as active_last_7_days,
-      COUNT(*) FILTER (WHERE last_login_at >= NOW() - INTERVAL '30 days') as active_last_30_days
+      COUNT(*) FILTER (WHERE last_login >= NOW() - INTERVAL '7 days') as active_last_7_days,
+      COUNT(*) FILTER (WHERE last_login >= NOW() - INTERVAL '30 days') as active_last_30_days
     FROM users
     WHERE role != 'super_admin'
   `, [rangeStart, previousRangeStart])
@@ -297,8 +297,8 @@ async function getGrowthMetrics(rangeStart: Date, previousRangeStart: Date) {
     SELECT
       -- User retention (users who logged in this period and previous period)
       COUNT(DISTINCT CASE
-        WHEN last_login_at >= $1 AND last_login_at >= $2 THEN id
-      END)::float / NULLIF(COUNT(DISTINCT CASE WHEN last_login_at >= $2 THEN id END), 0) * 100 as retention_rate,
+        WHEN last_login >= $1 AND last_login >= $2 THEN id
+      END)::float / NULLIF(COUNT(DISTINCT CASE WHEN last_login >= $2 THEN id END), 0) * 100 as retention_rate,
 
       -- Churn rate (tenants who became inactive this period)
       COUNT(DISTINCT CASE

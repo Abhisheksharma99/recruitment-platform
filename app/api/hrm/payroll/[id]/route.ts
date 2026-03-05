@@ -3,11 +3,12 @@ import { PayrollRun } from '@/types/payroll'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const payrollRun: PayrollRun = {
-      id: params.id,
+      id,
       payPeriodStart: '2024-01-01',
       payPeriodEnd: '2024-01-15',
       payDate: '2024-01-20',
@@ -41,13 +42,14 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const body = await request.json()
-    
+
     const updatedPayrollRun: PayrollRun = {
-      id: params.id,
+      id,
       payPeriodStart: body.payPeriodStart,
       payPeriodEnd: body.payPeriodEnd,
       payDate: body.payDate,
@@ -82,7 +84,7 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     return NextResponse.json({

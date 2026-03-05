@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     console.log('=== Dashboard Stats API GET Started ===')
     
     const user = await getCurrentUser()
-    if (!user && !user.tenantId) {
+    if (!user || !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 

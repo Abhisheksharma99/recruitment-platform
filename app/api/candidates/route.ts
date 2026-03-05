@@ -44,11 +44,11 @@ export async function GET(request: NextRequest) {
     // Get and validate query parameters
     const { searchParams } = new URL(request.url)
     const requestQueryParams = {
-      search: searchParams.get('search'),
-      skill: searchParams.get('skill'),
-      location: searchParams.get('location'),
-      status: searchParams.get('status'),
-      starred: searchParams.get('starred'),
+      search: searchParams.get('search') ?? undefined,
+      skill: searchParams.get('skill') ?? undefined,
+      location: searchParams.get('location') ?? undefined,
+      status: searchParams.get('status') ?? undefined,
+      starred: searchParams.get('starred') ?? undefined,
     }
 
     const validation = candidateQuerySchema.safeParse(requestQueryParams)
@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: errors }, { status: 400 })
     }
 
-    const { search = '', skill = 'all', location = 'all', status = 'all', starred } = validation.data
+    const { search = '', skill: skillFilter = 'all', location: locationFilter = 'all', status: statusFilter = 'all', starred } = validation.data
     const isStarred = starred === 'true'
 
     // Build base query for candidates using the candidates table
@@ -187,7 +187,7 @@ export async function GET(request: NextRequest) {
       baseQuery += ` AND (
         LOWER(c.name) LIKE LOWER($${paramIndex}) OR
         LOWER(c.email) LIKE LOWER($${paramIndex}) OR
-        LOWER(c.location) LIKE LOWER($${paramIndex}
+        LOWER(c.location) LIKE LOWER($${paramIndex})
       )`
       queryParams.push(`%${search}%`)
       paramIndex++

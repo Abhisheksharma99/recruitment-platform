@@ -11,7 +11,7 @@ const pool = new Pool({
 // GET - Fetch a specific analysis by ID
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const user = await getCurrentUser()
@@ -19,7 +19,7 @@ export async function GET(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const analysisId = params.id
+    const { id: analysisId } = await params
     
     const client = await pool.connect()
     
@@ -88,7 +88,7 @@ export async function GET(
 // DELETE - Delete a specific analysis
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const user = await getCurrentUser()
@@ -96,7 +96,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const analysisId = params.id
+    const { id: analysisId } = await params
     
     const client = await pool.connect()
     
@@ -149,7 +149,7 @@ export async function DELETE(
 // PUT - Update a specific analysis
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const user = await getCurrentUser()
@@ -157,7 +157,7 @@ export async function PUT(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const analysisId = params.id
+    const { id: analysisId } = await params
     const updates = await request.json()
     
     const client = await pool.connect()

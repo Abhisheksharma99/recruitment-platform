@@ -128,7 +128,7 @@ export default function ColdOutreach() {
 
   const [newTemplate, setNewTemplate] = useState({
     name: '',
-    type: 'email' as const,
+    type: 'email' as 'email' | 'linkedin' | 'phone' | 'sms',
     subject: '',
     content: '',
     personalizedFields: [] as string[]
@@ -313,10 +313,31 @@ export default function ColdOutreach() {
         return
       }
 
-      // Mock quick send - replace with actual API call
-      toast.success(`Messages scheduled for ${selectedLeads.length} leads!`)
-      setIsQuickSendOpen(false)
-      setSelectedLeads([])
+      // Create a quick campaign for immediate sending
+      const response = await fetch('/api/leads/outreach/campaigns', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: `Quick Send - ${new Date().toLocaleDateString()}`,
+          description: `Quick send to ${selectedLeads.length} leads`,
+          type: quickSend.type,
+          templateId: quickSend.templateId || undefined,
+          status: 'active',
+          targetCriteria: {
+            leadIds: selectedLeads
+          }
+        })
+      })
+
+      if (response.ok) {
+        toast.success(`Messages scheduled for ${selectedLeads.length} leads!`)
+        setIsQuickSendOpen(false)
+        setSelectedLeads([])
+        await fetchCampaigns()
+      } else {
+        const error = await response.json()
+        toast.error(error.error || 'Failed to send messages')
+      }
     } catch (error) {
       console.error('Error sending messages:', error)
       toast.error('Failed to send messages')
@@ -408,41 +429,60 @@ export default function ColdOutreach() {
 
   const handleToggleCampaign = async (campaignId: string, currentStatus: string) => {
     const newStatus = currentStatus === 'active' ? 'paused' : 'active'
-    setCampaigns(prev => prev.map(c =>
-      c.id === campaignId ? { ...c, status: newStatus as any } : c
-    ))
-    toast.success(`Campaign ${newStatus === 'active' ? 'resumed' : 'paused'}`)
+    try {
+      const response = await fetch('/api/leads/outreach/campaigns', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          campaignId,
+          status: newStatus
+        })
+      })
+
+      if (response.ok) {
+        setCampaigns(prev => prev.map(c =>
+          c.id === campaignId ? { ...c, status: newStatus as any } : c
+        ))
+        toast.success(`Campaign ${newStatus === 'active' ? 'resumed' : 'paused'}`)
+      } else {
+        const error = await response.json()
+        toast.error(error.error || 'Failed to update campaign')
+      }
+    } catch (error) {
+      console.error('Error toggling campaign:', error)
+      toast.error('Failed to update campaign status')
+    }
   }
 
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'active': return 'bg-green-100 text-green-800'
       case 'paused': return 'bg-yellow-100 text-yellow-800'
-      case 'draft': return 'bg-gray-100 text-gray-800'
+      case 'draft': return 'bg-muted text-foreground'
       case 'completed': return 'bg-blue-100 text-blue-800'
-      default: return 'bg-gray-100 text-gray-800'
+      default: return 'bg-muted text-foreground'
     }
   }
 
   const getTypeIcon = (type: string) => {
     switch (type) {
-      case 'email': return <Mail className="h-4 w-4" />
-      case 'linkedin': return <Users className="h-4 w-4" />
-      case 'phone': return <Phone className="h-4 w-4" />
-      case 'sms': return <MessageSquare className="h-4 w-4" />
-      case 'multi_channel': return <Zap className="h-4 w-4" />
-      default: return <Send className="h-4 w-4" />
+ case 'email': return <Mail className="h-4 w-4" />
+ case 'linkedin': return <Users className="h-4 w-4" />
+ case 'phone': return <Phone className="h-4 w-4" />
+ case 'sms': return <MessageSquare className="h-4 w-4" />
+ case 'multi_channel': return <Zap className="h-4 w-4" />
+ default: return <Send className="h-4 w-4" />
     }
   }
 
   if (loading) {
     return (
-      <div className="container mx-auto p-6">
-        <div className="animate-pulse">
-          <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-6">
+ <div className="container mx-auto p-6">
+ <div className="animate-pulse">
+ <div className="h-8 bg-muted rounded w-1/4 mb-6"></div>
+ <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-6">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-32 bg-gray-200 rounded"></div>
+ <div key={i} className="h-32 bg-muted rounded"></div>
             ))}
           </div>
         </div>
@@ -451,17 +491,17 @@ export default function ColdOutreach() {
   }
 
   return (
-    <div className="container mx-auto p-6">
-      <div className="flex justify-between items-center mb-6">
+ <div className="container mx-auto p-6">
+ <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Cold Outreach</h1>
-          <p className="text-muted-foreground">Manage and automate your lead outreach campaigns</p>
+ <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Cold Outreach</h1>
+ <p className="text-muted-foreground">Manage and automate your lead outreach campaigns</p>
         </div>
-        <div className="flex gap-2">
+ <div className="flex gap-2">
           <Dialog open={isQuickSendOpen} onOpenChange={setIsQuickSendOpen}>
             <DialogTrigger asChild>
               <Button variant="outline" disabled={selectedLeads.length === 0}>
-                <Send className="h-4 w-4 mr-2" />
+ <Send className="h-4 w-4 mr-2" />
                 Quick Send ({selectedLeads.length})
               </Button>
             </DialogTrigger>
@@ -470,7 +510,7 @@ export default function ColdOutreach() {
                 <DialogTitle>Quick Send Message</DialogTitle>
                 <DialogDescription>Send immediate message to {selectedLeads.length} selected leads</DialogDescription>
               </DialogHeader>
-              <div className="space-y-4">
+ <div className="space-y-4">
                 <div>
                   <Label>Message Type</Label>
                   <Select value={quickSend.type} onValueChange={(value: any) => setQuickSend(prev => ({ ...prev, type: value }))}>
@@ -517,17 +557,17 @@ export default function ColdOutreach() {
           <Dialog open={isNewCampaignOpen} onOpenChange={setIsNewCampaignOpen}>
             <DialogTrigger asChild>
               <Button>
-                <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
                 New Campaign
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl">
+ <DialogContent className="max-w-2xl">
               <DialogHeader>
                 <DialogTitle>Create Outreach Campaign</DialogTitle>
                 <DialogDescription>Set up automated outreach to your leads</DialogDescription>
               </DialogHeader>
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
+ <div className="space-y-4">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <Label>Campaign Name</Label>
                     <Input
@@ -574,7 +614,7 @@ export default function ColdOutreach() {
                 </div>
                 <div>
                   <Label>Target Leads: {selectedLeads.length} selected</Label>
-                  <p className="text-sm text-muted-foreground">
+ <p className="text-sm text-muted-foreground">
                     Campaign will target the currently selected leads
                   </p>
                 </div>
@@ -589,57 +629,57 @@ export default function ColdOutreach() {
       </div>
 
       {/* Quick Stats */}
-      <div className="grid gap-4 md:grid-cols-4 mb-6">
+ <div className="grid gap-4 md:grid-cols-4 mb-6">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Campaigns</CardTitle>
-            <Target className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Active Campaigns</CardTitle>
+ <Target className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{campaigns.filter(c => c.status === 'active').length}</div>
-            <p className="text-xs text-muted-foreground">Running campaigns</p>
+ <div className="text-2xl font-bold">{campaigns.filter(c => c.status === 'active').length}</div>
+ <p className="text-xs text-muted-foreground">Running campaigns</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Messages Sent</CardTitle>
-            <Send className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Messages Sent</CardTitle>
+ <Send className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{campaigns.reduce((sum, c) => sum + c.sentMessages, 0)}</div>
-            <p className="text-xs text-muted-foreground">Total outreach messages</p>
+ <div className="text-2xl font-bold">{campaigns.reduce((sum, c) => sum + c.sentMessages, 0)}</div>
+ <p className="text-xs text-muted-foreground">Total outreach messages</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Response Rate</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Response Rate</CardTitle>
+ <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+ <div className="text-2xl font-bold">
               {campaigns.length > 0
                 ? (campaigns.reduce((sum, c) => sum + c.responseRate, 0) / campaigns.length).toFixed(1)
                 : 0}%
             </div>
-            <p className="text-xs text-muted-foreground">Average response rate</p>
+ <p className="text-xs text-muted-foreground">Average response rate</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Meetings Booked</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Meetings Booked</CardTitle>
+ <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{campaigns.reduce((sum, c) => sum + c.meetings, 0)}</div>
-            <p className="text-xs text-muted-foreground">Total meetings scheduled</p>
+ <div className="text-2xl font-bold">{campaigns.reduce((sum, c) => sum + c.meetings, 0)}</div>
+ <p className="text-xs text-muted-foreground">Total meetings scheduled</p>
           </CardContent>
         </Card>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+ <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList>
           <TabsTrigger value="campaigns">Campaigns</TabsTrigger>
           <TabsTrigger value="templates">Templates</TabsTrigger>
@@ -647,7 +687,7 @@ export default function ColdOutreach() {
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="campaigns" className="space-y-4">
+ <TabsContent value="campaigns" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>Outreach Campaigns</CardTitle>
@@ -655,12 +695,12 @@ export default function ColdOutreach() {
             </CardHeader>
             <CardContent>
               {campaigns.length === 0 ? (
-                <div className="text-center py-12">
-                  <Target className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-lg font-medium">No campaigns yet</p>
-                  <p className="text-muted-foreground mb-4">Create your first outreach campaign</p>
+ <div className="text-center py-12">
+ <Target className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <p className="text-lg font-medium">No campaigns yet</p>
+ <p className="text-muted-foreground mb-4">Create your first outreach campaign</p>
                   <Button onClick={() => setIsNewCampaignOpen(true)}>
-                    <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
                     Create Campaign
                   </Button>
                 </div>
@@ -673,8 +713,8 @@ export default function ColdOutreach() {
                       mobileOrder: 1,
                       render: (campaign) => (
                         <div>
-                          <div className="font-medium">{campaign.name}</div>
-                          <div className="text-sm text-muted-foreground">{campaign.description}</div>
+ <div className="font-medium">{campaign.name}</div>
+ <div className="text-sm text-muted-foreground">{campaign.description}</div>
                         </div>
                       )
                     },
@@ -683,9 +723,9 @@ export default function ColdOutreach() {
                       label: 'Type',
                       mobileOrder: 2,
                       render: (campaign) => (
-                        <div className="flex items-center gap-2">
+ <div className="flex items-center gap-2">
                           {getTypeIcon(campaign.type)}
-                          <span className="capitalize">{campaign.type.replace('_', ' ')}</span>
+ <span className="capitalize">{campaign.type.replace('_', ' ')}</span>
                         </div>
                       )
                     },
@@ -694,7 +734,7 @@ export default function ColdOutreach() {
                       label: 'Status',
                       mobileOrder: 3,
                       render: (campaign) => (
-                        <Badge className={getStatusColor(campaign.status)}>
+ <Badge className={getStatusColor(campaign.status)}>
                           {campaign.status}
                         </Badge>
                       )
@@ -704,11 +744,11 @@ export default function ColdOutreach() {
                       label: 'Progress',
                       mobileOrder: 4,
                       render: (campaign) => (
-                        <div className="space-y-1">
-                          <div className="text-sm">{campaign.sentMessages}/{campaign.targetLeads} sent</div>
-                          <div className="w-full bg-gray-200 rounded-full h-2">
+ <div className="space-y-1">
+ <div className="text-sm">{campaign.sentMessages}/{campaign.targetLeads} sent</div>
+ <div className="w-full bg-muted rounded-full h-2">
                             <div
-                              className="bg-blue-600 h-2 rounded-full"
+ className="bg-blue-600 h-2 rounded-full"
                               style={{width: `${(campaign.sentMessages / campaign.targetLeads) * 100}%`}}
                             ></div>
                           </div>
@@ -720,9 +760,9 @@ export default function ColdOutreach() {
                       label: 'Performance',
                       mobileOrder: 5,
                       render: (campaign) => (
-                        <div className="space-y-1">
-                          <div className="text-sm">{campaign.responses} responses ({campaign.responseRate.toFixed(1)}%)</div>
-                          <div className="text-sm">{campaign.meetings} meetings</div>
+ <div className="space-y-1">
+ <div className="text-sm">{campaign.responses} responses ({campaign.responseRate.toFixed(1)}%)</div>
+ <div className="text-sm">{campaign.meetings} meetings</div>
                         </div>
                       )
                     },
@@ -731,19 +771,19 @@ export default function ColdOutreach() {
                       label: 'Actions',
                       mobileOrder: 6,
                       render: (campaign) => (
-                        <div className="flex items-center gap-1">
+ <div className="flex items-center gap-1">
                           <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => handleToggleCampaign(campaign.id, campaign.status)}
                           >
-                            {campaign.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+ {campaign.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                           </Button>
                           <Button variant="ghost" size="sm">
-                            <Edit className="h-4 w-4" />
+ <Edit className="h-4 w-4" />
                           </Button>
                           <Button variant="ghost" size="sm">
-                            <Eye className="h-4 w-4" />
+ <Eye className="h-4 w-4" />
                           </Button>
                         </div>
                       )
@@ -760,9 +800,9 @@ export default function ColdOutreach() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="templates" className="space-y-4">
+ <TabsContent value="templates" className="space-y-4">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+ <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle>Message Templates</CardTitle>
                 <CardDescription>Create and manage your outreach templates</CardDescription>
@@ -770,17 +810,17 @@ export default function ColdOutreach() {
               <Dialog open={isNewTemplateOpen} onOpenChange={setIsNewTemplateOpen}>
                 <DialogTrigger asChild>
                   <Button>
-                    <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
                     New Template
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-2xl">
+ <DialogContent className="max-w-2xl">
                   <DialogHeader>
                     <DialogTitle>Create Message Template</DialogTitle>
                     <DialogDescription>Design reusable templates for your outreach</DialogDescription>
                   </DialogHeader>
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
+ <div className="space-y-4">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <Label>Template Name</Label>
                         <Input
@@ -822,7 +862,7 @@ export default function ColdOutreach() {
                         rows={8}
                       />
                     </div>
-                    <div className="text-sm text-muted-foreground">
+ <div className="text-sm text-muted-foreground">
                       Available placeholders: {`{companyName}, {contactName}, {industry}, {location}`}
                     </div>
                   </div>
@@ -835,39 +875,39 @@ export default function ColdOutreach() {
 
               {/* View Template Dialog */}
               <Dialog open={isViewTemplateOpen} onOpenChange={setIsViewTemplateOpen}>
-                <DialogContent className="max-w-2xl">
+ <DialogContent className="max-w-2xl">
                   <DialogHeader>
                     <DialogTitle>View Template</DialogTitle>
                     <DialogDescription>Template details</DialogDescription>
                   </DialogHeader>
                   {selectedTemplate && (
-                    <div className="space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
+ <div className="space-y-4">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <Label className="text-muted-foreground">Template Name</Label>
-                          <p className="font-medium mt-1">{selectedTemplate.name}</p>
+ <Label className="text-muted-foreground">Template Name</Label>
+ <p className="font-medium mt-1">{selectedTemplate.name}</p>
                         </div>
                         <div>
-                          <Label className="text-muted-foreground">Type</Label>
-                          <p className="font-medium mt-1 capitalize">{selectedTemplate.type}</p>
+ <Label className="text-muted-foreground">Type</Label>
+ <p className="font-medium mt-1 capitalize">{selectedTemplate.type}</p>
                         </div>
                       </div>
                       {selectedTemplate.subject && (
                         <div>
-                          <Label className="text-muted-foreground">Subject Line</Label>
-                          <p className="font-medium mt-1">{selectedTemplate.subject}</p>
+ <Label className="text-muted-foreground">Subject Line</Label>
+ <p className="font-medium mt-1">{selectedTemplate.subject}</p>
                         </div>
                       )}
                       <div>
-                        <Label className="text-muted-foreground">Message Content</Label>
-                        <div className="mt-1 p-4 border rounded-md bg-muted/50 whitespace-pre-wrap">
+ <Label className="text-muted-foreground">Message Content</Label>
+ <div className="mt-1 p-4 border rounded-md bg-muted/50 whitespace-pre-wrap">
                           {selectedTemplate.content}
                         </div>
                       </div>
                       {selectedTemplate.personalizedFields && selectedTemplate.personalizedFields.length > 0 && (
                         <div>
-                          <Label className="text-muted-foreground">Personalized Fields</Label>
-                          <div className="mt-1 flex flex-wrap gap-2">
+ <Label className="text-muted-foreground">Personalized Fields</Label>
+ <div className="mt-1 flex flex-wrap gap-2">
                             {selectedTemplate.personalizedFields.map((field, idx) => (
                               <Badge key={idx} variant="secondary">{field}</Badge>
                             ))}
@@ -884,13 +924,13 @@ export default function ColdOutreach() {
 
               {/* Edit Template Dialog */}
               <Dialog open={isEditTemplateOpen} onOpenChange={setIsEditTemplateOpen}>
-                <DialogContent className="max-w-2xl">
+ <DialogContent className="max-w-2xl">
                   <DialogHeader>
                     <DialogTitle>Edit Template</DialogTitle>
                     <DialogDescription>Update your template details</DialogDescription>
                   </DialogHeader>
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
+ <div className="space-y-4">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <Label>Template Name</Label>
                         <Input
@@ -932,7 +972,7 @@ export default function ColdOutreach() {
                         rows={8}
                       />
                     </div>
-                    <div className="text-sm text-muted-foreground">
+ <div className="text-sm text-muted-foreground">
                       Available placeholders: {`{companyName}, {contactName}, {industry}, {location}`}
                     </div>
                   </div>
@@ -955,7 +995,7 @@ export default function ColdOutreach() {
 
               {/* Delete Template Confirmation Dialog */}
               <Dialog open={isDeleteTemplateOpen} onOpenChange={setIsDeleteTemplateOpen}>
-                <DialogContent className="max-w-md">
+ <DialogContent className="max-w-md">
                   <DialogHeader>
                     <DialogTitle>Delete Template</DialogTitle>
                     <DialogDescription>
@@ -963,10 +1003,10 @@ export default function ColdOutreach() {
                     </DialogDescription>
                   </DialogHeader>
                   {selectedTemplate && (
-                    <div className="py-4">
-                      <div className="p-4 bg-muted rounded-lg">
-                        <p className="font-medium">{selectedTemplate.name}</p>
-                        <p className="text-sm text-muted-foreground capitalize mt-1">{selectedTemplate.type} template</p>
+ <div className="py-4">
+ <div className="p-4 bg-muted rounded-lg">
+ <p className="font-medium">{selectedTemplate.name}</p>
+ <p className="text-sm text-muted-foreground capitalize mt-1">{selectedTemplate.type} template</p>
                       </div>
                     </div>
                   )}
@@ -991,16 +1031,16 @@ export default function ColdOutreach() {
               </Dialog>
             </CardHeader>
             <CardContent>
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+ <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {templates.map((template) => (
-                  <Card key={template.id} className="cursor-pointer hover:shadow-md transition-shadow">
+ <Card key={template.id} className="cursor-pointer hover:shadow-md transition-shadow">
                     <CardHeader>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
+ <div className="flex items-center justify-between">
+ <div className="flex items-center gap-2">
                           {getTypeIcon(template.type)}
                           <div>
-                            <h4 className="font-medium">{template.name}</h4>
-                            <p className="text-sm text-muted-foreground capitalize">{template.type}</p>
+ <h4 className="font-medium">{template.name}</h4>
+ <p className="text-sm text-muted-foreground capitalize">{template.type}</p>
                           </div>
                         </div>
                         <Badge variant={template.isActive ? 'default' : 'secondary'}>
@@ -1009,22 +1049,22 @@ export default function ColdOutreach() {
                       </div>
                     </CardHeader>
                     <CardContent>
-                      <div className="space-y-2">
+ <div className="space-y-2">
                         {template.subject && (
                           <div>
-                            <p className="text-xs text-muted-foreground">Subject:</p>
-                            <p className="text-sm font-medium">{template.subject}</p>
+ <p className="text-xs text-muted-foreground">Subject:</p>
+ <p className="text-sm font-medium">{template.subject}</p>
                           </div>
                         )}
                         <div>
-                          <p className="text-xs text-muted-foreground">Preview:</p>
-                          <p className="text-sm line-clamp-3">{template.content.substring(0, 100)}...</p>
+ <p className="text-xs text-muted-foreground">Preview:</p>
+ <p className="text-sm line-clamp-3">{template.content.substring(0, 100)}...</p>
                         </div>
-                        <div className="flex justify-between items-center pt-2">
-                          <div className="text-xs text-muted-foreground">
+ <div className="flex justify-between items-center pt-2">
+ <div className="text-xs text-muted-foreground">
                             {template?.personalizedFields?.length || 0} personalized fields
                           </div>
-                          <div className="flex gap-1">
+ <div className="flex gap-1">
                             <Button
                               variant="ghost"
                               size="sm"
@@ -1033,7 +1073,7 @@ export default function ColdOutreach() {
                                 handleEditTemplate(template)
                               }}
                             >
-                              <Edit className="h-3 w-3" />
+ <Edit className="h-3 w-3" />
                             </Button>
                             <Button
                               variant="ghost"
@@ -1043,7 +1083,7 @@ export default function ColdOutreach() {
                                 handleViewTemplate(template)
                               }}
                             >
-                              <Eye className="h-3 w-3" />
+ <Eye className="h-3 w-3" />
                             </Button>
                             <Button
                               variant="ghost"
@@ -1054,7 +1094,7 @@ export default function ColdOutreach() {
                                 setIsDeleteTemplateOpen(true)
                               }}
                             >
-                              <Trash2 className="h-3 w-3" />
+ <Trash2 className="h-3 w-3" />
                             </Button>
                           </div>
                         </div>
@@ -1067,7 +1107,7 @@ export default function ColdOutreach() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="leads" className="space-y-4">
+ <TabsContent value="leads" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>Select Target Leads</CardTitle>
@@ -1099,8 +1139,8 @@ export default function ColdOutreach() {
                     mobileOrder: 1,
                     render: (lead) => (
                       <div>
-                        <div className="font-medium">{lead.companyName}</div>
-                        <div className="text-sm text-muted-foreground">{lead.industry}</div>
+ <div className="font-medium">{lead.companyName}</div>
+ <div className="text-sm text-muted-foreground">{lead.industry}</div>
                       </div>
                     )
                   },
@@ -1110,8 +1150,8 @@ export default function ColdOutreach() {
                     mobileOrder: 2,
                     render: (lead) => (
                       <div>
-                        <div className="font-medium">{lead.contactName || 'No contact'}</div>
-                        <div className="text-sm text-muted-foreground">{lead.contactEmail}</div>
+ <div className="font-medium">{lead.contactName || 'No contact'}</div>
+ <div className="text-sm text-muted-foreground">{lead.contactEmail}</div>
                       </div>
                     )
                   },
@@ -1120,7 +1160,7 @@ export default function ColdOutreach() {
                     label: 'Quality Score',
                     mobileOrder: 3,
                     render: (lead) => (
-                      <div className="font-medium">
+ <div className="font-medium">
                         {lead.qualityScore ? `${lead.qualityScore}%` : 'Not scored'}
                       </div>
                     )
@@ -1152,24 +1192,24 @@ export default function ColdOutreach() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="analytics" className="space-y-4">
-          <div className="grid gap-6 md:grid-cols-2">
+ <TabsContent value="analytics" className="space-y-4">
+ <div className="grid gap-6 md:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle>Campaign Performance</CardTitle>
                 <CardDescription>Overview of all campaign metrics</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
+ <div className="space-y-4">
                   {campaigns.map((campaign) => (
-                    <div key={campaign.id} className="flex justify-between items-center p-3 border rounded">
+ <div key={campaign.id} className="flex justify-between items-center p-3 border rounded">
                       <div>
-                        <h4 className="font-medium">{campaign.name}</h4>
-                        <p className="text-sm text-muted-foreground">{campaign.type}</p>
+ <h4 className="font-medium">{campaign.name}</h4>
+ <p className="text-sm text-muted-foreground">{campaign.type}</p>
                       </div>
-                      <div className="text-right">
-                        <div className="text-sm font-medium">{campaign.responseRate.toFixed(1)}% response</div>
-                        <div className="text-xs text-muted-foreground">{campaign.meetings} meetings</div>
+ <div className="text-right">
+ <div className="text-sm font-medium">{campaign.responseRate.toFixed(1)}% response</div>
+ <div className="text-xs text-muted-foreground">{campaign.meetings} meetings</div>
                       </div>
                     </div>
                   ))}
@@ -1183,16 +1223,16 @@ export default function ColdOutreach() {
                 <CardDescription>Templates with highest response rates</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
+ <div className="space-y-4">
                   {templates.slice(0, 3).map((template) => (
-                    <div key={template.id} className="flex justify-between items-center p-3 border rounded">
+ <div key={template.id} className="flex justify-between items-center p-3 border rounded">
                       <div>
-                        <h4 className="font-medium">{template.name}</h4>
-                        <p className="text-sm text-muted-foreground">{template.type}</p>
+ <h4 className="font-medium">{template.name}</h4>
+ <p className="text-sm text-muted-foreground">{template.type}</p>
                       </div>
-                      <div className="text-right">
-                        <div className="text-sm font-medium">15.2% response</div>
-                        <div className="text-xs text-muted-foreground">125 sent</div>
+ <div className="text-right">
+ <div className="text-sm font-medium">15.2% response</div>
+ <div className="text-xs text-muted-foreground">125 sent</div>
                       </div>
                     </div>
                   ))}

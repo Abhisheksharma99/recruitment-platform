@@ -111,25 +111,25 @@ function VerifyEmailContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-850 dark:to-gray-800">
-      <div className="container mx-auto px-4 py-8">
+ <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-850 dark:to-gray-800">
+ <div className="container mx-auto px-4 py-8">
         {/* Header */}
-        <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2 text-2xl font-bold text-gray-900 dark:text-white hover:opacity-80 transition-opacity">
-            <Building2 className="w-8 h-8 text-blue-600" />
+ <div className="text-center mb-8">
+ <Link href="/" className="inline-flex items-center gap-2 text-2xl font-bold text-foreground hover:opacity-80 transition-opacity">
+ <Building2 className="w-8 h-8 text-blue-600" />
             NCHRecruitPro
           </Link>
         </div>
 
-        <div className="max-w-md mx-auto">
+ <div className="max-w-md mx-auto">
           {/* Loading State */}
           {verificationStatus === 'loading' && (
             <Card>
-              <CardHeader className="text-center">
-                <div className="mx-auto w-16 h-16 bg-blue-100 dark:bg-blue-900/20 rounded-full flex items-center justify-center mb-4">
-                  <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+ <CardHeader className="text-center">
+ <div className="mx-auto w-16 h-16 bg-blue-100 dark:bg-blue-900/20 rounded-full flex items-center justify-center mb-4">
+ <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
                 </div>
-                <CardTitle className="text-2xl">Verifying Your Email</CardTitle>
+ <CardTitle className="text-2xl">Verifying Your Email</CardTitle>
                 <CardDescription>
                   Please wait while we verify your email address...
                 </CardDescription>
@@ -140,29 +140,29 @@ function VerifyEmailContent() {
           {/* Success State */}
           {verificationStatus === 'success' && (
             <Card>
-              <CardHeader className="text-center">
-                <div className="mx-auto w-16 h-16 bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center mb-4">
-                  <CheckCircle className="w-8 h-8 text-green-600" />
+ <CardHeader className="text-center">
+ <div className="mx-auto w-16 h-16 bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center mb-4">
+ <CheckCircle className="w-8 h-8 text-green-600" />
                 </div>
-                <CardTitle className="text-2xl text-green-800 dark:text-green-200">
+ <CardTitle className="text-2xl text-green-800 dark:text-green-200">
                   Email Verified Successfully!
                 </CardTitle>
                 <CardDescription>
                   Welcome to NCHRecruitPro! Your free trial is now active.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-6">
-                <Alert className="bg-green-50 border-green-200 dark:bg-green-900/20 dark:border-green-800">
-                  <CheckCircle className="h-4 w-4 text-green-600" />
-                  <AlertDescription className="text-green-800 dark:text-green-200">
+ <CardContent className="space-y-6">
+ <Alert className="bg-green-50 border-green-200 dark:bg-green-900/20 dark:border-green-800">
+ <CheckCircle className="h-4 w-4 text-green-600" />
+ <AlertDescription className="text-green-800 dark:text-green-200">
                     {message}
                   </AlertDescription>
                 </Alert>
 
                 {userDetails && (
-                  <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-                    <h3 className="font-semibold text-blue-900 dark:text-blue-200 mb-2">Account Details:</h3>
-                    <div className="text-sm text-blue-800 dark:text-blue-300 space-y-1">
+ <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+ <h3 className="font-semibold text-blue-900 dark:text-blue-200 mb-2">Account Details:</h3>
+ <div className="text-sm text-blue-800 dark:text-blue-300 space-y-1">
                       <p><strong>Name:</strong> {userDetails.name}</p>
                       <p><strong>Email:</strong> {userDetails.email}</p>
                       <p><strong>Company:</strong> {userDetails.companyName}</p>
@@ -170,41 +170,41 @@ function VerifyEmailContent() {
                   </div>
                 )}
 
-                <div className="space-y-3">
-                  <Button asChild className="w-full">
+ <div className="space-y-3">
+ <Button asChild className="w-full">
                     <Link href="/login?verified=true">
-                      <Shield className="w-4 h-4 mr-2" />
+ <Shield className="w-4 h-4 mr-2" />
                       Access Your Dashboard
                     </Link>
                   </Button>
                   
-                  <p className="text-sm text-gray-500 dark:text-gray-400 text-center">
+ <p className="text-sm text-muted-foreground text-center">
                     You will be automatically redirected to the login page in a few seconds...
                   </p>
                 </div>
 
                 {/* Trial Benefits */}
-                <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-                  <h4 className="font-semibold text-gray-900 dark:text-white mb-3">Your Free Trial Includes:</h4>
-                  <div className="grid grid-cols-1 gap-2 text-sm text-gray-600 dark:text-gray-300">
-                    <div className="flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-green-600" />
+ <div className="border-t border-border pt-6">
+ <h4 className="font-semibold text-foreground mb-3">Your Free Trial Includes:</h4>
+ <div className="grid grid-cols-1 gap-2 text-sm text-muted-foreground">
+ <div className="flex items-center gap-2">
+ <CheckCircle className="w-4 h-4 text-green-600" />
                       <span>Up to 10 active job postings</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-green-600" />
+ <div className="flex items-center gap-2">
+ <CheckCircle className="w-4 h-4 text-green-600" />
                       <span>AI-powered resume matching</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-green-600" />
+ <div className="flex items-center gap-2">
+ <CheckCircle className="w-4 h-4 text-green-600" />
                       <span>Advanced analytics dashboard</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-green-600" />
+ <div className="flex items-center gap-2">
+ <CheckCircle className="w-4 h-4 text-green-600" />
                       <span>Team collaboration tools</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-green-600" />
+ <div className="flex items-center gap-2">
+ <CheckCircle className="w-4 h-4 text-green-600" />
                       <span>Email support</span>
                     </div>
                   </div>
@@ -216,27 +216,27 @@ function VerifyEmailContent() {
           {/* Error State */}
           {verificationStatus === 'error' && (
             <Card>
-              <CardHeader className="text-center">
-                <div className="mx-auto w-16 h-16 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center mb-4">
-                  <AlertCircle className="w-8 h-8 text-red-600" />
+ <CardHeader className="text-center">
+ <div className="mx-auto w-16 h-16 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center mb-4">
+ <AlertCircle className="w-8 h-8 text-red-600" />
                 </div>
-                <CardTitle className="text-2xl text-red-800 dark:text-red-200">
+ <CardTitle className="text-2xl text-red-800 dark:text-red-200">
                   Verification Failed
                 </CardTitle>
                 <CardDescription>
                   We couldn't verify your email address
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-6">
+ <CardContent className="space-y-6">
                 <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
+ <AlertCircle className="h-4 w-4" />
                   <AlertDescription>
                     {message}
                   </AlertDescription>
                 </Alert>
 
                 {showResendForm ? (
-                  <form onSubmit={handleResendVerification} className="space-y-4">
+ <form onSubmit={handleResendVerification} className="space-y-4">
                     <div>
                       <Label htmlFor="resendEmail">Email Address</Label>
                       <Input
@@ -248,34 +248,34 @@ function VerifyEmailContent() {
                         required
                       />
                     </div>
-                    <Button type="submit" disabled={isResending} className="w-full">
+ <Button type="submit" disabled={isResending} className="w-full">
                       {isResending ? (
                         <>
-                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+ <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                           Sending...
                         </>
                       ) : (
                         <>
-                          <RefreshCw className="w-4 h-4 mr-2" />
+ <RefreshCw className="w-4 h-4 mr-2" />
                           Resend Verification Email
                         </>
                       )}
                     </Button>
                   </form>
                 ) : (
-                  <div className="space-y-3">
+ <div className="space-y-3">
                     <Button 
                       onClick={() => setShowResendForm(true)} 
                       variant="outline" 
-                      className="w-full"
+ className="w-full"
                     >
-                      <Mail className="w-4 h-4 mr-2" />
+ <Mail className="w-4 h-4 mr-2" />
                       Request New Verification Email
                     </Button>
-                    <Button asChild className="w-full">
+ <Button asChild className="w-full">
                       <Link href="/register">
                         Create New Account
-                        <ArrowRight className="w-4 h-4 ml-2" />
+ <ArrowRight className="w-4 h-4 ml-2" />
                       </Link>
                     </Button>
                   </div>
@@ -287,33 +287,33 @@ function VerifyEmailContent() {
           {/* Invalid State */}
           {verificationStatus === 'invalid' && (
             <Card>
-              <CardHeader className="text-center">
-                <div className="mx-auto w-16 h-16 bg-yellow-100 dark:bg-yellow-900/20 rounded-full flex items-center justify-center mb-4">
-                  <AlertCircle className="w-8 h-8 text-yellow-600" />
+ <CardHeader className="text-center">
+ <div className="mx-auto w-16 h-16 bg-yellow-100 dark:bg-yellow-900/20 rounded-full flex items-center justify-center mb-4">
+ <AlertCircle className="w-8 h-8 text-yellow-600" />
                 </div>
-                <CardTitle className="text-2xl text-yellow-800 dark:text-yellow-200">
+ <CardTitle className="text-2xl text-yellow-800 dark:text-yellow-200">
                   Invalid Verification Link
                 </CardTitle>
                 <CardDescription>
                   This verification link is not valid
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-6">
-                <Alert className="bg-yellow-50 border-yellow-200 dark:bg-yellow-900/20 dark:border-yellow-800">
-                  <AlertCircle className="h-4 w-4 text-yellow-600" />
-                  <AlertDescription className="text-yellow-800 dark:text-yellow-200">
+ <CardContent className="space-y-6">
+ <Alert className="bg-yellow-50 border-yellow-200 dark:bg-yellow-900/20 dark:border-yellow-800">
+ <AlertCircle className="h-4 w-4 text-yellow-600" />
+ <AlertDescription className="text-yellow-800 dark:text-yellow-200">
                     {message}
                   </AlertDescription>
                 </Alert>
 
-                <div className="space-y-3">
-                  <Button asChild className="w-full">
+ <div className="space-y-3">
+ <Button asChild className="w-full">
                     <Link href="/register">
                       Create New Account
-                      <ArrowRight className="w-4 h-4 ml-2" />
+ <ArrowRight className="w-4 h-4 ml-2" />
                     </Link>
                   </Button>
-                  <Button asChild variant="outline" className="w-full">
+ <Button asChild variant="outline" className="w-full">
                     <Link href="/login">
                       Sign In Instead
                     </Link>
@@ -324,18 +324,18 @@ function VerifyEmailContent() {
           )}
 
           {/* Help Section */}
-          <div className="text-center mt-8 space-y-4">
-            <div className="text-sm text-gray-500 dark:text-gray-400">
+ <div className="text-center mt-8 space-y-4">
+ <div className="text-sm text-muted-foreground">
               Need help? Contact our support team at{" "}
-              <a href="mailto:support@nchrecruitpro.com" className="text-blue-600 hover:text-blue-700">
-                support@nchrecruitpro.com
+ <a href="mailto:support@neocodehub.com" className="text-primary hover:text-primary/80">
+                support@neocodehub.com
               </a>
             </div>
-            
-            <div className="flex justify-center gap-6 text-xs text-gray-400">
-              <Link href="/" className="hover:text-gray-600">Home</Link>
-              <Link href="/privacy" className="hover:text-gray-600">Privacy</Link>
-              <Link href="/terms" className="hover:text-gray-600">Terms</Link>
+
+ <div className="flex justify-center gap-6 text-xs text-muted-foreground">
+ <Link href="/" className="hover:text-foreground">Home</Link>
+ <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
+ <Link href="/terms" className="hover:text-foreground">Terms</Link>
             </div>
           </div>
         </div>
@@ -347,9 +347,9 @@ function VerifyEmailContent() {
 export default function VerifyEmailPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
+ <div className="min-h-screen flex items-center justify-center">
+ <div className="text-center">
+ <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
           <p>Loading...</p>
         </div>
       </div>

@@ -89,15 +89,19 @@ async function loginHandler(request: NextRequest): Promise<NextResponse> {
     let userExists = false
     
     try {
-      // First check if user exists at all
+      // First check if user exists at all (join tenants to get company info)
       const existsResult = await executeQuery(`
         SELECT
-          id, email, name, role, status,
-          tenant_id as "tenantId",
-          password_hash, email_verified as "emailVerified",
-          must_change_password as "mustChangePassword", is_active as "isActive"
-        FROM users
-        WHERE LOWER(email) = LOWER($1)
+          u.id, u.email, u.name, u.role, u.status,
+          u.tenant_id as "tenantId",
+          u.password_hash, u.email_verified as "emailVerified",
+          u.must_change_password as "mustChangePassword", u.is_active as "isActive",
+          t.company_id as "companyId",
+          t.subscription_status as "subscriptionStatus",
+          t.plan as "subscriptionPlan"
+        FROM users u
+        LEFT JOIN tenants t ON u.tenant_id = t.id
+        WHERE LOWER(u.email) = LOWER($1)
       `, [email])
 
       log.debug('Database query result', { userCount: existsResult.rows.length })
@@ -201,8 +205,7 @@ async function loginHandler(request: NextRequest): Promise<NextResponse> {
       // Update failed login attempts in database
       await executeQuery(
         `UPDATE users
-         SET failed_login_attempts = COALESCE(failed_login_attempts, 0) + 1,
-             last_failed_login = NOW()
+         SET failed_login_attempts = COALESCE(failed_login_attempts, 0) + 1
          WHERE id = $1`,
         [user.id]
       )
@@ -262,8 +265,12 @@ async function loginHandler(request: NextRequest): Promise<NextResponse> {
       name: user.name,
       role: user.role,
       tenantId: user.tenantId,
+      companyId: user.companyId || null,
       permissions,
-      subscription: user.subscription,
+      subscription: user.subscriptionPlan ? {
+        tier: user.subscriptionPlan,
+        features: [],
+      } : undefined,
     }
 
     // Sign access token (15 min expiry) and refresh token (7 days expiry)
@@ -278,10 +285,9 @@ async function loginHandler(request: NextRequest): Promise<NextResponse> {
       await executeQuery(`
         UPDATE users
         SET last_login = CURRENT_TIMESTAMP,
-            last_login_ip = $2,
             failed_login_attempts = 0
         WHERE id = $1
-      `, [user.id, ip])
+      `, [user.id])
     } catch (updateError) {
       log.error("Failed to update login info", updateError as Error, {
         userId: user.id,

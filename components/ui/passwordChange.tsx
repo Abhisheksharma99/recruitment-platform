@@ -130,15 +130,15 @@ export function PasswordChangeModal({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
-        <DialogHeader className="text-center">
-          <div className="mx-auto w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mb-4">
-            <Shield className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+ <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+ <DialogHeader className="text-center">
+ <div className="mx-auto w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mb-4">
+ <Shield className="h-6 w-6 text-blue-600 dark:text-blue-400" />
           </div>
-          <DialogTitle className="text-xl font-bold">
+ <DialogTitle className="text-xl font-bold">
             {isDefaultPassword ? "Set Your Password" : "Change Password Required"}
           </DialogTitle>
-          <DialogDescription className="mt-2">
+ <DialogDescription className="mt-2">
             {isDefaultPassword 
               ? "Please set a secure password for your account"
               : "You must change your password before continuing"
@@ -146,31 +146,31 @@ export function PasswordChangeModal({
           </DialogDescription>
         </DialogHeader>
         
-        <div className="space-y-6">
+ <div className="space-y-6">
           {error && (
             <Alert variant="destructive">
-              <AlertCircle className="h-4 w-4" />
+ <AlertCircle className="h-4 w-4" />
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
 
-          <div className="p-4 bg-blue-50 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800">
-            <p className="text-sm text-blue-800 dark:text-blue-200">
+ <div className="p-4 bg-blue-50 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800">
+ <p className="text-sm text-blue-800 dark:text-blue-200">
               <strong>Account:</strong> {userEmail}
             </p>
             {isDefaultPassword && (
-              <p className="text-sm text-blue-600 dark:text-blue-300 mt-1">
+ <p className="text-sm text-blue-600 dark:text-blue-300 mt-1">
                 You're currently using the default password. Please set a personal password.
               </p>
             )}
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-2">
-              <Label htmlFor="currentPassword" className="text-sm font-medium">
+ <form onSubmit={handleSubmit} className="space-y-6">
+ <div className="space-y-2">
+ <Label htmlFor="currentPassword" className="text-sm font-medium">
                 Current Password
               </Label>
-              <div className="relative">
+ <div className="relative">
                 <Input
                   id="currentPassword"
                   type={showCurrentPassword ? "text" : "password"}
@@ -180,58 +180,58 @@ export function PasswordChangeModal({
                     setError("")
                   }}
                   placeholder={isDefaultPassword ? "Enter the default password provided" : "Enter your current password"}
-                  className="pr-10"
+ className="pr-10"
                   disabled={loading}
                   required
                 />
                 <button
                   type="button"
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center"
+ className="absolute inset-y-0 right-0 pr-3 flex items-center"
                   onClick={() => setShowCurrentPassword(!showCurrentPassword)}
                   disabled={loading}
                 >
                   {showCurrentPassword ? (
-                    <EyeOff className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+ <EyeOff className="h-4 w-4 text-muted-foreground hover:text-foreground" />
                   ) : (
-                    <Eye className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+ <Eye className="h-4 w-4 text-muted-foreground hover:text-foreground" />
                   )}
                 </button>
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="newPassword" className="text-sm font-medium">
+ <div className="space-y-2">
+ <Label htmlFor="newPassword" className="text-sm font-medium">
                 New Password
               </Label>
-              <div className="relative">
+ <div className="relative">
                 <Input
                   id="newPassword"
                   type={showNewPassword ? "text" : "password"}
                   value={newPassword}
                   onChange={handleNewPasswordChange}
                   placeholder="Enter your new password"
-                  className="pr-10"
+ className="pr-10"
                   disabled={loading}
                   required
                 />
                 <button
                   type="button"
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center"
+ className="absolute inset-y-0 right-0 pr-3 flex items-center"
                   onClick={() => setShowNewPassword(!showNewPassword)}
                   disabled={loading}
                 >
                   {showNewPassword ? (
-                    <EyeOff className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+ <EyeOff className="h-4 w-4 text-muted-foreground hover:text-foreground" />
                   ) : (
-                    <Eye className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+ <Eye className="h-4 w-4 text-muted-foreground hover:text-foreground" />
                   )}
                 </button>
               </div>
               
               {/* Password Requirements */}
-              <div className="mt-3 p-4 bg-muted rounded-lg border">
-                <p className="text-xs font-medium text-muted-foreground mb-3">Password Requirements:</p>
-                <div className="grid grid-cols-1 gap-2">
+ <div className="mt-3 p-4 bg-muted rounded-lg border">
+ <p className="text-xs font-medium text-muted-foreground mb-3">Password Requirements:</p>
+ <div className="grid grid-cols-1 gap-2">
                   {[
                     { key: 'length', text: 'At least 8 characters' },
                     { key: 'uppercase', text: 'One uppercase letter (A-Z)' },
@@ -239,13 +239,13 @@ export function PasswordChangeModal({
                     { key: 'number', text: 'One number (0-9)' },
                     { key: 'special', text: 'One special character (!@#$%^&*)' }
                   ].map(({ key, text }) => (
-                    <div key={key} className="flex items-center space-x-2">
+ <div key={key} className="flex items-center space-x-2">
                       {passwordStrength[key as keyof typeof passwordStrength] ? (
-                        <CheckCircle2 className="h-3 w-3 text-green-500 flex-shrink-0" />
+ <CheckCircle2 className="h-3 w-3 text-green-500 flex-shrink-0" />
                       ) : (
-                        <div className="h-3 w-3 border border-muted-foreground rounded-full flex-shrink-0" />
+ <div className="h-3 w-3 border border-muted-foreground rounded-full flex-shrink-0" />
                       )}
-                      <span className={`text-xs ${
+ <span className={`text-xs ${
                         passwordStrength[key as keyof typeof passwordStrength] 
                           ? 'text-green-600 dark:text-green-400' 
                           : 'text-muted-foreground'
@@ -258,11 +258,11 @@ export function PasswordChangeModal({
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword" className="text-sm font-medium">
+ <div className="space-y-2">
+ <Label htmlFor="confirmPassword" className="text-sm font-medium">
                 Confirm New Password
               </Label>
-              <div className="relative">
+ <div className="relative">
                 <Input
                   id="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
@@ -272,35 +272,35 @@ export function PasswordChangeModal({
                     setError("")
                   }}
                   placeholder="Confirm your new password"
-                  className="pr-10"
+ className="pr-10"
                   disabled={loading}
                   required
                 />
                 <button
                   type="button"
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center"
+ className="absolute inset-y-0 right-0 pr-3 flex items-center"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   disabled={loading}
                 >
                   {showConfirmPassword ? (
-                    <EyeOff className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+ <EyeOff className="h-4 w-4 text-muted-foreground hover:text-foreground" />
                   ) : (
-                    <Eye className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+ <Eye className="h-4 w-4 text-muted-foreground hover:text-foreground" />
                   )}
                 </button>
               </div>
               {newPassword && confirmPassword && newPassword !== confirmPassword && (
-                <p className="text-sm text-destructive">Passwords do not match</p>
+ <p className="text-sm text-destructive">Passwords do not match</p>
               )}
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:justify-end space-y-2 sm:space-y-0 sm:space-x-2 pt-2">
+ <div className="flex flex-col sm:flex-row sm:justify-end space-y-2 sm:space-y-0 sm:space-x-2 pt-2">
               <Button 
                 type="submit" 
-                className="sm:order-2" 
+ className="sm:order-2" 
                 disabled={loading || !isPasswordValid || newPassword !== confirmPassword}
               >
-                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+ {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {loading ? "Changing Password..." : "Change Password"}
               </Button>
               
@@ -310,7 +310,7 @@ export function PasswordChangeModal({
                   variant="outline" 
                   onClick={() => onOpenChange(false)}
                   disabled={loading}
-                  className="sm:order-1"
+ className="sm:order-1"
                 >
                   Cancel
                 </Button>
@@ -318,8 +318,8 @@ export function PasswordChangeModal({
             </div>
           </form>
 
-          <div className="p-3 bg-yellow-50 dark:bg-yellow-950 rounded-lg border border-yellow-200 dark:border-yellow-800">
-            <p className="text-xs text-yellow-800 dark:text-yellow-200">
+ <div className="p-3 bg-yellow-50 dark:bg-yellow-950 rounded-lg border border-yellow-200 dark:border-yellow-800">
+ <p className="text-xs text-yellow-800 dark:text-yellow-200">
               <strong>Security Note:</strong> After changing your password, you'll need to sign in again for security reasons.
             </p>
           </div>

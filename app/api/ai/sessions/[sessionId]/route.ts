@@ -13,7 +13,7 @@ import { ConversationMemoryService } from "@/lib/conversation-memory-service";
  */
 export async function GET(
   request: NextRequest,
-  { params }: { params: { sessionId: string } }
+  { params }: { params: Promise<{ sessionId: string }> }
 ) {
   try {
     const user = await getCurrentUser();
@@ -21,8 +21,9 @@ export async function GET(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    const { sessionId } = await params;
     const session = await ConversationMemoryService.getSession(
-      params.sessionId,
+      sessionId,
       true  // Include messages
     );
 
@@ -51,7 +52,7 @@ export async function GET(
  */
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { sessionId: string } }
+  { params }: { params: Promise<{ sessionId: string }> }
 ) {
   try {
     const user = await getCurrentUser();
@@ -59,8 +60,9 @@ export async function DELETE(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    const { sessionId } = await params;
     const session = await ConversationMemoryService.getSession(
-      params.sessionId,
+      sessionId,
       false
     );
 
@@ -73,7 +75,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    await ConversationMemoryService.clearMessages(params.sessionId);
+    await ConversationMemoryService.clearMessages(sessionId);
 
     return NextResponse.json({
       success: true,

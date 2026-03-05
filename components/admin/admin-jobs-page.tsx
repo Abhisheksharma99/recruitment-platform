@@ -183,7 +183,7 @@ export function AdminJobsPage() {
       case "closed":
         return "bg-red-100 text-red-800"
       case "archived":
-        return "bg-gray-100 text-gray-800"
+        return "bg-muted text-foreground"
       default:
         return "bg-blue-100 text-blue-800"
     }
@@ -516,47 +516,47 @@ export function AdminJobsPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
+ <div className="space-y-6">
 
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Jobs Management</h1>
-        <div className="flex items-center justify-between">
-          <p className="text-gray-600 dark:text-gray-400">Manage job postings for your organization</p>
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Jobs Management</h1>
+ <div className="flex items-center justify-between">
+ <p className="text-muted-foreground">Manage job postings for your organization</p>
           {tokenInfo && (
-            <div className="flex items-center gap-2 text-sm text-gray-500">
-              <Zap className="h-4 w-4" />
+ <div className="flex items-center gap-2 text-sm text-muted-foreground">
+ <Zap className="h-4 w-4" />
               <span>{tokenInfo.remainingTokens.toLocaleString()} tokens remaining</span>
             </div>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+ <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Briefcase className="h-8 w-8 text-blue-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Total Jobs</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{Array.isArray(jobs) ? jobs.length : 0}</p>
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Briefcase className="h-8 w-8 text-blue-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Total Jobs</p>
+ <p className="text-2xl font-bold text-foreground">{Array.isArray(jobs) ? jobs.length : 0}</p>
               </div>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Users className="h-8 w-8 text-green-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Total Applications</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Users className="h-8 w-8 text-green-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Total Applications</p>
+ <p className="text-2xl font-bold text-foreground">
                   {Array.isArray(jobs) ? jobs.reduce((sum, job) => sum + (job.application_count || 0), 0) : 0}
                 </p>
               </div>
@@ -564,12 +564,12 @@ export function AdminJobsPage() {
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Eye className="h-8 w-8 text-purple-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Total Views</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Eye className="h-8 w-8 text-purple-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Total Views</p>
+ <p className="text-2xl font-bold text-foreground">
                   {Array.isArray(jobs) ? jobs.reduce((sum, job) => sum + (job.view_count || 0), 0) : 0}
                 </p>
               </div>
@@ -577,12 +577,12 @@ export function AdminJobsPage() {
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <BarChart3 className="h-8 w-8 text-orange-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Conversion Rate</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <BarChart3 className="h-8 w-8 text-orange-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Conversion Rate</p>
+ <p className="text-2xl font-bold text-foreground">
                   {(() => {
                     if (!Array.isArray(jobs)) return "0%"
                     const totalViews = jobs.reduce((sum, job) => sum + (job.view_count || 0), 0)
@@ -602,18 +602,18 @@ export function AdminJobsPage() {
           <CardDescription>Manage job postings across all tenants</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-4 mb-6">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+ <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-4 mb-6">
+ <div className="relative flex-1">
+ <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
                 placeholder="Search jobs..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+ className="pl-10"
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-40">
+ <SelectTrigger className="w-40">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
@@ -626,7 +626,7 @@ export function AdminJobsPage() {
               </SelectContent>
             </Select>
             <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
-              <SelectTrigger className="w-40">
+ <SelectTrigger className="w-40">
                 <SelectValue placeholder="Department" />
               </SelectTrigger>
               <SelectContent>
@@ -639,56 +639,56 @@ export function AdminJobsPage() {
               </SelectContent>
             </Select>
             <Button onClick={() => setIsAddJobOpen(true)}>
-              <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
               Add New Job
             </Button>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse">
+ <div className="overflow-x-auto">
+ <table className="w-full border-collapse">
               <thead>
-                <tr className="border-b">
-                  <th className="text-left py-3 px-4 font-medium text-gray-600">Job Title</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-600">Department</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-600">Location</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-600">Type</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-600">Status</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-600">Posted</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-600">Applications</th>
-                  <th className="text-right py-3 px-4 font-medium text-gray-600">Actions</th>
+ <tr className="border-b">
+ <th className="text-left py-3 px-4 font-medium text-muted-foreground">Job Title</th>
+ <th className="text-left py-3 px-4 font-medium text-muted-foreground">Department</th>
+ <th className="text-left py-3 px-4 font-medium text-muted-foreground">Location</th>
+ <th className="text-left py-3 px-4 font-medium text-muted-foreground">Type</th>
+ <th className="text-left py-3 px-4 font-medium text-muted-foreground">Status</th>
+ <th className="text-left py-3 px-4 font-medium text-muted-foreground">Posted</th>
+ <th className="text-left py-3 px-4 font-medium text-muted-foreground">Applications</th>
+ <th className="text-right py-3 px-4 font-medium text-muted-foreground">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredJobs.map((job) => (
-                  <tr key={job.id} className="border-b hover:bg-gray-50 dark:hover:bg-gray-800">
-                    <td className="py-3 px-4">
-                      <div className="font-medium">{job.title}</div>
+ <tr key={job.id} className="border-b hover:bg-muted dark:hover:bg-card">
+ <td className="py-3 px-4">
+ <div className="font-medium">{job.title}</div>
                     </td>
-                    <td className="py-3 px-4">{job.department}</td>
-                    <td className="py-3 px-4">{job.location}</td>
-                    <td className="py-3 px-4">{job.type}</td>
-                    <td className="py-3 px-4">
-                      <Badge className={getStatusBadgeColor(job.status)}>{job.status}</Badge>
+ <td className="py-3 px-4">{job.department}</td>
+ <td className="py-3 px-4">{job.location}</td>
+ <td className="py-3 px-4">{job.type}</td>
+ <td className="py-3 px-4">
+ <Badge className={getStatusBadgeColor(job.status)}>{job.status}</Badge>
                     </td>
-                    <td className="py-3 px-4">
-                      <div className="flex items-center">
-                        <Calendar className="h-3 w-3 mr-1 text-gray-500" />
+ <td className="py-3 px-4">
+ <div className="flex items-center">
+ <Calendar className="h-3 w-3 mr-1 text-muted-foreground" />
                         {new Date(job.createdAt).toLocaleDateString()}
                       </div>
                     </td>
-                    <td className="py-3 px-4">
-                      <div className="flex items-center">
-                        <Users className="h-3 w-3 mr-1 text-gray-500" />
+ <td className="py-3 px-4">
+ <div className="flex items-center">
+ <Users className="h-3 w-3 mr-1 text-muted-foreground" />
                         {job.application_count || 0}
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-right">
-                      <div className="flex justify-end space-x-2">
+ <td className="py-3 px-4 text-right">
+ <div className="flex justify-end space-x-2">
                         <Button variant="ghost" size="icon" onClick={() => handleViewJob(job)} title="View Details">
-                          <Eye className="h-4 w-4" />
+ <Eye className="h-4 w-4" />
                         </Button>
                         <Button variant="ghost" size="icon" onClick={() => handleEditJob(job)} title="Edit Job">
-                          <Edit className="h-4 w-4" />
+ <Edit className="h-4 w-4" />
                         </Button>
                         {job.status === "draft" && (
                           <Button 
@@ -696,9 +696,9 @@ export function AdminJobsPage() {
                             size="icon" 
                             onClick={() => handlePublishJob(job)}
                             title="Publish Job"
-                            className="text-green-600 hover:text-green-700"
+ className="text-green-600 hover:text-green-700"
                           >
-                            <CheckCircle className="h-4 w-4" />
+ <CheckCircle className="h-4 w-4" />
                           </Button>
                         )}
                         <Button 
@@ -706,9 +706,9 @@ export function AdminJobsPage() {
                           size="icon" 
                           onClick={() => handleDeleteConfirmation(job)}
                           title="Delete Job"
-                          className="text-red-600 hover:text-red-700"
+ className="text-red-600 hover:text-red-700"
                         >
-                          <Trash2 className="h-4 w-4" />
+ <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
                     </td>
@@ -722,7 +722,7 @@ export function AdminJobsPage() {
 
       {/* View Job Dialog */}
       <ResponsiveModal open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
-        <ResponsiveModalContent className="max-w-3xl">
+ <ResponsiveModalContent className="max-w-3xl">
           <ResponsiveModalHeader>
             <ResponsiveModalTitle>{selectedJob?.title}</ResponsiveModalTitle>
             <ResponsiveModalDescription>
@@ -735,65 +735,65 @@ export function AdminJobsPage() {
               <TabsTrigger value="applications">Applications</TabsTrigger>
               <TabsTrigger value="analytics">Analytics</TabsTrigger>
             </TabsList>
-            <TabsContent value="details" className="space-y-4 mt-4">
+ <TabsContent value="details" className="space-y-4 mt-4">
               <div>
-                <h3 className="text-lg font-medium">Description</h3>
-                <p className="text-gray-600 mt-2">{selectedJob?.description}</p>
+ <h3 className="text-lg font-medium">Description</h3>
+ <p className="text-muted-foreground mt-2">{selectedJob?.description}</p>
               </div>
               <div>
-                <h3 className="text-lg font-medium">Requirements</h3>
-                <ul className="list-disc pl-5 mt-2 space-y-1">
+ <h3 className="text-lg font-medium">Requirements</h3>
+ <ul className="list-disc pl-5 mt-2 space-y-1">
                   {selectedJob?.requirements.map((req, index) => (
-                    <li key={index} className="text-gray-600">
+ <li key={index} className="text-muted-foreground">
                       {req}
                     </li>
                   ))}
                 </ul>
               </div>
               <div>
-                <h3 className="text-lg font-medium">Salary Range</h3>
-                <p className="text-gray-600 mt-2">{selectedJob?.salary}</p>
+ <h3 className="text-lg font-medium">Salary Range</h3>
+ <p className="text-muted-foreground mt-2">{selectedJob?.salary}</p>
               </div>
-              <div className="flex items-center space-x-4 text-sm text-gray-500">
-                <div className="flex items-center">
-                  <Clock className="h-4 w-4 mr-1" />
+ <div className="flex items-center space-x-4 text-sm text-muted-foreground">
+ <div className="flex items-center">
+ <Clock className="h-4 w-4 mr-1" />
                   Posted {new Date(selectedJob?.createdAt || "").toLocaleDateString()}
                 </div>
-                <div className="flex items-center">
-                  <Users className="h-4 w-4 mr-1" />
+ <div className="flex items-center">
+ <Users className="h-4 w-4 mr-1" />
                   {selectedJob?.application_count || 0} applications
                 </div>
-                <div className="flex items-center">
-                  <Eye className="h-4 w-4 mr-1" />
+ <div className="flex items-center">
+ <Eye className="h-4 w-4 mr-1" />
                   {selectedJob?.view_count || 0} views
                 </div>
               </div>
             </TabsContent>
             <TabsContent value="applications">
-              <div className="py-4">
-                <p className="text-gray-600">{selectedJob?.application_count || 0} applications received for this position.</p>
+ <div className="py-4">
+ <p className="text-muted-foreground">{selectedJob?.application_count || 0} applications received for this position.</p>
                 {/* In a real app, you would display a list of applications here */}
               </div>
             </TabsContent>
             <TabsContent value="analytics">
-              <div className="py-4">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+ <div className="py-4">
+ <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <Card>
-                    <CardContent className="p-4">
-                      <div className="text-sm font-medium text-gray-500">Views</div>
-                      <div className="text-2xl font-bold">{selectedJob?.view_count || 0}</div>
+ <CardContent className="p-4">
+ <div className="text-sm font-medium text-muted-foreground">Views</div>
+ <div className="text-2xl font-bold">{selectedJob?.view_count || 0}</div>
                     </CardContent>
                   </Card>
                   <Card>
-                    <CardContent className="p-4">
-                      <div className="text-sm font-medium text-gray-500">Applications</div>
-                      <div className="text-2xl font-bold">{selectedJob?.application_count || 0}</div>
+ <CardContent className="p-4">
+ <div className="text-sm font-medium text-muted-foreground">Applications</div>
+ <div className="text-2xl font-bold">{selectedJob?.application_count || 0}</div>
                     </CardContent>
                   </Card>
                   <Card>
-                    <CardContent className="p-4">
-                      <div className="text-sm font-medium text-gray-500">Conversion Rate</div>
-                      <div className="text-2xl font-bold">
+ <CardContent className="p-4">
+ <div className="text-sm font-medium text-muted-foreground">Conversion Rate</div>
+ <div className="text-2xl font-bold">
                         {selectedJob && (selectedJob.view_count || 0) > 0
                           ? (((selectedJob.application_count || 0) / (selectedJob.view_count || 0)) * 100).toFixed(1) + "%"
                           : "0%"}
@@ -829,15 +829,15 @@ export function AdminJobsPage() {
 
       {/* Add Job Dialog */}
       <ResponsiveModal open={isAddJobOpen} onOpenChange={setIsAddJobOpen}>
-        <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+ <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <ResponsiveModalHeader>
             <ResponsiveModalTitle>Add New Job</ResponsiveModalTitle>
             <ResponsiveModalDescription>
               Create a new job posting for your organization
             </ResponsiveModalDescription>
           </ResponsiveModalHeader>
-          <div className="space-y-4 py-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="space-y-4 py-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="title">Job Title *</Label>
                 <Input
@@ -858,7 +858,7 @@ export function AdminJobsPage() {
               </div>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="location">Location</Label>
                 <Input
@@ -887,7 +887,7 @@ export function AdminJobsPage() {
             {/* Company Selection */}
             <div>
               <Label>Company</Label>
-              <div className="space-y-2" ref={companyDropdownRef}>
+ <div className="space-y-2" ref={companyDropdownRef}>
                 <Input
                   placeholder="Search and select company..."
                   value={companySearchValue}
@@ -896,11 +896,11 @@ export function AdminJobsPage() {
                     setCompanySearchOpen(true)
                   }}
                   onFocus={() => setCompanySearchOpen(true)}
-                  className="w-full"
+ className="w-full"
                 />
                 {companySearchOpen && (
-                  <div className="relative">
-                    <div className="absolute top-0 left-0 right-0 z-50 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md shadow-lg max-h-60 overflow-y-auto">
+ <div className="relative">
+ <div className="absolute top-0 left-0 right-0 z-50 bg-white dark:bg-card border border-border rounded-md shadow-lg max-h-60 overflow-y-auto">
                       {companies
                         .filter((company) =>
                           companySearchValue === "" ||
@@ -910,7 +910,7 @@ export function AdminJobsPage() {
                         .map((company) => (
                           <div
                             key={company.id}
-                            className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer border-b border-gray-100 dark:border-gray-700 last:border-b-0"
+ className="flex items-center gap-2 px-3 py-2 hover:bg-muted cursor-pointer border-b border-border last:border-b-0"
                             onClick={(e) => {
                               e.preventDefault()
                               e.stopPropagation()
@@ -919,15 +919,15 @@ export function AdminJobsPage() {
                               setCompanySearchOpen(false)
                             }}
                           >
-                            <Building2 className="h-4 w-4 text-gray-400" />
-                            <div className="flex flex-col flex-1">
-                              <div className="font-medium text-sm">{company.name}</div>
-                              <div className="text-xs text-gray-500">
+ <Building2 className="h-4 w-4 text-muted-foreground" />
+ <div className="flex flex-col flex-1">
+ <div className="font-medium text-sm">{company.name}</div>
+ <div className="text-xs text-muted-foreground">
                                 {company.industry} • {company.location}
                               </div>
                             </div>
                             {newJob.companyId === company.id && (
-                              <Check className="h-4 w-4 text-green-600" />
+ <Check className="h-4 w-4 text-green-600" />
                             )}
                           </div>
                         ))}
@@ -936,7 +936,7 @@ export function AdminJobsPage() {
                         company.name.toLowerCase().includes(companySearchValue.toLowerCase()) ||
                         company.industry.toLowerCase().includes(companySearchValue.toLowerCase())
                       ).length === 0 && (
-                        <div className="p-4 text-center text-sm text-gray-500">
+ <div className="p-4 text-center text-sm text-muted-foreground">
                           No companies found.
                         </div>
                       )}
@@ -944,14 +944,14 @@ export function AdminJobsPage() {
                   </div>
                 )}
                 {newJob.companyId && !companySearchOpen && (
-                  <div className="text-sm text-green-600 dark:text-green-400">
+ <div className="text-sm text-green-600 dark:text-green-400">
                     ✓ Selected: {companies.find(c => c.id === newJob.companyId)?.name}
                   </div>
                 )}
               </div>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="salary">Salary Range</Label>
                 <Input
@@ -979,9 +979,9 @@ export function AdminJobsPage() {
             </div>
             
             <div>
-              <div className="flex items-center justify-between mb-2">
+ <div className="flex items-center justify-between mb-2">
                 <Label htmlFor="description">Job Description *</Label>
-                <div className="flex gap-2">
+ <div className="flex gap-2">
                   <Button
                     type="button"
                     variant="outline"
@@ -991,16 +991,16 @@ export function AdminJobsPage() {
                       handleGenerateJobDescription()
                     }}
                     disabled={isGeneratingAI || !newJob.title.trim()}
-                    className="bg-gradient-to-r from-purple-50 to-blue-50 hover:from-purple-100 hover:to-blue-100 border-purple-200 text-purple-700 hover:text-purple-800"
+ className="bg-gradient-to-r from-purple-50 to-blue-50 hover:from-purple-100 hover:to-blue-100 border-purple-200 text-purple-700 hover:text-purple-800"
                   >
                     {isGeneratingAI ? (
                       <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+ <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                         Generating...
                       </>
                     ) : (
                       <>
-                        <Sparkles className="h-4 w-4 mr-2" />
+ <Sparkles className="h-4 w-4 mr-2" />
                         Generate with AI
                       </>
                     )}
@@ -1014,16 +1014,16 @@ export function AdminJobsPage() {
                       handleGenerateInsights()
                     }}
                     disabled={isGeneratingInsights || !newJob.title.trim()}
-                    className="bg-gradient-to-r from-blue-50 to-teal-50 hover:from-blue-100 hover:to-teal-100 border-blue-200 text-blue-700 hover:text-blue-800"
+ className="bg-gradient-to-r from-blue-50 to-teal-50 hover:from-blue-100 hover:to-teal-100 border-blue-200 text-blue-700 hover:text-blue-800"
                   >
                     {isGeneratingInsights ? (
                       <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+ <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                         Analyzing...
                       </>
                     ) : (
                       <>
-                        <BarChart3 className="h-4 w-4 mr-2" />
+ <BarChart3 className="h-4 w-4 mr-2" />
                         AI Insights
                       </>
                     )}
@@ -1039,12 +1039,12 @@ export function AdminJobsPage() {
                 disabled={isGeneratingAI}
               />
               {tokenInfo && (
-                <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
-                  <div className="flex items-center gap-1">
-                    <Zap className="h-3 w-3" />
+ <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
+ <div className="flex items-center gap-1">
+ <Zap className="h-3 w-3" />
                     <span>{tokenInfo.remainingTokens.toLocaleString()} tokens available</span>
                   </div>
-                  <div className="text-gray-400">•</div>
+ <div className="text-muted-foreground">•</div>
                   <div>AI generation uses ~100-300 tokens</div>
                 </div>
               )}
@@ -1053,7 +1053,7 @@ export function AdminJobsPage() {
             <div>
               <Label>Requirements</Label>
               {newJob.requirements.map((req, index) => (
-                <div key={index} className="flex gap-2 mt-2">
+ <div key={index} className="flex gap-2 mt-2">
                   <Input
                     value={req}
                     onChange={(e) => updateRequirement(index, e.target.value)}
@@ -1076,7 +1076,7 @@ export function AdminJobsPage() {
                 variant="outline" 
                 size="sm" 
                 onClick={addRequirement}
-                className="mt-2"
+ className="mt-2"
               >
                 Add Requirement
               </Button>
@@ -1084,25 +1084,25 @@ export function AdminJobsPage() {
 
             {/* AI Insights Display */}
             {showInsights && jobInsights && (
-              <div className="bg-gradient-to-r from-blue-50 to-teal-50 dark:from-blue-900/20 dark:to-teal-900/20 rounded-lg p-4 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-semibold text-blue-800 dark:text-blue-200">AI Job Insights</h3>
+ <div className="bg-gradient-to-r from-blue-50 to-teal-50 dark:from-blue-900/20 dark:to-teal-900/20 rounded-lg p-4 space-y-4">
+ <div className="flex items-center justify-between">
+ <h3 className="text-lg font-semibold text-blue-800 dark:text-blue-200">AI Job Insights</h3>
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => setShowInsights(false)}
-                    className="text-blue-600 hover:text-blue-700"
+ className="text-primary hover:text-primary/80"
                   >
                     ✕
                   </Button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Difficulty Assessment */}
-                  <div className="bg-white/70 dark:bg-gray-800/70 rounded-md p-3">
-                    <h4 className="font-medium text-gray-800 dark:text-gray-200 mb-2">Difficulty Level</h4>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline" className={
+ <div className="bg-white/70 dark:bg-card/70 rounded-md p-3">
+ <h4 className="font-medium text-foreground mb-2">Difficulty Level</h4>
+ <div className="flex items-center gap-2">
+ <Badge variant="outline" className={
                         jobInsights.difficultyLevel.level === 'Lead' ? 'border-red-500 text-red-700' :
                         jobInsights.difficultyLevel.level === 'Senior' ? 'border-orange-500 text-orange-700' :
                         jobInsights.difficultyLevel.level === 'Mid' ? 'border-yellow-500 text-yellow-700' :
@@ -1110,53 +1110,53 @@ export function AdminJobsPage() {
                       }>
                         {jobInsights.difficultyLevel.level}
                       </Badge>
-                      <span className="text-sm text-gray-600 dark:text-gray-400">
+ <span className="text-sm text-muted-foreground">
                         Score: {jobInsights.difficultyLevel.score}/10
                       </span>
                     </div>
                   </div>
 
                   {/* Market Demand */}
-                  <div className="bg-white/70 dark:bg-gray-800/70 rounded-md p-3">
-                    <h4 className="font-medium text-gray-800 dark:text-gray-200 mb-2">Market Demand</h4>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline" className={
+ <div className="bg-white/70 dark:bg-card/70 rounded-md p-3">
+ <h4 className="font-medium text-foreground mb-2">Market Demand</h4>
+ <div className="flex items-center gap-2">
+ <Badge variant="outline" className={
                         jobInsights.marketDemand.demand === 'High' ? 'border-green-500 text-green-700' :
                         jobInsights.marketDemand.demand === 'Medium' ? 'border-yellow-500 text-yellow-700' :
                         'border-red-500 text-red-700'
                       }>
                         {jobInsights.marketDemand.demand}
                       </Badge>
-                      <span className="text-sm text-gray-600 dark:text-gray-400">
+ <span className="text-sm text-muted-foreground">
                         {jobInsights.marketDemand.trend}
                       </span>
                     </div>
                   </div>
 
                   {/* Salary Recommendation */}
-                  <div className="bg-white/70 dark:bg-gray-800/70 rounded-md p-3">
-                    <h4 className="font-medium text-gray-800 dark:text-gray-200 mb-2">Salary Range</h4>
-                    <div className="text-sm">
-                      <div className="font-medium text-green-700 dark:text-green-300">
+ <div className="bg-white/70 dark:bg-card/70 rounded-md p-3">
+ <h4 className="font-medium text-foreground mb-2">Salary Range</h4>
+ <div className="text-sm">
+ <div className="font-medium text-green-700 dark:text-green-300">
                         {jobInsights.salaryRecommendation.range}
                       </div>
-                      <div className="text-gray-600 dark:text-gray-400">
+ <div className="text-muted-foreground">
                         Confidence: {Math.round(jobInsights.salaryRecommendation.confidence * 100)}%
                       </div>
                     </div>
                   </div>
 
                   {/* Skills Extracted */}
-                  <div className="bg-white/70 dark:bg-gray-800/70 rounded-md p-3">
-                    <h4 className="font-medium text-gray-800 dark:text-gray-200 mb-2">Skills Detected</h4>
-                    <div className="flex flex-wrap gap-1">
+ <div className="bg-white/70 dark:bg-card/70 rounded-md p-3">
+ <h4 className="font-medium text-foreground mb-2">Skills Detected</h4>
+ <div className="flex flex-wrap gap-1">
                       {jobInsights.skillsExtracted.slice(0, 6).map((skill: string, index: number) => (
-                        <Badge key={index} variant="secondary" className="text-xs">
+ <Badge key={index} variant="secondary" className="text-xs">
                           {skill}
                         </Badge>
                       ))}
                       {jobInsights.skillsExtracted.length > 6 && (
-                        <Badge variant="secondary" className="text-xs">
+ <Badge variant="secondary" className="text-xs">
                           +{jobInsights.skillsExtracted.length - 6} more
                         </Badge>
                       )}
@@ -1166,11 +1166,11 @@ export function AdminJobsPage() {
 
                 {/* Generated Tags */}
                 {jobInsights.tagsGenerated && jobInsights.tagsGenerated.length > 0 && (
-                  <div className="bg-white/70 dark:bg-gray-800/70 rounded-md p-3">
-                    <h4 className="font-medium text-gray-800 dark:text-gray-200 mb-2">Suggested Tags</h4>
-                    <div className="flex flex-wrap gap-1">
+ <div className="bg-white/70 dark:bg-card/70 rounded-md p-3">
+ <h4 className="font-medium text-foreground mb-2">Suggested Tags</h4>
+ <div className="flex flex-wrap gap-1">
                       {jobInsights.tagsGenerated.map((tag: string, index: number) => (
-                        <Badge key={index} variant="outline" className="text-xs border-blue-300 text-blue-700">
+ <Badge key={index} variant="outline" className="text-xs border-blue-300 text-blue-700">
                           {tag}
                         </Badge>
                       ))}
@@ -1180,12 +1180,12 @@ export function AdminJobsPage() {
 
                 {/* Optimization Suggestions */}
                 {jobInsights.optimizationSuggestions && jobInsights.optimizationSuggestions.length > 0 && (
-                  <div className="bg-white/70 dark:bg-gray-800/70 rounded-md p-3">
-                    <h4 className="font-medium text-gray-800 dark:text-gray-200 mb-2">Optimization Tips</h4>
-                    <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+ <div className="bg-white/70 dark:bg-card/70 rounded-md p-3">
+ <h4 className="font-medium text-foreground mb-2">Optimization Tips</h4>
+ <ul className="text-sm text-muted-foreground space-y-1">
                       {jobInsights.optimizationSuggestions.map((suggestion: string, index: number) => (
-                        <li key={index} className="flex items-start gap-2">
-                          <span className="text-blue-500 mt-0.5">•</span>
+ <li key={index} className="flex items-start gap-2">
+ <span className="text-blue-500 mt-0.5">•</span>
                           {suggestion}
                         </li>
                       ))}
@@ -1208,7 +1208,7 @@ export function AdminJobsPage() {
 
       {/* Edit Job Dialog */}
       <ResponsiveModal open={isEditJobOpen} onOpenChange={setIsEditJobOpen}>
-        <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+ <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <ResponsiveModalHeader>
             <ResponsiveModalTitle>Edit Job</ResponsiveModalTitle>
             <ResponsiveModalDescription>
@@ -1216,8 +1216,8 @@ export function AdminJobsPage() {
             </ResponsiveModalDescription>
           </ResponsiveModalHeader>
           {editJob && (
-            <div className="space-y-4 py-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="space-y-4 py-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="edit-title">Job Title *</Label>
                   <Input
@@ -1238,7 +1238,7 @@ export function AdminJobsPage() {
                 </div>
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="edit-location">Location</Label>
                   <Input
@@ -1264,7 +1264,7 @@ export function AdminJobsPage() {
                 </div>
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="edit-salary">Salary Range</Label>
                   <Input
@@ -1305,7 +1305,7 @@ export function AdminJobsPage() {
               <div>
                 <Label>Requirements</Label>
                 {editJob.requirements && editJob.requirements.map((req, index) => (
-                  <div key={index} className="flex gap-2 mt-2">
+ <div key={index} className="flex gap-2 mt-2">
                     <Input
                       value={req}
                       onChange={(e) => {
@@ -1338,7 +1338,7 @@ export function AdminJobsPage() {
                     const newReqs = [...(editJob.requirements || []), ""]
                     setEditJob(prev => prev ? ({ ...prev, requirements: newReqs }) : null)
                   }}
-                  className="mt-2"
+ className="mt-2"
                 >
                   Add Requirement
                 </Button>

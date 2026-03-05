@@ -200,10 +200,10 @@ async function analyzeResumeWithAI(prompt: string, filePart: any, fileName: stri
 
   // TIER 2: Try Gemini (supports file analysis)
   try {
-    console.log(`🚀 TIER 2: Trying Gemini (gemini-2.5-flash) for ${fileName}...`)
+    console.log(`🚀 TIER 2: Trying Gemini (gemini-2.0-flash) for ${fileName}...`)
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
     const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash",
+      model: "gemini-2.0-flash",
       generationConfig: {
         temperature: 0,
         topP: 0.95,
@@ -224,7 +224,7 @@ async function analyzeResumeWithAI(prompt: string, filePart: any, fileName: stri
     return {
       success: true,
       text,
-      modelUsed: 'gemini/gemini-2.5-flash'
+      modelUsed: 'gemini/gemini-2.0-flash'
     }
   } catch (geminiError) {
     console.error(`❌ Gemini TIER 2 failed for ${fileName}:`, geminiError)
@@ -494,7 +494,7 @@ export async function POST(request: NextRequest) {
                 // Create a Gemini model for retry
                 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
                 const retryModel = genAI.getGenerativeModel({
-                  model: "gemini-2.5-flash",
+                  model: "gemini-2.0-flash",
                   generationConfig: {
                     temperature: 0,
                     maxOutputTokens: 512,
@@ -561,7 +561,7 @@ export async function POST(request: NextRequest) {
               // Use Gemini for overall summary (simple text analysis)
               const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
               const summaryModel = genAI.getGenerativeModel({
-                model: "gemini-2.5-flash",
+                model: "gemini-2.0-flash",
                 generationConfig: {
                   temperature: 0,
                   maxOutputTokens: 512,

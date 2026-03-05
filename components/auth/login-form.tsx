@@ -145,19 +145,19 @@ export function LoginForm() {
 
   return (
     <>
-      <div className="min-h-screen flex items-center justify-center bg-background py-12 px-4 sm:px-6 lg:px-8">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <div className="mx-auto w-16 h-16 flex items-center justify-center mb-4">
+ <div className="min-h-screen flex items-center justify-center bg-background py-12 px-4 sm:px-6 lg:px-8">
+ <Card className="w-full max-w-md">
+ <CardHeader className="text-center">
+ <div className="mx-auto w-16 h-16 flex items-center justify-center mb-4">
               <Image
                 src="/assets/nch_logo.png"
                 alt="NCHRecruitPro Logo"
                 width={64}
                 height={64}
-                className="rounded-lg"
+ className="rounded-lg"
               />
             </div>
-            <CardTitle className="text-2xl font-bold">Welcome Back</CardTitle>
+ <CardTitle className="text-2xl font-bold">Welcome Back</CardTitle>
             <CardDescription>
               Sign in to NCHRecruitPro
             </CardDescription>
@@ -165,15 +165,15 @@ export function LoginForm() {
           
           <CardContent>
             {error && (
-              <Alert variant="destructive" className="mb-4">
-                <AlertCircle className="h-4 w-4" />
+ <Alert variant="destructive" className="mb-4">
+ <AlertCircle className="h-4 w-4" />
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-sm font-medium">
+ <form onSubmit={handleSubmit} className="space-y-6">
+ <div className="space-y-2">
+ <Label htmlFor="email" className="text-sm font-medium">
                   Email Address
                 </Label>
                 <Input
@@ -185,7 +185,7 @@ export function LoginForm() {
                     setError("")
                   }}
                   placeholder="your.email@company.com"
-                  className="h-11"
+ className="h-11"
                   disabled={loading}
                   required
                   autoComplete="email"
@@ -193,11 +193,11 @@ export function LoginForm() {
                 />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="password" className="text-sm font-medium">
+ <div className="space-y-2">
+ <Label htmlFor="password" className="text-sm font-medium">
                   Password
                 </Label>
-                <div className="relative">
+ <div className="relative">
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
@@ -207,36 +207,36 @@ export function LoginForm() {
                       setError("")
                     }}
                     placeholder="Enter your password"
-                    className="h-11 pr-10"
+ className="h-11 pr-10"
                     disabled={loading}
                     required
                     autoComplete="current-password"
                   />
                   <button
                     type="button"
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center"
+ className="absolute inset-y-0 right-0 pr-3 flex items-center"
                     onClick={() => setShowPassword(!showPassword)}
                     disabled={loading}
                   >
                     {showPassword ? (
-                      <EyeOff className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+ <EyeOff className="h-4 w-4 text-muted-foreground hover:text-foreground" />
                     ) : (
-                      <Eye className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+ <Eye className="h-4 w-4 text-muted-foreground hover:text-foreground" />
                     )}
                   </button>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between">
-                <div className="flex items-center">
+ <div className="flex items-center justify-between">
+ <div className="flex items-center">
                   <input
                     id="remember-me"
                     name="remember-me"
                     type="checkbox"
-                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded"
+ className="h-4 w-4 text-primary focus:ring-primary border-border rounded"
                     disabled={loading}
                   />
-                  <label htmlFor="remember-me" className="ml-2 block text-sm text-muted-foreground">
+ <label htmlFor="remember-me" className="ml-2 block text-sm text-muted-foreground">
                     Remember me
                   </label>
                 </div>
@@ -244,7 +244,7 @@ export function LoginForm() {
                 <button
                   type="button"
                   onClick={handleForgotPassword}
-                  className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-500 dark:hover:text-blue-300 disabled:opacity-50"
+ className="text-sm font-medium text-primary hover:text-primary/80 disabled:opacity-50"
                   disabled={loading}
                 >
                   Forgot password?
@@ -253,32 +253,32 @@ export function LoginForm() {
 
               <Button 
                 type="submit" 
-                className="w-full h-11 text-base" 
+ className="w-full h-11 text-base" 
                 disabled={loading}
               >
-                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+ {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {loading ? "Signing in..." : "Sign In"}
               </Button>
             </form>
 
             {/* Info box for new users */}
-            <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800">
-              <div className="text-center text-sm text-blue-800 dark:text-blue-200">
-                <p className="font-medium mb-1">New to the platform?</p>
+ <div className="mt-6 p-4 bg-primary/5 rounded-lg border border-primary/20">
+ <div className="text-center text-sm text-primary">
+ <p className="font-medium mb-1">New to the platform?</p>
                 <p>Your administrator will provide you with your login credentials.</p>
-                <p className="mt-2 text-xs">
+ <p className="mt-2 text-xs">
                   For the first login, you'll be asked to set up your personal password.
                 </p>
               </div>
             </div>
 
-            <div className="mt-6 text-center">
-              <p className="text-sm text-muted-foreground">
+ <div className="mt-6 text-center">
+ <p className="text-sm text-muted-foreground">
                 Need help?{" "}
                 <button
                   type="button"
                   onClick={() => toast.info("Please contact your system administrator or IT support.")}
-                  className="font-medium text-blue-600 dark:text-blue-400 hover:text-blue-500 dark:hover:text-blue-300"
+ className="font-medium text-primary hover:text-primary/80"
                 >
                   Contact Support
                 </button>
@@ -286,8 +286,8 @@ export function LoginForm() {
             </div>
 
             {/* Footer info */}
-            <div className="mt-8 pt-6 border-t border-border">
-              <div className="text-center text-xs text-muted-foreground space-y-1">
+ <div className="mt-8 pt-6 border-t border-border">
+ <div className="text-center text-xs text-muted-foreground space-y-1">
                 <p>By signing in, you agree to our Terms of Service and Privacy Policy.</p>
                 <p>© 2024 Your Company. All rights reserved.</p>
               </div>

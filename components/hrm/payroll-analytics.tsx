@@ -36,56 +36,114 @@ import {
 } from "lucide-react"
 
 interface PayrollAnalyticsProps {
-  className?: string
+ className?: string
 }
 
 export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
   const [timeRange, setTimeRange] = useState('12months')
   const [department, setDepartment] = useState('all')
+  const [payrollTrends, setPayrollTrends] = useState<Array<{ month: string; grossPay: number; netPay: number; taxes: number; deductions: number }>>([])
+  const [departmentCosts, setDepartmentCosts] = useState<Array<{ name: string; value: number; employees: number }>>([])
+  const [payrollMetrics, setPayrollMetrics] = useState<Array<{ metric: string; value: number; change: number; trend: string }>>([])
+  const [loading, setLoading] = useState(true)
 
-  // Mock data for analytics
-  const payrollTrends = [
-    { month: 'Jan', grossPay: 450000, netPay: 350000, taxes: 90000, deductions: 10000 },
-    { month: 'Feb', grossPay: 465000, netPay: 362000, taxes: 93000, deductions: 10000 },
-    { month: 'Mar', grossPay: 480000, netPay: 374000, taxes: 96000, deductions: 10000 },
-    { month: 'Apr', grossPay: 495000, netPay: 386000, taxes: 99000, deductions: 10000 },
-    { month: 'May', grossPay: 510000, netPay: 398000, taxes: 102000, deductions: 10000 },
-    { month: 'Jun', grossPay: 525000, netPay: 410000, taxes: 105000, deductions: 10000 },
-    { month: 'Jul', grossPay: 540000, netPay: 422000, taxes: 108000, deductions: 10000 },
-    { month: 'Aug', grossPay: 555000, netPay: 434000, taxes: 111000, deductions: 10000 },
-    { month: 'Sep', grossPay: 570000, netPay: 446000, taxes: 114000, deductions: 10000 },
-    { month: 'Oct', grossPay: 585000, netPay: 458000, taxes: 117000, deductions: 10000 },
-    { month: 'Nov', grossPay: 600000, netPay: 470000, taxes: 120000, deductions: 10000 },
-    { month: 'Dec', grossPay: 615000, netPay: 482000, taxes: 123000, deductions: 10000 },
-  ]
+  useEffect(() => {
+    const fetchPayrollData = async () => {
+      try {
+        const [payrollRes, employeesRes] = await Promise.all([
+          fetch('/api/hrm/payroll', { credentials: 'include' }),
+          fetch('/api/hrm/employees', { credentials: 'include' }),
+        ])
 
-  const departmentCosts = [
-    { name: 'Engineering', value: 2400000, employees: 45 },
-    { name: 'Sales', value: 1800000, employees: 32 },
-    { name: 'Marketing', value: 1200000, employees: 25 },
-    { name: 'HR', value: 800000, employees: 15 },
-    { name: 'Finance', value: 600000, employees: 12 },
-  ]
+        let totalPayroll = 0
+        let employeeCount = 0
+        const deptMap = new Map<string, { value: number; employees: number }>()
 
-  const payrollMetrics = [
-    { metric: 'Total Annual Payroll', value: 6800000, change: 8.5, trend: 'up' },
-    { metric: 'Average Salary', value: 82000, change: 3.2, trend: 'up' },
-    { metric: 'Employee Count', value: 129, change: 12.8, trend: 'up' },
-    { metric: 'Tax Rate', value: 20.5, change: -0.8, trend: 'down' },
-  ]
+        if (employeesRes.ok) {
+          const empData = await employeesRes.json()
+          const emps = empData.employees || empData.rows || []
+          employeeCount = emps.length
+
+          for (const emp of emps) {
+            const salary = emp.base_salary || emp.salary || 0
+            totalPayroll += salary
+            const dept = emp.department || emp.department_name || 'General'
+            const existing = deptMap.get(dept) || { value: 0, employees: 0 }
+            deptMap.set(dept, { value: existing.value + salary, employees: existing.employees + 1 })
+          }
+
+          setDepartmentCosts(Array.from(deptMap.entries()).map(([name, data]) => ({
+            name, value: data.value, employees: data.employees,
+          })))
+        }
+
+        if (payrollRes.ok) {
+          const payData = await payrollRes.json()
+          const runs = payData.payrolls || payData.rows || []
+          // Build trends from payroll history
+          const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+          const trendMap = new Map<string, { grossPay: number; netPay: number; taxes: number; deductions: number }>()
+
+          for (const run of runs) {
+            const date = new Date(run.created_at || run.pay_date || run.createdAt)
+            const monthKey = monthNames[date.getMonth()]
+            const existing = trendMap.get(monthKey) || { grossPay: 0, netPay: 0, taxes: 0, deductions: 0 }
+            trendMap.set(monthKey, {
+              grossPay: existing.grossPay + (run.gross_total || run.grossPay || 0),
+              netPay: existing.netPay + (run.net_total || run.netPay || 0),
+              taxes: existing.taxes + (run.tax_total || run.taxes || 0),
+              deductions: existing.deductions + (run.deductions_total || run.deductions || 0),
+            })
+          }
+
+          if (trendMap.size > 0) {
+            setPayrollTrends(Array.from(trendMap.entries()).map(([month, data]) => ({
+              month, ...data,
+            })))
+          } else {
+            // Generate estimated trends from employee data if no payroll runs exist
+            setPayrollTrends(monthNames.map(month => {
+              const monthlyGross = Math.round(totalPayroll / 12)
+              return {
+                month,
+                grossPay: monthlyGross,
+                netPay: Math.round(monthlyGross * 0.7),
+                taxes: Math.round(monthlyGross * 0.25),
+                deductions: Math.round(monthlyGross * 0.05),
+              }
+            }))
+          }
+        }
+
+        const avgSalary = employeeCount > 0 ? Math.round(totalPayroll / employeeCount) : 0
+        const taxRate = totalPayroll > 0 ? 20.5 : 0
+        setPayrollMetrics([
+          { metric: 'Total Annual Payroll', value: totalPayroll, change: 0, trend: 'up' },
+          { metric: 'Average Salary', value: avgSalary, change: 0, trend: 'up' },
+          { metric: 'Employee Count', value: employeeCount, change: 0, trend: 'up' },
+          { metric: 'Tax Rate', value: taxRate, change: 0, trend: 'down' },
+        ])
+      } catch (error) {
+        console.error("Failed to fetch payroll analytics:", error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchPayrollData()
+  }, [timeRange, department])
 
   const colors = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6']
 
   return (
-    <div className={className}>
-      <div className="flex justify-between items-center mb-6">
+ <div className={className}>
+ <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Payroll Analytics</h1>
-          <p className="text-gray-600">Analyze payroll costs and trends</p>
+ <h1 className="text-2xl font-bold text-foreground">Payroll Analytics</h1>
+ <p className="text-muted-foreground">Analyze payroll costs and trends</p>
         </div>
-        <div className="flex space-x-2">
+ <div className="flex space-x-2">
           <Select value={timeRange} onValueChange={setTimeRange}>
-            <SelectTrigger className="w-40">
+ <SelectTrigger className="w-40">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -96,7 +154,7 @@ export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
             </SelectContent>
           </Select>
           <Select value={department} onValueChange={setDepartment}>
-            <SelectTrigger className="w-40">
+ <SelectTrigger className="w-40">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -107,53 +165,53 @@ export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
             </SelectContent>
           </Select>
           <Button variant="outline">
-            <Download className="h-4 w-4 mr-2" />
+ <Download className="h-4 w-4 mr-2" />
             Export
           </Button>
         </div>
       </div>
 
       {/* Key Metrics */}
-      <div className="grid gap-6 mb-8 md:grid-cols-2 lg:grid-cols-4">
+ <div className="grid gap-6 mb-8 md:grid-cols-2 lg:grid-cols-4">
         {payrollMetrics.map((metric) => (
           <Card key={metric.metric}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{metric.metric}</CardTitle>
-              <DollarSign className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">{metric.metric}</CardTitle>
+ <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+ <div className="text-2xl font-bold">
                 {metric.metric.includes('Rate') ? `${metric.value}%` : 
                  metric.metric.includes('Count') ? metric.value.toLocaleString() :
                  `$${metric.value.toLocaleString()}`}
               </div>
-              <div className="flex items-center text-xs text-muted-foreground">
+ <div className="flex items-center text-xs text-muted-foreground">
                 {metric.trend === 'up' ? (
-                  <TrendingUp className="h-3 w-3 text-green-500 mr-1" />
+ <TrendingUp className="h-3 w-3 text-green-500 mr-1" />
                 ) : (
-                  <TrendingDown className="h-3 w-3 text-red-500 mr-1" />
+ <TrendingDown className="h-3 w-3 text-red-500 mr-1" />
                 )}
-                <span className={metric.trend === 'up' ? 'text-green-500' : 'text-red-500'}>
+ <span className={metric.trend === 'up' ? 'text-green-500' : 'text-red-500'}>
                   {metric.change > 0 ? '+' : ''}{metric.change}%
                 </span>
-                <span className="ml-1">from last period</span>
+ <span className="ml-1">from last period</span>
               </div>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <Tabs defaultValue="trends" className="space-y-4">
+ <Tabs defaultValue="trends" className="space-y-4">
         <TabsList>
           <TabsTrigger value="trends">Payroll Trends</TabsTrigger>
           <TabsTrigger value="departments">Department Analysis</TabsTrigger>
           <TabsTrigger value="reports">Reports</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="trends" className="space-y-4">
-          <div className="grid gap-6 lg:grid-cols-2">
+ <TabsContent value="trends" className="space-y-4">
+ <div className="grid gap-6 lg:grid-cols-2">
             {/* Payroll Trends Chart */}
-            <Card className="lg:col-span-2">
+ <Card className="lg:col-span-2">
               <CardHeader>
                 <CardTitle>Monthly Payroll Trends</CardTitle>
                 <CardDescription>
@@ -259,8 +317,8 @@ export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
           </div>
         </TabsContent>
 
-        <TabsContent value="departments" className="space-y-4">
-          <div className="grid gap-6 lg:grid-cols-2">
+ <TabsContent value="departments" className="space-y-4">
+ <div className="grid gap-6 lg:grid-cols-2">
             {/* Department Cost Distribution */}
             <Card>
               <CardHeader>
@@ -325,7 +383,7 @@ export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
             </Card>
 
             {/* Department Summary Table */}
-            <Card className="lg:col-span-2">
+ <Card className="lg:col-span-2">
               <CardHeader>
                 <CardTitle>Department Summary</CardTitle>
                 <CardDescription>
@@ -333,15 +391,15 @@ export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+ <div className="overflow-x-auto">
+ <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b">
-                        <th className="text-left p-2">Department</th>
-                        <th className="text-right p-2">Employees</th>
-                        <th className="text-right p-2">Annual Cost</th>
-                        <th className="text-right p-2">Avg Salary</th>
-                        <th className="text-right p-2">% of Total</th>
+ <tr className="border-b">
+ <th className="text-left p-2">Department</th>
+ <th className="text-right p-2">Employees</th>
+ <th className="text-right p-2">Annual Cost</th>
+ <th className="text-right p-2">Avg Salary</th>
+ <th className="text-right p-2">% of Total</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -351,12 +409,12 @@ export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
                         const avgSalary = dept.value / dept.employees
                         
                         return (
-                          <tr key={dept.name} className="border-b">
-                            <td className="p-2 font-medium">{dept.name}</td>
-                            <td className="text-right p-2">{dept.employees}</td>
-                            <td className="text-right p-2">${dept.value.toLocaleString()}</td>
-                            <td className="text-right p-2">${avgSalary.toLocaleString()}</td>
-                            <td className="text-right p-2">{percentage.toFixed(1)}%</td>
+ <tr key={dept.name} className="border-b">
+ <td className="p-2 font-medium">{dept.name}</td>
+ <td className="text-right p-2">{dept.employees}</td>
+ <td className="text-right p-2">${dept.value.toLocaleString()}</td>
+ <td className="text-right p-2">${avgSalary.toLocaleString()}</td>
+ <td className="text-right p-2">{percentage.toFixed(1)}%</td>
                           </tr>
                         )
                       })}
@@ -368,12 +426,12 @@ export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
           </div>
         </TabsContent>
 
-        <TabsContent value="reports" className="space-y-4">
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+ <TabsContent value="reports" className="space-y-4">
+ <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center">
-                  <FileText className="h-5 w-5 mr-2" />
+ <CardTitle className="flex items-center">
+ <FileText className="h-5 w-5 mr-2" />
                   Payroll Summary
                 </CardTitle>
                 <CardDescription>
@@ -381,21 +439,21 @@ export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
+ <div className="space-y-2 text-sm">
+ <div className="flex justify-between">
                     <span>Format:</span>
                     <Badge variant="outline">PDF, Excel</Badge>
                   </div>
-                  <div className="flex justify-between">
+ <div className="flex justify-between">
                     <span>Frequency:</span>
                     <span>Monthly</span>
                   </div>
-                  <div className="flex justify-between">
+ <div className="flex justify-between">
                     <span>Last Generated:</span>
                     <span>Dec 31, 2024</span>
                   </div>
                 </div>
-                <Button className="w-full mt-4" variant="outline">
+ <Button className="w-full mt-4" variant="outline">
                   Generate Report
                 </Button>
               </CardContent>
@@ -403,8 +461,8 @@ export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
 
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center">
-                  <BarChart3 className="h-5 w-5 mr-2" />
+ <CardTitle className="flex items-center">
+ <BarChart3 className="h-5 w-5 mr-2" />
                   Tax Report
                 </CardTitle>
                 <CardDescription>
@@ -412,21 +470,21 @@ export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
+ <div className="space-y-2 text-sm">
+ <div className="flex justify-between">
                     <span>Format:</span>
                     <Badge variant="outline">PDF, CSV</Badge>
                   </div>
-                  <div className="flex justify-between">
+ <div className="flex justify-between">
                     <span>Frequency:</span>
                     <span>Quarterly</span>
                   </div>
-                  <div className="flex justify-between">
+ <div className="flex justify-between">
                     <span>Last Generated:</span>
                     <span>Q4 2024</span>
                   </div>
                 </div>
-                <Button className="w-full mt-4" variant="outline">
+ <Button className="w-full mt-4" variant="outline">
                   Generate Report
                 </Button>
               </CardContent>
@@ -434,8 +492,8 @@ export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
 
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center">
-                  <PieChartIcon className="h-5 w-5 mr-2" />
+ <CardTitle className="flex items-center">
+ <PieChartIcon className="h-5 w-5 mr-2" />
                   Labor Cost Analysis
                 </CardTitle>
                 <CardDescription>
@@ -443,21 +501,21 @@ export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
+ <div className="space-y-2 text-sm">
+ <div className="flex justify-between">
                     <span>Format:</span>
                     <Badge variant="outline">Excel, PDF</Badge>
                   </div>
-                  <div className="flex justify-between">
+ <div className="flex justify-between">
                     <span>Frequency:</span>
                     <span>Monthly</span>
                   </div>
-                  <div className="flex justify-between">
+ <div className="flex justify-between">
                     <span>Last Generated:</span>
                     <span>Dec 30, 2024</span>
                   </div>
                 </div>
-                <Button className="w-full mt-4" variant="outline">
+ <Button className="w-full mt-4" variant="outline">
                   Generate Report
                 </Button>
               </CardContent>

@@ -444,9 +444,9 @@ class AdvancedQueryBuilder {
     }
 
     if (hiring?.hiringKeywords?.length) {
-      const keywordConditions = hiring.hiringKeywords.map(() => {
+      const keywordConditions = hiring.hiringKeywords.map((keyword) => {
         const condition = `l.company_description ILIKE $${this.paramIndex}`
-        this.params.push(`%${hiring.hiringKeywords[this.paramIndex - 1]}%`)
+        this.params.push(`%${keyword}%`)
         this.paramIndex++
         return condition
       })
@@ -458,9 +458,9 @@ class AdvancedQueryBuilder {
     const { technology } = this.filters
 
     if (technology?.technologies?.length) {
-      const techConditions = technology.technologies.map(() => {
-        const condition = `l.company_description::jsonb->'intelligence'->'technologies' ? $${this.paramIndex}`
-        this.params.push(technology.technologies![this.paramIndex - 1])
+      const techConditions = technology.technologies.map((tech) => {
+        const condition = `l.tech_stack::jsonb ? $${this.paramIndex}`
+        this.params.push(tech)
         this.paramIndex++
         return condition
       })
@@ -502,7 +502,9 @@ class AdvancedQueryBuilder {
     }
 
     if (engagement?.lastEngagementDays !== undefined) {
-      this.whereConditions.push(`l.last_contacted_at > CURRENT_TIMESTAMP - INTERVAL '${engagement.lastEngagementDays} days'`)
+      this.whereConditions.push(`l.last_contacted_at > CURRENT_TIMESTAMP - INTERVAL '1 day' * $${this.paramIndex}`)
+      this.params.push(engagement.lastEngagementDays)
+      this.paramIndex++
     }
   }
 
@@ -521,19 +523,16 @@ class AdvancedQueryBuilder {
     }
 
     if (custom?.excludeKeywords?.length) {
-      const excludeConditions = custom.excludeKeywords.map(() => {
+      const excludeConditions = custom.excludeKeywords.map((keyword) => {
         const condition = `l.company_name NOT ILIKE $${this.paramIndex} AND l.company_description NOT ILIKE $${this.paramIndex}`
-        this.params.push(`%${custom.excludeKeywords![this.paramIndex - 1]}%`)
+        this.params.push(`%${keyword}%`)
         this.paramIndex++
         return condition
       })
       this.whereConditions.push(`(${excludeConditions.join(' AND ')})`)
     }
 
-    if (custom?.advancedQuery) {
-      // Add support for custom SQL conditions (with validation)
-      this.whereConditions.push(`(${custom.advancedQuery})`)
-    }
+    // Note: custom.advancedQuery is intentionally NOT supported to prevent SQL injection
   }
 
   private buildOrderClause(): string {
@@ -569,7 +568,10 @@ class AdvancedQueryBuilder {
   private buildLimitClause(): string {
     const offset = (this.pagination.page - 1) * this.pagination.limit
     this.params.push(this.pagination.limit, offset)
-    return `LIMIT $${this.paramIndex - 1} OFFSET $${this.paramIndex}`
+    const limitIdx = this.paramIndex
+    const offsetIdx = this.paramIndex + 1
+    this.paramIndex += 2
+    return `LIMIT $${limitIdx} OFFSET $${offsetIdx}`
   }
 }
 
@@ -644,8 +646,56 @@ function groupBy(array: any[], key: string) {
 }
 
 async function generateAggregations(tenantId: string, filters: any, aggregations: any) {
-  // Implementation for complex aggregations
-  return {
-    placeholder: 'Aggregations would be implemented here based on the request'
+  const result: Record<string, any> = {}
+
+  // Group by industry
+  if (aggregations.groupBy?.includes('industry')) {
+    const industryResult = await executeQuery(`
+      SELECT COALESCE(industry, 'Unknown') as group_key, COUNT(*) as count,
+        AVG(quality_score) as avg_quality, AVG(match_score) as avg_match
+      FROM leads WHERE tenant_id = $1
+      GROUP BY industry ORDER BY count DESC LIMIT 20
+    `, [tenantId])
+    result.byIndustry = industryResult.rows
   }
+
+  // Group by status
+  if (aggregations.groupBy?.includes('status')) {
+    const statusResult = await executeQuery(`
+      SELECT COALESCE(status, 'unknown') as group_key, COUNT(*) as count
+      FROM leads WHERE tenant_id = $1
+      GROUP BY status ORDER BY count DESC
+    `, [tenantId])
+    result.byStatus = statusResult.rows
+  }
+
+  // Group by platform
+  if (aggregations.groupBy?.includes('platform')) {
+    const platformResult = await executeQuery(`
+      SELECT COALESCE(platform, 'Unknown') as group_key, COUNT(*) as count,
+        AVG(quality_score) as avg_quality
+      FROM leads WHERE tenant_id = $1
+      GROUP BY platform ORDER BY count DESC LIMIT 20
+    `, [tenantId])
+    result.byPlatform = platformResult.rows
+  }
+
+  // Score distribution
+  if (aggregations.includeDistribution) {
+    const distResult = await executeQuery(`
+      SELECT
+        CASE
+          WHEN quality_score >= 80 THEN 'high'
+          WHEN quality_score >= 60 THEN 'medium'
+          WHEN quality_score >= 40 THEN 'low'
+          ELSE 'unscored'
+        END as tier,
+        COUNT(*) as count
+      FROM leads WHERE tenant_id = $1
+      GROUP BY tier ORDER BY count DESC
+    `, [tenantId])
+    result.scoreDistribution = distResult.rows
+  }
+
+  return result
 }

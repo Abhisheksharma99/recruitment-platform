@@ -54,7 +54,7 @@ const showToast = (message: string, type: 'success' | 'error' = 'success') => {
   
   // Create a temporary toast notification
   const toast = document.createElement('div');
-  toast.className = `fixed top-4 right-4 z-50 px-4 py-2 rounded-lg shadow-lg text-white font-medium transition-all duration-300 ${
+ toast.className = `fixed top-4 right-4 z-50 px-4 py-2 rounded-lg shadow-lg text-white font-medium transition-all duration-300 ${
     type === 'success' ? 'bg-green-500' : 'bg-red-500'
   }`;
   toast.textContent = message;
@@ -1085,22 +1085,22 @@ export function RecruiterCandidatesPage() {
       case "shortlisted":
         return "bg-indigo-100 text-indigo-800"
       default:
-        return "bg-gray-100 text-gray-800"
+        return "bg-muted text-foreground"
     }
   }
 
   const getJobStatusIcon = (status: string) => {
     switch (status) {
       case 'completed':
-        return <CheckCircle className="h-4 w-4 text-green-600" />
+ return <CheckCircle className="h-4 w-4 text-green-600" />
       case 'failed':
-        return <XCircle className="h-4 w-4 text-red-600" />
+ return <XCircle className="h-4 w-4 text-red-600" />
       case 'processing':
-        return <RefreshCw className="h-4 w-4 text-blue-600 animate-spin" />
+ return <RefreshCw className="h-4 w-4 text-blue-600 animate-spin" />
       case 'queued':
-        return <Clock className="h-4 w-4 text-gray-600" />
+ return <Clock className="h-4 w-4 text-muted-foreground" />
       default:
-        return <Clock className="h-4 w-4 text-gray-600" />
+ return <Clock className="h-4 w-4 text-muted-foreground" />
     }
   }
 
@@ -1238,10 +1238,10 @@ export function RecruiterCandidatesPage() {
 
   if (authLoading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-          <p className="text-gray-600">Loading...</p>
+ <div className="flex items-center justify-center h-64">
+ <div className="text-center space-y-4">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+ <p className="text-muted-foreground">Loading...</p>
         </div>
       </div>
     )
@@ -1249,12 +1249,12 @@ export function RecruiterCandidatesPage() {
 
   if (!isAuthenticated || !currentUser) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center space-y-4">
-          <AlertCircle className="h-12 w-12 text-red-500 mx-auto" />
+ <div className="flex items-center justify-center h-64">
+ <div className="text-center space-y-4">
+ <AlertCircle className="h-12 w-12 text-red-500 mx-auto" />
           <div>
-            <h3 className="text-lg font-medium text-gray-900">Authentication Required</h3>
-            <p className="text-gray-600 mt-1">Please log in to access this page</p>
+ <h3 className="text-lg font-medium text-foreground">Authentication Required</h3>
+ <p className="text-muted-foreground mt-1">Please log in to access this page</p>
           </div>
         </div>
       </div>
@@ -1263,12 +1263,12 @@ export function RecruiterCandidatesPage() {
 
   if (!['admin', 'recruiter', 'super_admin'].includes(currentUser.role)) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center space-y-4">
-          <AlertCircle className="h-12 w-12 text-red-500 mx-auto" />
+ <div className="flex items-center justify-center h-64">
+ <div className="text-center space-y-4">
+ <AlertCircle className="h-12 w-12 text-red-500 mx-auto" />
           <div>
-            <h3 className="text-lg font-medium text-gray-900">Access Denied</h3>
-            <p className="text-gray-600 mt-1">You don't have permission to view candidates</p>
+ <h3 className="text-lg font-medium text-foreground">Access Denied</h3>
+ <p className="text-muted-foreground mt-1">You don't have permission to view candidates</p>
           </div>
         </div>
       </div>
@@ -1277,10 +1277,10 @@ export function RecruiterCandidatesPage() {
 
   if (loading && candidates.length === 0) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-          <p className="text-gray-600">Loading candidates...</p>
+ <div className="flex items-center justify-center h-64">
+ <div className="text-center space-y-4">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+ <p className="text-muted-foreground">Loading candidates...</p>
         </div>
       </div>
     )
@@ -1288,14 +1288,14 @@ export function RecruiterCandidatesPage() {
 
   if (error) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center space-y-4">
-          <AlertCircle className="h-12 w-12 text-red-500 mx-auto" />
+ <div className="flex items-center justify-center h-64">
+ <div className="text-center space-y-4">
+ <AlertCircle className="h-12 w-12 text-red-500 mx-auto" />
           <div>
-            <h3 className="text-lg font-medium text-gray-900">Failed to load candidates</h3>
-            <p className="text-gray-600 mt-1">{error}</p>
-            <Button onClick={handleRefresh} className="mt-4">
-              <RefreshCw className="h-4 w-4 mr-2" />
+ <h3 className="text-lg font-medium text-foreground">Failed to load candidates</h3>
+ <p className="text-muted-foreground mt-1">{error}</p>
+ <Button onClick={handleRefresh} className="mt-4">
+ <RefreshCw className="h-4 w-4 mr-2" />
               Try Again
             </Button>
           </div>
@@ -1305,13 +1305,13 @@ export function RecruiterCandidatesPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+ <div className="space-y-6">
+ <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Candidates</h1>
-          <p className="text-gray-600 dark:text-gray-400">Manage and review candidate profiles</p>
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Candidates</h1>
+ <p className="text-muted-foreground">Manage and review candidate profiles</p>
         </div>
-        <div className="flex gap-2">
+ <div className="flex gap-2">
           {canAddCandidate && (
             <Button
               onClick={() => setIsAddCandidateOpen(true)}
@@ -1320,7 +1320,7 @@ export function RecruiterCandidatesPage() {
               data-modal-type="add-candidate"
               data-description="Open add candidate modal"
             >
-              <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
               Add Candidate
             </Button>
           )}
@@ -1329,58 +1329,58 @@ export function RecruiterCandidatesPage() {
               onClick={() => setIsUploadDialogOpen(true)}
               variant="outline"
             >
-              <Upload className="h-4 w-4 mr-2" />
+ <Upload className="h-4 w-4 mr-2" />
               Bulk Upload
             </Button>
           )}
           <Button onClick={handleRefresh} variant="outline" disabled={loading}>
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+ <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+ <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Users className="h-8 w-8 text-blue-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Total Candidates</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.total}</p>
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Users className="h-8 w-8 text-blue-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Total Candidates</p>
+ <p className="text-2xl font-bold text-foreground">{stats.total}</p>
               </div>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Star className="h-8 w-8 text-yellow-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Starred</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.starred}</p>
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Star className="h-8 w-8 text-yellow-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Starred</p>
+ <p className="text-2xl font-bold text-foreground">{stats.starred}</p>
               </div>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Calendar className="h-8 w-8 text-green-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Interviewing</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.interviewing}</p>
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Calendar className="h-8 w-8 text-green-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Interviewing</p>
+ <p className="text-2xl font-bold text-foreground">{stats.interviewing}</p>
               </div>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Briefcase className="h-8 w-8 text-purple-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Offers Made</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.offered}</p>
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Briefcase className="h-8 w-8 text-purple-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Offers Made</p>
+ <p className="text-2xl font-bold text-foreground">{stats.offered}</p>
               </div>
             </div>
           </CardContent>
@@ -1393,7 +1393,7 @@ export function RecruiterCandidatesPage() {
           <CardDescription>Search and filter through your candidate pool</CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
+ <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
             <TabsList>
               <TabsTrigger value="all">All ({stats.total})</TabsTrigger>
               <TabsTrigger value="starred">Starred ({stats.starred})</TabsTrigger>
@@ -1407,18 +1407,18 @@ export function RecruiterCandidatesPage() {
             </TabsList>
           </Tabs>
 
-          <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-4 mb-6">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+ <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-4 mb-6">
+ <div className="relative flex-1">
+ <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
                 placeholder="Search candidates..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+ className="pl-10"
               />
             </div>
             <Select value={skillFilter} onValueChange={setSkillFilter}>
-              <SelectTrigger className="w-40">
+ <SelectTrigger className="w-40">
                 <SelectValue placeholder="Skills" />
               </SelectTrigger>
               <SelectContent>
@@ -1431,7 +1431,7 @@ export function RecruiterCandidatesPage() {
               </SelectContent>
             </Select>
             <Select value={locationFilter} onValueChange={setLocationFilter}>
-              <SelectTrigger className="w-40">
+ <SelectTrigger className="w-40">
                 <SelectValue placeholder="Location" />
               </SelectTrigger>
               <SelectContent>
@@ -1444,7 +1444,7 @@ export function RecruiterCandidatesPage() {
               </SelectContent>
             </Select>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-40">
+ <SelectTrigger className="w-40">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
@@ -1458,27 +1458,27 @@ export function RecruiterCandidatesPage() {
               </SelectContent>
             </Select>
             <Button variant="outline">
-              <Filter className="h-4 w-4 mr-2" />
+ <Filter className="h-4 w-4 mr-2" />
               More Filters
             </Button>
           </div>
 
           {loading && candidates.length > 0 && (
-            <div className="flex items-center justify-center py-4">
-              <div className="flex items-center space-x-2 text-gray-600">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center py-4">
+ <div className="flex items-center space-x-2 text-muted-foreground">
+ <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
                 <span>Updating candidates...</span>
               </div>
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredCandidates.map((candidate) => (
-              <Card key={candidate.id} className="hover:shadow-md transition-shadow">
-                <CardContent className="p-6">
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="flex items-center space-x-3">
-                      <Avatar className="h-12 w-12">
+ <Card key={candidate.id} className="hover:shadow-md transition-shadow">
+ <CardContent className="p-6">
+ <div className="flex items-start justify-between mb-4">
+ <div className="flex items-center space-x-3">
+ <Avatar className="h-12 w-12">
                         <AvatarImage src={candidate.profilePicture || "/placeholder.svg"} />
                         <AvatarFallback>
                           {candidate.name
@@ -1488,63 +1488,63 @@ export function RecruiterCandidatesPage() {
                         </AvatarFallback>
                       </Avatar>
                       <div>
-                        <h3 className="font-medium text-lg">{candidate.name}</h3>
-                        <p className="text-sm text-gray-600">{candidate.title}</p>
+ <h3 className="font-medium text-lg">{candidate.name}</h3>
+ <p className="text-sm text-muted-foreground">{candidate.title}</p>
                       </div>
                     </div>
-                    <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                       <Button variant="ghost" size="icon" onClick={() => handleStarCandidate(candidate.id)}>
                         <Star
-                          className={`h-4 w-4 ${candidate.starred ? "text-yellow-500 fill-current" : "text-gray-400"}`}
+ className={`h-4 w-4 ${candidate.starred ? "text-yellow-500 fill-current" : "text-muted-foreground"}`}
                         />
                       </Button>
-                      <Badge className={getStatusBadgeColor(candidate.status)}>
+ <Badge className={getStatusBadgeColor(candidate.status)}>
                         {getStatusDisplayName(candidate.status)}
                       </Badge>
                     </div>
                   </div>
 
-                  <div className="space-y-2 mb-4">
-                    <div className="flex items-center text-sm text-gray-600">
-                      <MapPin className="h-3 w-3 mr-2" />
+ <div className="space-y-2 mb-4">
+ <div className="flex items-center text-sm text-muted-foreground">
+ <MapPin className="h-3 w-3 mr-2" />
                       <span>{candidate.location}</span>
                     </div>
-                    <div className="flex items-center text-sm text-gray-600">
-                      <Briefcase className="h-3 w-3 mr-2" />
+ <div className="flex items-center text-sm text-muted-foreground">
+ <Briefcase className="h-3 w-3 mr-2" />
                       <span>{candidate.experience} experience</span>
                     </div>
-                    <div className="flex items-center text-sm text-gray-600">
-                      <Calendar className="h-3 w-3 mr-2" />
+ <div className="flex items-center text-sm text-muted-foreground">
+ <Calendar className="h-3 w-3 mr-2" />
                       <span>Last active {new Date(candidate.lastActive).toLocaleDateString()}</span>
                     </div>
                   </div>
 
-                  <div className="mb-4">
-                    <p className="text-sm text-gray-600 line-clamp-2">{candidate.summary}</p>
+ <div className="mb-4">
+ <p className="text-sm text-muted-foreground line-clamp-2">{candidate.summary}</p>
                   </div>
 
-                  <div className="mb-4">
-                    <div className="flex flex-wrap gap-1">
+ <div className="mb-4">
+ <div className="flex flex-wrap gap-1">
                       {candidate.skills.slice(0, 3).map((skill) => (
-                        <Badge key={skill} variant="secondary" className="text-xs">
+ <Badge key={skill} variant="secondary" className="text-xs">
                           {skill}
                         </Badge>
                       ))}
                       {candidate.skills.length > 3 && (
-                        <Badge variant="secondary" className="text-xs">
+ <Badge variant="secondary" className="text-xs">
                           +{candidate.skills.length - 3} more
                         </Badge>
                       )}
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center text-sm text-gray-600">
-                      <span className="text-xs text-gray-500">
+ <div className="flex items-center justify-between">
+ <div className="flex items-center text-sm text-muted-foreground">
+ <span className="text-xs text-muted-foreground">
                         Applied: {candidate.appliedJobs.length} jobs
                       </span>
                     </div>
-                    <div className="flex space-x-1">
+ <div className="flex space-x-1">
                       {canViewDetails && (
                         <Button
                           variant="ghost"
@@ -1558,9 +1558,9 @@ export function RecruiterCandidatesPage() {
                           data-description={`Open candidate details for ${candidate.name}`}
                         >
                           {isLoadingCandidateDetails ? (
-                            <RefreshCw className="h-4 w-4 animate-spin" />
+ <RefreshCw className="h-4 w-4 animate-spin" />
                           ) : (
-                            <Eye className="h-4 w-4" />
+ <Eye className="h-4 w-4" />
                           )}
                         </Button>
                       )}
@@ -1571,7 +1571,7 @@ export function RecruiterCandidatesPage() {
                           onClick={() => handleOpenMessaging(candidate)}
                           title="Send Message"
                         >
-                          <MessageSquare className="h-4 w-4" />
+ <MessageSquare className="h-4 w-4" />
                         </Button>
                       )}
                       <Button
@@ -1580,7 +1580,7 @@ export function RecruiterCandidatesPage() {
                         onClick={() => handleSendEmail(candidate)}
                         title="Send Email"
                       >
-                        <Mail className="h-4 w-4" />
+ <Mail className="h-4 w-4" />
                       </Button>
                       {candidate.resumeUrl && (
                         <>
@@ -1590,7 +1590,7 @@ export function RecruiterCandidatesPage() {
                             onClick={() => handleViewResume(candidate)}
                             title="View Resume"
                           >
-                            <Eye className="h-4 w-4" />
+ <Eye className="h-4 w-4" />
                           </Button>
                           <Button
                             variant="ghost"
@@ -1598,7 +1598,7 @@ export function RecruiterCandidatesPage() {
                             onClick={() => handleDownloadResume(candidate)}
                             title="Download Resume"
                           >
-                            <Download className="h-4 w-4" />
+ <Download className="h-4 w-4" />
                           </Button>
                         </>
                       )}
@@ -1610,10 +1610,10 @@ export function RecruiterCandidatesPage() {
           </div>
 
           {filteredCandidates.length === 0 && !loading && (
-            <div className="text-center py-10">
-              <Users className="h-12 w-12 mx-auto text-gray-400" />
-              <h3 className="mt-4 text-lg font-medium text-gray-900 dark:text-white">No candidates found</h3>
-              <p className="mt-1 text-gray-600">
+ <div className="text-center py-10">
+ <Users className="h-12 w-12 mx-auto text-muted-foreground" />
+ <h3 className="mt-4 text-lg font-medium text-foreground">No candidates found</h3>
+ <p className="mt-1 text-muted-foreground">
                 {searchTerm || skillFilter !== 'all' || locationFilter !== 'all' || statusFilter !== 'all'
                   ? "Try adjusting your search criteria or filters."
                   : "No candidates have been added yet."}
@@ -1621,7 +1621,7 @@ export function RecruiterCandidatesPage() {
               {(searchTerm || skillFilter !== 'all' || locationFilter !== 'all' || statusFilter !== 'all') && (
                 <Button
                   variant="outline"
-                  className="mt-4"
+ className="mt-4"
                   onClick={() => {
                     setSearchTerm("")
                     setSkillFilter("all")
@@ -1640,7 +1640,7 @@ export function RecruiterCandidatesPage() {
 
       {/* Add Individual Candidate Dialog */}
       <ResponsiveModal open={isAddCandidateOpen} onOpenChange={setIsAddCandidateOpen}>
-        <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+ <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <ResponsiveModalHeader>
             <ResponsiveModalTitle>Add New Candidate</ResponsiveModalTitle>
             <ResponsiveModalDescription>
@@ -1653,42 +1653,42 @@ export function RecruiterCandidatesPage() {
             </ResponsiveModalDescription>
           </ResponsiveModalHeader>
 
-          <div className="space-y-6">
+ <div className="space-y-6">
             {/* Mode Selection */}
             {addCandidateMode === 'select' && (
-              <div className="space-y-4">
-                <h3 className="text-lg font-medium text-gray-900">How would you like to add the candidate?</h3>
+ <div className="space-y-4">
+ <h3 className="text-lg font-medium text-foreground">How would you like to add the candidate?</h3>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Button
                     variant="outline"
-                    className="h-24 p-6 flex flex-col items-center justify-center space-y-2 hover:bg-blue-50 hover:border-blue-300"
+ className="h-24 p-6 flex flex-col items-center justify-center space-y-2 hover:bg-blue-50 hover:border-blue-300"
                     onClick={() => setAddCandidateMode('manual')}
                   >
-                    <User className="h-8 w-8 text-blue-600" />
-                    <div className="text-center">
-                      <p className="font-medium">Add Manually</p>
-                      <p className="text-xs text-gray-500">Enter information manually</p>
+ <User className="h-8 w-8 text-blue-600" />
+ <div className="text-center">
+ <p className="font-medium">Add Manually</p>
+ <p className="text-xs text-muted-foreground">Enter information manually</p>
                     </div>
                   </Button>
 
                   <Button
                     variant="outline"
-                    className="h-24 p-6 flex flex-col items-center justify-center space-y-2 hover:bg-green-50 hover:border-green-300"
+ className="h-24 p-6 flex flex-col items-center justify-center space-y-2 hover:bg-green-50 hover:border-green-300"
                     onClick={() => {
                       setIsResumeParsingOpen(true)
                       setIsAddCandidateOpen(false)
                     }}
                   >
-                    <Brain className="h-8 w-8 text-green-600" />
-                    <div className="text-center">
-                      <p className="font-medium">Parse Resume</p>
-                      <p className="text-xs text-gray-500">AI extracts info from resume</p>
+ <Brain className="h-8 w-8 text-green-600" />
+ <div className="text-center">
+ <p className="font-medium">Parse Resume</p>
+ <p className="text-xs text-muted-foreground">AI extracts info from resume</p>
                     </div>
                   </Button>
                 </div>
 
-                <div className="flex justify-end">
+ <div className="flex justify-end">
                   <Button variant="outline" onClick={() => setIsAddCandidateOpen(false)}>
                     Cancel
                   </Button>
@@ -1700,47 +1700,47 @@ export function RecruiterCandidatesPage() {
             {addCandidateMode === 'manual' && (
               <>
             {/* Basic Information */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-1">
-                  Full Name <span className="text-red-500">*</span>
+ <label className="block text-sm font-medium mb-1">
+ Full Name <span className="text-red-500">*</span>
                 </label>
                 <Input
                   value={candidateForm.name}
                   onChange={(e) => handleCandidateFormChange('name', e.target.value)}
                   placeholder="John Doe"
-                  className={formErrors.name ? 'border-red-500' : ''}
+ className={formErrors.name ? 'border-red-500' : ''}
                 />
-                {formErrors.name && <p className="text-red-500 text-xs mt-1">{formErrors.name}</p>}
+ {formErrors.name && <p className="text-red-500 text-xs mt-1">{formErrors.name}</p>}
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">
-                  Email Address <span className="text-red-500">*</span>
+ <label className="block text-sm font-medium mb-1">
+ Email Address <span className="text-red-500">*</span>
                 </label>
                 <Input
                   type="email"
                   value={candidateForm.email}
                   onChange={(e) => handleCandidateFormChange('email', e.target.value)}
                   placeholder="john@example.com"
-                  className={formErrors.email ? 'border-red-500' : ''}
+ className={formErrors.email ? 'border-red-500' : ''}
                 />
-                {formErrors.email && <p className="text-red-500 text-xs mt-1">{formErrors.email}</p>}
+ {formErrors.email && <p className="text-red-500 text-xs mt-1">{formErrors.email}</p>}
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">Phone Number</label>
+ <label className="block text-sm font-medium mb-1">Phone Number</label>
                 <Input
                   value={candidateForm.phone}
                   onChange={(e) => handleCandidateFormChange('phone', e.target.value)}
                   placeholder="+1 (555) 123-4567"
-                  className={formErrors.phone ? 'border-red-500' : ''}
+ className={formErrors.phone ? 'border-red-500' : ''}
                 />
-                {formErrors.phone && <p className="text-red-500 text-xs mt-1">{formErrors.phone}</p>}
+ {formErrors.phone && <p className="text-red-500 text-xs mt-1">{formErrors.phone}</p>}
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">Location</label>
+ <label className="block text-sm font-medium mb-1">Location</label>
                 <Input
                   value={candidateForm.location}
                   onChange={(e) => handleCandidateFormChange('location', e.target.value)}
@@ -1749,7 +1749,7 @@ export function RecruiterCandidatesPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">Years of Experience</label>
+ <label className="block text-sm font-medium mb-1">Years of Experience</label>
                 <Input
                   type="number"
                   min="0"
@@ -1757,16 +1757,16 @@ export function RecruiterCandidatesPage() {
                   value={candidateForm.experience}
                   onChange={(e) => handleCandidateFormChange('experience', parseInt(e.target.value) || 0)}
                   placeholder="5"
-                  className={formErrors.experience ? 'border-red-500' : ''}
+ className={formErrors.experience ? 'border-red-500' : ''}
                 />
-                {formErrors.experience && <p className="text-red-500 text-xs mt-1">{formErrors.experience}</p>}
+ {formErrors.experience && <p className="text-red-500 text-xs mt-1">{formErrors.experience}</p>}
               </div>
             </div>
 
             {/* Skills */}
             <div>
-              <label className="block text-sm font-medium mb-2">Skills & Technologies</label>
-              <div className="flex gap-2 mb-2">
+ <label className="block text-sm font-medium mb-2">Skills & Technologies</label>
+ <div className="flex gap-2 mb-2">
                 <Input
                   value={currentSkill}
                   onChange={(e) => setCurrentSkill(e.target.value)}
@@ -1777,30 +1777,30 @@ export function RecruiterCandidatesPage() {
                     }
                   }}
                   placeholder="Add skills separated by commas (e.g., React, Python, AWS)"
-                  className="flex-1"
+ className="flex-1"
                 />
                 <Button
                   onClick={handleAddSkills}
                   disabled={!currentSkill.trim()}
                   variant="outline"
                 >
-                  <Plus className="h-4 w-4" />
+ <Plus className="h-4 w-4" />
                 </Button>
               </div>
-              <p className="text-xs text-gray-500 mb-2">
+ <p className="text-xs text-muted-foreground mb-2">
                 Tip: You can enter multiple skills separated by commas
               </p>
 
               {candidateForm.skills.length > 0 && (
-                <div className="flex flex-wrap gap-2">
+ <div className="flex flex-wrap gap-2">
                   {candidateForm.skills.map((skill, index) => (
-                    <Badge key={index} variant="secondary" className="flex items-center gap-1">
+ <Badge key={index} variant="secondary" className="flex items-center gap-1">
                       {skill}
                       <button
                         onClick={() => handleRemoveSkill(skill)}
-                        className="ml-1 hover:text-red-500"
+ className="ml-1 hover:text-red-500"
                       >
-                        <X className="h-3 w-3" />
+ <X className="h-3 w-3" />
                       </button>
                     </Badge>
                   ))}
@@ -1809,16 +1809,16 @@ export function RecruiterCandidatesPage() {
             </div>
 
             {/* URLs */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Resume</label>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
+ <label className="block text-sm font-medium mb-1">Resume</label>
+ <div className="space-y-2">
+ <div className="flex items-center gap-2">
                     <input
                       type="file"
                       accept=".pdf,.doc,.docx"
                       onChange={handleResumeFileChange}
-                      className="flex-1 text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+ className="flex-1 text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
                       disabled={isUploadingResume || isCreatingCandidate}
                     />
                     {resumeFile && !isUploadingResume && (
@@ -1829,87 +1829,87 @@ export function RecruiterCandidatesPage() {
                         onClick={() => setResumeFile(null)}
                         disabled={isCreatingCandidate}
                       >
-                        <X className="h-4 w-4" />
+ <X className="h-4 w-4" />
                       </Button>
                     )}
                   </div>
 
                   {resumeFile && (
-                    <div className="text-sm text-gray-600">
+ <div className="text-sm text-muted-foreground">
                       <p>Selected: {resumeFile.name}</p>
                       <p>Size: {(resumeFile.size / 1024 / 1024).toFixed(2)} MB</p>
                     </div>
                   )}
 
                   {isUploadingResume && (
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <RefreshCw className="h-4 w-4 animate-spin" />
+ <div className="space-y-2">
+ <div className="flex items-center gap-2 text-sm text-muted-foreground">
+ <RefreshCw className="h-4 w-4 animate-spin" />
                         <span>Uploading resume to secure storage...</span>
                       </div>
-                      <div className="w-full bg-gray-200 rounded-full h-2">
-                        <div className="bg-blue-600 h-2 rounded-full transition-all duration-300" style={{ width: '100%' }}></div>
+ <div className="w-full bg-muted rounded-full h-2">
+ <div className="bg-blue-600 h-2 rounded-full transition-all duration-300" style={{ width: '100%' }}></div>
                       </div>
                     </div>
                   )}
 
-                  <p className="text-xs text-gray-500">
+ <p className="text-xs text-muted-foreground">
                     Supported formats: PDF, DOC, DOCX (max 5MB)
                   </p>
                 </div>
-                {formErrors.resumeUrl && <p className="text-red-500 text-xs mt-1">{formErrors.resumeUrl}</p>}
+ {formErrors.resumeUrl && <p className="text-red-500 text-xs mt-1">{formErrors.resumeUrl}</p>}
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">LinkedIn Profile</label>
+ <label className="block text-sm font-medium mb-1">LinkedIn Profile</label>
                 <Input
                   value={candidateForm.linkedinUrl}
                   onChange={(e) => handleCandidateFormChange('linkedinUrl', e.target.value)}
                   placeholder="https://linkedin.com/in/username"
-                  className={formErrors.linkedinUrl ? 'border-red-500' : ''}
+ className={formErrors.linkedinUrl ? 'border-red-500' : ''}
                 />
-                {formErrors.linkedinUrl && <p className="text-red-500 text-xs mt-1">{formErrors.linkedinUrl}</p>}
+ {formErrors.linkedinUrl && <p className="text-red-500 text-xs mt-1">{formErrors.linkedinUrl}</p>}
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">GitHub Profile</label>
+ <label className="block text-sm font-medium mb-1">GitHub Profile</label>
                 <Input
                   value={candidateForm.githubUrl}
                   onChange={(e) => handleCandidateFormChange('githubUrl', e.target.value)}
                   placeholder="https://github.com/username"
-                  className={formErrors.githubUrl ? 'border-red-500' : ''}
+ className={formErrors.githubUrl ? 'border-red-500' : ''}
                 />
-                {formErrors.githubUrl && <p className="text-red-500 text-xs mt-1">{formErrors.githubUrl}</p>}
+ {formErrors.githubUrl && <p className="text-red-500 text-xs mt-1">{formErrors.githubUrl}</p>}
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">Portfolio URL</label>
+ <label className="block text-sm font-medium mb-1">Portfolio URL</label>
                 <Input
                   value={candidateForm.portfolioUrl}
                   onChange={(e) => handleCandidateFormChange('portfolioUrl', e.target.value)}
                   placeholder="https://portfolio.com"
-                  className={formErrors.portfolioUrl ? 'border-red-500' : ''}
+ className={formErrors.portfolioUrl ? 'border-red-500' : ''}
                 />
-                {formErrors.portfolioUrl && <p className="text-red-500 text-xs mt-1">{formErrors.portfolioUrl}</p>}
+ {formErrors.portfolioUrl && <p className="text-red-500 text-xs mt-1">{formErrors.portfolioUrl}</p>}
               </div>
             </div>
 
             {/* Compensation & Package Section */}
-            <div className="border-t pt-4">
-              <h3 className="text-md font-semibold mb-3">Compensation & Package</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-4">
+ <h3 className="text-md font-semibold mb-3">Compensation & Package</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Current CTC</label>
-                  <div className="flex gap-2">
+ <label className="block text-sm font-medium mb-1">Current CTC</label>
+ <div className="flex gap-2">
                     <Input
                       type="number"
                       value={candidateForm.currentCtc}
                       onChange={(e) => handleCandidateFormChange('currentCtc', e.target.value)}
                       placeholder="50000"
-                      className="flex-1"
+ className="flex-1"
                     />
                     <Select value={candidateForm.currentCtcCurrency} onValueChange={(value) => handleCandidateFormChange('currentCtcCurrency', value)}>
-                      <SelectTrigger className="w-24">
+ <SelectTrigger className="w-24">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -1923,17 +1923,17 @@ export function RecruiterCandidatesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-1">Expected CTC</label>
-                  <div className="flex gap-2">
+ <label className="block text-sm font-medium mb-1">Expected CTC</label>
+ <div className="flex gap-2">
                     <Input
                       type="number"
                       value={candidateForm.expectedCtc}
                       onChange={(e) => handleCandidateFormChange('expectedCtc', e.target.value)}
                       placeholder="60000"
-                      className="flex-1"
+ className="flex-1"
                     />
                     <Select value={candidateForm.expectedCtcCurrency} onValueChange={(value) => handleCandidateFormChange('expectedCtcCurrency', value)}>
-                      <SelectTrigger className="w-24">
+ <SelectTrigger className="w-24">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -1946,25 +1946,25 @@ export function RecruiterCandidatesPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                   <input
                     type="checkbox"
                     id="salaryNegotiable"
                     checked={candidateForm.salaryNegotiable}
                     onChange={(e) => handleCandidateFormChange('salaryNegotiable', e.target.checked)}
-                    className="h-4 w-4 rounded border-gray-300"
+ className="h-4 w-4 rounded border-border"
                   />
-                  <label htmlFor="salaryNegotiable" className="text-sm font-medium">Salary Negotiable</label>
+ <label htmlFor="salaryNegotiable" className="text-sm font-medium">Salary Negotiable</label>
                 </div>
               </div>
             </div>
 
             {/* Current Employment & Notice Period */}
-            <div className="border-t pt-4">
-              <h3 className="text-md font-semibold mb-3">Current Employment</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-4">
+ <h3 className="text-md font-semibold mb-3">Current Employment</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Current Company</label>
+ <label className="block text-sm font-medium mb-1">Current Company</label>
                   <Input
                     value={candidateForm.currentCompany}
                     onChange={(e) => handleCandidateFormChange('currentCompany', e.target.value)}
@@ -1973,7 +1973,7 @@ export function RecruiterCandidatesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-1">Current Designation</label>
+ <label className="block text-sm font-medium mb-1">Current Designation</label>
                   <Input
                     value={candidateForm.currentDesignation}
                     onChange={(e) => handleCandidateFormChange('currentDesignation', e.target.value)}
@@ -1982,7 +1982,7 @@ export function RecruiterCandidatesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-1">Notice Period (days)</label>
+ <label className="block text-sm font-medium mb-1">Notice Period (days)</label>
                   <Input
                     type="number"
                     value={candidateForm.noticePeriod}
@@ -1992,7 +1992,7 @@ export function RecruiterCandidatesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-1">Earliest Joining Date</label>
+ <label className="block text-sm font-medium mb-1">Earliest Joining Date</label>
                   <Input
                     type="date"
                     value={candidateForm.earliestJoiningDate}
@@ -2000,25 +2000,25 @@ export function RecruiterCandidatesPage() {
                   />
                 </div>
 
-                <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                   <input
                     type="checkbox"
                     id="noticePeriodNegotiable"
                     checked={candidateForm.noticePeriodNegotiable}
                     onChange={(e) => handleCandidateFormChange('noticePeriodNegotiable', e.target.checked)}
-                    className="h-4 w-4 rounded border-gray-300"
+ className="h-4 w-4 rounded border-border"
                   />
-                  <label htmlFor="noticePeriodNegotiable" className="text-sm font-medium">Notice Period Negotiable</label>
+ <label htmlFor="noticePeriodNegotiable" className="text-sm font-medium">Notice Period Negotiable</label>
                 </div>
               </div>
             </div>
 
             {/* Experience Details */}
-            <div className="border-t pt-4">
-              <h3 className="text-md font-semibold mb-3">Experience Details</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-4">
+ <h3 className="text-md font-semibold mb-3">Experience Details</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Total Experience (years)</label>
+ <label className="block text-sm font-medium mb-1">Total Experience (years)</label>
                   <Input
                     type="number"
                     step="0.5"
@@ -2029,7 +2029,7 @@ export function RecruiterCandidatesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-1">Relevant Experience (years)</label>
+ <label className="block text-sm font-medium mb-1">Relevant Experience (years)</label>
                   <Input
                     type="number"
                     step="0.5"
@@ -2042,11 +2042,11 @@ export function RecruiterCandidatesPage() {
             </div>
 
             {/* Location & Preferences */}
-            <div className="border-t pt-4">
-              <h3 className="text-md font-semibold mb-3">Location & Work Preferences</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-4">
+ <h3 className="text-md font-semibold mb-3">Location & Work Preferences</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Current Location</label>
+ <label className="block text-sm font-medium mb-1">Current Location</label>
                   <Input
                     value={candidateForm.currentLocation}
                     onChange={(e) => handleCandidateFormChange('currentLocation', e.target.value)}
@@ -2055,7 +2055,7 @@ export function RecruiterCandidatesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-1">Work Mode Preference</label>
+ <label className="block text-sm font-medium mb-1">Work Mode Preference</label>
                   <Select value={candidateForm.workModePreference} onValueChange={(value) => handleCandidateFormChange('workModePreference', value)}>
                     <SelectTrigger>
                       <SelectValue />
@@ -2068,25 +2068,25 @@ export function RecruiterCandidatesPage() {
                   </Select>
                 </div>
 
-                <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                   <input
                     type="checkbox"
                     id="willingToRelocate"
                     checked={candidateForm.willingToRelocate}
                     onChange={(e) => handleCandidateFormChange('willingToRelocate', e.target.checked)}
-                    className="h-4 w-4 rounded border-gray-300"
+ className="h-4 w-4 rounded border-border"
                   />
-                  <label htmlFor="willingToRelocate" className="text-sm font-medium">Willing to Relocate</label>
+ <label htmlFor="willingToRelocate" className="text-sm font-medium">Willing to Relocate</label>
                 </div>
               </div>
             </div>
 
             {/* Work Authorization */}
-            <div className="border-t pt-4">
-              <h3 className="text-md font-semibold mb-3">Work Authorization</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-4">
+ <h3 className="text-md font-semibold mb-3">Work Authorization</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Work Authorization</label>
+ <label className="block text-sm font-medium mb-1">Work Authorization</label>
                   <Input
                     value={candidateForm.workAuthorization}
                     onChange={(e) => handleCandidateFormChange('workAuthorization', e.target.value)}
@@ -2095,7 +2095,7 @@ export function RecruiterCandidatesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-1">Visa Status</label>
+ <label className="block text-sm font-medium mb-1">Visa Status</label>
                   <Input
                     value={candidateForm.visaStatus}
                     onChange={(e) => handleCandidateFormChange('visaStatus', e.target.value)}
@@ -2103,25 +2103,25 @@ export function RecruiterCandidatesPage() {
                   />
                 </div>
 
-                <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                   <input
                     type="checkbox"
                     id="requiresSponsorship"
                     checked={candidateForm.requiresSponsorship}
                     onChange={(e) => handleCandidateFormChange('requiresSponsorship', e.target.checked)}
-                    className="h-4 w-4 rounded border-gray-300"
+ className="h-4 w-4 rounded border-border"
                   />
-                  <label htmlFor="requiresSponsorship" className="text-sm font-medium">Requires Sponsorship</label>
+ <label htmlFor="requiresSponsorship" className="text-sm font-medium">Requires Sponsorship</label>
                 </div>
               </div>
             </div>
 
             {/* Education & Professional Details */}
-            <div className="border-t pt-4">
-              <h3 className="text-md font-semibold mb-3">Education & Professional Details</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-4">
+ <h3 className="text-md font-semibold mb-3">Education & Professional Details</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Highest Education</label>
+ <label className="block text-sm font-medium mb-1">Highest Education</label>
                   <Input
                     value={candidateForm.highestEducation}
                     onChange={(e) => handleCandidateFormChange('highestEducation', e.target.value)}
@@ -2130,7 +2130,7 @@ export function RecruiterCandidatesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-1">Specialization</label>
+ <label className="block text-sm font-medium mb-1">Specialization</label>
                   <Input
                     value={candidateForm.specialization}
                     onChange={(e) => handleCandidateFormChange('specialization', e.target.value)}
@@ -2141,11 +2141,11 @@ export function RecruiterCandidatesPage() {
             </div>
 
             {/* Additional Information */}
-            <div className="border-t pt-4">
-              <h3 className="text-md font-semibold mb-3">Additional Information</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-4">
+ <h3 className="text-md font-semibold mb-3">Additional Information</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Source</label>
+ <label className="block text-sm font-medium mb-1">Source</label>
                   <Select value={candidateForm.source} onValueChange={(value) => handleCandidateFormChange('source', value)}>
                     <SelectTrigger>
                       <SelectValue placeholder="How did you find this candidate?" />
@@ -2162,7 +2162,7 @@ export function RecruiterCandidatesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-1">Referral Name (if applicable)</label>
+ <label className="block text-sm font-medium mb-1">Referral Name (if applicable)</label>
                   <Input
                     value={candidateForm.referralName}
                     onChange={(e) => handleCandidateFormChange('referralName', e.target.value)}
@@ -2170,8 +2170,8 @@ export function RecruiterCandidatesPage() {
                   />
                 </div>
 
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium mb-1">Availability for Interview</label>
+ <div className="md:col-span-2">
+ <label className="block text-sm font-medium mb-1">Availability for Interview</label>
                   <Input
                     value={candidateForm.availabilityForInterview}
                     onChange={(e) => handleCandidateFormChange('availabilityForInterview', e.target.value)}
@@ -2179,25 +2179,25 @@ export function RecruiterCandidatesPage() {
                   />
                 </div>
 
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium mb-1">Internal Notes</label>
+ <div className="md:col-span-2">
+ <label className="block text-sm font-medium mb-1">Internal Notes</label>
                   <textarea
                     value={candidateForm.notes}
                     onChange={(e) => handleCandidateFormChange('notes', e.target.value)}
                     placeholder="Any additional notes about the candidate..."
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[80px]"
+ className="w-full px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[80px]"
                   />
                 </div>
               </div>
             </div>
 
             {/* Form Actions */}
-            <div className="flex justify-between space-x-3 pt-4 border-t">
+ <div className="flex justify-between space-x-3 pt-4 border-t">
               <Button variant="outline" onClick={() => setAddCandidateMode('select')}>
-                <ArrowLeft className="h-4 w-4 mr-2" />
+ <ArrowLeft className="h-4 w-4 mr-2" />
                 Back
               </Button>
-              <div className="flex space-x-3">
+ <div className="flex space-x-3">
                 <Button variant="outline" onClick={() => {
                   resetCandidateForm()
                   setIsAddCandidateOpen(false)
@@ -2207,12 +2207,12 @@ export function RecruiterCandidatesPage() {
                 <Button onClick={handleCreateCandidate} disabled={isCreatingCandidate}>
                   {isCreatingCandidate ? (
                     <>
-                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+ <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
                       Creating...
                     </>
                   ) : (
                     <>
-                      <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
                       Create Candidate
                     </>
                   )}
@@ -2227,7 +2227,7 @@ export function RecruiterCandidatesPage() {
 
       {/* Bulk Upload Dialog */}
       <ResponsiveModal open={isUploadDialogOpen} onOpenChange={setIsUploadDialogOpen}>
-        <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+ <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <ResponsiveModalHeader>
             <ResponsiveModalTitle>Bulk Upload Candidates</ResponsiveModalTitle>
             <ResponsiveModalDescription>
@@ -2239,41 +2239,41 @@ export function RecruiterCandidatesPage() {
               }
             </ResponsiveModalDescription>
           </ResponsiveModalHeader>
-          <div className="space-y-6">
+ <div className="space-y-6">
             {/* Mode Selection */}
             {bulkUploadMode === 'select' && (
-              <div className="space-y-4">
-                <h3 className="text-lg font-medium text-gray-900">Choose Upload Method</h3>
+ <div className="space-y-4">
+ <h3 className="text-lg font-medium text-foreground">Choose Upload Method</h3>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Button
                     variant="outline"
-                    className="h-32 p-6 flex flex-col items-center justify-center space-y-3 hover:bg-blue-50 hover:border-blue-300"
+ className="h-32 p-6 flex flex-col items-center justify-center space-y-3 hover:bg-blue-50 hover:border-blue-300"
                     onClick={() => setBulkUploadMode('csv')}
                   >
-                    <FileText className="h-10 w-10 text-blue-600" />
-                    <div className="text-center">
-                      <p className="font-medium">CSV Upload</p>
-                      <p className="text-xs text-gray-500">Upload structured data file</p>
-                      <p className="text-xs text-gray-400 mt-1">Fast • Batch import</p>
+ <FileText className="h-10 w-10 text-blue-600" />
+ <div className="text-center">
+ <p className="font-medium">CSV Upload</p>
+ <p className="text-xs text-muted-foreground">Upload structured data file</p>
+ <p className="text-xs text-muted-foreground mt-1">Fast • Batch import</p>
                     </div>
                   </Button>
 
                   <Button
                     variant="outline"
-                    className="h-32 p-6 flex flex-col items-center justify-center space-y-3 hover:bg-green-50 hover:border-green-300"
+ className="h-32 p-6 flex flex-col items-center justify-center space-y-3 hover:bg-green-50 hover:border-green-300"
                     onClick={() => setBulkUploadMode('resumes')}
                   >
-                    <Brain className="h-10 w-10 text-green-600" />
-                    <div className="text-center">
-                      <p className="font-medium">Resume Upload</p>
-                      <p className="text-xs text-gray-500">AI extracts candidate data</p>
-                      <p className="text-xs text-gray-400 mt-1">Up to 20 resumes • AI powered</p>
+ <Brain className="h-10 w-10 text-green-600" />
+ <div className="text-center">
+ <p className="font-medium">Resume Upload</p>
+ <p className="text-xs text-muted-foreground">AI extracts candidate data</p>
+ <p className="text-xs text-muted-foreground mt-1">Up to 20 resumes • AI powered</p>
                     </div>
                   </Button>
                 </div>
 
-                <div className="flex justify-end">
+ <div className="flex justify-end">
                   <Button variant="outline" onClick={handleUploadCancel}>
                     Cancel
                   </Button>
@@ -2283,14 +2283,14 @@ export function RecruiterCandidatesPage() {
 
             {/* CSV Upload Mode */}
             {bulkUploadMode === 'csv' && (
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 mb-4">
+ <div className="space-y-4">
+ <div className="flex items-center gap-2 mb-4">
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => setBulkUploadMode('select')}
                   >
-                    <ArrowLeft className="h-4 w-4 mr-1" />
+ <ArrowLeft className="h-4 w-4 mr-1" />
                     Back
                   </Button>
                 </div>
@@ -2301,72 +2301,72 @@ export function RecruiterCandidatesPage() {
                     type="file"
                     accept=".csv,.xls,.xlsx"
                     onChange={handleFileSelect}
-                    className="hidden"
+ className="hidden"
                     id="csv-file-upload"
                   />
                   <label
                     htmlFor="csv-file-upload"
-                    className="flex items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-gray-400"
+ className="flex items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-border"
                   >
-                    <div className="text-center">
-                      <FileText className="h-8 w-8 mx-auto mb-2 text-gray-400" />
-                      <p className="text-sm text-gray-600">
+ <div className="text-center">
+ <FileText className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+ <p className="text-sm text-muted-foreground">
                         {uploadFile ? uploadFile.name : "Click to select CSV or Excel file"}
                       </p>
-                      <p className="text-xs text-gray-500 mt-1">Max file size: 10MB</p>
+ <p className="text-xs text-muted-foreground mt-1">Max file size: 10MB</p>
                     </div>
                   </label>
                 </div>
 
                 {process.env.NEXT_PUBLIC_GEMINI_API_KEY && (
-                  <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                     <input
                       type="checkbox"
                       id="use-ai"
                       checked={useAI}
                       onChange={(e) => setUseAI(e.target.checked)}
-                      className="rounded"
+ className="rounded"
                     />
-                    <label htmlFor="use-ai" className="text-sm">
+ <label htmlFor="use-ai" className="text-sm">
                       Use AI for intelligent data mapping (costs apply)
                     </label>
                   </div>
                 )}
 
                 {currentUploadJob && (
-                  <div className="border rounded-lg p-4 bg-gray-50">
-                    <div className="flex items-center gap-2 mb-2">
+ <div className="border rounded-lg p-4 bg-muted">
+ <div className="flex items-center gap-2 mb-2">
                       {getJobStatusIcon(currentUploadJob.status)}
-                      <span className="font-medium">Upload Progress</span>
+ <span className="font-medium">Upload Progress</span>
                     </div>
                     {currentUploadJob.progress.total > 0 && (
-                      <div className="space-y-2">
-                        <Progress value={currentUploadJob.progress.percentage} className="w-full" />
-                        <div className="flex justify-between text-xs text-gray-600">
+ <div className="space-y-2">
+ <Progress value={currentUploadJob.progress.percentage} className="w-full" />
+ <div className="flex justify-between text-xs text-muted-foreground">
                           <span>{currentUploadJob.progress.processed}/{currentUploadJob.progress.total} processed</span>
                           <span>{currentUploadJob.progress.percentage}%</span>
                         </div>
-                        <div className="flex justify-between text-xs">
-                          <span className="text-green-600">✓ {currentUploadJob.progress.successful} successful</span>
+ <div className="flex justify-between text-xs">
+ <span className="text-green-600">✓ {currentUploadJob.progress.successful} successful</span>
                           {currentUploadJob.progress.failed > 0 && (
-                            <span className="text-red-600">✗ {currentUploadJob.progress.failed} failed</span>
+ <span className="text-red-600">✗ {currentUploadJob.progress.failed} failed</span>
                           )}
                         </div>
                       </div>
                     )}
-                    <p className="text-sm text-gray-600 mt-2">{currentUploadJob.message}</p>
+ <p className="text-sm text-muted-foreground mt-2">{currentUploadJob.message}</p>
                     {currentUploadJob.error && (
-                      <p className="text-sm text-red-600 mt-1">{currentUploadJob.error}</p>
+ <p className="text-sm text-red-600 mt-1">{currentUploadJob.error}</p>
                     )}
                   </div>
                 )}
 
-                <div className="text-xs text-gray-500 space-y-1 bg-gray-50 p-3 rounded">
+ <div className="text-xs text-muted-foreground space-y-1 bg-muted p-3 rounded">
                   <p><strong>Expected columns:</strong> name, email, phone, location, experience, skills</p>
                   <p><strong>Optional columns:</strong> resume_url, linkedin_url, github_url, portfolio_url</p>
                 </div>
 
-                <div className="flex justify-end space-x-2">
+ <div className="flex justify-end space-x-2">
                   <Button variant="outline" onClick={handleUploadCancel}>
                     Cancel
                   </Button>
@@ -2376,12 +2376,12 @@ export function RecruiterCandidatesPage() {
                   >
                     {isUploading ? (
                       <>
-                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+ <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
                         Uploading...
                       </>
                     ) : (
                       <>
-                        <Upload className="h-4 w-4 mr-2" />
+ <Upload className="h-4 w-4 mr-2" />
                         Start Upload
                       </>
                     )}
@@ -2392,14 +2392,14 @@ export function RecruiterCandidatesPage() {
 
             {/* Resume Upload Mode */}
             {bulkUploadMode === 'resumes' && (
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 mb-4">
+ <div className="space-y-4">
+ <div className="flex items-center gap-2 mb-4">
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => setBulkUploadMode('select')}
                   >
-                    <ArrowLeft className="h-4 w-4 mr-1" />
+ <ArrowLeft className="h-4 w-4 mr-1" />
                     Back
                   </Button>
                 </div>
@@ -2410,31 +2410,31 @@ export function RecruiterCandidatesPage() {
                     multiple
                     accept=".pdf,.doc,.docx,.txt"
                     onChange={(e) => e.target.files && handleResumeFilesSelect(e.target.files)}
-                    className="hidden"
+ className="hidden"
                     id="resume-files-upload"
                   />
                   <label
                     htmlFor="resume-files-upload"
-                    className="flex items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-gray-400"
+ className="flex items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-border"
                   >
-                    <div className="text-center">
-                      <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
-                      <p className="text-sm text-gray-600">
+ <div className="text-center">
+ <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+ <p className="text-sm text-muted-foreground">
                         {resumeFiles.length > 0 
                           ? `${resumeFiles.length} resume(s) selected`
                           : "Click to select multiple resume files"
                         }
                       </p>
-                      <p className="text-xs text-gray-500 mt-1">PDF, DOC, DOCX, TXT • Max 20 files • 10MB each</p>
+ <p className="text-xs text-muted-foreground mt-1">PDF, DOC, DOCX, TXT • Max 20 files • 10MB each</p>
                     </div>
                   </label>
                 </div>
 
                 {resumeFiles.length > 0 && (
-                  <div className="max-h-32 overflow-y-auto border rounded p-3 bg-gray-50">
-                    <p className="text-sm font-medium text-gray-700 mb-2">Selected Files:</p>
+ <div className="max-h-32 overflow-y-auto border rounded p-3 bg-muted">
+ <p className="text-sm font-medium text-muted-foreground mb-2">Selected Files:</p>
                     {resumeFiles.map((file, index) => (
-                      <div key={index} className="text-xs text-gray-600 flex items-center justify-between py-1">
+ <div key={index} className="text-xs text-muted-foreground flex items-center justify-between py-1">
                         <span>{file.name}</span>
                         <span>{formatFileSize(file.size)}</span>
                       </div>
@@ -2443,27 +2443,27 @@ export function RecruiterCandidatesPage() {
                 )}
 
                 {bulkResumeProgress && (
-                  <div className="border rounded-lg p-4 bg-blue-50">
-                    <div className="flex items-center gap-2 mb-2">
-                      <RefreshCw className={`h-4 w-4 ${bulkResumeProgress.progress < 100 ? 'animate-spin' : ''} text-blue-600`} />
-                      <span className="font-medium">Processing Resumes</span>
+ <div className="border rounded-lg p-4 bg-blue-50">
+ <div className="flex items-center gap-2 mb-2">
+ <RefreshCw className={`h-4 w-4 ${bulkResumeProgress.progress < 100 ? 'animate-spin' : ''} text-blue-600`} />
+ <span className="font-medium">Processing Resumes</span>
                     </div>
-                    <div className="space-y-2">
-                      <Progress value={bulkResumeProgress.progress} className="w-full" />
-                      <div className="flex justify-between text-xs text-gray-600">
+ <div className="space-y-2">
+ <Progress value={bulkResumeProgress.progress} className="w-full" />
+ <div className="flex justify-between text-xs text-muted-foreground">
                         <span>{bulkResumeProgress.processed}/{bulkResumeProgress.totalFiles} processed</span>
                         <span>{bulkResumeProgress.progress}%</span>
                       </div>
-                      <div className="flex justify-between text-xs">
-                        <span className="text-green-600">✓ {bulkResumeProgress.successful} successful</span>
-                        <span className="text-red-600">✗ {bulkResumeProgress.failed} failed</span>
+ <div className="flex justify-between text-xs">
+ <span className="text-green-600">✓ {bulkResumeProgress.successful} successful</span>
+ <span className="text-red-600">✗ {bulkResumeProgress.failed} failed</span>
                       </div>
-                      <p className="text-sm text-gray-700 mt-2">{bulkResumeProgress.stage}</p>
+ <p className="text-sm text-muted-foreground mt-2">{bulkResumeProgress.stage}</p>
                       {bulkResumeProgress.currentFile && (
-                        <p className="text-xs text-gray-500">
+ <p className="text-xs text-muted-foreground">
                           {bulkResumeProgress.stage === 'Rate limiting delay' ? (
-                            <span className="flex items-center gap-1">
-                              <Clock className="h-3 w-3" />
+ <span className="flex items-center gap-1">
+ <Clock className="h-3 w-3" />
                               {bulkResumeProgress.currentFile}
                             </span>
                           ) : (
@@ -2472,7 +2472,7 @@ export function RecruiterCandidatesPage() {
                         </p>
                       )}
                       {bulkResumeProgress.rateLimitInfo && bulkResumeProgress.progress === 0 && (
-                        <p className="text-xs text-blue-700 bg-blue-100 p-2 rounded mt-2">
+ <p className="text-xs text-blue-700 bg-blue-100 p-2 rounded mt-2">
                           ℹ️ {bulkResumeProgress.rateLimitInfo}
                         </p>
                       )}
@@ -2481,36 +2481,36 @@ export function RecruiterCandidatesPage() {
                 )}
 
                 {failedResumeFiles.length > 0 && (
-                  <div className="border rounded-lg p-4 bg-red-50 border-red-200">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2">
-                        <XCircle className="h-5 w-5 text-red-600" />
-                        <span className="font-medium text-red-900">Failed Files ({failedResumeFiles.length})</span>
+ <div className="border rounded-lg p-4 bg-red-50 border-red-200">
+ <div className="flex items-center justify-between mb-3">
+ <div className="flex items-center gap-2">
+ <XCircle className="h-5 w-5 text-red-600" />
+ <span className="font-medium text-red-900">Failed Files ({failedResumeFiles.length})</span>
                       </div>
                       <Button
                         size="sm"
                         onClick={handleReparseFailedFiles}
                         disabled={isUploading}
-                        className="bg-red-600 hover:bg-red-700 text-white"
+ className="bg-red-600 hover:bg-red-700 text-white"
                       >
-                        <RefreshCw className="h-3 w-3 mr-1" />
+ <RefreshCw className="h-3 w-3 mr-1" />
                         Reparse Failed Files
                       </Button>
                     </div>
-                    <div className="max-h-48 overflow-y-auto space-y-2">
+ <div className="max-h-48 overflow-y-auto space-y-2">
                       {failedResumeFiles.map((failed, index) => {
                         const getErrorIcon = (errorType: string) => {
                           switch (errorType) {
                             case 'rate_limit':
-                              return <Clock className="h-4 w-4 text-orange-500" />
+ return <Clock className="h-4 w-4 text-orange-500" />
                             case 'service_unavailable':
-                              return <AlertCircle className="h-4 w-4 text-yellow-500" />
+ return <AlertCircle className="h-4 w-4 text-yellow-500" />
                             case 'unsupported_format':
-                              return <FileText className="h-4 w-4 text-purple-500" />
+ return <FileText className="h-4 w-4 text-purple-500" />
                             case 'parse_error':
-                              return <XCircle className="h-4 w-4 text-red-500" />
+ return <XCircle className="h-4 w-4 text-red-500" />
                             default:
-                              return <XCircle className="h-4 w-4 text-red-500" />
+ return <XCircle className="h-4 w-4 text-red-500" />
                           }
                         }
 
@@ -2534,67 +2534,67 @@ export function RecruiterCandidatesPage() {
                         }
 
                         return (
-                          <div key={index} className="bg-white p-3 rounded border border-red-200">
-                            <div className="flex items-start gap-2">
+ <div key={index} className="bg-white p-3 rounded border border-red-200">
+ <div className="flex items-start gap-2">
                               {getErrorIcon(failed.errorType)}
-                              <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-gray-900 truncate">
+ <div className="flex-1 min-w-0">
+ <p className="text-sm font-medium text-foreground truncate">
                                   {failed.originalFileName}
                                 </p>
-                                <div className="flex items-center gap-2 mt-1 flex-wrap">
-                                  <Badge variant="outline" className="text-xs">
+ <div className="flex items-center gap-2 mt-1 flex-wrap">
+ <Badge variant="outline" className="text-xs">
                                     {getErrorTypeLabel(failed.errorType)}
                                   </Badge>
                                   {failed.fileSize && (
-                                    <span className="text-xs text-gray-500">
+ <span className="text-xs text-muted-foreground">
                                       {formatFileSize(failed.fileSize)}
                                     </span>
                                   )}
                                   {failed.modelUsed && (
-                                    <Badge variant="outline" className="text-xs bg-purple-50 text-purple-700 border-purple-200">
+ <Badge variant="outline" className="text-xs bg-purple-50 text-purple-700 border-purple-200">
                                       {failed.modelUsed === 'gpt-4o-mini' ? '🤖 OpenAI' : '🔮 Gemini'}
                                     </Badge>
                                   )}
                                 </div>
-                                <p className="text-xs text-red-700 mt-1">{failed.error}</p>
+ <p className="text-xs text-red-700 mt-1">{failed.error}</p>
                               </div>
                             </div>
                           </div>
                         )
                       })}
                     </div>
-                    <div className="mt-3 p-2 bg-red-100 rounded text-xs text-red-800">
+ <div className="mt-3 p-2 bg-red-100 rounded text-xs text-red-800">
                       <strong>Tip:</strong> Click "Reparse Failed Files" to retry with improved error handling, exponential backoff, and automatic OpenAI fallback.
                     </div>
                   </div>
                 )}
 
-                <div className="text-xs text-gray-500 bg-amber-50 p-3 rounded border border-amber-200">
-                  <p className="text-amber-800"><strong>AI Processing:</strong> Each resume will be analyzed to extract candidate information automatically.</p>
+ <div className="text-xs text-muted-foreground bg-amber-50 p-3 rounded border border-amber-200">
+ <p className="text-amber-800"><strong>AI Processing:</strong> Each resume will be analyzed to extract candidate information automatically.</p>
                   {resumeFiles.length > 10 && (
-                    <p className="text-orange-700 mt-2 font-medium">
+ <p className="text-orange-700 mt-2 font-medium">
                       ⚠️ Processing {resumeFiles.length} files with 3-second delays between each to avoid rate limits (~{Math.ceil(resumeFiles.length * 3 / 60)} min total).
                     </p>
                   )}
                 </div>
 
-                <div className="flex justify-end space-x-2">
+ <div className="flex justify-end space-x-2">
                   <Button variant="outline" onClick={handleUploadCancel} disabled={isUploading}>
                     Cancel
                   </Button>
                   <Button
                     onClick={handleBulkResumeUpload}
                     disabled={resumeFiles.length === 0 || isUploading}
-                    className="bg-green-600 hover:bg-green-700"
+ className="bg-green-600 hover:bg-green-700"
                   >
                     {isUploading ? (
                       <>
-                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+ <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
                         Processing...
                       </>
                     ) : (
                       <>
-                        <Brain className="h-4 w-4 mr-2" />
+ <Brain className="h-4 w-4 mr-2" />
                         Process with AI
                       </>
                     )}
@@ -2608,15 +2608,15 @@ export function RecruiterCandidatesPage() {
 
       {/* Candidate Profile Dialog */}
       <ResponsiveModal open={isProfileDialogOpen} onOpenChange={setIsProfileDialogOpen}>
-        <ResponsiveModalContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+ <ResponsiveModalContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
           <ResponsiveModalHeader>
             <ResponsiveModalTitle>Candidate Profile</ResponsiveModalTitle>
             <ResponsiveModalDescription>Detailed information about the candidate</ResponsiveModalDescription>
           </ResponsiveModalHeader>
           {selectedCandidate && (
-            <div className="space-y-6">
-              <div className="flex items-start space-x-6">
-                <Avatar className="h-20 w-20">
+ <div className="space-y-6">
+ <div className="flex items-start space-x-6">
+ <Avatar className="h-20 w-20">
                   <AvatarImage src={selectedCandidate.profilePicture || "/placeholder.svg"} />
                   <AvatarFallback>
                     {selectedCandidate.name
@@ -2625,31 +2625,31 @@ export function RecruiterCandidatesPage() {
                       .join("")}
                   </AvatarFallback>
                 </Avatar>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between">
+ <div className="flex-1">
+ <div className="flex items-center justify-between">
                     <div>
-                      <h2 className="text-2xl font-bold">{selectedCandidate.name}</h2>
-                      <p className="text-lg text-gray-600">{selectedCandidate.title}</p>
+ <h2 className="text-2xl font-bold">{selectedCandidate.name}</h2>
+ <p className="text-lg text-muted-foreground">{selectedCandidate.title}</p>
                     </div>
-                    <Badge className={getStatusBadgeColor(selectedCandidate.status)}>
+ <Badge className={getStatusBadgeColor(selectedCandidate.status)}>
                       {getStatusDisplayName(selectedCandidate.status)}
                     </Badge>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                    <div className="flex items-center text-sm">
-                      <Mail className="h-4 w-4 mr-2 text-gray-500" />
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+ <div className="flex items-center text-sm">
+ <Mail className="h-4 w-4 mr-2 text-muted-foreground" />
                       <span>{selectedCandidate.email}</span>
                     </div>
-                    <div className="flex items-center text-sm">
-                      <Phone className="h-4 w-4 mr-2 text-gray-500" />
+ <div className="flex items-center text-sm">
+ <Phone className="h-4 w-4 mr-2 text-muted-foreground" />
                       <span>{selectedCandidate.phone}</span>
                     </div>
-                    <div className="flex items-center text-sm">
-                      <MapPin className="h-4 w-4 mr-2 text-gray-500" />
+ <div className="flex items-center text-sm">
+ <MapPin className="h-4 w-4 mr-2 text-muted-foreground" />
                       <span>{selectedCandidate.location}</span>
                     </div>
-                    <div className="flex items-center text-sm">
-                      <Briefcase className="h-4 w-4 mr-2 text-gray-500" />
+ <div className="flex items-center text-sm">
+ <Briefcase className="h-4 w-4 mr-2 text-muted-foreground" />
                       <span>{selectedCandidate.experience} experience</span>
                     </div>
                   </div>
@@ -2657,13 +2657,13 @@ export function RecruiterCandidatesPage() {
               </div>
 
               <div>
-                <h3 className="text-lg font-medium mb-2">Summary</h3>
-                <p className="text-gray-600">{selectedCandidate.summary}</p>
+ <h3 className="text-lg font-medium mb-2">Summary</h3>
+ <p className="text-muted-foreground">{selectedCandidate.summary}</p>
               </div>
 
               <div>
-                <h3 className="text-lg font-medium mb-2">Skills</h3>
-                <div className="flex flex-wrap gap-2">
+ <h3 className="text-lg font-medium mb-2">Skills</h3>
+ <div className="flex flex-wrap gap-2">
                   {selectedCandidate.skills.map((skill) => (
                     <Badge key={skill} variant="secondary">
                       {skill}
@@ -2673,48 +2673,48 @@ export function RecruiterCandidatesPage() {
               </div>
 
               <div>
-                <h3 className="text-lg font-medium mb-2">Education</h3>
-                <p className="text-gray-600">{selectedCandidate.education}</p>
+ <h3 className="text-lg font-medium mb-2">Education</h3>
+ <p className="text-muted-foreground">{selectedCandidate.education}</p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <h3 className="text-lg font-medium mb-2">Availability</h3>
-                  <p className="text-gray-600">{selectedCandidate.availability}</p>
+ <h3 className="text-lg font-medium mb-2">Availability</h3>
+ <p className="text-muted-foreground">{selectedCandidate.availability}</p>
                 </div>
                 <div>
-                  <h3 className="text-lg font-medium mb-2">Salary Expectation</h3>
-                  <p className="text-gray-600">{selectedCandidate.salaryExpectation}</p>
+ <h3 className="text-lg font-medium mb-2">Salary Expectation</h3>
+ <p className="text-muted-foreground">{selectedCandidate.salaryExpectation}</p>
                 </div>
               </div>
 
               <div>
-                <h3 className="text-lg font-medium mb-2">Applied Jobs</h3>
-                <div className="space-y-2">
+ <h3 className="text-lg font-medium mb-2">Applied Jobs</h3>
+ <div className="space-y-2">
                   {selectedCandidate.appliedJobs.length > 0 ? (
                     selectedCandidate.appliedJobs.map((job, index) => (
-                      <div key={index} className="p-2 bg-gray-50 dark:bg-gray-800 rounded">
+ <div key={index} className="p-2 bg-muted rounded">
                         {job}
                       </div>
                     ))
                   ) : (
-                    <p className="text-gray-500 italic">No applications yet</p>
+ <p className="text-muted-foreground italic">No applications yet</p>
                   )}
                 </div>
               </div>
 
-              <div className="flex justify-end space-x-3">
+ <div className="flex justify-end space-x-3">
                 <Button variant="outline">
-                  <MessageSquare className="h-4 w-4 mr-2" />
+ <MessageSquare className="h-4 w-4 mr-2" />
                   Send Message
                 </Button>
                 <Button variant="outline">
-                  <Mail className="h-4 w-4 mr-2" />
+ <Mail className="h-4 w-4 mr-2" />
                   Send Email
                 </Button>
                 {selectedCandidate.resumeUrl && (
                   <Button variant="outline">
-                    <Download className="h-4 w-4 mr-2" />
+ <Download className="h-4 w-4 mr-2" />
                     Download Resume
                   </Button>
                 )}

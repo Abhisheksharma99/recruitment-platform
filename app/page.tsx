@@ -150,35 +150,35 @@ export default function HomePage() {
     setApiProgress(0)
   }
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 dark:border-blue-400"></div></div>
+ if (loading) return <div className="min-h-screen flex items-center justify-center bg-background"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div></div>
 
   if (user) return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-950">
-      <div className="text-center bg-white dark:bg-gray-800 p-8 rounded-lg shadow-lg max-w-md border border-gray-200 dark:border-gray-700">
-        <div className="relative mb-6">
-          <div className="w-16 h-16 mx-auto bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mb-4">
-            <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{countdown}</div>
+ <div className="min-h-screen flex items-center justify-center bg-background">
+ <div className="text-center bg-card p-8 rounded-2xl shadow-lg max-w-md border border-border animate-scale-in">
+ <div className="relative mb-6">
+ <div className="w-16 h-16 mx-auto bg-primary/10 rounded-full flex items-center justify-center mb-4">
+ <div className="text-2xl font-bold text-primary">{countdown}</div>
           </div>
-          <div className="w-16 h-16 mx-auto absolute top-0 left-1/2 transform -translate-x-1/2">
-            <div className="w-full h-full border-4 border-blue-200 dark:border-blue-900 rounded-full animate-spin border-t-blue-600 dark:border-t-blue-400"></div>
+ <div className="w-16 h-16 mx-auto absolute top-0 left-1/2 transform -translate-x-1/2">
+ <div className="w-full h-full border-4 border-primary/20 rounded-full animate-spin border-t-primary"></div>
           </div>
         </div>
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Redirecting to your dashboard...</h2>
-        <p className="text-gray-600 dark:text-gray-300 mb-1">Welcome back, {user.name}!</p>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Role: {user.role}</p>
-        <p className="text-sm text-gray-600 dark:text-gray-300 mb-6">Redirecting in {countdown} second{countdown !== 1 ? "s" : ""}...</p>
-        <Button onClick={handleManualRedirect} className="w-full bg-transparent dark:bg-transparent" variant="outline">Go Now</Button>
+ <h2 className="text-xl font-semibold text-foreground mb-2">Redirecting to your dashboard...</h2>
+ <p className="text-muted-foreground mb-1">Welcome back, {user.name}!</p>
+ <p className="text-sm text-muted-foreground mb-4">Role: {user.role}</p>
+ <p className="text-sm text-muted-foreground mb-6">Redirecting in {countdown} second{countdown !== 1 ? "s" : ""}...</p>
+ <Button onClick={handleManualRedirect} className="w-full" variant="outline">Go Now</Button>
       </div>
     </div>
   )
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-950 relative overflow-hidden">
-      <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-100 via-transparent to-transparent dark:from-blue-950/20 dark:via-transparent"></div>
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-purple-100 via-transparent to-transparent dark:from-purple-950/20 dark:via-transparent"></div>
-        <div className="absolute top-0 right-0 w-1/2 h-1/2 bg-gradient-to-bl from-blue-50 to-transparent dark:from-blue-950/10 blur-3xl"></div>
-        <div className="absolute bottom-0 left-0 w-1/2 h-1/2 bg-gradient-to-tr from-purple-50 to-transparent dark:from-purple-950/10 blur-3xl"></div>
+ <div className="min-h-screen bg-background relative overflow-hidden">
+ <div className="fixed inset-0 pointer-events-none">
+ <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent"></div>
+ <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-chart-4/5 via-transparent to-transparent"></div>
+ <div className="absolute top-0 right-0 w-1/2 h-1/2 bg-gradient-to-bl from-primary/3 to-transparent blur-3xl"></div>
+ <div className="absolute bottom-0 left-0 w-1/2 h-1/2 bg-gradient-to-tr from-chart-3/3 to-transparent blur-3xl"></div>
       </div>
       <LandingNav onLoginClick={() => setLoginModalOpen(true)} />
       <HeroSection onDemoClick={() => setDemoModalOpen(true)} />

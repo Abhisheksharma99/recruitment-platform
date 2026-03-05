@@ -6,6 +6,7 @@ import pdfParse from "pdf-parse"
 import mammoth from "mammoth"
 import cloudinaryUploader from "@/lib/cloudinary-upload"
 import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
+import { requireFeature } from "@/lib/subscription-guard"
 import {
   createComprehensiveResumeParsingPrompt,
   sanitizeCandidateData
@@ -214,8 +215,8 @@ const AI_MODELS = {
   // TIER 1: Groq (Free/cheap, fast, best option)
   GROQ_PRIMARY: 'meta-llama/llama-4-maverick-17b-128e-instruct',
   // TIER 2: Google Gemini (Free tier available, good quality)
-  GEMINI_FLASH: 'gemini-2.5-flash',
-  GEMINI_PRO: 'gemini-2.5-pro',
+  GEMINI_FLASH: 'gemini-2.0-flash',
+  GEMINI_PRO: 'gemini-2.0-flash',
   // TIER 3: OpenAI GPT-4o-mini (Paid, use only as last resort)
   OPENAI_FALLBACK: 'gpt-4o-mini'
 } as const
@@ -328,7 +329,7 @@ async function parseResumeWithGemini(file: File, fileName: string, apiKey: strin
     const extractedText = await extractTextFromFile(file, fileName)
     const prompt = createComprehensiveResumeParsingPrompt(fileName)
 
-    // Use gemini-2.5-flash first (faster), fallback to pro if needed
+    // Use gemini-2.0-flash first (faster)
     const model = AI_MODELS.GEMINI_FLASH
 
     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
@@ -564,6 +565,10 @@ export async function POST(request: NextRequest) {
     if (!user || !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
+
+    // Check feature access for bulk operations (enterprise only)
+    const featureDenied = await requireFeature(user.tenantId, "bulk_operations")
+    if (featureDenied) return featureDenied
 
     const formData = await request.formData()
     const files: File[] = []

@@ -2,15 +2,16 @@ import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
 
-export async function GET(request: NextRequest, { params }: { params: { jobId: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ jobId: string }> }) {
   try {
+    const { jobId } = await params
     const user = await getCurrentUser()
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
     let whereClause = "WHERE j.id = $1"
-    const queryParams = [params.jobId]
+    const queryParams = [jobId]
     let paramIndex = 2
 
     // Apply tenant isolation
@@ -62,18 +63,19 @@ export async function GET(request: NextRequest, { params }: { params: { jobId: s
   }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: { jobId: string } }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ jobId: string }> }) {
   try {
+    const { jobId } = await params
     const user = await getCurrentUser()
     if (!user || (user.role !== "admin" && user.role !== "recruiter" && user.role !== "super_admin")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
     const jobData = await request.json()
-    
+
     // First check if job exists and user has access
     let whereClause = "WHERE id = $1"
-    const checkParams = [params.jobId]
+    const checkParams = [jobId]
     let paramIndex = 2
 
     if (user.role === "super_admin") {
@@ -108,7 +110,7 @@ export async function PUT(request: NextRequest, { params }: { params: { jobId: s
         location, type, salary, posted_by as "postedBy", recruiter_id as "recruiterId",
         status, department, applicants, created_at as "createdAt", updated_at as "updatedAt"
     `, [
-      params.jobId,
+      jobId,
       jobData.title,
       jobData.description,
       JSON.stringify(jobData.requirements || []),
@@ -144,8 +146,9 @@ export async function PUT(request: NextRequest, { params }: { params: { jobId: s
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: { jobId: string } }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ jobId: string }> }) {
   try {
+    const { jobId } = await params
     const user = await getCurrentUser()
     if (!user || (user.role !== "admin" && user.role !== "recruiter" && user.role !== "super_admin")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
@@ -153,7 +156,7 @@ export async function DELETE(request: NextRequest, { params }: { params: { jobId
 
     // Check if job exists and user has access
     let whereClause = "WHERE id = $1"
-    const queryParams = [params.jobId]
+    const queryParams = [jobId]
     let paramIndex = 2
 
     if (user.role === "super_admin") {

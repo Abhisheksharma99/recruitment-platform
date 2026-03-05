@@ -246,7 +246,7 @@ export function OrgChartBuilderPage() {
           Design: "bg-purple-100 border-purple-300",
           Leadership: "bg-red-100 border-red-300",
         }
-        return skillColors[primarySkill] || "bg-gray-100 border-gray-300"
+        return skillColors[primarySkill] || "bg-muted border-border"
 
       case "collaboration":
         // Color by collaboration score
@@ -262,7 +262,7 @@ export function OrgChartBuilderPage() {
           Sales: "bg-green-100 border-green-300",
           Marketing: "bg-orange-100 border-orange-300",
         }
-        return deptColors[employee.department] || "bg-gray-100 border-gray-300"
+        return deptColors[employee.department] || "bg-muted border-border"
     }
   }
 
@@ -272,10 +272,10 @@ export function OrgChartBuilderPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <div className="animate-pulse">
-          <div className="h-8 bg-gray-200 rounded w-1/3 mb-4"></div>
-          <div className="h-96 bg-gray-200 rounded"></div>
+ <div className="space-y-6">
+ <div className="animate-pulse">
+ <div className="h-8 bg-muted rounded w-1/3 mb-4"></div>
+ <div className="h-96 bg-muted rounded"></div>
         </div>
       </div>
     )
@@ -283,27 +283,27 @@ export function OrgChartBuilderPage() {
 
   return (
     <FeatureGate feature="org_chart_builder">
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Network className="h-8 w-8 text-primary" />
+ <div className="space-y-6">
+ <div className="flex items-center justify-between">
+ <div className="flex items-center gap-3">
+ <Network className="h-8 w-8 text-primary" />
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">AI Org Chart Builder</h1>
-              <p className="text-gray-600 dark:text-gray-400">
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">AI Org Chart Builder</h1>
+ <p className="text-muted-foreground">
                 Visualize and optimize organizational structure with AI insights
               </p>
             </div>
           </div>
-          <div className="flex gap-2">
+ <div className="flex gap-2">
             <Button variant="outline" onClick={handleExportChart}>
-              <Download className="h-4 w-4 mr-2" />
+ <Download className="h-4 w-4 mr-2" />
               Export
             </Button>
-            <div className="flex gap-2">
+ <div className="flex gap-2">
               <ResponsiveModal open={showSkillsDialog} onOpenChange={setShowSkillsDialog}>
                 <ResponsiveModalTrigger asChild>
                   <Button variant="outline" disabled={analyzing}>
-                    <BarChart3 className="h-4 w-4 mr-2" />
+ <BarChart3 className="h-4 w-4 mr-2" />
                     Analyze Skills
                   </Button>
                 </ResponsiveModalTrigger>
@@ -315,8 +315,8 @@ export function OrgChartBuilderPage() {
                     </ResponsiveModalDescription>
                   </ResponsiveModalHeader>
                   
-                  <div className="space-y-4">
-                    <div className="space-y-2">
+ <div className="space-y-4">
+ <div className="space-y-2">
                       <Label>Analysis Type</Label>
                       <Select value={skillsAnalysisType} onValueChange={(value: 'candidates' | 'employees') => setSkillsAnalysisType(value)}>
                         <SelectTrigger>
@@ -330,12 +330,12 @@ export function OrgChartBuilderPage() {
                     </div>
 
                     {analyzing && analysisProgress && (
-                      <div className="space-y-3">
-                        <div className="flex items-center gap-2">
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                          <span className="text-sm">{analysisProgress.stage}</span>
+ <div className="space-y-3">
+ <div className="flex items-center gap-2">
+ <Loader2 className="h-4 w-4 animate-spin" />
+ <span className="text-sm">{analysisProgress.stage}</span>
                         </div>
-                        <Progress value={analysisProgress.progress} className="h-2" />
+ <Progress value={analysisProgress.progress} className="h-2" />
                       </div>
                     )}
                   </div>
@@ -354,12 +354,12 @@ export function OrgChartBuilderPage() {
                     >
                       {analyzing ? (
                         <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+ <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                           Analyzing...
                         </>
                       ) : (
                         <>
-                          <Play className="mr-2 h-4 w-4" />
+ <Play className="mr-2 h-4 w-4" />
                           Start Analysis
                         </>
                       )}
@@ -371,11 +371,11 @@ export function OrgChartBuilderPage() {
               <ResponsiveModal open={showAnalysisDialog} onOpenChange={setShowAnalysisDialog}>
                 <ResponsiveModalTrigger asChild>
                   <Button disabled={analyzing}>
-                    <Brain className="h-4 w-4 mr-2" />
+ <Brain className="h-4 w-4 mr-2" />
                     AI Analyze Org
                   </Button>
                 </ResponsiveModalTrigger>
-                <ResponsiveModalContent className="max-w-2xl">
+ <ResponsiveModalContent className="max-w-2xl">
                   <ResponsiveModalHeader>
                     <ResponsiveModalTitle>Organizational Analysis</ResponsiveModalTitle>
                     <ResponsiveModalDescription>
@@ -383,8 +383,8 @@ export function OrgChartBuilderPage() {
                     </ResponsiveModalDescription>
                   </ResponsiveModalHeader>
                   
-                  <div className="space-y-4">
-                    <div className="space-y-2">
+ <div className="space-y-4">
+ <div className="space-y-2">
                       <Label htmlFor="analysis-query">Analysis Query</Label>
                       <Textarea
                         id="analysis-query"
@@ -396,12 +396,12 @@ export function OrgChartBuilderPage() {
                     </div>
 
                     {analyzing && analysisProgress && (
-                      <div className="space-y-3">
-                        <div className="flex items-center gap-2">
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                          <span className="text-sm">{analysisProgress.stage}</span>
+ <div className="space-y-3">
+ <div className="flex items-center gap-2">
+ <Loader2 className="h-4 w-4 animate-spin" />
+ <span className="text-sm">{analysisProgress.stage}</span>
                         </div>
-                        <Progress value={analysisProgress.progress} className="h-2" />
+ <Progress value={analysisProgress.progress} className="h-2" />
                       </div>
                     )}
                   </div>
@@ -423,12 +423,12 @@ export function OrgChartBuilderPage() {
                     >
                       {analyzing ? (
                         <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+ <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                           Analyzing...
                         </>
                       ) : (
                         <>
-                          <Play className="mr-2 h-4 w-4" />
+ <Play className="mr-2 h-4 w-4" />
                           Start Analysis
                         </>
                       )}
@@ -452,15 +452,15 @@ export function OrgChartBuilderPage() {
         {/* Controls */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Settings className="h-5 w-5" />
+ <CardTitle className="flex items-center gap-2">
+ <Settings className="h-5 w-5" />
               Chart Configuration
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+ <CardContent className="space-y-4">
+ <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
               <div>
-                <label className="text-sm font-medium">View Mode</label>
+ <label className="text-sm font-medium">View Mode</label>
                 <Select value={viewMode} onValueChange={(value: any) => setViewMode(value)}>
                   <SelectTrigger>
                     <SelectValue />
@@ -474,7 +474,7 @@ export function OrgChartBuilderPage() {
               </div>
 
               <div>
-                <label className="text-sm font-medium">Department</label>
+ <label className="text-sm font-medium">Department</label>
                 <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
                   <SelectTrigger>
                     <SelectValue />
@@ -490,16 +490,16 @@ export function OrgChartBuilderPage() {
                 </Select>
               </div>
 
-              <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                 <Switch id="auto-layout" checked={autoLayout} onCheckedChange={setAutoLayout} />
-                <label htmlFor="auto-layout" className="text-sm font-medium">
+ <label htmlFor="auto-layout" className="text-sm font-medium">
                   Auto Layout
                 </label>
               </div>
 
-              <div className="flex items-center justify-end">
+ <div className="flex items-center justify-end">
                 <Button variant="outline" onClick={() => window.location.reload()}>
-                  <Shuffle className="h-4 w-4 mr-2" />
+ <Shuffle className="h-4 w-4 mr-2" />
                   Refresh Data
                 </Button>
               </div>
@@ -507,44 +507,44 @@ export function OrgChartBuilderPage() {
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+ <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* Org Chart Visualization */}
-          <div className="lg:col-span-2">
+ <div className="lg:col-span-2">
             <Card>
               <CardHeader>
                 <CardTitle>Organization Chart</CardTitle>
                 <CardDescription>Interactive visualization colored by {viewMode}</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="relative h-96 border rounded-lg overflow-auto bg-gray-50">
+ <div className="relative h-96 border rounded-lg overflow-auto bg-muted">
                   {/* Simplified org chart visualization */}
-                  <div className="p-4 space-y-4">
+ <div className="p-4 space-y-4">
                     {Array.isArray(filteredEmployees) && filteredEmployees.map((employee, index) => (
                       <motion.div
                         key={employee.id}
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ delay: index * 0.1 }}
-                        className={`p-3 rounded-lg border-2 ${getEmployeeColor(employee)} cursor-pointer hover:shadow-md transition-shadow`}
+ className={`p-3 rounded-lg border-2 ${getEmployeeColor(employee)} cursor-pointer hover:shadow-md transition-shadow`}
                         style={{
                           marginLeft: employee.manager ? "2rem" : "0",
                           position: "relative",
                         }}
                       >
-                        <div className="flex items-center justify-between">
+ <div className="flex items-center justify-between">
                           <div>
-                            <div className="font-medium">{employee.name}</div>
-                            <div className="text-sm text-gray-600">{employee.position}</div>
-                            <div className="text-xs text-gray-500">{employee.department}</div>
+ <div className="font-medium">{employee.name}</div>
+ <div className="text-sm text-muted-foreground">{employee.position}</div>
+ <div className="text-xs text-muted-foreground">{employee.department}</div>
                           </div>
-                          <div className="text-right">
+ <div className="text-right">
                             {viewMode === "collaboration" && (
                               <Badge variant="outline">{employee.collaborationScore}% collab</Badge>
                             )}
                             {viewMode === "skills" && (
-                              <div className="flex flex-wrap gap-1">
+ <div className="flex flex-wrap gap-1">
                                 {employee.skills.slice(0, 2).map((skill) => (
-                                  <Badge key={skill} variant="outline" className="text-xs">
+ <Badge key={skill} variant="outline" className="text-xs">
                                     {skill}
                                   </Badge>
                                 ))}
@@ -561,7 +561,7 @@ export function OrgChartBuilderPage() {
           </div>
 
           {/* Insights Panel */}
-          <div className="space-y-6">
+ <div className="space-y-6">
             {/* Skill Clusters */}
             <Card>
               <CardHeader>
@@ -569,15 +569,15 @@ export function OrgChartBuilderPage() {
                 <CardDescription>AI-identified skill-based groupings</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-3">
+ <div className="space-y-3">
                   {skillClusters.length > 0 ? (
                     skillClusters.map((cluster, index) => (
-                      <div key={index} className="p-3 border rounded-lg">
-                        <div className="font-medium mb-1">{cluster.name}</div>
-                        <div className="text-sm text-gray-600 mb-2">{cluster.employees.length} people</div>
-                        <div className="flex flex-wrap gap-1">
+ <div key={index} className="p-3 border rounded-lg">
+ <div className="font-medium mb-1">{cluster.name}</div>
+ <div className="text-sm text-muted-foreground mb-2">{cluster.employees.length} people</div>
+ <div className="flex flex-wrap gap-1">
                           {cluster.commonSkills.map((skill) => (
-                            <Badge key={skill} variant="outline" className="text-xs">
+ <Badge key={skill} variant="outline" className="text-xs">
                               {skill}
                             </Badge>
                           ))}
@@ -585,10 +585,10 @@ export function OrgChartBuilderPage() {
                       </div>
                     ))
                   ) : (
-                    <div className="text-center py-8 text-muted-foreground">
-                      <Brain className="h-8 w-8 mx-auto mb-2 opacity-50" />
+ <div className="text-center py-8 text-muted-foreground">
+ <Brain className="h-8 w-8 mx-auto mb-2 opacity-50" />
                       <p>No skill clusters analyzed yet.</p>
-                      <p className="text-sm">Use the "Analyze Skills" button to generate insights.</p>
+ <p className="text-sm">Use the "Analyze Skills" button to generate insights.</p>
                     </div>
                   )}
                 </div>
@@ -602,11 +602,11 @@ export function OrgChartBuilderPage() {
                 <CardDescription>Optimization suggestions for org structure</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-3">
+ <div className="space-y-3">
                   {recommendations.length > 0 ? (
                     recommendations.map((rec, index) => (
-                      <div key={index} className="p-3 border rounded-lg space-y-2">
-                        <div className="flex items-center justify-between">
+ <div key={index} className="p-3 border rounded-lg space-y-2">
+ <div className="flex items-center justify-between">
                           <Badge
                             variant={
                               rec.impact === "high" ? "destructive" : rec.impact === "medium" ? "default" : "secondary"
@@ -616,16 +616,16 @@ export function OrgChartBuilderPage() {
                           </Badge>
                           <Badge variant="outline">{rec.type.replace("_", " ")}</Badge>
                         </div>
-                        <div className="text-sm font-medium">{rec.description}</div>
-                        <div className="text-xs text-gray-600">{rec.reasoning}</div>
-                        <div className="text-xs text-gray-500">Affects {rec.affectedEmployees.length} employees</div>
+ <div className="text-sm font-medium">{rec.description}</div>
+ <div className="text-xs text-muted-foreground">{rec.reasoning}</div>
+ <div className="text-xs text-muted-foreground">Affects {rec.affectedEmployees.length} employees</div>
                       </div>
                     ))
                   ) : (
-                    <div className="text-center py-8 text-muted-foreground">
-                      <Network className="h-8 w-8 mx-auto mb-2 opacity-50" />
+ <div className="text-center py-8 text-muted-foreground">
+ <Network className="h-8 w-8 mx-auto mb-2 opacity-50" />
                       <p>No organizational recommendations yet.</p>
-                      <p className="text-sm">Use the "AI Analyze Org" button to generate insights.</p>
+ <p className="text-sm">Use the "AI Analyze Org" button to generate insights.</p>
                     </div>
                   )}
                 </div>

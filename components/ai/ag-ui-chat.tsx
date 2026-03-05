@@ -281,12 +281,12 @@ What can I help you find today?`,
   ];
 
   return (
-    <Card className="flex flex-col h-[700px]">
-      <CardHeader className="shrink-0">
-        <div className="flex items-center justify-between">
+ <Card className="flex flex-col h-[700px]">
+ <CardHeader className="shrink-0">
+ <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="flex items-center gap-2">
-              <Bot className="h-5 w-5" />
+ <CardTitle className="flex items-center gap-2">
+ <Bot className="h-5 w-5" />
               AG-UI Recruitment Agent
             </CardTitle>
             <CardDescription>
@@ -294,7 +294,7 @@ What can I help you find today?`,
             </CardDescription>
           </div>
           
-          <div className="flex items-center gap-2">
+ <div className="flex items-center gap-2">
             <Badge variant={isStreaming ? "default" : "secondary"}>
               {isStreaming ? "Streaming..." : "Ready"}
             </Badge>
@@ -302,50 +302,50 @@ What can I help you find today?`,
         </div>
       </CardHeader>
 
-      <CardContent className="flex-1 flex flex-col min-h-0">
-        <ScrollArea className="flex-1 pr-4">
-          <div className="space-y-4">
+ <CardContent className="flex-1 flex flex-col min-h-0">
+ <ScrollArea className="flex-1 pr-4">
+ <div className="space-y-4">
             {messages.map((message) => (
               <div
                 key={message.id}
-                className={`flex gap-3 ${
+ className={`flex gap-3 ${
                   message.role === 'user' ? 'justify-end' : 'justify-start'
                 }`}
               >
                 <div
-                  className={`flex gap-2 max-w-[80%] ${
+ className={`flex gap-2 max-w-[80%] ${
                     message.role === 'user' ? 'flex-row-reverse' : 'flex-row'
                   }`}
                 >
-                  <Avatar className="h-8 w-8 shrink-0">
+ <Avatar className="h-8 w-8 shrink-0">
                     <AvatarFallback>
-                      {message.role === 'user' ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
+ {message.role === 'user' ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
                     </AvatarFallback>
                   </Avatar>
                   
                   <div
-                    className={`rounded-lg p-3 ${
+ className={`rounded-lg p-3 ${
                       message.role === 'user'
                         ? 'bg-primary text-primary-foreground ml-2'
                         : 'bg-muted mr-2'
                     }`}
                   >
-                    <div className="prose prose-sm max-w-none dark:prose-invert">
-                      <p className="whitespace-pre-wrap">{message.content}</p>
+ <div className="prose prose-sm max-w-none dark:prose-invert">
+ <p className="whitespace-pre-wrap">{message.content}</p>
                     </div>
                     
                     {/* UI Action Indicators */}
                     {message.uiActions && message.uiActions.length > 0 && (
-                      <div className="mt-3 p-2 bg-blue-50 dark:bg-blue-900/20 rounded-md border border-blue-200 dark:border-blue-800">
+ <div className="mt-3 p-2 bg-blue-50 dark:bg-blue-900/20 rounded-md border border-blue-200 dark:border-blue-800">
                         {message.uiActions.map((action, idx) => (
-                          <div key={idx} className="flex items-center gap-2 text-sm">
+ <div key={idx} className="flex items-center gap-2 text-sm">
                             {action.type === 'SHOW_CANDIDATES' && (
                               <>
-                                <Users className="h-3 w-3 text-blue-600" />
-                                <span className="text-blue-700 dark:text-blue-300">
+ <Users className="h-3 w-3 text-blue-600" />
+ <span className="text-blue-700 dark:text-blue-300">
                                   Showing {action.payload.totalCount} candidates
                                 </span>
-                                <ExternalLink className="h-3 w-3 text-blue-600" />
+ <ExternalLink className="h-3 w-3 text-blue-600" />
                               </>
                             )}
                           </div>
@@ -355,14 +355,14 @@ What can I help you find today?`,
                     
                     {/* Streaming indicator */}
                     {message.isStreaming && (
-                      <div className="mt-2 flex items-center gap-2 text-xs text-gray-500">
-                        <Loader2 className="h-3 w-3 animate-spin" />
+ <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+ <Loader2 className="h-3 w-3 animate-spin" />
                         <span>Streaming response...</span>
                       </div>
                     )}
                     
-                    <div className="flex items-center justify-between mt-2 pt-2 border-t border-current/20">
-                      <span className="text-xs opacity-70">
+ <div className="flex items-center justify-between mt-2 pt-2 border-t border-current/20">
+ <span className="text-xs opacity-70">
                         {message.timestamp.toLocaleTimeString()}
                       </span>
                     </div>
@@ -376,23 +376,23 @@ What can I help you find today?`,
 
         {/* Candidate Results Preview */}
         {candidateResults.length > 0 && (
-          <div className="mt-4 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-            <div className="flex items-center gap-2 mb-2">
-              <Search className="h-4 w-4 text-green-600" />
-              <span className="font-medium text-green-700 dark:text-green-300">
+ <div className="mt-4 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+ <div className="flex items-center gap-2 mb-2">
+ <Search className="h-4 w-4 text-green-600" />
+ <span className="font-medium text-green-700 dark:text-green-300">
                 Found {candidateResults.length} candidates
               </span>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {candidateResults.slice(0, 4).map((candidate) => (
-                <div key={candidate.id} className="text-sm p-2 bg-white dark:bg-gray-800 rounded border">
-                  <div className="font-medium">{candidate.name}</div>
-                  <div className="text-gray-600 dark:text-gray-400">
+ <div key={candidate.id} className="text-sm p-2 bg-white dark:bg-card rounded border">
+ <div className="font-medium">{candidate.name}</div>
+ <div className="text-muted-foreground">
                     {candidate.experience} years • {candidate.location}
                   </div>
-                  <div className="flex flex-wrap gap-1 mt-1">
+ <div className="flex flex-wrap gap-1 mt-1">
                     {candidate.skills.slice(0, 3).map((skill) => (
-                      <Badge key={skill} variant="secondary" className="text-xs">
+ <Badge key={skill} variant="secondary" className="text-xs">
                         {skill}
                       </Badge>
                     ))}
@@ -401,7 +401,7 @@ What can I help you find today?`,
               ))}
             </div>
             {candidateResults.length > 4 && (
-              <div className="text-xs text-gray-500 mt-2">
+ <div className="text-xs text-muted-foreground mt-2">
                 And {candidateResults.length - 4} more candidates...
               </div>
             )}
@@ -409,9 +409,9 @@ What can I help you find today?`,
         )}
 
         {/* Quick Actions */}
-        <div className="mt-4 space-y-2">
-          <div className="text-sm font-medium">Quick Actions:</div>
-          <div className="flex flex-wrap gap-2">
+ <div className="mt-4 space-y-2">
+ <div className="text-sm font-medium">Quick Actions:</div>
+ <div className="flex flex-wrap gap-2">
             {quickActions.map((action, index) => (
               <Button
                 key={index}
@@ -422,7 +422,7 @@ What can I help you find today?`,
                   setTimeout(() => sendMessage(), 100);
                 }}
                 disabled={isStreaming}
-                className="text-xs"
+ className="text-xs"
               >
                 {action}
               </Button>
@@ -431,8 +431,8 @@ What can I help you find today?`,
         </div>
       </CardContent>
 
-      <CardContent className="shrink-0">
-        <div className="flex gap-2">
+ <CardContent className="shrink-0">
+ <div className="flex gap-2">
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -444,7 +444,7 @@ What can I help you find today?`,
               }
             }}
             disabled={isStreaming}
-            className="flex-1"
+ className="flex-1"
           />
           <Button
             onClick={sendMessage}
@@ -452,9 +452,9 @@ What can I help you find today?`,
             size="sm"
           >
             {isStreaming ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+ <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <Send className="h-4 w-4" />
+ <Send className="h-4 w-4" />
             )}
           </Button>
         </div>

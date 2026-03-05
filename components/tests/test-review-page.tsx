@@ -197,38 +197,38 @@ export function TestReviewPage() {
       case "reviewed":
         return "bg-green-100 text-green-800"
       default:
-        return "bg-gray-100 text-gray-800"
+        return "bg-muted text-foreground"
     }
   }
 
   if (isLoading) {
     return (
-      <div className="container mx-auto py-6">
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
+ <div className="container mx-auto py-6">
+ <div className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="container mx-auto py-6 space-y-6">
-      <div className="flex items-center justify-between">
+ <div className="container mx-auto py-6 space-y-6">
+ <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold">Test Reviews</h1>
-          <p className="text-muted-foreground">Review and score candidate test submissions</p>
+ <h1 className="text-2xl sm:text-3xl font-bold">Test Reviews</h1>
+ <p className="text-muted-foreground">Review and score candidate test submissions</p>
         </div>
       </div>
 
-      <Tabs defaultValue="pending" className="space-y-4">
+ <Tabs defaultValue="pending" className="space-y-4">
         <TabsList>
           <TabsTrigger value="pending">Pending Review</TabsTrigger>
           <TabsTrigger value="completed">Completed</TabsTrigger>
           <TabsTrigger value="all">All Submissions</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="pending" className="space-y-4">
-          <div className="grid gap-4">
+ <TabsContent value="pending" className="space-y-4">
+ <div className="grid gap-4">
             {submissions
               .filter((s) => s.status === "submitted")
               .map((submission) => (
@@ -240,17 +240,17 @@ export function TestReviewPage() {
               ))}
             {submissions.filter((s) => s.status === "submitted").length === 0 && (
               <Card>
-                <CardContent className="text-center py-8">
-                  <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
-                  <p className="text-muted-foreground">No pending reviews</p>
+ <CardContent className="text-center py-8">
+ <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
+ <p className="text-muted-foreground">No pending reviews</p>
                 </CardContent>
               </Card>
             )}
           </div>
         </TabsContent>
 
-        <TabsContent value="completed" className="space-y-4">
-          <div className="grid gap-4">
+ <TabsContent value="completed" className="space-y-4">
+ <div className="grid gap-4">
             {submissions
               .filter((s) => s.status === "reviewed")
               .map((submission) => (
@@ -263,8 +263,8 @@ export function TestReviewPage() {
           </div>
         </TabsContent>
 
-        <TabsContent value="all" className="space-y-4">
-          <div className="grid gap-4">
+ <TabsContent value="all" className="space-y-4">
+ <div className="grid gap-4">
             {submissions.map((submission) => (
               <SubmissionCard
                 key={submission.submissionId}
@@ -278,34 +278,34 @@ export function TestReviewPage() {
 
       {/* Review Dialog */}
       <ResponsiveModal open={!!selectedSubmission} onOpenChange={() => setSelectedSubmission(null)}>
-        <ResponsiveModalContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+ <ResponsiveModalContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
           <ResponsiveModalHeader>
             <ResponsiveModalTitle>Review Submission</ResponsiveModalTitle>
             <ResponsiveModalDescription>Review and score the candidate's test submission</ResponsiveModalDescription>
           </ResponsiveModalHeader>
 
           {selectedSubmission && (
-            <div className="space-y-6">
+ <div className="space-y-6">
               {/* Candidate Info */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Candidate Information</CardTitle>
+ <CardTitle className="text-lg">Candidate Information</CardTitle>
                 </CardHeader>
-                <CardContent className="grid grid-cols-2 gap-4">
+ <CardContent className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label className="text-sm font-medium">Name</Label>
+ <Label className="text-sm font-medium">Name</Label>
                     <p>{selectedSubmission.candidateName}</p>
                   </div>
                   <div>
-                    <Label className="text-sm font-medium">Email</Label>
+ <Label className="text-sm font-medium">Email</Label>
                     <p>{selectedSubmission.candidateEmail}</p>
                   </div>
                   <div>
-                    <Label className="text-sm font-medium">Role</Label>
+ <Label className="text-sm font-medium">Role</Label>
                     <p>{selectedSubmission.role}</p>
                   </div>
                   <div>
-                    <Label className="text-sm font-medium">Time Spent</Label>
+ <Label className="text-sm font-medium">Time Spent</Label>
                     <p>{Math.round(selectedSubmission.timeSpent / 60)} minutes</p>
                   </div>
                 </CardContent>
@@ -314,32 +314,32 @@ export function TestReviewPage() {
               {/* Answers Review */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Answers</CardTitle>
+ <CardTitle className="text-lg">Answers</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
+ <CardContent className="space-y-4">
                   {questions.map((question, index) => {
                     const answer = selectedSubmission.answers?.[question.id]
                     return (
-                      <div key={question.id} className="border rounded-lg p-4">
-                        <div className="flex items-center gap-2 mb-2">
+ <div key={question.id} className="border rounded-lg p-4">
+ <div className="flex items-center gap-2 mb-2">
                           <Badge variant={question.type === "mcq" ? "default" : "secondary"}>
                             {question.type.toUpperCase()}
                           </Badge>
-                          <span className="text-sm text-muted-foreground">Question {index + 1}</span>
+ <span className="text-sm text-muted-foreground">Question {index + 1}</span>
                         </div>
 
-                        <div className="mb-3">
-                          <Label className="text-sm font-medium">Question:</Label>
-                          <p className="mt-1">{question.question}</p>
+ <div className="mb-3">
+ <Label className="text-sm font-medium">Question:</Label>
+ <p className="mt-1">{question.question}</p>
                         </div>
 
                         {question.type === "mcq" && question.options && (
-                          <div className="space-y-2">
-                            <Label className="text-sm font-medium">Options & Answer:</Label>
+ <div className="space-y-2">
+ <Label className="text-sm font-medium">Options & Answer:</Label>
                             {question.options.map((option, optionIndex) => (
                               <div
                                 key={optionIndex}
-                                className={`p-2 rounded border bg-dark ${
+ className={`p-2 rounded border bg-dark ${
                                   answer === optionIndex
                                     ? "bg-blue-50 border-blue-200 dark:bg-blue-900/30 dark:border-blue-600"
                                     : question.correctAnswer === optionIndex
@@ -347,16 +347,16 @@ export function TestReviewPage() {
                                       : ""
                                 }`}
                               >
-                                <div className="flex items-center justify-between">
+ <div className="flex items-center justify-between">
                                   <span>{option}</span>
-                                  <div className="flex gap-2">
+ <div className="flex gap-2">
                                     {answer === optionIndex && (
-                                      <Badge variant="outline" className="text-xs">
+ <Badge variant="outline" className="text-xs">
                                         Selected
                                       </Badge>
                                     )}
                                     {question.correctAnswer === optionIndex && (
-                                      <Badge variant="outline" className="text-xs bg-green-100 text-green-800">
+ <Badge variant="outline" className="text-xs bg-green-100 text-green-800">
                                         Correct
                                       </Badge>
                                     )}
@@ -369,8 +369,8 @@ export function TestReviewPage() {
 
                         {question.type === "coding" && (
                           <div>
-                            <Label className="text-sm font-medium">Candidate's Code:</Label>
-                            <pre className="mt-2 p-3 bg-muted rounded-lg text-sm overflow-x-auto">
+ <Label className="text-sm font-medium">Candidate's Code:</Label>
+ <pre className="mt-2 p-3 bg-muted rounded-lg text-sm overflow-x-auto">
                               {answer || "No answer provided"}
                             </pre>
                           </div>
@@ -384,13 +384,13 @@ export function TestReviewPage() {
               {/* Scoring */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Score & Feedback</CardTitle>
+ <CardTitle className="text-lg">Score & Feedback</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex items-center justify-between p-4 bg-secondary/20 rounded-lg">
-                    <div className="flex items-center space-x-2">
-                      <Label htmlFor="useAIReview" className="text-sm font-medium">AI-Assisted Review</Label>
-                      <Sparkles className="w-4 h-4 text-primary" />
+ <CardContent className="space-y-4">
+ <div className="flex items-center justify-between p-4 bg-secondary/20 rounded-lg">
+ <div className="flex items-center space-x-2">
+ <Label htmlFor="useAIReview" className="text-sm font-medium">AI-Assisted Review</Label>
+ <Sparkles className="w-4 h-4 text-primary" />
                     </div>
                     <Switch
                       id="useAIReview"
@@ -400,57 +400,57 @@ export function TestReviewPage() {
                   </div>
 
                   {useAIReview && (
-                    <div className="space-y-4">
+ <div className="space-y-4">
                       <Button 
                         onClick={generateAIReview} 
                         disabled={isGeneratingAIReview} 
-                        className="w-full" 
+ className="w-full" 
                         variant="outline"
                       >
                         {isGeneratingAIReview ? (
                           <>
-                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+ <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                             Generating AI Review...
                           </>
                         ) : (
                           <>
-                            <Sparkles className="w-4 h-4 mr-2" />
+ <Sparkles className="w-4 h-4 mr-2" />
                             Generate AI Review
                           </>
                         )}
                       </Button>
 
                       {aiReview && (
-                        <div className="space-y-3 p-4 bg-muted rounded-lg">
-                          <div className="grid grid-cols-2 gap-4">
+ <div className="space-y-3 p-4 bg-muted rounded-lg">
+ <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <Label className="text-xs font-semibold text-muted-foreground">AI SUGGESTED SCORE</Label>
-                              <div className="text-2xl font-bold text-primary">{aiReview.suggestedScore}/100</div>
+ <Label className="text-xs font-semibold text-muted-foreground">AI SUGGESTED SCORE</Label>
+ <div className="text-2xl font-bold text-primary">{aiReview.suggestedScore}/100</div>
                             </div>
                             <div>
-                              <Label className="text-xs font-semibold text-muted-foreground">ASSESSMENT</Label>
-                              <div className="text-sm">{aiReview.overallAssessment}</div>
+ <Label className="text-xs font-semibold text-muted-foreground">ASSESSMENT</Label>
+ <div className="text-sm">{aiReview.overallAssessment}</div>
                             </div>
                           </div>
                           
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                              <Label className="text-xs font-semibold text-muted-foreground">STRENGTHS</Label>
-                              <ul className="text-sm space-y-1 mt-1">
+ <Label className="text-xs font-semibold text-muted-foreground">STRENGTHS</Label>
+ <ul className="text-sm space-y-1 mt-1">
                                 {aiReview.strengths?.map((strength: string, index: number) => (
-                                  <li key={index} className="flex items-start">
-                                    <span className="text-green-600 mr-1">•</span>
+ <li key={index} className="flex items-start">
+ <span className="text-green-600 mr-1">•</span>
                                     {strength}
                                   </li>
                                 ))}
                               </ul>
                             </div>
                             <div>
-                              <Label className="text-xs font-semibold text-muted-foreground">AREAS FOR IMPROVEMENT</Label>
-                              <ul className="text-sm space-y-1 mt-1">
+ <Label className="text-xs font-semibold text-muted-foreground">AREAS FOR IMPROVEMENT</Label>
+ <ul className="text-sm space-y-1 mt-1">
                                 {aiReview.areasForImprovement?.map((area: string, index: number) => (
-                                  <li key={index} className="flex items-start">
-                                    <span className="text-orange-600 mr-1">•</span>
+ <li key={index} className="flex items-start">
+ <span className="text-orange-600 mr-1">•</span>
                                     {area}
                                   </li>
                                 ))}
@@ -459,10 +459,10 @@ export function TestReviewPage() {
                           </div>
 
                           <div>
-                            <Label className="text-xs font-semibold text-muted-foreground">INTERVIEW FOCUS</Label>
-                            <div className="flex flex-wrap gap-1 mt-1">
+ <Label className="text-xs font-semibold text-muted-foreground">INTERVIEW FOCUS</Label>
+ <div className="flex flex-wrap gap-1 mt-1">
                               {aiReview.interviewRecommendations?.map((rec: string, index: number) => (
-                                <Badge key={index} variant="secondary" className="text-xs">
+ <Badge key={index} variant="secondary" className="text-xs">
                                   {rec}
                                 </Badge>
                               ))}
@@ -470,15 +470,15 @@ export function TestReviewPage() {
                           </div>
 
                           <div>
-                            <Label className="text-xs font-semibold text-muted-foreground">NEXT STEPS</Label>
-                            <p className="text-sm mt-1">{aiReview.nextSteps}</p>
+ <Label className="text-xs font-semibold text-muted-foreground">NEXT STEPS</Label>
+ <p className="text-sm mt-1">{aiReview.nextSteps}</p>
                           </div>
                         </div>
                       )}
                     </div>
                   )}
 
-                  <div className="grid grid-cols-2 gap-4">
+ <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="score">Score (out of 100)</Label>
                       <Input
@@ -506,7 +506,7 @@ export function TestReviewPage() {
                     />
                   </div>
 
-                  <Button onClick={submitReview} disabled={isReviewing} className="w-full">
+ <Button onClick={submitReview} disabled={isReviewing} className="w-full">
                     {isReviewing ? "Submitting..." : "Submit Review"}
                   </Button>
                 </CardContent>
@@ -522,39 +522,39 @@ export function TestReviewPage() {
 function SubmissionCard({ submission, onReview }: { submission: Submission; onReview: () => void }) {
   return (
     <Card>
-      <CardContent className="p-6">
-        <div className="flex items-center justify-between">
-          <div className="space-y-2">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2">
-                <User className="w-4 h-4" />
-                <span className="font-medium">{submission.candidateName}</span>
+ <CardContent className="p-6">
+ <div className="flex items-center justify-between">
+ <div className="space-y-2">
+ <div className="flex items-center gap-3">
+ <div className="flex items-center gap-2">
+ <User className="w-4 h-4" />
+ <span className="font-medium">{submission.candidateName}</span>
               </div>
-              <Badge className={getStatusColor(submission.status)}>{submission.status}</Badge>
+ <Badge className={getStatusColor(submission.status)}>{submission.status}</Badge>
             </div>
 
-            <div className="flex items-center gap-4 text-sm text-muted-foreground">
-              <div className="flex items-center gap-1">
-                <FileText className="w-4 h-4" />
+ <div className="flex items-center gap-4 text-sm text-muted-foreground">
+ <div className="flex items-center gap-1">
+ <FileText className="w-4 h-4" />
                 {submission.role} • {submission.difficulty} • {submission.testType.toUpperCase()}
               </div>
-              <div className="flex items-center gap-1">
-                <Clock className="w-4 h-4" />
+ <div className="flex items-center gap-1">
+ <Clock className="w-4 h-4" />
                 {Math.round(submission.timeSpent / 60)} min
               </div>
             </div>
 
-            <p className="text-sm text-muted-foreground">Submitted on {formatDate(submission.submittedAt)}</p>
+ <p className="text-sm text-muted-foreground">Submitted on {formatDate(submission.submittedAt)}</p>
 
             {submission.score !== null && (
-              <div className="flex items-center gap-2">
+ <div className="flex items-center gap-2">
                 <Badge variant="outline">Score: {submission.score}/100</Badge>
               </div>
             )}
           </div>
 
           <Button onClick={onReview} variant="outline">
-            <Eye className="w-4 h-4 mr-2" />
+ <Eye className="w-4 h-4 mr-2" />
             {submission.status === "reviewed" ? "View Review" : "Review"}
           </Button>
         </div>
@@ -570,6 +570,6 @@ function getStatusColor(status: string) {
     case "reviewed":
       return "bg-green-100 text-green-800"
     default:
-      return "bg-gray-100 text-gray-800"
+      return "bg-muted text-foreground"
   }
 }

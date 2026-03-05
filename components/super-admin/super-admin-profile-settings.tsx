@@ -286,8 +286,8 @@ export function SuperAdminProfileSettings() {
   if (loading) {
     return (
       <Card>
-        <CardContent className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+ <CardContent className="flex items-center justify-center py-12">
+ <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </CardContent>
       </Card>
     )
@@ -296,9 +296,9 @@ export function SuperAdminProfileSettings() {
   if (!profile) {
     return (
       <Card>
-        <CardContent className="py-12">
+ <CardContent className="py-12">
           <Alert>
-            <AlertTriangle className="h-4 w-4" />
+ <AlertTriangle className="h-4 w-4" />
             <AlertDescription>Failed to load profile</AlertDescription>
           </Alert>
         </CardContent>
@@ -323,22 +323,22 @@ export function SuperAdminProfileSettings() {
   }
 
   return (
-    <div className="space-y-6">
+ <div className="space-y-6">
       {/* Header */}
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
+ <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="flex items-center gap-2">
-                <User className="h-5 w-5" />
+ <CardTitle className="flex items-center gap-2">
+ <User className="h-5 w-5" />
                 Super Admin Profile
               </CardTitle>
               <CardDescription>
                 Manage your super admin account settings
               </CardDescription>
             </div>
-            <Badge className="bg-purple-100 text-purple-700">
-              <Shield className="h-3 w-3 mr-1" />
+ <Badge className="bg-purple-100 text-purple-700">
+ <Shield className="h-3 w-3 mr-1" />
               SUPER ADMIN
             </Badge>
           </div>
@@ -348,22 +348,22 @@ export function SuperAdminProfileSettings() {
       {/* Environment-based warning */}
       {profile.isEnvBased && (
         <Alert>
-          <Info className="h-4 w-4" />
+ <Info className="h-4 w-4" />
           <AlertDescription>
-            <div className="space-y-2">
+ <div className="space-y-2">
               <p>
                 <strong>Environment-based Account:</strong> Your super admin account is configured via environment variables.
               </p>
-              <p className="text-sm">
+ <p className="text-sm">
                 To enable database-backed password changes, create a database account below.
               </p>
               <Button
                 onClick={() => setShowCreateDbModal(true)}
                 variant="outline"
                 size="sm"
-                className="mt-2"
+ className="mt-2"
               >
-                <Database className="h-4 w-4 mr-2" />
+ <Database className="h-4 w-4 mr-2" />
                 Create Database Account
               </Button>
             </div>
@@ -371,40 +371,40 @@ export function SuperAdminProfileSettings() {
         </Alert>
       )}
 
-      <Tabs defaultValue="profile" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+ <Tabs defaultValue="profile" className="w-full">
+ <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="security">Security</TabsTrigger>
           <TabsTrigger value="activity">Activity</TabsTrigger>
         </TabsList>
 
         {/* Profile Tab */}
-        <TabsContent value="profile" className="space-y-4">
+ <TabsContent value="profile" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Profile Information</CardTitle>
+ <CardTitle className="text-lg">Profile Information</CardTitle>
               <CardDescription>Update your personal information</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
+ <CardContent className="space-y-4">
+ <div className="space-y-2">
                 <Label htmlFor="email">
-                  <Mail className="h-4 w-4 inline mr-2" />
+ <Mail className="h-4 w-4 inline mr-2" />
                   Email
                 </Label>
                 <Input
                   id="email"
                   value={profile.email}
                   disabled
-                  className="bg-muted"
+ className="bg-muted"
                 />
-                <p className="text-xs text-muted-foreground">
+ <p className="text-xs text-muted-foreground">
                   Email cannot be changed for super admin accounts
                 </p>
               </div>
 
-              <div className="space-y-2">
+ <div className="space-y-2">
                 <Label htmlFor="name">
-                  <User className="h-4 w-4 inline mr-2" />
+ <User className="h-4 w-4 inline mr-2" />
                   Name
                 </Label>
                 <Input
@@ -415,20 +415,20 @@ export function SuperAdminProfileSettings() {
                   placeholder="Enter your name"
                 />
                 {profile.isEnvBased && (
-                  <p className="text-xs text-muted-foreground">
+ <p className="text-xs text-muted-foreground">
                     Create a database account to edit your name
                   </p>
                 )}
               </div>
 
-              <div className="space-y-2">
+ <div className="space-y-2">
                 <Label>Role</Label>
-                <div className="flex items-center gap-2">
-                  <Badge className="bg-purple-100 text-purple-700">
-                    <Shield className="h-3 w-3 mr-1" />
+ <div className="flex items-center gap-2">
+ <Badge className="bg-purple-100 text-purple-700">
+ <Shield className="h-3 w-3 mr-1" />
                     Super Administrator
                   </Badge>
-                  <span className="text-xs text-muted-foreground">
+ <span className="text-xs text-muted-foreground">
                     Highest level of access
                   </span>
                 </div>
@@ -441,7 +441,7 @@ export function SuperAdminProfileSettings() {
                 >
                   {saving ? (
                     <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+ <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                       Saving...
                     </>
                   ) : (
@@ -454,19 +454,19 @@ export function SuperAdminProfileSettings() {
         </TabsContent>
 
         {/* Security Tab */}
-        <TabsContent value="security" className="space-y-4">
+ <TabsContent value="security" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Password & Security</CardTitle>
+ <CardTitle className="text-lg">Password & Security</CardTitle>
               <CardDescription>Manage your account security settings</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-start justify-between p-4 border rounded-lg">
-                <div className="flex items-start gap-3">
-                  <Lock className="h-5 w-5 text-muted-foreground mt-0.5" />
+ <CardContent className="space-y-4">
+ <div className="flex items-start justify-between p-4 border rounded-lg">
+ <div className="flex items-start gap-3">
+ <Lock className="h-5 w-5 text-muted-foreground mt-0.5" />
                   <div>
-                    <p className="font-medium">Password</p>
-                    <p className="text-sm text-muted-foreground">
+ <p className="font-medium">Password</p>
+ <p className="text-sm text-muted-foreground">
                       {profile.isEnvBased
                         ? 'Configured via environment variable'
                         : 'Last changed: Never or unknown'
@@ -479,12 +479,12 @@ export function SuperAdminProfileSettings() {
                 </Button>
               </div>
 
-              <div className="flex items-start justify-between p-4 border rounded-lg bg-muted/30">
-                <div className="flex items-start gap-3">
-                  <Shield className="h-5 w-5 text-green-600 mt-0.5" />
+ <div className="flex items-start justify-between p-4 border rounded-lg bg-muted/30">
+ <div className="flex items-start gap-3">
+ <Shield className="h-5 w-5 text-green-600 mt-0.5" />
                   <div>
-                    <p className="font-medium">Two-Factor Authentication</p>
-                    <p className="text-sm text-muted-foreground">
+ <p className="font-medium">Two-Factor Authentication</p>
+ <p className="text-sm text-muted-foreground">
                       Coming soon - Add an extra layer of security
                     </p>
                   </div>
@@ -498,19 +498,19 @@ export function SuperAdminProfileSettings() {
         </TabsContent>
 
         {/* Activity Tab */}
-        <TabsContent value="activity" className="space-y-4">
+ <TabsContent value="activity" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Account Activity</CardTitle>
+ <CardTitle className="text-lg">Account Activity</CardTitle>
               <CardDescription>View your account activity and login history</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+ <CardContent className="space-y-4">
               {profile.createdAt && (
-                <div className="flex items-center gap-3 p-3 border rounded-lg">
-                  <Calendar className="h-5 w-5 text-muted-foreground" />
+ <div className="flex items-center gap-3 p-3 border rounded-lg">
+ <Calendar className="h-5 w-5 text-muted-foreground" />
                   <div>
-                    <p className="text-sm font-medium">Account Created</p>
-                    <p className="text-xs text-muted-foreground">
+ <p className="text-sm font-medium">Account Created</p>
+ <p className="text-xs text-muted-foreground">
                       {new Date(profile.createdAt).toLocaleString()}
                     </p>
                   </div>
@@ -518,11 +518,11 @@ export function SuperAdminProfileSettings() {
               )}
 
               {profile.lastLoginAt && (
-                <div className="flex items-center gap-3 p-3 border rounded-lg">
-                  <Key className="h-5 w-5 text-muted-foreground" />
+ <div className="flex items-center gap-3 p-3 border rounded-lg">
+ <Key className="h-5 w-5 text-muted-foreground" />
                   <div>
-                    <p className="text-sm font-medium">Last Login</p>
-                    <p className="text-xs text-muted-foreground">
+ <p className="text-sm font-medium">Last Login</p>
+ <p className="text-xs text-muted-foreground">
                       {new Date(profile.lastLoginAt).toLocaleString()}
                     </p>
                   </div>
@@ -530,11 +530,11 @@ export function SuperAdminProfileSettings() {
               )}
 
               {profile.lastLoginIp && (
-                <div className="flex items-center gap-3 p-3 border rounded-lg">
-                  <MapPin className="h-5 w-5 text-muted-foreground" />
+ <div className="flex items-center gap-3 p-3 border rounded-lg">
+ <MapPin className="h-5 w-5 text-muted-foreground" />
                   <div>
-                    <p className="text-sm font-medium">Last Login IP</p>
-                    <p className="text-xs text-muted-foreground font-mono">
+ <p className="text-sm font-medium">Last Login IP</p>
+ <p className="text-xs text-muted-foreground font-mono">
                       {profile.lastLoginIp}
                     </p>
                   </div>
@@ -543,7 +543,7 @@ export function SuperAdminProfileSettings() {
 
               {!profile.createdAt && !profile.lastLoginAt && (
                 <Alert>
-                  <Info className="h-4 w-4" />
+ <Info className="h-4 w-4" />
                   <AlertDescription>
                     Activity tracking is not available for environment-based super admin accounts.
                     Create a database account to enable activity tracking.
@@ -557,10 +557,10 @@ export function SuperAdminProfileSettings() {
 
       {/* Password Change Modal */}
       <ResponsiveModal open={showPasswordModal} onOpenChange={setShowPasswordModal}>
-        <ResponsiveModalContent className="max-w-md">
+ <ResponsiveModalContent className="max-w-md">
           <ResponsiveModalHeader>
-            <ResponsiveModalTitle className="flex items-center gap-2">
-              <Lock className="h-5 w-5" />
+ <ResponsiveModalTitle className="flex items-center gap-2">
+ <Lock className="h-5 w-5" />
               Change Password
             </ResponsiveModalTitle>
             <ResponsiveModalDescription>
@@ -568,8 +568,8 @@ export function SuperAdminProfileSettings() {
             </ResponsiveModalDescription>
           </ResponsiveModalHeader>
 
-          <div className="space-y-4 p-6">
-            <div className="space-y-2">
+ <div className="space-y-4 p-6">
+ <div className="space-y-2">
               <Label htmlFor="current-password">Current Password</Label>
               <Input
                 id="current-password"
@@ -580,7 +580,7 @@ export function SuperAdminProfileSettings() {
               />
             </div>
 
-            <div className="space-y-2">
+ <div className="space-y-2">
               <Label htmlFor="new-password">New Password</Label>
               <Input
                 id="new-password"
@@ -590,26 +590,26 @@ export function SuperAdminProfileSettings() {
                 placeholder="Enter new password"
               />
               {newPassword && (
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
+ <div className="space-y-1">
+ <div className="flex items-center gap-2">
+ <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
                       <div
-                        className={`h-full ${getPasswordStrengthColor()} transition-all`}
+ className={`h-full ${getPasswordStrengthColor()} transition-all`}
                         style={{
                           width: passwordStrength === 'weak' ? '33%' : passwordStrength === 'medium' ? '66%' : '100%'
                         }}
                       />
                     </div>
-                    <span className="text-xs font-medium">{getPasswordStrengthText()}</span>
+ <span className="text-xs font-medium">{getPasswordStrengthText()}</span>
                   </div>
-                  <p className="text-xs text-muted-foreground">
+ <p className="text-xs text-muted-foreground">
                     Must be 8+ characters with uppercase, lowercase, number, and special character
                   </p>
                 </div>
               )}
             </div>
 
-            <div className="space-y-2">
+ <div className="space-y-2">
               <Label htmlFor="confirm-password">Confirm New Password</Label>
               <Input
                 id="confirm-password"
@@ -631,7 +631,7 @@ export function SuperAdminProfileSettings() {
             >
               {saving ? (
                 <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+ <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   Changing...
                 </>
               ) : (
@@ -644,10 +644,10 @@ export function SuperAdminProfileSettings() {
 
       {/* Create DB Account Modal */}
       <ResponsiveModal open={showCreateDbModal} onOpenChange={setShowCreateDbModal}>
-        <ResponsiveModalContent className="max-w-md">
+ <ResponsiveModalContent className="max-w-md">
           <ResponsiveModalHeader>
-            <ResponsiveModalTitle className="flex items-center gap-2">
-              <Database className="h-5 w-5" />
+ <ResponsiveModalTitle className="flex items-center gap-2">
+ <Database className="h-5 w-5" />
               Create Database Account
             </ResponsiveModalTitle>
             <ResponsiveModalDescription>
@@ -655,15 +655,15 @@ export function SuperAdminProfileSettings() {
             </ResponsiveModalDescription>
           </ResponsiveModalHeader>
 
-          <div className="space-y-4 p-6">
+ <div className="space-y-4 p-6">
             <Alert>
-              <Info className="h-4 w-4" />
-              <AlertDescription className="text-sm">
+ <Info className="h-4 w-4" />
+ <AlertDescription className="text-sm">
                 After creating a database account, you'll be able to change your password directly from this interface without updating .env files.
               </AlertDescription>
             </Alert>
 
-            <div className="space-y-2">
+ <div className="space-y-2">
               <Label htmlFor="db-password">Password</Label>
               <Input
                 id="db-password"
@@ -674,7 +674,7 @@ export function SuperAdminProfileSettings() {
               />
             </div>
 
-            <div className="space-y-2">
+ <div className="space-y-2">
               <Label htmlFor="db-confirm-password">Confirm Password</Label>
               <Input
                 id="db-confirm-password"
@@ -685,7 +685,7 @@ export function SuperAdminProfileSettings() {
               />
             </div>
 
-            <p className="text-xs text-muted-foreground">
+ <p className="text-xs text-muted-foreground">
               Password requirements: 8+ characters, uppercase, lowercase, number, and special character
             </p>
           </div>
@@ -700,7 +700,7 @@ export function SuperAdminProfileSettings() {
             >
               {saving ? (
                 <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+ <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   Creating...
                 </>
               ) : (

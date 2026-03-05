@@ -106,9 +106,9 @@ Instructions:
       // TIER 2: Fallback to Gemini if Groq failed
       if (!text) {
         try {
-          console.log('🚀 TIER 2: Trying Gemini (gemini-2.5-flash) as fallback...')
+          console.log('🚀 TIER 2: Trying Gemini (gemini-2.0-flash) as fallback...')
           const model = this.genAI.getGenerativeModel({
-            model: "gemini-2.5-flash",
+            model: "gemini-2.0-flash",
             generationConfig: {
               temperature: 0.1,
               topP: 0.95,
@@ -120,7 +120,7 @@ Instructions:
           const result = await model.generateContent(prompt)
           const response = await result.response
           text = response.text()
-          modelUsed = 'gemini/gemini-2.5-flash'
+          modelUsed = 'gemini/gemini-2.0-flash'
           console.log('✅ Gemini succeeded for job description parsing')
         } catch (geminiError) {
           console.error('❌ Gemini TIER 2 also failed:', geminiError)

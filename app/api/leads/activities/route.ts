@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
         WHERE l.tenant_id = $1
       `
 
-      const queryParams = [user.tenantId]
+      const queryParams: any[] = [user.tenantId]
       let paramIndex = 2
 
       if (leadId) {

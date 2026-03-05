@@ -137,9 +137,9 @@ export function UserActivityTimeline({ userId, showUserInfo = true }: UserActivi
     switch (severity) {
       case "critical":
       case "high":
-        return <AlertCircle className="h-4 w-4" />
+ return <AlertCircle className="h-4 w-4" />
       default:
-        return <Activity className="h-4 w-4" />
+ return <Activity className="h-4 w-4" />
     }
   }
 
@@ -150,90 +150,90 @@ export function UserActivityTimeline({ userId, showUserInfo = true }: UserActivi
 
   if (loading && currentPage === 1) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
+ <div className="space-y-6">
       {/* User Info Card */}
       {showUserInfo && user && (
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-4">
-                <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
-                  <User className="h-6 w-6 text-primary" />
+ <div className="flex items-center justify-between">
+ <div className="flex items-center space-x-4">
+ <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+ <User className="h-6 w-6 text-primary" />
                 </div>
                 <div>
                   <CardTitle>{user.name}</CardTitle>
                   <CardDescription>{user.email}</CardDescription>
                 </div>
               </div>
-              <div className="text-right">
+ <div className="text-right">
                 <Badge variant={user.isActive ? "default" : "destructive"}>
                   {user.isActive ? "Active" : "Inactive"}
                 </Badge>
-                <Badge className="ml-2">{user.role}</Badge>
+ <Badge className="ml-2">{user.role}</Badge>
               </div>
             </div>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+ <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
               <div>
-                <p className="text-gray-600 dark:text-gray-400">Account Created</p>
-                <p className="font-medium">{format(new Date(user.createdAt), "PPP")}</p>
+ <p className="text-muted-foreground">Account Created</p>
+ <p className="font-medium">{format(new Date(user.createdAt), "PPP")}</p>
               </div>
               {user.lastLoginAt && (
                 <div>
-                  <p className="text-gray-600 dark:text-gray-400">Last Login</p>
-                  <p className="font-medium">{format(new Date(user.lastLoginAt), "PPp")}</p>
+ <p className="text-muted-foreground">Last Login</p>
+ <p className="font-medium">{format(new Date(user.lastLoginAt), "PPp")}</p>
                 </div>
               )}
               <div>
-                <p className="text-gray-600 dark:text-gray-400">Total Activities</p>
-                <p className="font-medium">{totalActivities.toLocaleString()}</p>
+ <p className="text-muted-foreground">Total Activities</p>
+ <p className="font-medium">{totalActivities.toLocaleString()}</p>
               </div>
             </div>
           </CardContent>
         </Card>
       )}
 
-      <Tabs defaultValue="timeline" className="space-y-4">
+ <Tabs defaultValue="timeline" className="space-y-4">
         <TabsList>
           <TabsTrigger value="timeline">Activity Timeline</TabsTrigger>
           <TabsTrigger value="summary">Summary</TabsTrigger>
           <TabsTrigger value="logins">Login History</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="timeline" className="space-y-4">
+ <TabsContent value="timeline" className="space-y-4">
           {/* Filters */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center">
-                <Filter className="h-5 w-5 mr-2" />
+ <CardTitle className="flex items-center">
+ <Filter className="h-5 w-5 mr-2" />
                 Filters
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
-                  <label className="text-sm font-medium mb-2 block">Search</label>
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+ <label className="text-sm font-medium mb-2 block">Search</label>
+ <div className="relative">
+ <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       placeholder="Search activities..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-10"
+ className="pl-10"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium mb-2 block">Action</label>
+ <label className="text-sm font-medium mb-2 block">Action</label>
                   <Input
                     placeholder="Action filter..."
                     value={actionFilter}
@@ -242,7 +242,7 @@ export function UserActivityTimeline({ userId, showUserInfo = true }: UserActivi
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium mb-2 block">Severity</label>
+ <label className="text-sm font-medium mb-2 block">Severity</label>
                   <Select value={severityFilter || "all"} onValueChange={(value) => setSeverityFilter(value === "all" ? "" : value)}>
                     <SelectTrigger>
                       <SelectValue placeholder="All severities" />
@@ -258,8 +258,8 @@ export function UserActivityTimeline({ userId, showUserInfo = true }: UserActivi
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium mb-2 block">Date Range</label>
-                  <div className="flex space-x-2">
+ <label className="text-sm font-medium mb-2 block">Date Range</label>
+ <div className="flex space-x-2">
                     <Input
                       type="date"
                       value={dateFrom}
@@ -274,7 +274,7 @@ export function UserActivityTimeline({ userId, showUserInfo = true }: UserActivi
                 </div>
               </div>
 
-              <div className="flex justify-between items-center mt-4">
+ <div className="flex justify-between items-center mt-4">
                 <Button
                   variant="outline"
                   onClick={() => {
@@ -298,63 +298,63 @@ export function UserActivityTimeline({ userId, showUserInfo = true }: UserActivi
           {/* Activity List */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center justify-between">
+ <CardTitle className="flex items-center justify-between">
                 <span>Activity Log ({totalActivities} total)</span>
                 <Button variant="outline" size="sm" onClick={fetchActivityData}>
-                  <Activity className="h-4 w-4 mr-2" />
+ <Activity className="h-4 w-4 mr-2" />
                   Refresh
                 </Button>
               </CardTitle>
             </CardHeader>
             <CardContent>
               {filteredActivities.length === 0 ? (
-                <div className="text-center py-8 text-gray-500">
+ <div className="text-center py-8 text-muted-foreground">
                   No activities found
                 </div>
               ) : (
-                <div className="space-y-4">
+ <div className="space-y-4">
                   {filteredActivities.map((activity) => (
                     <div
                       key={activity.id}
-                      className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+ className="border border-border rounded-lg p-4 hover:bg-muted dark:hover:bg-card transition-colors"
                     >
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-start space-x-3 flex-1">
-                          <div className={`p-2 rounded-full ${getSeverityColor(activity.severity)}`}>
+ <div className="flex items-start justify-between">
+ <div className="flex items-start space-x-3 flex-1">
+ <div className={`p-2 rounded-full ${getSeverityColor(activity.severity)}`}>
                             {getSeverityIcon(activity.severity)}
                           </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center space-x-2 mb-1">
-                              <Badge variant="outline" className="font-mono text-xs">
+ <div className="flex-1 min-w-0">
+ <div className="flex items-center space-x-2 mb-1">
+ <Badge variant="outline" className="font-mono text-xs">
                                 {activity.action}
                               </Badge>
-                              <Badge className={getSeverityColor(activity.severity)}>
+ <Badge className={getSeverityColor(activity.severity)}>
                                 {activity.severity}
                               </Badge>
                             </div>
-                            <p className="text-sm text-gray-900 dark:text-white mb-2">
+ <p className="text-sm text-foreground mb-2">
                               {activity.description}
                             </p>
-                            <div className="flex flex-wrap items-center gap-4 text-xs text-gray-600 dark:text-gray-400">
-                              <div className="flex items-center">
-                                <Clock className="h-3 w-3 mr-1" />
+ <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+ <div className="flex items-center">
+ <Clock className="h-3 w-3 mr-1" />
                                 {format(new Date(activity.createdAt), "PPp")}
                               </div>
-                              <div className="flex items-center">
-                                <MapPin className="h-3 w-3 mr-1" />
+ <div className="flex items-center">
+ <MapPin className="h-3 w-3 mr-1" />
                                 {activity.ipAddress}
                               </div>
-                              <div className="flex items-center">
-                                <Monitor className="h-3 w-3 mr-1" />
+ <div className="flex items-center">
+ <Monitor className="h-3 w-3 mr-1" />
                                 {activity.userAgent.substring(0, 50)}...
                               </div>
                             </div>
                             {activity.metadata && Object.keys(activity.metadata).length > 0 && (
-                              <details className="mt-2">
-                                <summary className="text-xs text-blue-600 cursor-pointer">
+ <details className="mt-2">
+ <summary className="text-xs text-blue-600 cursor-pointer">
                                   Show metadata
                                 </summary>
-                                <pre className="mt-2 text-xs bg-gray-100 dark:bg-gray-900 p-2 rounded overflow-x-auto">
+ <pre className="mt-2 text-xs bg-muted p-2 rounded overflow-x-auto">
                                   {JSON.stringify(activity.metadata, null, 2)}
                                 </pre>
                               </details>
@@ -369,22 +369,22 @@ export function UserActivityTimeline({ userId, showUserInfo = true }: UserActivi
 
               {/* Pagination */}
               {totalActivities > limit && (
-                <div className="flex items-center justify-between mt-6 pt-4 border-t">
-                  <div className="text-sm text-gray-600">
+ <div className="flex items-center justify-between mt-6 pt-4 border-t">
+ <div className="text-sm text-muted-foreground">
                     Showing {(currentPage - 1) * limit + 1} to{" "}
                     {Math.min(currentPage * limit, totalActivities)} of {totalActivities}
                   </div>
-                  <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                       disabled={currentPage === 1}
                     >
-                      <ChevronLeft className="h-4 w-4 mr-1" />
+ <ChevronLeft className="h-4 w-4 mr-1" />
                       Previous
                     </Button>
-                    <span className="text-sm text-gray-600">
+ <span className="text-sm text-muted-foreground">
                       Page {currentPage} of {Math.ceil(totalActivities / limit)}
                     </span>
                     <Button
@@ -394,7 +394,7 @@ export function UserActivityTimeline({ userId, showUserInfo = true }: UserActivi
                       disabled={!hasMore}
                     >
                       Next
-                      <ChevronRight className="h-4 w-4 ml-1" />
+ <ChevronRight className="h-4 w-4 ml-1" />
                     </Button>
                   </div>
                 </div>
@@ -403,7 +403,7 @@ export function UserActivityTimeline({ userId, showUserInfo = true }: UserActivi
           </Card>
         </TabsContent>
 
-        <TabsContent value="summary" className="space-y-4">
+ <TabsContent value="summary" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>Activity Summary</CardTitle>
@@ -411,23 +411,23 @@ export function UserActivityTimeline({ userId, showUserInfo = true }: UserActivi
             </CardHeader>
             <CardContent>
               {summary.length === 0 ? (
-                <div className="text-center py-8 text-gray-500">
+ <div className="text-center py-8 text-muted-foreground">
                   No activity summary available
                 </div>
               ) : (
-                <div className="space-y-3">
+ <div className="space-y-3">
                   {summary.map((item, index) => (
                     <div
                       key={item.action}
-                      className="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg"
+ className="flex items-center justify-between p-3 border border-border rounded-lg"
                     >
-                      <div className="flex items-center space-x-3">
-                        <span className="flex items-center justify-center w-8 h-8 bg-primary/10 rounded-full text-sm font-medium">
+ <div className="flex items-center space-x-3">
+ <span className="flex items-center justify-center w-8 h-8 bg-primary/10 rounded-full text-sm font-medium">
                           {index + 1}
                         </span>
                         <div>
-                          <p className="font-medium text-sm">{item.action}</p>
-                          <p className="text-xs text-gray-600 dark:text-gray-400">
+ <p className="font-medium text-sm">{item.action}</p>
+ <p className="text-xs text-muted-foreground">
                             Last: {format(new Date(item.lastOccurrence), "PPp")}
                           </p>
                         </div>
@@ -441,7 +441,7 @@ export function UserActivityTimeline({ userId, showUserInfo = true }: UserActivi
           </Card>
         </TabsContent>
 
-        <TabsContent value="logins" className="space-y-4">
+ <TabsContent value="logins" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>Login History</CardTitle>
@@ -449,52 +449,52 @@ export function UserActivityTimeline({ userId, showUserInfo = true }: UserActivi
             </CardHeader>
             <CardContent>
               {loginHistory.length === 0 ? (
-                <div className="text-center py-8 text-gray-500">
+ <div className="text-center py-8 text-muted-foreground">
                   No login history available
                 </div>
               ) : (
-                <div className="space-y-3">
+ <div className="space-y-3">
                   {loginHistory.map((login, index) => (
                     <div
                       key={index}
-                      className={`flex items-center justify-between p-3 border rounded-lg ${
+ className={`flex items-center justify-between p-3 border rounded-lg ${
                         login.success
                           ? "border-green-200 dark:border-green-900 bg-green-50 dark:bg-green-900/10"
                           : "border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-900/10"
                       }`}
                     >
-                      <div className="flex items-center space-x-3">
+ <div className="flex items-center space-x-3">
                         <div
-                          className={`p-2 rounded-full ${
+ className={`p-2 rounded-full ${
                             login.success
                               ? "bg-green-100 text-green-600 dark:bg-green-900 dark:text-green-200"
                               : "bg-red-100 text-red-600 dark:bg-red-900 dark:text-red-200"
                           }`}
                         >
-                          <Shield className="h-4 w-4" />
+ <Shield className="h-4 w-4" />
                         </div>
-                        <div className="flex-1">
-                          <div className="flex items-center space-x-2 mb-1">
+ <div className="flex-1">
+ <div className="flex items-center space-x-2 mb-1">
                             <Badge variant={login.success ? "default" : "destructive"}>
                               {login.success ? "Success" : "Failed"}
                             </Badge>
                             {login.failureReason && (
-                              <span className="text-xs text-red-600">
+ <span className="text-xs text-red-600">
                                 {login.failureReason}
                               </span>
                             )}
                           </div>
-                          <div className="flex flex-wrap items-center gap-4 text-xs text-gray-600 dark:text-gray-400">
-                            <div className="flex items-center">
-                              <Clock className="h-3 w-3 mr-1" />
+ <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+ <div className="flex items-center">
+ <Clock className="h-3 w-3 mr-1" />
                               {format(new Date(login.timestamp), "PPp")}
                             </div>
-                            <div className="flex items-center">
-                              <MapPin className="h-3 w-3 mr-1" />
+ <div className="flex items-center">
+ <MapPin className="h-3 w-3 mr-1" />
                               {login.ipAddress}
                             </div>
-                            <div className="flex items-center">
-                              <Monitor className="h-3 w-3 mr-1" />
+ <div className="flex items-center">
+ <Monitor className="h-3 w-3 mr-1" />
                               {login.userAgent.substring(0, 50)}...
                             </div>
                           </div>

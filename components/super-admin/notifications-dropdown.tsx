@@ -139,28 +139,28 @@ export function NotificationsDropdown() {
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="relative">
-          <Bell className="h-5 w-5" />
+ <Button variant="ghost" size="sm" className="relative">
+ <Bell className="h-5 w-5" />
           {unreadCount > 0 && (
             <Badge
               variant="destructive"
-              className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs"
+ className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs"
             >
               {unreadCount > 9 ? "9+" : unreadCount}
             </Badge>
           )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-96">
+ <DropdownMenuContent align="end" className="w-96">
         <DropdownMenuLabel>
-          <div className="flex items-center justify-between">
+ <div className="flex items-center justify-between">
             <span>Notifications</span>
             {unreadCount > 0 && (
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={handleMarkAllRead}
-                className="h-auto p-1 text-xs"
+ className="h-auto p-1 text-xs"
               >
                 Mark all read
               </Button>
@@ -169,33 +169,33 @@ export function NotificationsDropdown() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
 
-        <ScrollArea className="h-[400px]">
+ <ScrollArea className="h-[400px]">
           {loading ? (
-            <div className="flex items-center justify-center py-8">
-              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center py-8">
+ <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
             </div>
           ) : notifications?.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              <Bell className="h-8 w-8 mx-auto mb-2 text-gray-400" />
-              <p className="text-sm">No notifications</p>
+ <div className="text-center py-8 text-muted-foreground">
+ <Bell className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+ <p className="text-sm">No notifications</p>
             </div>
           ) : (
-            <div className="space-y-1">
+ <div className="space-y-1">
               {notifications?.length > 0 && notifications.map((notification) => (
                 <DropdownMenuItem
                   key={notification.id}
-                  className={cn(
+ className={cn(
                     "flex flex-col items-start p-3 cursor-pointer",
                     !notification.isRead && "bg-blue-50 dark:bg-blue-900/10"
                   )}
                   onClick={() => handleNotificationClick(notification)}
                 >
-                  <div className="flex items-start justify-between w-full mb-1">
-                    <div className="flex items-center space-x-2 flex-1 min-w-0">
-                      <div className={cn("h-2 w-2 rounded-full flex-shrink-0", getTypeColor(notification.type))}>
-                        <div className="h-full w-full bg-current rounded-full"></div>
+ <div className="flex items-start justify-between w-full mb-1">
+ <div className="flex items-center space-x-2 flex-1 min-w-0">
+ <div className={cn("h-2 w-2 rounded-full flex-shrink-0", getTypeColor(notification.type))}>
+ <div className="h-full w-full bg-current rounded-full"></div>
                       </div>
-                      <span className="font-medium text-sm truncate">
+ <span className="font-medium text-sm truncate">
                         {notification.title}
                       </span>
                     </div>
@@ -203,22 +203,22 @@ export function NotificationsDropdown() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-auto p-1 ml-2 flex-shrink-0"
+ className="h-auto p-1 ml-2 flex-shrink-0"
                         onClick={(e) => handleMarkRead(notification.id, e)}
                       >
-                        <CheckCircle2 className="h-3 w-3" />
+ <CheckCircle2 className="h-3 w-3" />
                       </Button>
                     )}
                   </div>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 line-clamp-2 mb-1">
+ <p className="text-xs text-muted-foreground line-clamp-2 mb-1">
                     {notification.message}
                   </p>
-                  <div className="flex items-center justify-between w-full">
-                    <span className="text-xs text-gray-500">
+ <div className="flex items-center justify-between w-full">
+ <span className="text-xs text-muted-foreground">
                       {format(new Date(notification.createdAt), "MMM d, h:mm a")}
                     </span>
                     {notification.actionUrl && (
-                      <ExternalLink className="h-3 w-3 text-gray-400" />
+ <ExternalLink className="h-3 w-3 text-muted-foreground" />
                     )}
                   </div>
                 </DropdownMenuItem>
@@ -229,7 +229,7 @@ export function NotificationsDropdown() {
 
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          className="text-center cursor-pointer justify-center"
+ className="text-center cursor-pointer justify-center"
           onClick={() => {
             setOpen(false)
             router.push("/super-admin/notifications")

@@ -230,27 +230,27 @@ export function RegistrationForm() {
 
   if (registrationSuccess) {
     return (
-      <Card className="w-full max-w-2xl mx-auto">
-        <CardHeader className="text-center">
-          <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
-            <CheckCircle className="w-8 h-8 text-green-600" />
+ <Card className="w-full max-w-2xl mx-auto">
+ <CardHeader className="text-center">
+ <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+ <CheckCircle className="w-8 h-8 text-green-600" />
           </div>
-          <CardTitle className="text-2xl">Registration Successful!</CardTitle>
+ <CardTitle className="text-2xl">Registration Successful!</CardTitle>
           <CardDescription>
             We've sent a verification email to <strong>{formData.email}</strong>
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
+ <CardContent className="space-y-6">
           <Alert>
-            <Mail className="h-4 w-4" />
+ <Mail className="h-4 w-4" />
             <AlertDescription>
               Please check your email inbox (and spam folder) and click the verification link to activate your free trial account.
             </AlertDescription>
           </Alert>
           
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <h3 className="font-semibold text-blue-900 mb-2">What's next?</h3>
-            <ul className="text-sm text-blue-800 space-y-1">
+ <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
+ <h3 className="font-semibold text-primary mb-2">What's next?</h3>
+ <ul className="text-sm text-primary/80 space-y-1">
               <li>✅ Check your email for verification link</li>
               <li>✅ Click the link to verify your account</li>
               <li>✅ Start your Free trial</li>
@@ -258,10 +258,10 @@ export function RegistrationForm() {
             </ul>
           </div>
 
-          <div className="flex justify-center">
-            <Button onClick={() => router.push('/login')} className="w-full">
+ <div className="flex justify-center">
+ <Button onClick={() => router.push('/login')} className="w-full">
               Go to Sign In
-              <ArrowRight className="w-4 h-4 ml-2" />
+ <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
           </div>
         </CardContent>
@@ -270,10 +270,10 @@ export function RegistrationForm() {
   }
 
   return (
-    <Card className="w-full max-w-2xl mx-auto">
+ <Card className="w-full max-w-2xl mx-auto">
       <CardHeader>
-        <CardTitle className="text-2xl flex items-center gap-2">
-          <Building2 className="w-6 h-6 text-blue-600" />
+ <CardTitle className="text-2xl flex items-center gap-2">
+ <Building2 className="w-6 h-6 text-primary" />
           Start Your Free Trial
         </CardTitle>
         <CardDescription>
@@ -281,34 +281,34 @@ export function RegistrationForm() {
         </CardDescription>
         
         {/* Progress Bar */}
-        <div className="space-y-2">
-          <div className="flex justify-between text-sm text-gray-600">
+ <div className="space-y-2">
+ <div className="flex justify-between text-sm text-muted-foreground">
             <span>Step {currentStep} of {totalSteps}</span>
             <span>{Math.round((currentStep / totalSteps) * 100)}% complete</span>
           </div>
-          <Progress value={(currentStep / totalSteps) * 100} className="h-2" />
+ <Progress value={(currentStep / totalSteps) * 100} className="h-2" />
         </div>
       </CardHeader>
 
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-6">
+ <form onSubmit={handleSubmit} className="space-y-6">
           {/* General Error */}
           {errors.general && (
             <Alert variant="destructive">
-              <AlertCircle className="h-4 w-4" />
+ <AlertCircle className="h-4 w-4" />
               <AlertDescription>{errors.general}</AlertDescription>
             </Alert>
           )}
 
           {/* Step 1: Personal Information */}
           {currentStep === 1 && (
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 mb-4">
-                <User className="w-5 h-5 text-blue-600" />
-                <h3 className="text-lg font-semibold">Personal Information</h3>
+ <div className="space-y-4">
+ <div className="flex items-center gap-2 mb-4">
+ <User className="w-5 h-5 text-primary" />
+ <h3 className="text-lg font-semibold">Personal Information</h3>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+ <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="name">Full Name *</Label>
                   <Input
@@ -316,9 +316,9 @@ export function RegistrationForm() {
                     value={formData.name}
                     onChange={(e) => handleInputChange('name', e.target.value)}
                     placeholder="John Doe"
-                    className={errors.name ? 'border-red-500' : ''}
+ className={errors.name ? 'border-red-500' : ''}
                   />
-                  {errors.name && <p className="text-sm text-red-500 mt-1">{errors.name}</p>}
+ {errors.name && <p className="text-sm text-red-500 mt-1">{errors.name}</p>}
                 </div>
 
                 <div>
@@ -340,9 +340,9 @@ export function RegistrationForm() {
                   value={formData.email}
                   onChange={(e) => handleInputChange('email', e.target.value)}
                   placeholder="john@company.com"
-                  className={errors.email ? 'border-red-500' : ''}
+ className={errors.email ? 'border-red-500' : ''}
                 />
-                {errors.email && <p className="text-sm text-red-500 mt-1">{errors.email}</p>}
+ {errors.email && <p className="text-sm text-red-500 mt-1">{errors.email}</p>}
               </div>
 
               <div>
@@ -356,61 +356,61 @@ export function RegistrationForm() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+ <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="password">Password *</Label>
-                  <div className="relative">
+ <div className="relative">
                     <Input
                       id="password"
                       type={showPassword ? "text" : "password"}
                       value={formData.password}
                       onChange={(e) => handleInputChange('password', e.target.value)}
                       placeholder="Enter password"
-                      className={errors.password ? 'border-red-500' : ''}
+ className={errors.password ? 'border-red-500' : ''}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+ className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
                     >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+ {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
                   {formData.password && (
-                    <div className="mt-2">
-                      <div className="flex justify-between text-xs mb-1">
+ <div className="mt-2">
+ <div className="flex justify-between text-xs mb-1">
                         <span>Password Strength</span>
                         <span>{passwordStrength}%</span>
                       </div>
                       <Progress 
                         value={passwordStrength} 
-                        className={`h-1 ${passwordStrength < 50 ? 'text-red-500' : passwordStrength < 75 ? 'text-yellow-500' : 'text-green-500'}`} 
+ className={`h-1 ${passwordStrength < 50 ? 'text-red-500' : passwordStrength < 75 ? 'text-yellow-500' : 'text-green-500'}`} 
                       />
                     </div>
                   )}
-                  {errors.password && <p className="text-sm text-red-500 mt-1">{errors.password}</p>}
+ {errors.password && <p className="text-sm text-red-500 mt-1">{errors.password}</p>}
                 </div>
 
                 <div>
                   <Label htmlFor="confirmPassword">Confirm Password *</Label>
-                  <div className="relative">
+ <div className="relative">
                     <Input
                       id="confirmPassword"
                       type={showConfirmPassword ? "text" : "password"}
                       value={formData.confirmPassword}
                       onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
                       placeholder="Confirm password"
-                      className={errors.confirmPassword ? 'border-red-500' : ''}
+ className={errors.confirmPassword ? 'border-red-500' : ''}
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+ className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
                     >
-                      {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+ {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
-                  {errors.confirmPassword && <p className="text-sm text-red-500 mt-1">{errors.confirmPassword}</p>}
+ {errors.confirmPassword && <p className="text-sm text-red-500 mt-1">{errors.confirmPassword}</p>}
                 </div>
               </div>
             </div>
@@ -418,10 +418,10 @@ export function RegistrationForm() {
 
           {/* Step 2: Company Information */}
           {currentStep === 2 && (
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 mb-4">
-                <Building2 className="w-5 h-5 text-blue-600" />
-                <h3 className="text-lg font-semibold">Company Information</h3>
+ <div className="space-y-4">
+ <div className="flex items-center gap-2 mb-4">
+ <Building2 className="w-5 h-5 text-primary" />
+ <h3 className="text-lg font-semibold">Company Information</h3>
               </div>
 
               <div>
@@ -431,16 +431,16 @@ export function RegistrationForm() {
                   value={formData.companyName}
                   onChange={(e) => handleInputChange('companyName', e.target.value)}
                   placeholder="Acme Corporation"
-                  className={errors.companyName ? 'border-red-500' : ''}
+ className={errors.companyName ? 'border-red-500' : ''}
                 />
-                {errors.companyName && <p className="text-sm text-red-500 mt-1">{errors.companyName}</p>}
+ {errors.companyName && <p className="text-sm text-red-500 mt-1">{errors.companyName}</p>}
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+ <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="industry">Industry *</Label>
                   <Select value={formData.industry} onValueChange={(value) => handleInputChange('industry', value)}>
-                    <SelectTrigger className={errors.industry ? 'border-red-500' : ''}>
+ <SelectTrigger className={errors.industry ? 'border-red-500' : ''}>
                       <SelectValue placeholder="Select industry" />
                     </SelectTrigger>
                     <SelectContent>
@@ -451,13 +451,13 @@ export function RegistrationForm() {
                       ))}
                     </SelectContent>
                   </Select>
-                  {errors.industry && <p className="text-sm text-red-500 mt-1">{errors.industry}</p>}
+ {errors.industry && <p className="text-sm text-red-500 mt-1">{errors.industry}</p>}
                 </div>
 
                 <div>
                   <Label htmlFor="companySize">Company Size *</Label>
                   <Select value={formData.companySize} onValueChange={(value) => handleInputChange('companySize', value)}>
-                    <SelectTrigger className={errors.companySize ? 'border-red-500' : ''}>
+ <SelectTrigger className={errors.companySize ? 'border-red-500' : ''}>
                       <SelectValue placeholder="Select size" />
                     </SelectTrigger>
                     <SelectContent>
@@ -468,20 +468,20 @@ export function RegistrationForm() {
                       ))}
                     </SelectContent>
                   </Select>
-                  {errors.companySize && <p className="text-sm text-red-500 mt-1">{errors.companySize}</p>}
+ {errors.companySize && <p className="text-sm text-red-500 mt-1">{errors.companySize}</p>}
                 </div>
               </div>
 
               <div>
                 <Label htmlFor="location">Location</Label>
-                <div className="relative">
-                  <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+ <div className="relative">
+ <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                   <Input
                     id="location"
                     value={formData.location}
                     onChange={(e) => handleInputChange('location', e.target.value)}
                     placeholder="San Francisco, CA"
-                    className="pl-10"
+ className="pl-10"
                   />
                 </div>
               </div>
@@ -490,26 +490,26 @@ export function RegistrationForm() {
 
           {/* Step 3: Additional Information */}
           {currentStep === 3 && (
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 mb-4">
-                <Globe className="w-5 h-5 text-blue-600" />
-                <h3 className="text-lg font-semibold">Additional Information</h3>
-                <span className="text-sm text-gray-500">(Optional)</span>
+ <div className="space-y-4">
+ <div className="flex items-center gap-2 mb-4">
+ <Globe className="w-5 h-5 text-primary" />
+ <h3 className="text-lg font-semibold">Additional Information</h3>
+ <span className="text-sm text-muted-foreground">(Optional)</span>
               </div>
 
               <div>
                 <Label htmlFor="website">Company Website</Label>
-                <div className="relative">
-                  <Globe className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+ <div className="relative">
+ <Globe className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                   <Input
                     id="website"
                     value={formData.website}
                     onChange={(e) => handleInputChange('website', e.target.value)}
                     placeholder="https://company.com"
-                    className={`pl-10 ${errors.website ? 'border-red-500' : ''}`}
+ className={`pl-10 ${errors.website ? 'border-red-500' : ''}`}
                   />
                 </div>
-                {errors.website && <p className="text-sm text-red-500 mt-1">{errors.website}</p>}
+ {errors.website && <p className="text-sm text-red-500 mt-1">{errors.website}</p>}
               </div>
 
               <div>
@@ -532,80 +532,80 @@ export function RegistrationForm() {
 
           {/* Step 4: Terms and Conditions */}
           {currentStep === 4 && (
-            <div className="space-y-6">
-              <div className="flex items-center gap-2 mb-4">
-                <Shield className="w-5 h-5 text-blue-600" />
-                <h3 className="text-lg font-semibold">Terms & Privacy</h3>
+ <div className="space-y-6">
+ <div className="flex items-center gap-2 mb-4">
+ <Shield className="w-5 h-5 text-primary" />
+ <h3 className="text-lg font-semibold">Terms & Privacy</h3>
               </div>
 
               {/* Free Trial Benefits */}
-              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6">
-                <h4 className="font-semibold text-blue-900 mb-3 flex items-center gap-2">
-                  <Star className="w-5 h-5" />
+ <div className="bg-gradient-to-br from-primary/5 to-primary/10 border border-primary/20 rounded-lg p-6">
+ <h4 className="font-semibold text-primary mb-3 flex items-center gap-2">
+ <Star className="w-5 h-5" />
                   Your Free Trial Includes:
                 </h4>
-                <div className="grid grid-cols-2 gap-3 text-sm text-blue-800">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-green-600" />
+ <div className="grid grid-cols-2 gap-3 text-sm text-primary/80">
+ <div className="flex items-center gap-2">
+ <CheckCircle className="w-4 h-4 text-green-600" />
                     <span>Up to 10 job postings</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-green-600" />
+ <div className="flex items-center gap-2">
+ <CheckCircle className="w-4 h-4 text-green-600" />
                     <span>AI resume matching</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-green-600" />
+ <div className="flex items-center gap-2">
+ <CheckCircle className="w-4 h-4 text-green-600" />
                     <span>Advanced analytics</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-green-600" />
+ <div className="flex items-center gap-2">
+ <CheckCircle className="w-4 h-4 text-green-600" />
                     <span>Team collaboration</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-green-600" />
+ <div className="flex items-center gap-2">
+ <CheckCircle className="w-4 h-4 text-green-600" />
                     <span>Email support</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-green-600" />
+ <div className="flex items-center gap-2">
+ <CheckCircle className="w-4 h-4 text-green-600" />
                     <span>No credit card required</span>
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-4">
-                <div className="flex items-start space-x-3">
+ <div className="space-y-4">
+ <div className="flex items-start space-x-3">
                   <Checkbox
                     id="acceptTerms"
                     checked={formData.acceptTerms}
                     onCheckedChange={(checked) => handleInputChange('acceptTerms', checked as boolean)}
-                    className={errors.acceptTerms ? 'border-red-500' : ''}
+ className={errors.acceptTerms ? 'border-red-500' : ''}
                   />
-                  <Label htmlFor="acceptTerms" className="text-sm leading-6">
-                    I agree to the <a href="/terms" target="_blank" className="text-blue-600 underline">Terms of Service</a> *
+ <Label htmlFor="acceptTerms" className="text-sm leading-6">
+ I agree to the <a href="/terms" target="_blank" className="text-primary underline">Terms of Service</a> *
                   </Label>
                 </div>
-                {errors.acceptTerms && <p className="text-sm text-red-500">{errors.acceptTerms}</p>}
+ {errors.acceptTerms && <p className="text-sm text-red-500">{errors.acceptTerms}</p>}
 
-                <div className="flex items-start space-x-3">
+ <div className="flex items-start space-x-3">
                   <Checkbox
                     id="acceptPrivacy"
                     checked={formData.acceptPrivacy}
                     onCheckedChange={(checked) => handleInputChange('acceptPrivacy', checked as boolean)}
-                    className={errors.acceptPrivacy ? 'border-red-500' : ''}
+ className={errors.acceptPrivacy ? 'border-red-500' : ''}
                   />
-                  <Label htmlFor="acceptPrivacy" className="text-sm leading-6">
-                    I agree to the <a href="/privacy" target="_blank" className="text-blue-600 underline">Privacy Policy</a> *
+ <Label htmlFor="acceptPrivacy" className="text-sm leading-6">
+ I agree to the <a href="/privacy" target="_blank" className="text-primary underline">Privacy Policy</a> *
                   </Label>
                 </div>
-                {errors.acceptPrivacy && <p className="text-sm text-red-500">{errors.acceptPrivacy}</p>}
+ {errors.acceptPrivacy && <p className="text-sm text-red-500">{errors.acceptPrivacy}</p>}
 
-                <div className="flex items-start space-x-3">
+ <div className="flex items-start space-x-3">
                   <Checkbox
                     id="acceptMarketing"
                     checked={formData.acceptMarketing}
                     onCheckedChange={(checked) => handleInputChange('acceptMarketing', checked as boolean)}
                   />
-                  <Label htmlFor="acceptMarketing" className="text-sm leading-6">
+ <Label htmlFor="acceptMarketing" className="text-sm leading-6">
                     I would like to receive product updates and marketing communications (optional)
                   </Label>
                 </div>
@@ -614,7 +614,7 @@ export function RegistrationForm() {
           )}
 
           {/* Navigation Buttons */}
-          <div className="flex justify-between pt-6 border-t">
+ <div className="flex justify-between pt-6 border-t">
             <Button
               type="button"
               variant="outline"
@@ -627,18 +627,18 @@ export function RegistrationForm() {
             {currentStep < totalSteps ? (
               <Button type="button" onClick={nextStep}>
                 Next Step
-                <ArrowRight className="w-4 h-4 ml-2" />
+ <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             ) : (
-              <Button type="submit" disabled={isLoading} className="min-w-[150px]">
+ <Button type="submit" disabled={isLoading} className="min-w-[150px]">
                 {isLoading ? (
                   <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+ <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                     Creating Account...
                   </>
                 ) : (
                   <>
-                    <Zap className="w-4 h-4 mr-2" />
+ <Zap className="w-4 h-4 mr-2" />
                     Start Free Trial
                   </>
                 )}

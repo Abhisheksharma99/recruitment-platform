@@ -374,9 +374,9 @@ export default function LeadAutomation() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'active': return 'bg-green-100 text-green-800'
-      case 'inactive': return 'bg-gray-100 text-gray-800'
+      case 'inactive': return 'bg-muted text-foreground'
       case 'draft': return 'bg-yellow-100 text-yellow-800'
-      default: return 'bg-gray-100 text-gray-800'
+      default: return 'bg-muted text-foreground'
     }
   }
 
@@ -385,29 +385,29 @@ export default function LeadAutomation() {
       case 'success': return 'bg-green-100 text-green-800'
       case 'failed': return 'bg-red-100 text-red-800'
       case 'partial': return 'bg-yellow-100 text-yellow-800'
-      default: return 'bg-gray-100 text-gray-800'
+      default: return 'bg-muted text-foreground'
     }
   }
 
   const getTriggerIcon = (type: string) => {
     switch (type) {
-      case 'lead_created': return <Plus className="h-4 w-4" />
-      case 'status_changed': return <RefreshCw className="h-4 w-4" />
-      case 'score_threshold': return <Target className="h-4 w-4" />
-      case 'time_based': return <Clock className="h-4 w-4" />
-      case 'activity_trigger': return <Activity className="h-4 w-4" />
-      default: return <Zap className="h-4 w-4" />
+ case 'lead_created': return <Plus className="h-4 w-4" />
+ case 'status_changed': return <RefreshCw className="h-4 w-4" />
+ case 'score_threshold': return <Target className="h-4 w-4" />
+ case 'time_based': return <Clock className="h-4 w-4" />
+ case 'activity_trigger': return <Activity className="h-4 w-4" />
+ default: return <Zap className="h-4 w-4" />
     }
   }
 
   if (loading) {
     return (
-      <div className="container mx-auto p-6">
-        <div className="animate-pulse">
-          <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-6">
+ <div className="container mx-auto p-6">
+ <div className="animate-pulse">
+ <div className="h-8 bg-muted rounded w-1/4 mb-6"></div>
+ <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-6">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-32 bg-gray-200 rounded"></div>
+ <div key={i} className="h-32 bg-muted rounded"></div>
             ))}
           </div>
         </div>
@@ -416,26 +416,26 @@ export default function LeadAutomation() {
   }
 
   return (
-    <div className="container mx-auto p-6">
-      <div className="flex justify-between items-center mb-6">
+ <div className="container mx-auto p-6">
+ <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Lead Automation</h1>
-          <p className="text-muted-foreground">Create and manage automated workflows for your lead generation process</p>
+ <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Lead Automation</h1>
+ <p className="text-muted-foreground">Create and manage automated workflows for your lead generation process</p>
         </div>
         <Dialog open={isNewRuleOpen} onOpenChange={setIsNewRuleOpen}>
           <DialogTrigger asChild>
             <Button>
-              <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
               New Rule
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+ <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Create Automation Rule</DialogTitle>
               <DialogDescription>Set up automated actions for your leads</DialogDescription>
             </DialogHeader>
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+ <div className="space-y-4">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <Label>Rule Name</Label>
                   <Input
@@ -497,20 +497,20 @@ export default function LeadAutomation() {
 
               <div>
                 <Label>Actions (Select what happens when triggered)</Label>
-                <div className="space-y-2 mt-2">
-                  <div className="flex items-center space-x-2">
+ <div className="space-y-2 mt-2">
+ <div className="flex items-center space-x-2">
                     <input type="checkbox" id="send-email" />
                     <Label htmlFor="send-email">Send Email Notification</Label>
                   </div>
-                  <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                     <input type="checkbox" id="assign-user" />
                     <Label htmlFor="assign-user">Assign to User</Label>
                   </div>
-                  <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                     <input type="checkbox" id="update-status" />
                     <Label htmlFor="update-status">Update Lead Status</Label>
                   </div>
-                  <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                     <input type="checkbox" id="create-task" />
                     <Label htmlFor="create-task">Create Task</Label>
                   </div>
@@ -528,60 +528,60 @@ export default function LeadAutomation() {
       </div>
 
       {/* Quick Stats */}
-      <div className="grid gap-4 md:grid-cols-4 mb-6">
+ <div className="grid gap-4 md:grid-cols-4 mb-6">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Rules</CardTitle>
-            <Zap className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Active Rules</CardTitle>
+ <Zap className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{automationRules.filter(r => r.status === 'active').length}</div>
-            <p className="text-xs text-muted-foreground">Running automations</p>
+ <div className="text-2xl font-bold">{automationRules.filter(r => r.status === 'active').length}</div>
+ <p className="text-xs text-muted-foreground">Running automations</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Executions</CardTitle>
-            <Activity className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Total Executions</CardTitle>
+ <Activity className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{automationRules.reduce((sum, r) => sum + r.totalExecutions, 0)}</div>
-            <p className="text-xs text-muted-foreground">All time executions</p>
+ <div className="text-2xl font-bold">{automationRules.reduce((sum, r) => sum + r.totalExecutions, 0)}</div>
+ <p className="text-xs text-muted-foreground">All time executions</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Success Rate</CardTitle>
-            <CheckCircle className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Success Rate</CardTitle>
+ <CheckCircle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+ <div className="text-2xl font-bold">
               {automationRules.length > 0
                 ? ((automationRules.reduce((sum, r) => sum + r.successfulExecutions, 0) /
                    automationRules.reduce((sum, r) => sum + r.totalExecutions, 1)) * 100).toFixed(1)
                 : 0}%
             </div>
-            <p className="text-xs text-muted-foreground">Successful executions</p>
+ <p className="text-xs text-muted-foreground">Successful executions</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Recent Activity</CardTitle>
-            <Clock className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Recent Activity</CardTitle>
+ <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{automationLogs.filter(l =>
+ <div className="text-2xl font-bold">{automationLogs.filter(l =>
               new Date(l.executedAt) > new Date(Date.now() - 24 * 60 * 60 * 1000)
             ).length}</div>
-            <p className="text-xs text-muted-foreground">Executions today</p>
+ <p className="text-xs text-muted-foreground">Executions today</p>
           </CardContent>
         </Card>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+ <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList>
           <TabsTrigger value="rules">Automation Rules</TabsTrigger>
           <TabsTrigger value="workflows">Workflow Templates</TabsTrigger>
@@ -589,7 +589,7 @@ export default function LeadAutomation() {
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="rules" className="space-y-4">
+ <TabsContent value="rules" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>Automation Rules ({automationRules.length})</CardTitle>
@@ -597,12 +597,12 @@ export default function LeadAutomation() {
             </CardHeader>
             <CardContent>
               {automationRules.length === 0 ? (
-                <div className="text-center py-12">
-                  <Bot className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-lg font-medium">No automation rules yet</p>
-                  <p className="text-muted-foreground mb-4">Create your first automation rule to get started</p>
+ <div className="text-center py-12">
+ <Bot className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <p className="text-lg font-medium">No automation rules yet</p>
+ <p className="text-muted-foreground mb-4">Create your first automation rule to get started</p>
                   <Button onClick={() => setIsNewRuleOpen(true)}>
-                    <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
                     Create First Rule
                   </Button>
                 </div>
@@ -615,8 +615,8 @@ export default function LeadAutomation() {
                       mobileOrder: 1,
                       render: (rule) => (
                         <div>
-                          <div className="font-medium">{rule.name}</div>
-                          <div className="text-sm text-muted-foreground">{rule.description}</div>
+ <div className="font-medium">{rule.name}</div>
+ <div className="text-sm text-muted-foreground">{rule.description}</div>
                         </div>
                       )
                     },
@@ -625,9 +625,9 @@ export default function LeadAutomation() {
                       label: 'Trigger',
                       mobileOrder: 2,
                       render: (rule) => (
-                        <div className="flex items-center gap-2">
+ <div className="flex items-center gap-2">
                           {getTriggerIcon(rule.triggerConditions.type)}
-                          <span className="capitalize">{rule.triggerConditions.type.replace('_', ' ')}</span>
+ <span className="capitalize">{rule.triggerConditions.type.replace('_', ' ')}</span>
                         </div>
                       )
                     },
@@ -636,7 +636,7 @@ export default function LeadAutomation() {
                       label: 'Status',
                       mobileOrder: 3,
                       render: (rule) => (
-                        <Badge className={getStatusColor(rule.status)}>
+ <Badge className={getStatusColor(rule.status)}>
                           {rule.status}
                         </Badge>
                       )
@@ -646,9 +646,9 @@ export default function LeadAutomation() {
                       label: 'Performance',
                       mobileOrder: 4,
                       render: (rule) => (
-                        <div className="space-y-1">
-                          <div className="text-sm">{rule.totalExecutions} executions</div>
-                          <div className="text-sm text-green-600">
+ <div className="space-y-1">
+ <div className="text-sm">{rule.totalExecutions} executions</div>
+ <div className="text-sm text-green-600">
                             {rule.totalExecutions > 0
                               ? ((rule.successfulExecutions / rule.totalExecutions) * 100).toFixed(1)
                               : 0}% success
@@ -661,7 +661,7 @@ export default function LeadAutomation() {
                       label: 'Last Executed',
                       mobileOrder: 5,
                       render: (rule) => (
-                        <div className="text-sm">
+ <div className="text-sm">
                           {rule.lastExecutedAt
                             ? new Date(rule.lastExecutedAt).toLocaleString()
                             : 'Never'
@@ -674,7 +674,7 @@ export default function LeadAutomation() {
                       label: 'Actions',
                       mobileOrder: 6,
                       render: (rule) => (
-                        <div className="flex items-center gap-1">
+ <div className="flex items-center gap-1">
                           <Button
                             variant="ghost"
                             size="sm"
@@ -683,13 +683,13 @@ export default function LeadAutomation() {
                               handleToggleRule(rule.id, rule.status)
                             }}
                           >
-                            {rule.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+ {rule.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                           </Button>
                           <Button variant="ghost" size="sm" onClick={(e) => e.stopPropagation()}>
-                            <Edit className="h-4 w-4" />
+ <Edit className="h-4 w-4" />
                           </Button>
                           <Button variant="ghost" size="sm" onClick={(e) => e.stopPropagation()}>
-                            <Eye className="h-4 w-4" />
+ <Eye className="h-4 w-4" />
                           </Button>
                           <Button
                             variant="ghost"
@@ -699,7 +699,7 @@ export default function LeadAutomation() {
                               handleDeleteRule(rule.id)
                             }}
                           >
-                            <Trash2 className="h-4 w-4" />
+ <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
                       )
@@ -716,21 +716,21 @@ export default function LeadAutomation() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="workflows" className="space-y-4">
+ <TabsContent value="workflows" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>Workflow Templates</CardTitle>
               <CardDescription>Pre-built automation workflows for common scenarios</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+ <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {workflowTemplates.map((template) => (
-                  <Card key={template.id} className="cursor-pointer hover:shadow-md transition-shadow">
+ <Card key={template.id} className="cursor-pointer hover:shadow-md transition-shadow">
                     <CardHeader>
-                      <div className="flex items-center justify-between">
+ <div className="flex items-center justify-between">
                         <div>
-                          <h4 className="font-medium">{template.name}</h4>
-                          <p className="text-sm text-muted-foreground capitalize">{template.category.replace('_', ' ')}</p>
+ <h4 className="font-medium">{template.name}</h4>
+ <p className="text-sm text-muted-foreground capitalize">{template.category.replace('_', ' ')}</p>
                         </div>
                         <Badge variant={template.isActive ? 'default' : 'secondary'}>
                           {template.isActive ? 'Active' : 'Inactive'}
@@ -738,32 +738,32 @@ export default function LeadAutomation() {
                       </div>
                     </CardHeader>
                     <CardContent>
-                      <div className="space-y-3">
-                        <p className="text-sm">{template.description}</p>
+ <div className="space-y-3">
+ <p className="text-sm">{template.description}</p>
                         <div>
-                          <p className="text-xs text-muted-foreground mb-2">{template.steps.length} steps:</p>
-                          <div className="space-y-1">
+ <p className="text-xs text-muted-foreground mb-2">{template.steps.length} steps:</p>
+ <div className="space-y-1">
                             {template.steps.slice(0, 3).map((step) => (
-                              <div key={step.stepNumber} className="text-xs flex items-center gap-2">
-                                <span className="w-4 h-4 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xs">
+ <div key={step.stepNumber} className="text-xs flex items-center gap-2">
+ <span className="w-4 h-4 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xs">
                                   {step.stepNumber}
                                 </span>
                                 <span>{step.name}</span>
                               </div>
                             ))}
                             {template.steps.length > 3 && (
-                              <div className="text-xs text-muted-foreground">
+ <div className="text-xs text-muted-foreground">
                                 +{template.steps.length - 3} more steps
                               </div>
                             )}
                           </div>
                         </div>
-                        <div className="flex justify-between items-center pt-2">
+ <div className="flex justify-between items-center pt-2">
                           <Button variant="outline" size="sm">
                             Use Template
                           </Button>
                           <Button variant="ghost" size="sm">
-                            <Eye className="h-3 w-3" />
+ <Eye className="h-3 w-3" />
                           </Button>
                         </div>
                       </div>
@@ -775,7 +775,7 @@ export default function LeadAutomation() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="logs" className="space-y-4">
+ <TabsContent value="logs" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>Execution Logs</CardTitle>
@@ -788,22 +788,22 @@ export default function LeadAutomation() {
                     key: 'ruleName',
                     label: 'Rule',
                     mobileOrder: 1,
-                    render: (log) => <div className="font-medium">{log.ruleName}</div>
+ render: (log) => <div className="font-medium">{log.ruleName}</div>
                   },
                   {
                     key: 'leadName',
                     label: 'Lead',
                     mobileOrder: 2,
-                    render: (log) => <div className="font-medium">{log.leadName}</div>
+ render: (log) => <div className="font-medium">{log.leadName}</div>
                   },
                   {
                     key: 'triggerType',
                     label: 'Trigger',
                     mobileOrder: 3,
                     render: (log) => (
-                      <div className="flex items-center gap-2">
+ <div className="flex items-center gap-2">
                         {getTriggerIcon(log.triggerType)}
-                        <span className="capitalize">{log.triggerType.replace('_', ' ')}</span>
+ <span className="capitalize">{log.triggerType.replace('_', ' ')}</span>
                       </div>
                     )
                   },
@@ -811,7 +811,7 @@ export default function LeadAutomation() {
                     key: 'actionsTaken',
                     label: 'Actions',
                     mobileOrder: 4,
-                    render: (log) => <div className="text-sm">{log.actionsTaken.join(', ')}</div>
+ render: (log) => <div className="text-sm">{log.actionsTaken.join(', ')}</div>
                   },
                   {
                     key: 'status',
@@ -819,11 +819,11 @@ export default function LeadAutomation() {
                     mobileOrder: 5,
                     render: (log) => (
                       <div>
-                        <Badge className={getLogStatusColor(log.status)}>
+ <Badge className={getLogStatusColor(log.status)}>
                           {log.status}
                         </Badge>
                         {log.errorMessage && (
-                          <div className="text-xs text-red-600 mt-1">{log.errorMessage}</div>
+ <div className="text-xs text-red-600 mt-1">{log.errorMessage}</div>
                         )}
                       </div>
                     )
@@ -834,8 +834,8 @@ export default function LeadAutomation() {
                     mobileOrder: 6,
                     render: (log) => (
                       <div>
-                        <div className="text-sm">{new Date(log.executedAt).toLocaleString()}</div>
-                        <div className="text-xs text-muted-foreground">{log.processingTime}ms</div>
+ <div className="text-sm">{new Date(log.executedAt).toLocaleString()}</div>
+ <div className="text-xs text-muted-foreground">{log.processingTime}ms</div>
                       </div>
                     )
                   }
@@ -850,28 +850,28 @@ export default function LeadAutomation() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="analytics" className="space-y-4">
-          <div className="grid gap-6 md:grid-cols-2">
+ <TabsContent value="analytics" className="space-y-4">
+ <div className="grid gap-6 md:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle>Rule Performance</CardTitle>
                 <CardDescription>Execution success rates by rule</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
+ <div className="space-y-4">
                   {automationRules.map((rule) => (
-                    <div key={rule.id} className="flex justify-between items-center p-3 border rounded">
+ <div key={rule.id} className="flex justify-between items-center p-3 border rounded">
                       <div>
-                        <h4 className="font-medium">{rule.name}</h4>
-                        <p className="text-sm text-muted-foreground">{rule.totalExecutions} executions</p>
+ <h4 className="font-medium">{rule.name}</h4>
+ <p className="text-sm text-muted-foreground">{rule.totalExecutions} executions</p>
                       </div>
-                      <div className="text-right">
-                        <div className="text-sm font-medium">
+ <div className="text-right">
+ <div className="text-sm font-medium">
                           {rule.totalExecutions > 0
                             ? ((rule.successfulExecutions / rule.totalExecutions) * 100).toFixed(1)
                             : 0}%
                         </div>
-                        <div className="text-xs text-muted-foreground">Success rate</div>
+ <div className="text-xs text-muted-foreground">Success rate</div>
                       </div>
                     </div>
                   ))}
@@ -885,35 +885,35 @@ export default function LeadAutomation() {
                 <CardDescription>Most common automation triggers</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center p-3 border rounded">
+ <div className="space-y-4">
+ <div className="flex justify-between items-center p-3 border rounded">
                     <div>
-                      <h4 className="font-medium">Lead Created</h4>
-                      <p className="text-sm text-muted-foreground">New lead triggers</p>
+ <h4 className="font-medium">Lead Created</h4>
+ <p className="text-sm text-muted-foreground">New lead triggers</p>
                     </div>
-                    <div className="text-right">
-                      <div className="text-sm font-medium">45%</div>
-                      <div className="text-xs text-muted-foreground">of executions</div>
+ <div className="text-right">
+ <div className="text-sm font-medium">45%</div>
+ <div className="text-xs text-muted-foreground">of executions</div>
                     </div>
                   </div>
-                  <div className="flex justify-between items-center p-3 border rounded">
+ <div className="flex justify-between items-center p-3 border rounded">
                     <div>
-                      <h4 className="font-medium">Score Threshold</h4>
-                      <p className="text-sm text-muted-foreground">Quality score triggers</p>
+ <h4 className="font-medium">Score Threshold</h4>
+ <p className="text-sm text-muted-foreground">Quality score triggers</p>
                     </div>
-                    <div className="text-right">
-                      <div className="text-sm font-medium">30%</div>
-                      <div className="text-xs text-muted-foreground">of executions</div>
+ <div className="text-right">
+ <div className="text-sm font-medium">30%</div>
+ <div className="text-xs text-muted-foreground">of executions</div>
                     </div>
                   </div>
-                  <div className="flex justify-between items-center p-3 border rounded">
+ <div className="flex justify-between items-center p-3 border rounded">
                     <div>
-                      <h4 className="font-medium">Time Based</h4>
-                      <p className="text-sm text-muted-foreground">Scheduled triggers</p>
+ <h4 className="font-medium">Time Based</h4>
+ <p className="text-sm text-muted-foreground">Scheduled triggers</p>
                     </div>
-                    <div className="text-right">
-                      <div className="text-sm font-medium">25%</div>
-                      <div className="text-xs text-muted-foreground">of executions</div>
+ <div className="text-right">
+ <div className="text-sm font-medium">25%</div>
+ <div className="text-xs text-muted-foreground">of executions</div>
                     </div>
                   </div>
                 </div>

@@ -5,7 +5,7 @@ import { executeQuery } from '@/lib/db'
 // DELETE - Delete a specific lead
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { leadId: string } }
+  { params }: { params: Promise<{ leadId: string }> }
 ): Promise<NextResponse> {
   try {
     console.log('=== Delete Lead API Started ===')
@@ -15,7 +15,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const { leadId } = params
+    const { leadId } = await params
     if (!leadId) {
       return NextResponse.json({ error: "Lead ID is required" }, { status: 400 })
     }
@@ -109,7 +109,7 @@ export async function DELETE(
 // GET - Get a specific lead with full details
 export async function GET(
   request: NextRequest,
-  { params }: { params: { leadId: string } }
+  { params }: { params: Promise<{ leadId: string }> }
 ): Promise<NextResponse> {
   try {
     console.log('=== Get Lead Details API Started ===')
@@ -119,7 +119,7 @@ export async function GET(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const { leadId } = params
+    const { leadId } = await params
     if (!leadId) {
       return NextResponse.json({ error: "Lead ID is required" }, { status: 400 })
     }
@@ -127,7 +127,7 @@ export async function GET(
     console.log(`Fetching lead details: ${leadId}`)
 
     // Build the query with all enhanced fields
-    const leadQuery = `
+    let leadQuery = `
       SELECT
         l.*,
         ls.name as source_name,
@@ -154,7 +154,7 @@ export async function GET(
       WHERE l.id = $1 AND l.tenant_id = $2
     `
 
-    let queryParams = [leadId, user.tenantId]
+    const queryParams: any[] = [leadId, user.tenantId]
 
     // Add role-based filtering for recruiters
     if (user.role === "recruiter") {
@@ -226,7 +226,7 @@ export async function GET(
       hiringKeywords: rawLead.hiring_keywords,
       engagementScore: rawLead.engagement_score || 0,
       leadScore: rawLead.lead_score || 0,
-      confidence: rawLead.confidence_score || 0
+      confidence: rawLead.confidence || 0
     }
 
     console.log(`Successfully fetched lead details: ${leadId}`)
@@ -247,7 +247,7 @@ export async function GET(
 // PUT - Update a specific lead
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { leadId: string } }
+  { params }: { params: Promise<{ leadId: string }> }
 ): Promise<NextResponse> {
   try {
     console.log('=== Update Lead API Started ===')
@@ -257,7 +257,7 @@ export async function PUT(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const { leadId } = params
+    const { leadId } = await params
     if (!leadId) {
       return NextResponse.json({ error: "Lead ID is required" }, { status: 400 })
     }
@@ -322,7 +322,7 @@ export async function PUT(
     const updateQuery = `
       UPDATE leads
       SET ${updateFields.join(', ')}
-      WHERE id = $${paramIndex - 1} AND tenant_id = $${paramIndex}
+      WHERE id = $${paramIndex} AND tenant_id = $${paramIndex + 1}
       RETURNING *
     `
 

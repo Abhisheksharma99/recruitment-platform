@@ -760,7 +760,7 @@ export function CandidateDetailsModal({
       case "offered": return "bg-purple-100 text-purple-800"
       case "hired": return "bg-emerald-100 text-emerald-800"
       case "rejected": return "bg-red-100 text-red-800"
-      default: return "bg-gray-100 text-gray-800"
+      default: return "bg-muted text-foreground"
     }
   }
 
@@ -775,11 +775,11 @@ export function CandidateDetailsModal({
   return (
     <>
       <ResponsiveModal open={isOpen} onOpenChange={onClose}>
-        <ResponsiveModalContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+ <ResponsiveModalContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <ResponsiveModalHeader>
-            <ResponsiveModalTitle className="flex items-center justify-between">
+ <ResponsiveModalTitle className="flex items-center justify-between">
               <span>Candidate Profile</span>
-              <div className="flex items-center gap-2">
+ <div className="flex items-center gap-2">
                 {canEdit && (
                   <Button
                     variant={isEditing ? "default" : "outline"}
@@ -789,12 +789,12 @@ export function CandidateDetailsModal({
                   >
                     {isEditing ? (
                       <>
-                        <X className="h-4 w-4 mr-2" />
+ <X className="h-4 w-4 mr-2" />
                         Cancel
                       </>
                     ) : (
                       <>
-                        <Edit className="h-4 w-4 mr-2" />
+ <Edit className="h-4 w-4 mr-2" />
                         Edit
                       </>
                     )}
@@ -804,12 +804,12 @@ export function CandidateDetailsModal({
                   <Button onClick={handleSave} disabled={isSaving}>
                     {isSaving ? (
                       <>
-                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+ <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
                         Saving...
                       </>
                     ) : (
                       <>
-                        <Save className="h-4 w-4 mr-2" />
+ <Save className="h-4 w-4 mr-2" />
                         Save
                       </>
                     )}
@@ -822,8 +822,8 @@ export function CandidateDetailsModal({
             </ResponsiveModalDescription>
           </ResponsiveModalHeader>
 
-          <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="grid w-full grid-cols-5">
+ <Tabs defaultValue="overview" className="w-full">
+ <TabsList className="grid w-full grid-cols-5">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="applications">Applications</TabsTrigger>
               <TabsTrigger value="ai-insights">AI Insights</TabsTrigger>
@@ -831,94 +831,94 @@ export function CandidateDetailsModal({
               <TabsTrigger value="activity">Activity</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="overview" className="space-y-6">
+ <TabsContent value="overview" className="space-y-6">
               {/* Header Section */}
-              <div className="flex items-start space-x-6">
-                <Avatar className="h-24 w-24">
+ <div className="flex items-start space-x-6">
+ <Avatar className="h-24 w-24">
                   <AvatarImage src={editedCandidate.profilePicture || "/placeholder.svg"} />
-                  <AvatarFallback className="text-lg">
+ <AvatarFallback className="text-lg">
                     {editedCandidate.name.split(" ").map((n) => n[0]).join("")}
                   </AvatarFallback>
                 </Avatar>
-                <div className="flex-1 space-y-4">
-                  <div className="flex items-center justify-between">
+ <div className="flex-1 space-y-4">
+ <div className="flex items-center justify-between">
                     <div>
                       {isEditing ? (
                         <Input
                           value={editedCandidate.name}
                           onChange={(e) => setEditedCandidate({...editedCandidate, name: e.target.value})}
-                          className="text-2xl font-bold h-auto p-2 mb-2"
+ className="text-2xl font-bold h-auto p-2 mb-2"
                         />
                       ) : (
-                        <h2 className="text-2xl font-bold">{editedCandidate.name}</h2>
+ <h2 className="text-2xl font-bold">{editedCandidate.name}</h2>
                       )}
                       {isEditing ? (
                         <Input
                           value={editedCandidate.title}
                           onChange={(e) => setEditedCandidate({...editedCandidate, title: e.target.value})}
-                          className="text-lg text-gray-600 h-auto p-2"
+ className="text-lg text-muted-foreground h-auto p-2"
                         />
                       ) : (
-                        <p className="text-lg text-gray-600">{editedCandidate.title}</p>
+ <p className="text-lg text-muted-foreground">{editedCandidate.title}</p>
                       )}
                     </div>
-                    <div className="flex items-center space-x-2">
-                      <Badge className={getStatusBadgeColor(editedCandidate.status)}>
+ <div className="flex items-center space-x-2">
+ <Badge className={getStatusBadgeColor(editedCandidate.status)}>
                         {editedCandidate.status}
                       </Badge>
                     </div>
                   </div>
 
                   {/* Contact Information */}
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="flex items-center text-sm">
-                      <Mail className="h-4 w-4 mr-2 text-gray-500" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+ <div className="flex items-center text-sm">
+ <Mail className="h-4 w-4 mr-2 text-muted-foreground" />
                       {isEditing ? (
                         <Input
                           type="email"
                           value={editedCandidate.email}
                           onChange={(e) => setEditedCandidate({...editedCandidate, email: e.target.value})}
-                          className="h-8"
+ className="h-8"
                         />
                       ) : (
-                        <a href={`mailto:${editedCandidate.email}`} className="text-blue-600 hover:underline">
+ <a href={`mailto:${editedCandidate.email}`} className="text-blue-600 hover:underline">
                           {editedCandidate.email}
                         </a>
                       )}
                     </div>
-                    <div className="flex items-center text-sm">
-                      <Phone className="h-4 w-4 mr-2 text-gray-500" />
+ <div className="flex items-center text-sm">
+ <Phone className="h-4 w-4 mr-2 text-muted-foreground" />
                       {isEditing ? (
                         <Input
                           value={editedCandidate.phone}
                           onChange={(e) => setEditedCandidate({...editedCandidate, phone: e.target.value})}
-                          className="h-8"
+ className="h-8"
                         />
                       ) : (
-                        <a href={`tel:${editedCandidate.phone}`} className="text-blue-600 hover:underline">
+ <a href={`tel:${editedCandidate.phone}`} className="text-blue-600 hover:underline">
                           {editedCandidate.phone}
                         </a>
                       )}
                     </div>
-                    <div className="flex items-center text-sm">
-                      <MapPin className="h-4 w-4 mr-2 text-gray-500" />
+ <div className="flex items-center text-sm">
+ <MapPin className="h-4 w-4 mr-2 text-muted-foreground" />
                       {isEditing ? (
                         <Input
                           value={editedCandidate.location}
                           onChange={(e) => setEditedCandidate({...editedCandidate, location: e.target.value})}
-                          className="h-8"
+ className="h-8"
                         />
                       ) : (
                         <span>{editedCandidate.location}</span>
                       )}
                     </div>
-                    <div className="flex items-center text-sm">
-                      <Briefcase className="h-4 w-4 mr-2 text-gray-500" />
+ <div className="flex items-center text-sm">
+ <Briefcase className="h-4 w-4 mr-2 text-muted-foreground" />
                       {isEditing ? (
                         <Input
                           value={editedCandidate.experience}
                           onChange={(e) => setEditedCandidate({...editedCandidate, experience: e.target.value})}
-                          className="h-8"
+ className="h-8"
                         />
                       ) : (
                         <span>{editedCandidate.experience} experience</span>
@@ -927,10 +927,10 @@ export function CandidateDetailsModal({
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="flex flex-wrap gap-2">
+ <div className="flex flex-wrap gap-2">
                     {canMessage && (
                       <Button onClick={() => onMessage(candidate)} variant="outline" size="sm">
-                        <MessageSquare className="h-4 w-4 mr-2" />
+ <MessageSquare className="h-4 w-4 mr-2" />
                         Message
                       </Button>
                     )}
@@ -939,7 +939,7 @@ export function CandidateDetailsModal({
                       variant="outline"
                       size="sm"
                     >
-                      <Mail className="h-4 w-4 mr-2" />
+ <Mail className="h-4 w-4 mr-2" />
                       Email
                     </Button>
                     {editedCandidate.resumeUrl && (
@@ -949,7 +949,7 @@ export function CandidateDetailsModal({
                           variant="outline"
                           size="sm"
                         >
-                          <Eye className="h-4 w-4 mr-2" />
+ <Eye className="h-4 w-4 mr-2" />
                           View Resume
                         </Button>
                         <Button
@@ -959,9 +959,9 @@ export function CandidateDetailsModal({
                           disabled={isDownloading}
                         >
                           {isDownloading ? (
-                            <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+ <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
                           ) : (
-                            <Download className="h-4 w-4 mr-2" />
+ <Download className="h-4 w-4 mr-2" />
                           )}
                           Download
                         </Button>
@@ -973,7 +973,7 @@ export function CandidateDetailsModal({
                         variant="outline"
                         size="sm"
                       >
-                        <ExternalLink className="h-4 w-4 mr-2" />
+ <ExternalLink className="h-4 w-4 mr-2" />
                         LinkedIn
                       </Button>
                     )}
@@ -983,7 +983,7 @@ export function CandidateDetailsModal({
                         variant="outline"
                         size="sm"
                       >
-                        <ExternalLink className="h-4 w-4 mr-2" />
+ <ExternalLink className="h-4 w-4 mr-2" />
                         GitHub
                       </Button>
                     )}
@@ -993,16 +993,16 @@ export function CandidateDetailsModal({
 
               {/* Summary */}
               <div>
-                <Label className="text-base font-semibold mb-2 block">Summary</Label>
+ <Label className="text-base font-semibold mb-2 block">Summary</Label>
                 {isEditing ? (
                   <Textarea
                     value={editedCandidate.summary}
                     onChange={(e) => setEditedCandidate({...editedCandidate, summary: e.target.value})}
                     rows={3}
-                    className="w-full"
+ className="w-full"
                   />
                 ) : (
-                  <p className="text-gray-600 bg-gray-50 dark:bg-gray-800 p-3 rounded-md">
+ <p className="text-muted-foreground bg-muted p-3 rounded-md">
                     {editedCandidate.summary}
                   </p>
                 )}
@@ -1010,10 +1010,10 @@ export function CandidateDetailsModal({
 
               {/* Skills */}
               <div>
-                <Label className="text-base font-semibold mb-2 block">Skills</Label>
+ <Label className="text-base font-semibold mb-2 block">Skills</Label>
                 {isEditing ? (
-                  <div className="space-y-3">
-                    <div className="flex gap-2">
+ <div className="space-y-3">
+ <div className="flex gap-2">
                       <Input
                         value={newSkill}
                         onChange={(e) => setNewSkill(e.target.value)}
@@ -1024,24 +1024,24 @@ export function CandidateDetailsModal({
                         Add
                       </Button>
                     </div>
-                    <div className="flex flex-wrap gap-2">
+ <div className="flex flex-wrap gap-2">
                       {editedCandidate.skills.map((skill, index) => (
-                        <Badge key={index} variant="secondary" className="flex items-center gap-1">
+ <Badge key={index} variant="secondary" className="flex items-center gap-1">
                           {skill}
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="h-4 w-4 p-0 hover:bg-transparent"
+ className="h-4 w-4 p-0 hover:bg-transparent"
                             onClick={() => handleRemoveSkill(skill)}
                           >
-                            <X className="h-3 w-3" />
+ <X className="h-3 w-3" />
                           </Button>
                         </Badge>
                       ))}
                     </div>
                   </div>
                 ) : (
-                  <div className="flex flex-wrap gap-2">
+ <div className="flex flex-wrap gap-2">
                     {editedCandidate.skills.map((skill, index) => (
                       <Badge key={index} variant="secondary">
                         {skill}
@@ -1054,7 +1054,7 @@ export function CandidateDetailsModal({
 
               {/* Notes */}
               <div>
-                <Label className="text-base font-semibold mb-2 block">Notes</Label>
+ <Label className="text-base font-semibold mb-2 block">Notes</Label>
                 {isEditing ? (
                   <Textarea
                     value={editedCandidate.notes || ''}
@@ -1063,7 +1063,7 @@ export function CandidateDetailsModal({
                     placeholder="Add notes about this candidate..."
                   />
                 ) : (
-                  <p className="text-gray-600 bg-gray-50 dark:bg-gray-800 p-3 rounded-md">
+ <p className="text-muted-foreground bg-muted p-3 rounded-md">
                     {editedCandidate.notes || 'No notes available'}
                   </p>
                 )}
@@ -1071,19 +1071,19 @@ export function CandidateDetailsModal({
 
               {/* Current Employment - View Mode */}
               {!isEditing && (editedCandidate.currentCompany || editedCandidate.currentDesignation) && (
-                <div className="border-t dark:border-gray-700 pt-6">
-                  <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Current Employment</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-6">
+ <h3 className="text-lg font-semibold mb-4 text-foreground">Current Employment</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {editedCandidate.currentCompany && (
                       <div>
-                        <Label className="text-sm text-gray-500 dark:text-gray-400">Current Company</Label>
-                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.currentCompany}</p>
+ <Label className="text-sm text-muted-foreground">Current Company</Label>
+ <p className="text-foreground font-medium">{editedCandidate.currentCompany}</p>
                       </div>
                     )}
                     {editedCandidate.currentDesignation && (
                       <div>
-                        <Label className="text-sm text-gray-500 dark:text-gray-400">Current Designation</Label>
-                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.currentDesignation}</p>
+ <Label className="text-sm text-muted-foreground">Current Designation</Label>
+ <p className="text-foreground font-medium">{editedCandidate.currentDesignation}</p>
                       </div>
                     )}
                   </div>
@@ -1092,19 +1092,19 @@ export function CandidateDetailsModal({
 
               {/* Experience Details - View Mode */}
               {!isEditing && (editedCandidate.totalExperienceYears || editedCandidate.relevantExperienceYears) && (
-                <div className="border-t dark:border-gray-700 pt-6">
-                  <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Experience Details</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-6">
+ <h3 className="text-lg font-semibold mb-4 text-foreground">Experience Details</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {editedCandidate.totalExperienceYears && (
                       <div>
-                        <Label className="text-sm text-gray-500 dark:text-gray-400">Total Experience</Label>
-                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.totalExperienceYears} years</p>
+ <Label className="text-sm text-muted-foreground">Total Experience</Label>
+ <p className="text-foreground font-medium">{editedCandidate.totalExperienceYears} years</p>
                       </div>
                     )}
                     {editedCandidate.relevantExperienceYears && (
                       <div>
-                        <Label className="text-sm text-gray-500 dark:text-gray-400">Relevant Experience</Label>
-                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.relevantExperienceYears} years</p>
+ <Label className="text-sm text-muted-foreground">Relevant Experience</Label>
+ <p className="text-foreground font-medium">{editedCandidate.relevantExperienceYears} years</p>
                       </div>
                     )}
                   </div>
@@ -1113,29 +1113,29 @@ export function CandidateDetailsModal({
 
               {/* Compensation & Package - View Mode */}
               {!isEditing && (editedCandidate.currentCtc || editedCandidate.expectedCtc) && (
-                <div className="border-t dark:border-gray-700 pt-6">
-                  <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Compensation & Package</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-6">
+ <h3 className="text-lg font-semibold mb-4 text-foreground">Compensation & Package</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {editedCandidate.currentCtc && (
                       <div>
-                        <Label className="text-sm text-gray-500 dark:text-gray-400">Current CTC</Label>
-                        <p className="text-gray-900 dark:text-white font-medium">
+ <Label className="text-sm text-muted-foreground">Current CTC</Label>
+ <p className="text-foreground font-medium">
                           {editedCandidate.currentCtcCurrency || 'USD'} {Number(editedCandidate.currentCtc).toLocaleString()}
                         </p>
                       </div>
                     )}
                     {editedCandidate.expectedCtc && (
                       <div>
-                        <Label className="text-sm text-gray-500 dark:text-gray-400">Expected CTC</Label>
-                        <p className="text-gray-900 dark:text-white font-medium">
+ <Label className="text-sm text-muted-foreground">Expected CTC</Label>
+ <p className="text-foreground font-medium">
                           {editedCandidate.expectedCtcCurrency || 'USD'} {Number(editedCandidate.expectedCtc).toLocaleString()}
                         </p>
                       </div>
                     )}
                     {editedCandidate.salaryNegotiable !== undefined && (
                       <div>
-                        <Label className="text-sm text-gray-500 dark:text-gray-400">Salary Negotiable</Label>
-                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.salaryNegotiable ? 'Yes' : 'No'}</p>
+ <Label className="text-sm text-muted-foreground">Salary Negotiable</Label>
+ <p className="text-foreground font-medium">{editedCandidate.salaryNegotiable ? 'Yes' : 'No'}</p>
                       </div>
                     )}
                   </div>
@@ -1144,32 +1144,32 @@ export function CandidateDetailsModal({
 
               {/* Notice Period & Availability - View Mode */}
               {!isEditing && (editedCandidate.noticePeriod || editedCandidate.earliestJoiningDate) && (
-                <div className="border-t dark:border-gray-700 pt-6">
-                  <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Notice Period & Availability</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-6">
+ <h3 className="text-lg font-semibold mb-4 text-foreground">Notice Period & Availability</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {editedCandidate.noticePeriod && (
                       <div>
-                        <Label className="text-sm text-gray-500 dark:text-gray-400">Notice Period</Label>
-                        <p className="text-gray-900 dark:text-white font-medium">
+ <Label className="text-sm text-muted-foreground">Notice Period</Label>
+ <p className="text-foreground font-medium">
                           {editedCandidate.noticePeriod} days
                           {editedCandidate.noticePeriodNegotiable && (
-                            <Badge variant="outline" className="ml-2">Negotiable</Badge>
+ <Badge variant="outline" className="ml-2">Negotiable</Badge>
                           )}
                         </p>
                       </div>
                     )}
                     {editedCandidate.earliestJoiningDate && (
                       <div>
-                        <Label className="text-sm text-gray-500 dark:text-gray-400">Earliest Joining Date</Label>
-                        <p className="text-gray-900 dark:text-white font-medium">
+ <Label className="text-sm text-muted-foreground">Earliest Joining Date</Label>
+ <p className="text-foreground font-medium">
                           {new Date(editedCandidate.earliestJoiningDate).toLocaleDateString()}
                         </p>
                       </div>
                     )}
                     {editedCandidate.availabilityForInterview && (
                       <div>
-                        <Label className="text-sm text-gray-500 dark:text-gray-400">Interview Availability</Label>
-                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.availabilityForInterview}</p>
+ <Label className="text-sm text-muted-foreground">Interview Availability</Label>
+ <p className="text-foreground font-medium">{editedCandidate.availabilityForInterview}</p>
                       </div>
                     )}
                   </div>
@@ -1178,19 +1178,19 @@ export function CandidateDetailsModal({
 
               {/* Education Details - View Mode */}
               {!isEditing && (editedCandidate.highestEducation || editedCandidate.specialization) && (
-                <div className="border-t dark:border-gray-700 pt-6">
-                  <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Education Details</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-6">
+ <h3 className="text-lg font-semibold mb-4 text-foreground">Education Details</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {editedCandidate.highestEducation && (
                       <div>
-                        <Label className="text-sm text-gray-500 dark:text-gray-400">Highest Education</Label>
-                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.highestEducation}</p>
+ <Label className="text-sm text-muted-foreground">Highest Education</Label>
+ <p className="text-foreground font-medium">{editedCandidate.highestEducation}</p>
                       </div>
                     )}
                     {editedCandidate.specialization && (
                       <div>
-                        <Label className="text-sm text-gray-500 dark:text-gray-400">Specialization</Label>
-                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.specialization}</p>
+ <Label className="text-sm text-muted-foreground">Specialization</Label>
+ <p className="text-foreground font-medium">{editedCandidate.specialization}</p>
                       </div>
                     )}
                   </div>
@@ -1199,25 +1199,25 @@ export function CandidateDetailsModal({
 
               {/* Location & Work Preferences - View Mode */}
               {!isEditing && (editedCandidate.currentLocation || editedCandidate.workModePreference) && (
-                <div className="border-t dark:border-gray-700 pt-6">
-                  <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Location & Work Preferences</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-6">
+ <h3 className="text-lg font-semibold mb-4 text-foreground">Location & Work Preferences</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {editedCandidate.currentLocation && (
                       <div>
-                        <Label className="text-sm text-gray-500 dark:text-gray-400">Current Location</Label>
-                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.currentLocation}</p>
+ <Label className="text-sm text-muted-foreground">Current Location</Label>
+ <p className="text-foreground font-medium">{editedCandidate.currentLocation}</p>
                       </div>
                     )}
                     {editedCandidate.workModePreference && (
                       <div>
-                        <Label className="text-sm text-gray-500 dark:text-gray-400">Work Mode Preference</Label>
-                        <p className="text-gray-900 dark:text-white font-medium capitalize">{editedCandidate.workModePreference}</p>
+ <Label className="text-sm text-muted-foreground">Work Mode Preference</Label>
+ <p className="text-foreground font-medium capitalize">{editedCandidate.workModePreference}</p>
                       </div>
                     )}
                     {editedCandidate.willingToRelocate !== undefined && (
                       <div>
-                        <Label className="text-sm text-gray-500 dark:text-gray-400">Willing to Relocate</Label>
-                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.willingToRelocate ? 'Yes' : 'No'}</p>
+ <Label className="text-sm text-muted-foreground">Willing to Relocate</Label>
+ <p className="text-foreground font-medium">{editedCandidate.willingToRelocate ? 'Yes' : 'No'}</p>
                       </div>
                     )}
                   </div>
@@ -1226,25 +1226,25 @@ export function CandidateDetailsModal({
 
               {/* Work Authorization - View Mode */}
               {!isEditing && (editedCandidate.workAuthorization || editedCandidate.visaStatus) && (
-                <div className="border-t dark:border-gray-700 pt-6">
-                  <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Work Authorization</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-6">
+ <h3 className="text-lg font-semibold mb-4 text-foreground">Work Authorization</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {editedCandidate.workAuthorization && (
                       <div>
-                        <Label className="text-sm text-gray-500 dark:text-gray-400">Work Authorization</Label>
-                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.workAuthorization}</p>
+ <Label className="text-sm text-muted-foreground">Work Authorization</Label>
+ <p className="text-foreground font-medium">{editedCandidate.workAuthorization}</p>
                       </div>
                     )}
                     {editedCandidate.visaStatus && (
                       <div>
-                        <Label className="text-sm text-gray-500 dark:text-gray-400">Visa Status</Label>
-                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.visaStatus}</p>
+ <Label className="text-sm text-muted-foreground">Visa Status</Label>
+ <p className="text-foreground font-medium">{editedCandidate.visaStatus}</p>
                       </div>
                     )}
                     {editedCandidate.requiresSponsorship !== undefined && (
                       <div>
-                        <Label className="text-sm text-gray-500 dark:text-gray-400">Requires Sponsorship</Label>
-                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.requiresSponsorship ? 'Yes' : 'No'}</p>
+ <Label className="text-sm text-muted-foreground">Requires Sponsorship</Label>
+ <p className="text-foreground font-medium">{editedCandidate.requiresSponsorship ? 'Yes' : 'No'}</p>
                       </div>
                     )}
                   </div>
@@ -1253,19 +1253,19 @@ export function CandidateDetailsModal({
 
               {/* Source & Referral - View Mode */}
               {!isEditing && (editedCandidate.source || editedCandidate.referralName) && (
-                <div className="border-t dark:border-gray-700 pt-6">
-                  <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Source Information</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-6">
+ <h3 className="text-lg font-semibold mb-4 text-foreground">Source Information</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {editedCandidate.source && (
                       <div>
-                        <Label className="text-sm text-gray-500 dark:text-gray-400">Source</Label>
-                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.source}</p>
+ <Label className="text-sm text-muted-foreground">Source</Label>
+ <p className="text-foreground font-medium">{editedCandidate.source}</p>
                       </div>
                     )}
                     {editedCandidate.referralName && (
                       <div>
-                        <Label className="text-sm text-gray-500 dark:text-gray-400">Referral Name</Label>
-                        <p className="text-gray-900 dark:text-white font-medium">{editedCandidate.referralName}</p>
+ <Label className="text-sm text-muted-foreground">Referral Name</Label>
+ <p className="text-foreground font-medium">{editedCandidate.referralName}</p>
                       </div>
                     )}
                   </div>
@@ -1274,12 +1274,12 @@ export function CandidateDetailsModal({
 
               {/* Compensation & Package - Edit Mode */}
               {isEditing && (
-                <div className="border-t pt-6 mt-6">
-                  <h3 className="text-lg font-semibold mb-4">Compensation & Package</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-6 mt-6">
+ <h3 className="text-lg font-semibold mb-4">Compensation & Package</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <Label>Current CTC</Label>
-                      <div className="flex gap-2">
+ <div className="flex gap-2">
                         <Input
                           type="number"
                           value={editedCandidate.currentCtc || ''}
@@ -1290,7 +1290,7 @@ export function CandidateDetailsModal({
                           value={editedCandidate.currentCtcCurrency || 'USD'}
                           onValueChange={(value) => setEditedCandidate({...editedCandidate, currentCtcCurrency: value})}
                         >
-                          <SelectTrigger className="w-24">
+ <SelectTrigger className="w-24">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -1304,7 +1304,7 @@ export function CandidateDetailsModal({
                     </div>
                     <div>
                       <Label>Expected CTC</Label>
-                      <div className="flex gap-2">
+ <div className="flex gap-2">
                         <Input
                           type="number"
                           value={editedCandidate.expectedCtc || ''}
@@ -1315,7 +1315,7 @@ export function CandidateDetailsModal({
                           value={editedCandidate.expectedCtcCurrency || 'USD'}
                           onValueChange={(value) => setEditedCandidate({...editedCandidate, expectedCtcCurrency: value})}
                         >
-                          <SelectTrigger className="w-24">
+ <SelectTrigger className="w-24">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -1327,13 +1327,13 @@ export function CandidateDetailsModal({
                         </Select>
                       </div>
                     </div>
-                    <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                       <Checkbox
                         id="salaryNegotiable"
                         checked={editedCandidate.salaryNegotiable}
                         onCheckedChange={(checked) => setEditedCandidate({...editedCandidate, salaryNegotiable: !!checked})}
                       />
-                      <Label htmlFor="salaryNegotiable" className="cursor-pointer">
+ <Label htmlFor="salaryNegotiable" className="cursor-pointer">
                         Salary Negotiable
                       </Label>
                     </div>
@@ -1343,9 +1343,9 @@ export function CandidateDetailsModal({
 
               {/* Current Employment */}
               {isEditing && (
-                <div className="border-t pt-6 mt-6">
-                  <h3 className="text-lg font-semibold mb-4">Current Employment</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-6 mt-6">
+ <h3 className="text-lg font-semibold mb-4">Current Employment</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <Label>Current Company</Label>
                       <Input
@@ -1379,13 +1379,13 @@ export function CandidateDetailsModal({
                         onChange={(e) => setEditedCandidate({...editedCandidate, earliestJoiningDate: e.target.value})}
                       />
                     </div>
-                    <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                       <Checkbox
                         id="noticePeriodNegotiable"
                         checked={editedCandidate.noticePeriodNegotiable}
                         onCheckedChange={(checked) => setEditedCandidate({...editedCandidate, noticePeriodNegotiable: !!checked})}
                       />
-                      <Label htmlFor="noticePeriodNegotiable" className="cursor-pointer">
+ <Label htmlFor="noticePeriodNegotiable" className="cursor-pointer">
                         Notice Period Negotiable
                       </Label>
                     </div>
@@ -1395,9 +1395,9 @@ export function CandidateDetailsModal({
 
               {/* Experience Details */}
               {isEditing && (
-                <div className="border-t pt-6 mt-6">
-                  <h3 className="text-lg font-semibold mb-4">Experience Details</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-6 mt-6">
+ <h3 className="text-lg font-semibold mb-4">Experience Details</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <Label>Total Experience (Years)</Label>
                       <Input
@@ -1424,9 +1424,9 @@ export function CandidateDetailsModal({
 
               {/* Location & Work Preferences */}
               {isEditing && (
-                <div className="border-t pt-6 mt-6">
-                  <h3 className="text-lg font-semibold mb-4">Location & Work Preferences</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-6 mt-6">
+ <h3 className="text-lg font-semibold mb-4">Location & Work Preferences</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <Label>Current Location</Label>
                       <Input
@@ -1451,13 +1451,13 @@ export function CandidateDetailsModal({
                         </SelectContent>
                       </Select>
                     </div>
-                    <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                       <Checkbox
                         id="willingToRelocate"
                         checked={editedCandidate.willingToRelocate}
                         onCheckedChange={(checked) => setEditedCandidate({...editedCandidate, willingToRelocate: !!checked})}
                       />
-                      <Label htmlFor="willingToRelocate" className="cursor-pointer">
+ <Label htmlFor="willingToRelocate" className="cursor-pointer">
                         Willing to Relocate
                       </Label>
                     </div>
@@ -1467,9 +1467,9 @@ export function CandidateDetailsModal({
 
               {/* Work Authorization */}
               {isEditing && (
-                <div className="border-t pt-6 mt-6">
-                  <h3 className="text-lg font-semibold mb-4">Work Authorization</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-6 mt-6">
+ <h3 className="text-lg font-semibold mb-4">Work Authorization</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <Label>Work Authorization</Label>
                       <Input
@@ -1486,13 +1486,13 @@ export function CandidateDetailsModal({
                         placeholder="Current Visa Status"
                       />
                     </div>
-                    <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                       <Checkbox
                         id="requiresSponsorship"
                         checked={editedCandidate.requiresSponsorship}
                         onCheckedChange={(checked) => setEditedCandidate({...editedCandidate, requiresSponsorship: !!checked})}
                       />
-                      <Label htmlFor="requiresSponsorship" className="cursor-pointer">
+ <Label htmlFor="requiresSponsorship" className="cursor-pointer">
                         Requires Sponsorship
                       </Label>
                     </div>
@@ -1502,9 +1502,9 @@ export function CandidateDetailsModal({
 
               {/* Education & Professional Details */}
               {isEditing && (
-                <div className="border-t pt-6 mt-6">
-                  <h3 className="text-lg font-semibold mb-4">Education & Professional Details</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-6 mt-6">
+ <h3 className="text-lg font-semibold mb-4">Education & Professional Details</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <Label>Highest Education</Label>
                       <Input
@@ -1527,9 +1527,9 @@ export function CandidateDetailsModal({
 
               {/* Additional Information */}
               {isEditing && (
-                <div className="border-t pt-6 mt-6">
-                  <h3 className="text-lg font-semibold mb-4">Additional Information</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="border-t pt-6 mt-6">
+ <h3 className="text-lg font-semibold mb-4">Additional Information</h3>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <Label>Source</Label>
                       <Input
@@ -1559,12 +1559,12 @@ export function CandidateDetailsModal({
               )}
             </TabsContent>
 
-            <TabsContent value="applications" className="space-y-4">
-              <div className="flex justify-between items-center">
-                <h3 className="text-lg font-semibold">Application History</h3>
+ <TabsContent value="applications" className="space-y-4">
+ <div className="flex justify-between items-center">
+ <h3 className="text-lg font-semibold">Application History</h3>
                 {canEdit && (
                   <Button onClick={openJobAssignment} size="sm">
-                    <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
                     Assign to Job
                   </Button>
                 )}
@@ -1572,11 +1572,11 @@ export function CandidateDetailsModal({
 
               {/* Job Assignment Section */}
               {showJobAssignment && (
-                <div className="border rounded-lg p-4 bg-blue-50 dark:bg-blue-900/20">
-                  <h4 className="font-medium mb-3">Assign to Job</h4>
-                  <div className="flex gap-3">
+ <div className="border rounded-lg p-4 bg-blue-50 dark:bg-blue-900/20">
+ <h4 className="font-medium mb-3">Assign to Job</h4>
+ <div className="flex gap-3">
                     <Select value={selectedJob} onValueChange={setSelectedJob}>
-                      <SelectTrigger className="flex-1">
+ <SelectTrigger className="flex-1">
                         <SelectValue placeholder="Select a job..." />
                       </SelectTrigger>
                       <SelectContent>
@@ -1585,15 +1585,15 @@ export function CandidateDetailsModal({
                             key={job.id}
                             value={job.id}
                             disabled={job.isAlreadyAssigned}
-                            className={job.isAlreadyAssigned ? "opacity-50" : ""}
+ className={job.isAlreadyAssigned ? "opacity-50" : ""}
                           >
-                            <div className="flex items-center justify-between w-full">
-                              <div className="flex items-center">
-                                <Building2 className="h-4 w-4 mr-2" />
+ <div className="flex items-center justify-between w-full">
+ <div className="flex items-center">
+ <Building2 className="h-4 w-4 mr-2" />
                                 {job.title} - {job.department}
                               </div>
                               {job.isAlreadyAssigned && (
-                                <Badge variant="outline" className="ml-2 text-xs bg-gray-100 text-gray-600">
+ <Badge variant="outline" className="ml-2 text-xs bg-muted text-muted-foreground">
                                   Already Assigned
                                 </Badge>
                               )}
@@ -1609,7 +1609,7 @@ export function CandidateDetailsModal({
                     >
                       {assigningJob ? (
                         <>
-                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+ <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                           Assigning...
                         </>
                       ) : (
@@ -1628,29 +1628,29 @@ export function CandidateDetailsModal({
               )}
 
               {loadingApplications ? (
-                <div className="flex items-center justify-center py-8">
-                  <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
-                  <span className="ml-2 text-gray-600">Loading applications...</span>
+ <div className="flex items-center justify-center py-8">
+ <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+ <span className="ml-2 text-muted-foreground">Loading applications...</span>
                 </div>
               ) : realApplications && realApplications.length > 0 ? (
-                <div className="space-y-4">
+ <div className="space-y-4">
                   {realApplications.map((app) => (
                     <div
                       key={app.id}
-                      className="border rounded-lg p-4 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer transition-colors"
+ className="border rounded-lg p-4 bg-muted hover:bg-muted cursor-pointer transition-colors"
                       onClick={() => {
                         console.log('Click detected on application:', app.jobTitle)
                         handleApplicationClick(app)
                       }}
                     >
-                      <div className="flex justify-between items-start">
+ <div className="flex justify-between items-start">
                         <div>
-                          <h4 className="font-medium text-gray-900 dark:text-white">{app.jobTitle}</h4>
-                          <p className="text-sm text-gray-600 dark:text-gray-400">
+ <h4 className="font-medium text-foreground">{app.jobTitle}</h4>
+ <p className="text-sm text-muted-foreground">
                             Applied: {formatDate(app.appliedDate)}
                           </p>
-                          <div className="flex gap-2 mt-2">
-                            <Badge className={getStatusBadgeColor(app.status)} variant="secondary">
+ <div className="flex gap-2 mt-2">
+ <Badge className={getStatusBadgeColor(app.status)} variant="secondary">
                               {app.status}
                             </Badge>
                             <Badge variant="outline">
@@ -1658,21 +1658,21 @@ export function CandidateDetailsModal({
                             </Badge>
                           </div>
                         </div>
-                        <div className="text-gray-400 dark:text-gray-500">
-                          <Eye className="h-4 w-4" />
+ <div className="text-muted-foreground">
+ <Eye className="h-4 w-4" />
                         </div>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8">
-                  <FileText className="h-12 w-12 mx-auto text-gray-400" />
-                  <h3 className="mt-4 text-lg font-medium">No Applications Yet</h3>
-                  <p className="text-gray-600">This candidate hasn't applied to any positions yet.</p>
+ <div className="text-center py-8">
+ <FileText className="h-12 w-12 mx-auto text-muted-foreground" />
+ <h3 className="mt-4 text-lg font-medium">No Applications Yet</h3>
+ <p className="text-muted-foreground">This candidate hasn't applied to any positions yet.</p>
                   {canEdit && (
-                    <Button onClick={openJobAssignment} className="mt-4" variant="outline">
-                      <Plus className="h-4 w-4 mr-2" />
+ <Button onClick={openJobAssignment} className="mt-4" variant="outline">
+ <Plus className="h-4 w-4 mr-2" />
                       Assign to Job
                     </Button>
                   )}
@@ -1680,28 +1680,28 @@ export function CandidateDetailsModal({
               )}
             </TabsContent>
 
-            <TabsContent value="ai-insights" className="space-y-6">
-              <div className="flex justify-between items-center">
+ <TabsContent value="ai-insights" className="space-y-6">
+ <div className="flex justify-between items-center">
                 <div>
-                  <h3 className="text-lg font-semibold flex items-center">
-                    <Brain className="h-5 w-5 mr-2 text-blue-600" />
+ <h3 className="text-lg font-semibold flex items-center">
+ <Brain className="h-5 w-5 mr-2 text-blue-600" />
                     AI-Powered Candidate Analysis
                   </h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Comprehensive AI insights and recommendations</p>
+ <p className="text-sm text-muted-foreground">Comprehensive AI insights and recommendations</p>
                 </div>
                 <Button
                   onClick={generateAIInsights}
                   disabled={loadingAI}
-                  className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700"
+ className="bg-primary hover:bg-primary/90 "
                 >
                   {loadingAI ? (
                     <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+ <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                       {hasExistingAnalysis ? 'Regenerating...' : 'Analyzing...'}
                     </>
                   ) : (
                     <>
-                      <Zap className="h-4 w-4 mr-2" />
+ <Zap className="h-4 w-4 mr-2" />
                       {hasExistingAnalysis ? 'Regenerate AI Insights' : 'Generate AI Insights'}
                     </>
                   )}
@@ -1709,59 +1709,59 @@ export function CandidateDetailsModal({
               </div>
 
               {!aiInsights ? (
-                <div className="text-center py-12">
-                  <Brain className="h-16 w-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">AI Insights Available</h3>
-                  <p className="text-gray-600 dark:text-gray-400 mb-6">Generate comprehensive AI analysis including resume scoring, job matching, and market insights.</p>
+ <div className="text-center py-12">
+ <Brain className="h-16 w-16 text-muted-foreground dark:text-muted-foreground mx-auto mb-4" />
+ <h3 className="text-lg font-medium text-foreground mb-2">AI Insights Available</h3>
+ <p className="text-muted-foreground mb-6">Generate comprehensive AI analysis including resume scoring, job matching, and market insights.</p>
                   <Button
                     onClick={generateAIInsights}
                     disabled={loadingAI}
                     size="lg"
-                    className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700"
+ className="bg-primary hover:bg-primary/90 "
                   >
-                    <Zap className="h-5 w-5 mr-2" />
+ <Zap className="h-5 w-5 mr-2" />
                     {hasExistingAnalysis ? 'Regenerate Analysis' : 'Start AI Analysis'}
                   </Button>
                 </div>
               ) : (
-                <div className="space-y-6">
+ <div className="space-y-6">
                   {/* Analysis Timestamp */}
                   {analysisGeneratedAt && (
-                    <div className="text-center">
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
+ <div className="text-center">
+ <p className="text-xs text-muted-foreground">
                         Last generated: {new Date(analysisGeneratedAt).toLocaleString()}
                       </p>
                     </div>
                   )}
 
                   {/* Resume Analysis */}
-                  <div className="border rounded-lg p-6 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 dark:border-gray-700">
-                    <h4 className="font-semibold text-lg mb-4 flex items-center">
-                      <FileText className="h-5 w-5 mr-2 text-blue-600" />
+ <div className="border rounded-lg p-6 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 ">
+ <h4 className="font-semibold text-lg mb-4 flex items-center">
+ <FileText className="h-5 w-5 mr-2 text-blue-600" />
                       Resume Analysis
                     </h4>
-                    <div className="grid md:grid-cols-3 gap-6">
-                      <div className="text-center">
-                        <div className="text-2xl sm:text-3xl font-bold text-blue-600 mb-2">{aiInsights?.resumeAnalysis?.score}/100</div>
-                        <div className="text-sm text-gray-600 dark:text-gray-400">Overall Score</div>
+ <div className="grid md:grid-cols-3 gap-6">
+ <div className="text-center">
+ <div className="text-2xl sm:text-3xl font-bold text-blue-600 mb-2">{aiInsights?.resumeAnalysis?.score}/100</div>
+ <div className="text-sm text-muted-foreground">Overall Score</div>
                       </div>
                       <div>
-                        <h5 className="font-medium text-green-600 mb-2">Strengths</h5>
-                        <ul className="text-sm space-y-1">
+ <h5 className="font-medium text-green-600 mb-2">Strengths</h5>
+ <ul className="text-sm space-y-1">
                           {aiInsights?.resumeAnalysis?.strengths.map((strength: string, index: number) => (
-                            <li key={index} className="flex items-start">
-                              <Star className="h-3 w-3 text-green-500 mr-1 mt-1 flex-shrink-0" />
+ <li key={index} className="flex items-start">
+ <Star className="h-3 w-3 text-green-500 mr-1 mt-1 flex-shrink-0" />
                               {strength}
                             </li>
                           ))}
                         </ul>
                       </div>
                       <div>
-                        <h5 className="font-medium text-orange-600 mb-2">Improvements</h5>
-                        <ul className="text-sm space-y-1">
+ <h5 className="font-medium text-orange-600 mb-2">Improvements</h5>
+ <ul className="text-sm space-y-1">
                           {aiInsights?.resumeAnalysis?.improvements.map((improvement: string, index: number) => (
-                            <li key={index} className="flex items-start">
-                              <Target className="h-3 w-3 text-orange-500 mr-1 mt-1 flex-shrink-0" />
+ <li key={index} className="flex items-start">
+ <Target className="h-3 w-3 text-orange-500 mr-1 mt-1 flex-shrink-0" />
                               {improvement}
                             </li>
                           ))}
@@ -1771,34 +1771,34 @@ export function CandidateDetailsModal({
                   </div>
 
                   {/* Job Matching */}
-                  <div className="border rounded-lg p-6 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 dark:border-gray-700">
-                    <h4 className="font-semibold text-lg mb-4 flex items-center">
-                      <Briefcase className="h-5 w-5 mr-2 text-green-600" />
+ <div className="border rounded-lg p-6 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 ">
+ <h4 className="font-semibold text-lg mb-4 flex items-center">
+ <Briefcase className="h-5 w-5 mr-2 text-green-600" />
                       Recommended Job Matches
                     </h4>
-                    <div className="space-y-4">
+ <div className="space-y-4">
                       {aiInsights?.jobMatching?.recommendedJobs.map((job: any, index: number) => (
-                        <div key={index} className="border rounded-lg p-4 bg-white dark:bg-gray-800 dark:border-gray-600">
-                          <div className="flex justify-between items-start mb-2">
-                            <h5 className="font-medium">{job.title}</h5>
-                            <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">{job.matchScore}% Match</Badge>
+ <div key={index} className="border rounded-lg p-4 bg-white dark:bg-card ">
+ <div className="flex justify-between items-start mb-2">
+ <h5 className="font-medium">{job.title}</h5>
+ <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">{job.matchScore}% Match</Badge>
                           </div>
-                          <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{job.department}</p>
-                          <div className="text-xs text-gray-500 dark:text-gray-400">
+ <p className="text-sm text-muted-foreground mb-2">{job.department}</p>
+ <div className="text-xs text-muted-foreground">
                             <strong>Why it's a good match:</strong> {job.matchReasons.join(", ")}
                           </div>
                         </div>
                       ))}
                     </div>
 
-                    <div className="mt-6">
-                      <h5 className="font-medium mb-3">Skill Gap Analysis</h5>
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+ <div className="mt-6">
+ <h5 className="font-medium mb-3">Skill Gap Analysis</h5>
+ <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         {aiInsights?.jobMatching?.skillGaps.map((gap: any, index: number) => (
-                          <div key={index} className="border rounded-lg p-3 bg-white dark:bg-gray-800 dark:border-gray-600">
-                            <div className="font-medium text-sm">{gap.skill}</div>
-                            <div className="text-xs text-gray-600 dark:text-gray-400">
-                              <span className={`font-medium ${gap.priority === 'High' ? 'text-red-600' : gap.priority === 'Medium' ? 'text-yellow-600' : 'text-green-600'}`}>
+ <div key={index} className="border rounded-lg p-3 bg-white dark:bg-card ">
+ <div className="font-medium text-sm">{gap.skill}</div>
+ <div className="text-xs text-muted-foreground">
+ <span className={`font-medium ${gap.priority === 'High' ? 'text-red-600' : gap.priority === 'Medium' ? 'text-yellow-600' : 'text-green-600'}`}>
                                 {gap.priority} Priority
                               </span>
                               {" • "}
@@ -1811,32 +1811,32 @@ export function CandidateDetailsModal({
                   </div>
 
                   {/* Market Analysis */}
-                  <div className="border rounded-lg p-6 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 dark:border-gray-700">
-                    <h4 className="font-semibold text-lg mb-4 flex items-center">
-                      <TrendingUp className="h-5 w-5 mr-2 text-purple-600" />
+ <div className="border rounded-lg p-6 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 ">
+ <h4 className="font-semibold text-lg mb-4 flex items-center">
+ <TrendingUp className="h-5 w-5 mr-2 text-purple-600" />
                       Market Analysis
                     </h4>
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <div className="space-y-3">
-                        <div className="flex justify-between">
-                          <span className="text-gray-600 dark:text-gray-400">Salary Range:</span>
-                          <span className="font-medium">{aiInsights?.marketAnalysis?.salaryRange}</span>
+ <div className="grid md:grid-cols-2 gap-6">
+ <div className="space-y-3">
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Salary Range:</span>
+ <span className="font-medium">{aiInsights?.marketAnalysis?.salaryRange}</span>
                         </div>
-                        <div className="flex justify-between">
-                          <span className="text-gray-600 dark:text-gray-400">Market Demand:</span>
-                          <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">{aiInsights?.marketAnalysis?.demandLevel}</Badge>
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Market Demand:</span>
+ <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">{aiInsights?.marketAnalysis?.demandLevel}</Badge>
                         </div>
-                        <div className="flex justify-between">
-                          <span className="text-gray-600 dark:text-gray-400">Competitiveness:</span>
-                          <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">{aiInsights?.marketAnalysis?.competitiveness}</Badge>
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Competitiveness:</span>
+ <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">{aiInsights?.marketAnalysis?.competitiveness}</Badge>
                         </div>
                       </div>
                       <div>
-                        <h5 className="font-medium mb-2">Career Progression Path</h5>
-                        <div className="space-y-2">
+ <h5 className="font-medium mb-2">Career Progression Path</h5>
+ <div className="space-y-2">
                           {aiInsights?.marketAnalysis?.careerPath.map((step: string, index: number) => (
-                            <div key={index} className="flex items-center text-sm">
-                              <div className="w-6 h-6 rounded-full bg-purple-100 text-purple-600 dark:bg-purple-900 dark:text-purple-200 flex items-center justify-center text-xs mr-3">
+ <div key={index} className="flex items-center text-sm">
+ <div className="w-6 h-6 rounded-full bg-purple-100 text-purple-600 dark:bg-purple-900 dark:text-purple-200 flex items-center justify-center text-xs mr-3">
                                 {index + 1}
                               </div>
                               {step}
@@ -1848,37 +1848,37 @@ export function CandidateDetailsModal({
                   </div>
 
                   {/* Behavioral Insights */}
-                  <div className="border rounded-lg p-6 bg-gradient-to-r from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 dark:border-gray-700">
-                    <h4 className="font-semibold text-lg mb-4 flex items-center">
-                      <Award className="h-5 w-5 mr-2 text-orange-600" />
+ <div className="border rounded-lg p-6 bg-gradient-to-r from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 ">
+ <h4 className="font-semibold text-lg mb-4 flex items-center">
+ <Award className="h-5 w-5 mr-2 text-orange-600" />
                       Behavioral & Cultural Insights
                     </h4>
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <div className="space-y-3">
+ <div className="grid md:grid-cols-2 gap-6">
+ <div className="space-y-3">
                         <div>
-                          <span className="text-gray-600 dark:text-gray-400">Work Style:</span>
-                          <div className="font-medium">{aiInsights?.behavioralInsights?.workStyle}</div>
+ <span className="text-muted-foreground">Work Style:</span>
+ <div className="font-medium">{aiInsights?.behavioralInsights?.workStyle}</div>
                         </div>
                         <div>
-                          <span className="text-gray-600 dark:text-gray-400">Communication Style:</span>
-                          <div className="font-medium">{aiInsights?.behavioralInsights?.communicationStyle}</div>
+ <span className="text-muted-foreground">Communication Style:</span>
+ <div className="font-medium">{aiInsights?.behavioralInsights?.communicationStyle}</div>
                         </div>
                         <div>
-                          <span className="text-gray-600 dark:text-gray-400">Cultural Fit Score:</span>
-                          <div className="flex items-center">
-                            <div className="font-medium text-lg text-orange-600 mr-2">
+ <span className="text-muted-foreground">Cultural Fit Score:</span>
+ <div className="flex items-center">
+ <div className="font-medium text-lg text-orange-600 mr-2">
                               {aiInsights?.behavioralInsights?.culturalFit}%
                             </div>
-                            <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">Excellent</Badge>
+ <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">Excellent</Badge>
                           </div>
                         </div>
                       </div>
                       <div>
-                        <h5 className="font-medium mb-2">Key Motivators</h5>
-                        <div className="space-y-1">
+ <h5 className="font-medium mb-2">Key Motivators</h5>
+ <div className="space-y-1">
                           {aiInsights?.behavioralInsights?.motivators.map((motivator: string, index: number) => (
-                            <div key={index} className="flex items-center text-sm">
-                              <Star className="h-3 w-3 text-orange-500 mr-2" />
+ <div key={index} className="flex items-center text-sm">
+ <Star className="h-3 w-3 text-orange-500 mr-2" />
                               {motivator}
                             </div>
                           ))}
@@ -1890,32 +1890,32 @@ export function CandidateDetailsModal({
               )}
             </TabsContent>
 
-            <TabsContent value="interviews" className="space-y-4">
+ <TabsContent value="interviews" className="space-y-4">
               {editedCandidate.interviewHistory && editedCandidate.interviewHistory.length > 0 ? (
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold">Interview History</h3>
+ <div className="space-y-4">
+ <h3 className="text-lg font-semibold">Interview History</h3>
                   {editedCandidate.interviewHistory.map((interview) => (
-                    <div key={interview.id} className="border rounded-lg p-4 bg-gray-50 dark:bg-gray-800">
-                      <div className="flex justify-between items-start">
-                        <div className="flex-1">
-                          <h4 className="font-medium text-gray-900 dark:text-white">{interview.type}</h4>
-                          <p className="text-sm text-gray-600 dark:text-gray-400">
+ <div key={interview.id} className="border rounded-lg p-4 bg-muted">
+ <div className="flex justify-between items-start">
+ <div className="flex-1">
+ <h4 className="font-medium text-foreground">{interview.type}</h4>
+ <p className="text-sm text-muted-foreground">
                             {interview.jobTitle && `Position: ${interview.jobTitle}`}
                           </p>
-                          <p className="text-sm text-gray-600 dark:text-gray-400">
+ <p className="text-sm text-muted-foreground">
                             Date: {formatDate(interview.date)}
                           </p>
-                          <p className="text-sm text-gray-600 dark:text-gray-400">
+ <p className="text-sm text-muted-foreground">
                             Interviewer: {interview.interviewer}
                           </p>
                           {interview.feedback && (
-                            <p className="text-sm text-gray-700 dark:text-gray-300 mt-2">
+ <p className="text-sm text-muted-foreground mt-2">
                               <strong>Feedback:</strong> {interview.feedback}
                             </p>
                           )}
                         </div>
-                        <div className="flex flex-col items-end">
-                          <Badge className={getStatusBadgeColor(interview.status)} variant="secondary">
+ <div className="flex flex-col items-end">
+ <Badge className={getStatusBadgeColor(interview.status)} variant="secondary">
                             {interview.status}
                           </Badge>
                         </div>
@@ -1924,36 +1924,36 @@ export function CandidateDetailsModal({
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8">
-                  <Calendar className="h-12 w-12 mx-auto text-gray-400" />
-                  <h3 className="mt-4 text-lg font-medium">No Interviews Yet</h3>
-                  <p className="text-gray-600">This candidate hasn't had any interviews scheduled yet.</p>
+ <div className="text-center py-8">
+ <Calendar className="h-12 w-12 mx-auto text-muted-foreground" />
+ <h3 className="mt-4 text-lg font-medium">No Interviews Yet</h3>
+ <p className="text-muted-foreground">This candidate hasn't had any interviews scheduled yet.</p>
                 </div>
               )}
             </TabsContent>
 
-            <TabsContent value="activity" className="space-y-4">
-              <div className="text-center py-8">
-                <Clock className="h-12 w-12 mx-auto text-gray-400" />
-                <h3 className="mt-4 text-lg font-medium">Activity Timeline</h3>
-                <p className="text-gray-600">This feature will show the candidate's activity timeline and interactions.</p>
+ <TabsContent value="activity" className="space-y-4">
+ <div className="text-center py-8">
+ <Clock className="h-12 w-12 mx-auto text-muted-foreground" />
+ <h3 className="mt-4 text-lg font-medium">Activity Timeline</h3>
+ <p className="text-muted-foreground">This feature will show the candidate's activity timeline and interactions.</p>
               </div>
             </TabsContent>
           </Tabs>
           
           {/* Footer with action buttons */}
           {!isEditing && (
-            <ResponsiveModalFooter className="flex justify-between space-x-2 pt-6 border-t">
+ <ResponsiveModalFooter className="flex justify-between space-x-2 pt-6 border-t">
               <Button variant="outline" onClick={onClose}>
                 Close
               </Button>
-              <div className="flex space-x-2">
+ <div className="flex space-x-2">
                 {canDelete && (
                   <Button
                     variant="destructive"
                     onClick={openDeleteModal}
                   >
-                    <Trash2 className="h-4 w-4 mr-2" />
+ <Trash2 className="h-4 w-4 mr-2" />
                     Delete Candidate
                   </Button>
                 )}
@@ -1965,13 +1965,13 @@ export function CandidateDetailsModal({
 
       {/* Delete Confirmation Modal */}
       <ResponsiveModal open={deleteModal.isOpen} onOpenChange={closeDeleteModal}>
-        <ResponsiveModalContent className="sm:max-w-2xl">
+ <ResponsiveModalContent className="sm:max-w-2xl">
           <ResponsiveModalHeader>
-            <ResponsiveModalTitle className="flex items-center text-red-600">
-              <AlertTriangle className="h-5 w-5 mr-2" />
+ <ResponsiveModalTitle className="flex items-center text-red-600">
+ <AlertTriangle className="h-5 w-5 mr-2" />
               Delete Candidate Data
             </ResponsiveModalTitle>
-            <ResponsiveModalDescription className="text-left">
+ <ResponsiveModalDescription className="text-left">
               {deleteModal.isDeleting 
                 ? `Processing deletion... ${deleteModal.progress}`
                 : `Select which data to delete for ${candidate?.name || 'this candidate'}`
@@ -1979,59 +1979,59 @@ export function CandidateDetailsModal({
             </ResponsiveModalDescription>
           </ResponsiveModalHeader>
           
-          <div className="space-y-4">
+ <div className="space-y-4">
             {deleteModal.isDeleting ? (
-              <div className="space-y-4">
-                <div className="flex items-center space-x-3">
-                  <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
+ <div className="space-y-4">
+ <div className="flex items-center space-x-3">
+ <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
                   <span>Processing deletion...</span>
                 </div>
-                <div className="bg-gray-50 rounded-lg p-3">
-                  <div className="text-sm text-gray-700">{deleteModal.progress}</div>
+ <div className="bg-muted rounded-lg p-3">
+ <div className="text-sm text-muted-foreground">{deleteModal.progress}</div>
                 </div>
-                <div className="text-xs text-gray-500">
+ <div className="text-xs text-muted-foreground">
                   Please wait while we process your selection.
                 </div>
               </div>
             ) : (
-              <div className="space-y-4">
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                  <div className="text-sm text-blue-800 font-medium">Choose what to delete:</div>
-                  <div className="text-sm text-blue-700 mt-1">
+ <div className="space-y-4">
+ <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+ <div className="text-sm text-blue-800 font-medium">Choose what to delete:</div>
+ <div className="text-sm text-blue-700 mt-1">
                     Select the candidate data components you want to permanently remove.
                   </div>
                 </div>
 
-                <div className="space-y-3 max-h-80 overflow-y-auto">
-                  <div className="space-y-3">
-                    <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50">
+ <div className="space-y-3 max-h-80 overflow-y-auto">
+ <div className="space-y-3">
+ <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-muted">
                       <Checkbox
                         id="candidateProfile"
                         checked={deleteModal.options.candidateProfile}
                         onCheckedChange={(checked) => updateDeletionOption('candidateProfile', !!checked)}
                       />
-                      <div className="flex-1">
-                        <Label htmlFor="candidateProfile" className="text-sm font-medium cursor-pointer">
+ <div className="flex-1">
+ <Label htmlFor="candidateProfile" className="text-sm font-medium cursor-pointer">
                           Candidate Profile
                         </Label>
-                        <div className="text-xs text-gray-600">
+ <div className="text-xs text-muted-foreground">
                           Basic information, contact details, skills, and summary
                         </div>
                       </div>
                     </div>
 
                     {candidate?.applicationHistory && candidate.applicationHistory.length > 0 && (
-                      <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50">
+ <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-muted">
                         <Checkbox
                           id="applications"
                           checked={deleteModal.options.applications}
                           onCheckedChange={(checked) => updateDeletionOption('applications', !!checked)}
                         />
-                        <div className="flex-1">
-                          <Label htmlFor="applications" className="text-sm font-medium cursor-pointer">
+ <div className="flex-1">
+ <Label htmlFor="applications" className="text-sm font-medium cursor-pointer">
                             Application History
                           </Label>
-                          <div className="text-xs text-gray-600">
+ <div className="text-xs text-muted-foreground">
                             {candidate.applicationHistory.length} application records
                           </div>
                         </div>
@@ -2039,17 +2039,17 @@ export function CandidateDetailsModal({
                     )}
 
                     {candidate?.interviewHistory && candidate.interviewHistory.length > 0 && (
-                      <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50">
+ <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-muted">
                         <Checkbox
                           id="interviewHistory"
                           checked={deleteModal.options.interviewHistory}
                           onCheckedChange={(checked) => updateDeletionOption('interviewHistory', !!checked)}
                         />
-                        <div className="flex-1">
-                          <Label htmlFor="interviewHistory" className="text-sm font-medium cursor-pointer">
+ <div className="flex-1">
+ <Label htmlFor="interviewHistory" className="text-sm font-medium cursor-pointer">
                             Interview History
                           </Label>
-                          <div className="text-xs text-gray-600">
+ <div className="text-xs text-muted-foreground">
                             {candidate.interviewHistory.length} interview records
                           </div>
                         </div>
@@ -2057,17 +2057,17 @@ export function CandidateDetailsModal({
                     )}
 
                     {candidate?.notes && (
-                      <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50">
+ <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-muted">
                         <Checkbox
                           id="notes"
                           checked={deleteModal.options.notes}
                           onCheckedChange={(checked) => updateDeletionOption('notes', !!checked)}
                         />
-                        <div className="flex-1">
-                          <Label htmlFor="notes" className="text-sm font-medium cursor-pointer">
+ <div className="flex-1">
+ <Label htmlFor="notes" className="text-sm font-medium cursor-pointer">
                             Notes
                           </Label>
-                          <div className="text-xs text-gray-600">
+ <div className="text-xs text-muted-foreground">
                             Internal notes and comments
                           </div>
                         </div>
@@ -2075,17 +2075,17 @@ export function CandidateDetailsModal({
                     )}
 
                     {candidate?.resumeUrl && (
-                      <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50">
+ <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-muted">
                         <Checkbox
                           id="documents"
                           checked={deleteModal.options.documents}
                           onCheckedChange={(checked) => updateDeletionOption('documents', !!checked)}
                         />
-                        <div className="flex-1">
-                          <Label htmlFor="documents" className="text-sm font-medium cursor-pointer">
+ <div className="flex-1">
+ <Label htmlFor="documents" className="text-sm font-medium cursor-pointer">
                             Documents & Files
                           </Label>
-                          <div className="text-xs text-gray-600">
+ <div className="text-xs text-muted-foreground">
                             Resume and uploaded documents
                           </div>
                         </div>
@@ -2095,9 +2095,9 @@ export function CandidateDetailsModal({
                 </div>
 
                 {Object.values(deleteModal.options).some(Boolean) && (
-                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-                    <div className="text-sm text-yellow-800 font-medium">⚠️ Warning</div>
-                    <div className="text-sm text-yellow-700 mt-1">
+ <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+ <div className="text-sm text-yellow-800 font-medium">⚠️ Warning</div>
+ <div className="text-sm text-yellow-700 mt-1">
                       Selected data will be permanently deleted and cannot be recovered.
                     </div>
                   </div>
@@ -2106,7 +2106,7 @@ export function CandidateDetailsModal({
             )}
           </div>
           {!deleteModal.isDeleting && (
-            <ResponsiveModalFooter className="flex space-x-2">
+ <ResponsiveModalFooter className="flex space-x-2">
               <Button variant="outline" onClick={closeDeleteModal}>
                 Cancel
               </Button>
@@ -2115,7 +2115,7 @@ export function CandidateDetailsModal({
                 onClick={handleDelete}
                 disabled={!Object.values(deleteModal.options).some(Boolean)}
               >
-                <Trash2 className="h-4 w-4 mr-2" />
+ <Trash2 className="h-4 w-4 mr-2" />
                 Delete Selected Items
               </Button>
             </ResponsiveModalFooter>

@@ -313,10 +313,10 @@ export function CandidateProfilePage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-4 text-muted-foreground">Loading profile...</p>
+ <div className="flex items-center justify-center h-64">
+ <div className="text-center">
+ <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+ <p className="mt-4 text-muted-foreground">Loading profile...</p>
         </div>
       </div>
     )
@@ -324,13 +324,13 @@ export function CandidateProfilePage() {
 
   if (!profile) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <Card className="p-8 text-center">
+ <div className="flex items-center justify-center h-64">
+ <Card className="p-8 text-center">
           <CardContent>
-            <User className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium mb-2">Error Loading Profile</h3>
-            <p className="text-muted-foreground">There was an error loading your profile. Please try refreshing the page.</p>
-            <Button onClick={fetchProfile} className="mt-4">Retry</Button>
+ <User className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <h3 className="text-lg font-medium mb-2">Error Loading Profile</h3>
+ <p className="text-muted-foreground">There was an error loading your profile. Please try refreshing the page.</p>
+ <Button onClick={fetchProfile} className="mt-4">Retry</Button>
           </CardContent>
         </Card>
       </div>
@@ -404,48 +404,48 @@ export function CandidateProfilePage() {
   }
 
   return (
-    <div className="space-y-6">
+ <div className="space-y-6">
       {/* Profile Completion Card */}
-      <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950 dark:to-indigo-950 border-blue-200 dark:border-blue-800">
-        <CardContent className="p-6">
-          <div className="flex items-center justify-between mb-3">
+ <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950 dark:to-indigo-950 border-blue-200 dark:border-blue-800">
+ <CardContent className="p-6">
+ <div className="flex items-center justify-between mb-3">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Profile Completion</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400">Complete your profile to increase your visibility</p>
+ <h3 className="text-lg font-semibold text-foreground">Profile Completion</h3>
+ <p className="text-sm text-muted-foreground">Complete your profile to increase your visibility</p>
             </div>
-            <div className="text-right">
-              <div className="text-2xl sm:text-3xl font-bold text-blue-600 dark:text-blue-400">{profileCompletion}%</div>
-              <div className="text-xs text-gray-500 dark:text-gray-400">Complete</div>
+ <div className="text-right">
+ <div className="text-2xl sm:text-3xl font-bold text-blue-600 dark:text-blue-400">{profileCompletion}%</div>
+ <div className="text-xs text-muted-foreground">Complete</div>
             </div>
           </div>
-          <Progress value={profileCompletion} className="h-3" />
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
-            <div className="text-center p-3 bg-white dark:bg-gray-800 rounded-lg">
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">{stats.totalApplications}</div>
-              <div className="text-xs text-gray-600 dark:text-gray-400">Applications</div>
+ <Progress value={profileCompletion} className="h-3" />
+ <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+ <div className="text-center p-3 bg-white dark:bg-card rounded-lg">
+ <div className="text-2xl font-bold text-foreground">{stats.totalApplications}</div>
+ <div className="text-xs text-muted-foreground">Applications</div>
             </div>
-            <div className="text-center p-3 bg-white dark:bg-gray-800 rounded-lg">
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">{stats.pendingTests}</div>
-              <div className="text-xs text-gray-600 dark:text-gray-400">Pending Tests</div>
+ <div className="text-center p-3 bg-white dark:bg-card rounded-lg">
+ <div className="text-2xl font-bold text-foreground">{stats.pendingTests}</div>
+ <div className="text-xs text-muted-foreground">Pending Tests</div>
             </div>
-            <div className="text-center p-3 bg-white dark:bg-gray-800 rounded-lg">
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">{stats.completedTests}</div>
-              <div className="text-xs text-gray-600 dark:text-gray-400">Completed Tests</div>
+ <div className="text-center p-3 bg-white dark:bg-card rounded-lg">
+ <div className="text-2xl font-bold text-foreground">{stats.completedTests}</div>
+ <div className="text-xs text-muted-foreground">Completed Tests</div>
             </div>
-            <div className="text-center p-3 bg-white dark:bg-gray-800 rounded-lg">
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">{stats.availableJobs}</div>
-              <div className="text-xs text-gray-600 dark:text-gray-400">Available Jobs</div>
+ <div className="text-center p-3 bg-white dark:bg-card rounded-lg">
+ <div className="text-2xl font-bold text-foreground">{stats.availableJobs}</div>
+ <div className="text-xs text-muted-foreground">Available Jobs</div>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      <div className="flex items-center justify-between">
+ <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">My Profile</h1>
-          <p className="text-gray-600 dark:text-gray-400">Manage your professional profile and resume</p>
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">My Profile</h1>
+ <p className="text-muted-foreground">Manage your professional profile and resume</p>
         </div>
-        <div className="flex space-x-3">
+ <div className="flex space-x-3">
           {isEditing ? (
             <>
               <Button variant="outline" onClick={() => setIsEditing(false)}>
@@ -455,7 +455,7 @@ export function CandidateProfilePage() {
             </>
           ) : (
             <Button onClick={() => setIsEditing(true)}>
-              <Edit className="h-4 w-4 mr-2" />
+ <Edit className="h-4 w-4 mr-2" />
               Edit Profile
             </Button>
           )}
@@ -470,16 +470,16 @@ export function CandidateProfilePage() {
           <TabsTrigger value="insights">AI Insights</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="profile" className="space-y-6 mt-6">
+ <TabsContent value="profile" className="space-y-6 mt-6">
           <Card>
             <CardHeader>
               <CardTitle>Basic Information</CardTitle>
               <CardDescription>Your personal and contact information</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="flex flex-col md:flex-row gap-6">
-                <div className="flex flex-col items-center space-y-4">
-                  <Avatar className="h-32 w-32">
+ <div className="flex flex-col md:flex-row gap-6">
+ <div className="flex flex-col items-center space-y-4">
+ <Avatar className="h-32 w-32">
                     <AvatarImage src="/placeholder.svg" />
                     <AvatarFallback>{profile.name?.charAt(0)?.toUpperCase() || 'U'}</AvatarFallback>
                   </Avatar>
@@ -489,59 +489,59 @@ export function CandidateProfilePage() {
                     </Button>
                   )}
                 </div>
-                <div className="flex-1 space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="flex-1 space-y-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="text-sm font-medium dark:text-gray-300">Full Name</label>
+ <label className="text-sm font-medium dark:text-muted-foreground">Full Name</label>
                       {isEditing ? (
                         <Input
                           value={profile.name || ''}
                           onChange={(e) => setProfile({ ...profile, name: e.target.value })}
                         />
                       ) : (
-                        <div className="flex items-center mt-1">
-                          <User className="h-4 w-4 text-gray-500 dark:text-gray-400 mr-2" />
-                          <span className="dark:text-gray-200">{profile.name || 'Not provided'}</span>
+ <div className="flex items-center mt-1">
+ <User className="h-4 w-4 text-muted-foreground mr-2" />
+ <span className="">{profile.name || 'Not provided'}</span>
                         </div>
                       )}
                     </div>
                     <div>
-                      <label className="text-sm font-medium dark:text-gray-300">Email</label>
-                      <div className="flex items-center mt-1">
-                        <Mail className="h-4 w-4 text-gray-500 dark:text-gray-400 mr-2" />
-                        <span className="dark:text-gray-200">{profile.email || 'Not provided'}</span>
+ <label className="text-sm font-medium dark:text-muted-foreground">Email</label>
+ <div className="flex items-center mt-1">
+ <Mail className="h-4 w-4 text-muted-foreground mr-2" />
+ <span className="">{profile.email || 'Not provided'}</span>
                       </div>
                     </div>
                     <div>
-                      <label className="text-sm font-medium dark:text-gray-300">Phone</label>
+ <label className="text-sm font-medium dark:text-muted-foreground">Phone</label>
                       {isEditing ? (
                         <Input
                           value={profile.phone || ''}
                           onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
                         />
                       ) : (
-                        <div className="flex items-center mt-1">
-                          <Phone className="h-4 w-4 text-gray-500 dark:text-gray-400 mr-2" />
-                          <span className="dark:text-gray-200">{profile.phone || 'Not provided'}</span>
+ <div className="flex items-center mt-1">
+ <Phone className="h-4 w-4 text-muted-foreground mr-2" />
+ <span className="">{profile.phone || 'Not provided'}</span>
                         </div>
                       )}
                     </div>
                     <div>
-                      <label className="text-sm font-medium dark:text-gray-300">Location</label>
+ <label className="text-sm font-medium dark:text-muted-foreground">Location</label>
                       {isEditing ? (
                         <Input
                           value={profile.location || ''}
                           onChange={(e) => setProfile({ ...profile, location: e.target.value })}
                         />
                       ) : (
-                        <div className="flex items-center mt-1">
-                          <MapPin className="h-4 w-4 text-gray-500 dark:text-gray-400 mr-2" />
-                          <span className="dark:text-gray-200">{profile.location || 'Not provided'}</span>
+ <div className="flex items-center mt-1">
+ <MapPin className="h-4 w-4 text-muted-foreground mr-2" />
+ <span className="">{profile.location || 'Not provided'}</span>
                         </div>
                       )}
                     </div>
                     <div>
-                      <label className="text-sm font-medium dark:text-gray-300">Experience</label>
+ <label className="text-sm font-medium dark:text-muted-foreground">Experience</label>
                       {isEditing ? (
                         <Input
                           value={profile.experience || ''}
@@ -549,9 +549,9 @@ export function CandidateProfilePage() {
                           placeholder="e.g., 5 years"
                         />
                       ) : (
-                        <div className="flex items-center mt-1">
-                          <Briefcase className="h-4 w-4 text-gray-500 dark:text-gray-400 mr-2" />
-                          <span className="dark:text-gray-200">{profile.experience ? `${profile.experience} years` : 'Not provided'}</span>
+ <div className="flex items-center mt-1">
+ <Briefcase className="h-4 w-4 text-muted-foreground mr-2" />
+ <span className="">{profile.experience ? `${profile.experience} years` : 'Not provided'}</span>
                         </div>
                       )}
                     </div>
@@ -567,9 +567,9 @@ export function CandidateProfilePage() {
               <CardDescription>Your professional skills and expertise</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+ <div className="space-y-4">
                 {isEditing && (
-                  <div className="flex gap-2">
+ <div className="flex gap-2">
                     <Input
                       placeholder="Add a skill (e.g., React, Python, Marketing)"
                       value={newSkill}
@@ -582,22 +582,22 @@ export function CandidateProfilePage() {
                       }}
                     />
                     <Button onClick={handleAddSkill} type="button">
-                      <Plus className="h-4 w-4 mr-1" />
+ <Plus className="h-4 w-4 mr-1" />
                       Add
                     </Button>
                   </div>
                 )}
-                <div className="flex flex-wrap gap-2">
+ <div className="flex flex-wrap gap-2">
                   {parsedSkills.length > 0 ? (
                     parsedSkills.map((skill: any, index: number) => {
                       const skillName = typeof skill === 'string' ? skill : skill.name || skill
                       return (
-                        <Badge key={index} variant="secondary" className="dark:bg-gray-700 dark:text-gray-200">
+ <Badge key={index} variant="secondary" className=" ">
                           {skillName}
                           {isEditing && (
                             <button
                               onClick={() => handleRemoveSkill(skillName)}
-                              className="ml-2 hover:text-red-600"
+ className="ml-2 hover:text-red-600"
                               type="button"
                             >
                               ×
@@ -607,7 +607,7 @@ export function CandidateProfilePage() {
                       )
                     })
                   ) : (
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
+ <p className="text-sm text-muted-foreground">
                       {isEditing ? 'Add your first skill above' : 'No skills added yet'}
                     </p>
                   )}
@@ -617,29 +617,29 @@ export function CandidateProfilePage() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="resume" className="space-y-6 mt-6">
+ <TabsContent value="resume" className="space-y-6 mt-6">
           <Card>
             <CardHeader>
               <CardTitle>Resume Management</CardTitle>
               <CardDescription>Upload and manage your resume documents</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-6">
+ <div className="space-y-6">
                 {profile.resumeUrl ? (
-                  <div className="flex items-center justify-between p-4 border dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800">
-                    <div className="flex items-center">
-                      <FileText className="h-8 w-8 text-blue-600 dark:text-blue-400 mr-4" />
+ <div className="flex items-center justify-between p-4 border rounded-lg bg-muted">
+ <div className="flex items-center">
+ <FileText className="h-8 w-8 text-blue-600 dark:text-blue-400 mr-4" />
                       <div>
-                        <h3 className="font-medium dark:text-white">Current Resume</h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
+ <h3 className="font-medium dark:text-white">Current Resume</h3>
+ <p className="text-sm text-muted-foreground">
                           Uploaded {profile.updatedAt ? new Date(profile.updatedAt).toLocaleDateString() : 'recently'}
                         </p>
                       </div>
                     </div>
-                    <div className="flex space-x-2">
+ <div className="flex space-x-2">
                       <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer">
                         <Button variant="outline" size="sm">
-                          <ExternalLink className="h-4 w-4 mr-2" />
+ <ExternalLink className="h-4 w-4 mr-2" />
                           View
                         </Button>
                       </a>
@@ -647,34 +647,34 @@ export function CandidateProfilePage() {
                         variant="ghost"
                         size="icon"
                         onClick={handleResumeDelete}
-                        className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+ className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
                       >
-                        <Trash2 className="h-4 w-4" />
+ <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>
                 ) : (
-                  <div className="text-center py-8 border-2 border-dashed dark:border-gray-700 rounded-lg">
-                    <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+ <div className="text-center py-8 border-2 border-dashed rounded-lg">
+ <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <h3 className="text-lg font-medium text-foreground mb-2">
                       No Resume Uploaded
                     </h3>
-                    <p className="text-gray-600 dark:text-gray-400 mb-4">
+ <p className="text-muted-foreground mb-4">
                       Upload your latest resume to apply for jobs
                     </p>
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-sm font-medium mb-2 dark:text-gray-300">
+ <label className="block text-sm font-medium mb-2 dark:text-muted-foreground">
                     {profile.resumeUrl ? 'Replace Resume' : 'Upload Resume'}
                   </label>
-                  <div className="border-2 border-dashed dark:border-gray-700 rounded-lg p-6 text-center">
+ <div className="border-2 border-dashed rounded-lg p-6 text-center">
                     <input
                       type="file"
                       id="resume-upload"
                       accept=".pdf,.doc,.docx,.txt"
-                      className="hidden"
+ className="hidden"
                       onChange={(e) => {
                         const file = e.target.files?.[0]
                         if (file) {
@@ -682,13 +682,13 @@ export function CandidateProfilePage() {
                         }
                       }}
                     />
-                    <label htmlFor="resume-upload" className="cursor-pointer">
-                      <div className="flex flex-col items-center">
-                        <FileText className="h-12 w-12 text-gray-400 mb-4" />
+ <label htmlFor="resume-upload" className="cursor-pointer">
+ <div className="flex flex-col items-center">
+ <FileText className="h-12 w-12 text-muted-foreground mb-4" />
                         <Button type="button" onClick={() => document.getElementById('resume-upload')?.click()}>
                           Choose File
                         </Button>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
+ <p className="text-sm text-muted-foreground mt-2">
                           PDF, DOC, DOCX, TXT (Max 5MB)
                         </p>
                       </div>
@@ -700,10 +700,10 @@ export function CandidateProfilePage() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="jobs" className="space-y-6 mt-6">
+ <TabsContent value="jobs" className="space-y-6 mt-6">
           <Card>
             <CardHeader>
-              <div className="flex items-center justify-between">
+ <div className="flex items-center justify-between">
                 <div>
                   <CardTitle>Available Job Opportunities</CardTitle>
                   <CardDescription>Find and apply to jobs that match your profile</CardDescription>
@@ -715,34 +715,34 @@ export function CandidateProfilePage() {
             </CardHeader>
             <CardContent>
               {loadingJobs ? (
-                <div className="flex items-center justify-center py-12">
-                  <div className="text-center">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-                    <p className="mt-4 text-muted-foreground">Loading jobs...</p>
+ <div className="flex items-center justify-center py-12">
+ <div className="text-center">
+ <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+ <p className="mt-4 text-muted-foreground">Loading jobs...</p>
                   </div>
                 </div>
               ) : availableJobs.length === 0 ? (
-                <div className="text-center py-8">
-                  <Building2 className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-600 dark:text-gray-400">No jobs available. Jobs are shown based on your skills. Add skills to your profile to see matched opportunities.</p>
+ <div className="text-center py-8">
+ <Building2 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <p className="text-muted-foreground">No jobs available. Jobs are shown based on your skills. Add skills to your profile to see matched opportunities.</p>
                 </div>
               ) : (
-                <div className="space-y-4">
+ <div className="space-y-4">
                   {availableJobs.map((job) => (
-                    <div key={job.id} className="border dark:border-gray-700 rounded-lg p-6 hover:shadow-md transition-shadow">
-                      <div className="flex items-start justify-between mb-4">
-                        <div className="flex-1">
-                          <h3 className="font-semibold text-lg text-gray-900 dark:text-white">{job.title}</h3>
-                          <div className="flex items-center text-gray-600 dark:text-gray-400 mt-1 flex-wrap gap-3">
+ <div key={job.id} className="border rounded-lg p-6 hover:shadow-md transition-shadow">
+ <div className="flex items-start justify-between mb-4">
+ <div className="flex-1">
+ <h3 className="font-semibold text-lg text-foreground">{job.title}</h3>
+ <div className="flex items-center text-muted-foreground mt-1 flex-wrap gap-3">
                             {job.companyName && (
-                              <span className="flex items-center">
-                                <Building2 className="h-4 w-4 mr-1" />
+ <span className="flex items-center">
+ <Building2 className="h-4 w-4 mr-1" />
                                 {job.companyName}
                               </span>
                             )}
                             {job.location && (
-                              <span className="flex items-center">
-                                <MapPin className="h-4 w-4 mr-1" />
+ <span className="flex items-center">
+ <MapPin className="h-4 w-4 mr-1" />
                                 {job.location}
                               </span>
                             )}
@@ -751,18 +751,18 @@ export function CandidateProfilePage() {
                             )}
                           </div>
                         </div>
-                        <div className="flex items-center space-x-3">
+ <div className="flex items-center space-x-3">
                           {job.matchScore && job.matchScore > 0 && (
-                            <div className="text-right">
-                              <Badge variant="secondary" className="bg-green-50 text-green-700 dark:bg-green-900 dark:text-green-200">
-                                <Sparkles className="h-3 w-3 mr-1" />
+ <div className="text-right">
+ <Badge variant="secondary" className="bg-green-50 text-green-700 dark:bg-green-900 dark:text-green-200">
+ <Sparkles className="h-3 w-3 mr-1" />
                                 {job.matchScore} skill match{job.matchScore !== 1 ? 'es' : ''}
                               </Badge>
                             </div>
                           )}
                           <Button
                             onClick={() => applyToJob(job.id, job.title)}
-                            className="shrink-0"
+ className="shrink-0"
                             disabled={!!job.applicationId}
                           >
                             {job.applicationId ? 'Applied' : 'Apply Now'}
@@ -770,17 +770,17 @@ export function CandidateProfilePage() {
                         </div>
                       </div>
 
-                      <div className="space-y-3">
+ <div className="space-y-3">
                         <div>
-                          <p className="text-gray-600 dark:text-gray-300 text-sm line-clamp-2">{job.description || 'No description available'}</p>
+ <p className="text-muted-foreground text-sm line-clamp-2">{job.description || 'No description available'}</p>
                         </div>
 
                         {job.matchingSkills && job.matchingSkills.length > 0 && (
                           <div>
-                            <h4 className="font-medium text-gray-900 dark:text-white text-sm mb-2">Matching Skills:</h4>
-                            <div className="flex flex-wrap gap-1">
+ <h4 className="font-medium text-foreground text-sm mb-2">Matching Skills:</h4>
+ <div className="flex flex-wrap gap-1">
                               {job.matchingSkills.map((skill, idx) => (
-                                <Badge key={idx} variant="secondary" className="text-xs bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+ <Badge key={idx} variant="secondary" className="text-xs bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
                                   {skill}
                                 </Badge>
                               ))}
@@ -788,13 +788,13 @@ export function CandidateProfilePage() {
                           </div>
                         )}
 
-                        <div className="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400">
-                          <div className="flex items-center">
-                            <Calendar className="h-4 w-4 mr-1" />
+ <div className="flex items-center justify-between text-sm text-muted-foreground">
+ <div className="flex items-center">
+ <Calendar className="h-4 w-4 mr-1" />
                             <span>Posted {new Date(job.createdAt).toLocaleDateString()}</span>
                           </div>
                           {job.applicationId && (
-                            <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+ <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
                               {job.applicationStatus || 'Applied'}
                             </Badge>
                           )}
@@ -808,18 +808,18 @@ export function CandidateProfilePage() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="insights" className="space-y-6 mt-6">
+ <TabsContent value="insights" className="space-y-6 mt-6">
           <Card>
             <CardHeader>
-              <div className="flex items-center justify-between">
-                <div className="flex-1">
-                  <CardTitle className="flex items-center">
-                    <Brain className="h-5 w-5 mr-2 text-blue-600 dark:text-blue-400" />
+ <div className="flex items-center justify-between">
+ <div className="flex-1">
+ <CardTitle className="flex items-center">
+ <Brain className="h-5 w-5 mr-2 text-blue-600 dark:text-blue-400" />
                     AI Career Insights
                   </CardTitle>
                   <CardDescription>Get AI-powered analysis of your profile and market position</CardDescription>
                   {insightsDaysUntilNext !== null && insightsDaysUntilNext > 0 && (
-                    <div className="mt-2 text-sm text-orange-600 dark:text-orange-400">
+ <div className="mt-2 text-sm text-orange-600 dark:text-orange-400">
                       ⏰ Next refresh available in {insightsDaysUntilNext} day{insightsDaysUntilNext !== 1 ? 's' : ''} (once per month limit)
                     </div>
                   )}
@@ -834,43 +834,43 @@ export function CandidateProfilePage() {
             </CardHeader>
             <CardContent>
               {!aiInsights ? (
-                <div className="text-center py-8">
-                  <Brain className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-600 dark:text-gray-400">Click "Generate Insights" to get AI-powered career analysis.</p>
+ <div className="text-center py-8">
+ <Brain className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <p className="text-muted-foreground">Click "Generate Insights" to get AI-powered career analysis.</p>
                 </div>
               ) : (
-                <div className="space-y-6">
-                  <div className="border dark:border-gray-700 rounded-lg p-6 dark:bg-gray-800">
-                    <h3 className="font-semibold text-lg mb-4 flex items-center dark:text-white">
-                      <FileText className="h-5 w-5 mr-2 text-green-600 dark:text-green-400" />
+ <div className="space-y-6">
+ <div className="border rounded-lg p-6 dark:bg-card">
+ <h3 className="font-semibold text-lg mb-4 flex items-center dark:text-white">
+ <FileText className="h-5 w-5 mr-2 text-green-600 dark:text-green-400" />
                       Resume Strength Analysis
                     </h3>
-                    <div className="mb-4">
-                      <div className="flex justify-between items-center mb-2">
-                        <span className="font-medium dark:text-gray-200">Overall Score</span>
-                        <span className="text-2xl font-bold text-green-600 dark:text-green-400">{aiInsights.resumeStrength.score}/100</span>
+ <div className="mb-4">
+ <div className="flex justify-between items-center mb-2">
+ <span className="font-medium ">Overall Score</span>
+ <span className="text-2xl font-bold text-green-600 dark:text-green-400">{aiInsights.resumeStrength.score}/100</span>
                       </div>
-                      <Progress value={aiInsights.resumeStrength.score} className="h-3" />
+ <Progress value={aiInsights.resumeStrength.score} className="h-3" />
                     </div>
 
-                    <div className="grid md:grid-cols-2 gap-6">
+ <div className="grid md:grid-cols-2 gap-6">
                       <div>
-                        <h4 className="font-medium text-green-600 dark:text-green-400 mb-2">Strengths</h4>
-                        <ul className="space-y-1">
+ <h4 className="font-medium text-green-600 dark:text-green-400 mb-2">Strengths</h4>
+ <ul className="space-y-1">
                           {aiInsights.resumeStrength.strengths.map((strength, index) => (
-                            <li key={index} className="text-sm text-gray-600 dark:text-gray-300 flex items-start">
-                              <span className="text-green-500 dark:text-green-400 mr-2">✓</span>
+ <li key={index} className="text-sm text-muted-foreground flex items-start">
+ <span className="text-green-500 dark:text-green-400 mr-2">✓</span>
                               {strength}
                             </li>
                           ))}
                         </ul>
                       </div>
                       <div>
-                        <h4 className="font-medium text-orange-600 dark:text-orange-400 mb-2">Areas for Improvement</h4>
-                        <ul className="space-y-1">
+ <h4 className="font-medium text-orange-600 dark:text-orange-400 mb-2">Areas for Improvement</h4>
+ <ul className="space-y-1">
                           {aiInsights.resumeStrength.improvements.map((improvement, index) => (
-                            <li key={index} className="text-sm text-gray-600 dark:text-gray-300 flex items-start">
-                              <span className="text-orange-500 dark:text-orange-400 mr-2">→</span>
+ <li key={index} className="text-sm text-muted-foreground flex items-start">
+ <span className="text-orange-500 dark:text-orange-400 mr-2">→</span>
                               {improvement}
                             </li>
                           ))}
@@ -879,21 +879,21 @@ export function CandidateProfilePage() {
                     </div>
                   </div>
 
-                  <div className="border dark:border-gray-700 rounded-lg p-6 dark:bg-gray-800">
-                    <h3 className="font-semibold text-lg mb-4 flex items-center dark:text-white">
-                      <Target className="h-5 w-5 mr-2 text-blue-600 dark:text-blue-400" />
+ <div className="border rounded-lg p-6 dark:bg-card">
+ <h3 className="font-semibold text-lg mb-4 flex items-center dark:text-white">
+ <Target className="h-5 w-5 mr-2 text-blue-600 dark:text-blue-400" />
                       Skill Gap Analysis
                     </h3>
-                    <div className="space-y-3">
+ <div className="space-y-3">
                       {aiInsights.skillGaps.map((gap, index) => (
-                        <div key={index} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+ <div key={index} className="flex items-center justify-between p-3 bg-muted rounded-lg">
                           <div>
-                            <span className="font-medium dark:text-gray-200">{gap.skill}</span>
-                            <div className="text-sm text-gray-600 dark:text-gray-400">
-                              Market Demand: <span className="font-medium">{gap.demand}</span>
+ <span className="font-medium ">{gap.skill}</span>
+ <div className="text-sm text-muted-foreground">
+ Market Demand: <span className="font-medium">{gap.demand}</span>
                             </div>
                           </div>
-                          <Badge className={gap.priority === 'High' ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'}>
+ <Badge className={gap.priority === 'High' ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'}>
                             {gap.priority} Priority
                           </Badge>
                         </div>
@@ -901,31 +901,31 @@ export function CandidateProfilePage() {
                     </div>
                   </div>
 
-                  <div className="border dark:border-gray-700 rounded-lg p-6 dark:bg-gray-800">
-                    <h3 className="font-semibold text-lg mb-4 flex items-center dark:text-white">
-                      <TrendingUp className="h-5 w-5 mr-2 text-purple-600 dark:text-purple-400" />
+ <div className="border rounded-lg p-6 dark:bg-card">
+ <h3 className="font-semibold text-lg mb-4 flex items-center dark:text-white">
+ <TrendingUp className="h-5 w-5 mr-2 text-purple-600 dark:text-purple-400" />
                       Market Position
                     </h3>
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <div className="space-y-3">
-                        <div className="flex justify-between">
-                          <span className="text-gray-600 dark:text-gray-400">Salary Range:</span>
-                          <span className="font-medium dark:text-gray-200">{aiInsights.marketPosition.salaryRange}</span>
+ <div className="grid md:grid-cols-2 gap-6">
+ <div className="space-y-3">
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Salary Range:</span>
+ <span className="font-medium ">{aiInsights.marketPosition.salaryRange}</span>
                         </div>
-                        <div className="flex justify-between">
-                          <span className="text-gray-600 dark:text-gray-400">Market Demand:</span>
-                          <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">{aiInsights.marketPosition.demandLevel}</Badge>
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Market Demand:</span>
+ <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">{aiInsights.marketPosition.demandLevel}</Badge>
                         </div>
-                        <div className="flex justify-between">
-                          <span className="text-gray-600 dark:text-gray-400">Competitiveness:</span>
-                          <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">{aiInsights.marketPosition.competitiveness}</Badge>
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Competitiveness:</span>
+ <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">{aiInsights.marketPosition.competitiveness}</Badge>
                         </div>
                       </div>
                       <div>
-                        <h4 className="font-medium mb-2 dark:text-gray-200">Top Markets</h4>
-                        <div className="space-y-1">
+ <h4 className="font-medium mb-2 ">Top Markets</h4>
+ <div className="space-y-1">
                           {aiInsights.marketPosition.topLocations.map((location, index) => (
-                            <div key={index} className="text-sm text-gray-600 dark:text-gray-400">
+ <div key={index} className="text-sm text-muted-foreground">
                               {index + 1}. {location}
                             </div>
                           ))}
@@ -934,16 +934,16 @@ export function CandidateProfilePage() {
                     </div>
                   </div>
 
-                  <div className="border dark:border-gray-700 rounded-lg p-6 dark:bg-gray-800">
-                    <h3 className="font-semibold text-lg mb-4 flex items-center dark:text-white">
-                      <Award className="h-5 w-5 mr-2 text-yellow-600 dark:text-yellow-400" />
+ <div className="border rounded-lg p-6 dark:bg-card">
+ <h3 className="font-semibold text-lg mb-4 flex items-center dark:text-white">
+ <Award className="h-5 w-5 mr-2 text-yellow-600 dark:text-yellow-400" />
                       Career Recommendations
                     </h3>
-                    <div className="space-y-2">
+ <div className="space-y-2">
                       {aiInsights.careerRecommendations.map((recommendation, index) => (
-                        <div key={index} className="flex items-start">
-                          <span className="text-yellow-500 dark:text-yellow-400 mr-2 mt-1">★</span>
-                          <span className="text-gray-600 dark:text-gray-300">{recommendation}</span>
+ <div key={index} className="flex items-start">
+ <span className="text-yellow-500 dark:text-yellow-400 mr-2 mt-1">★</span>
+ <span className="text-muted-foreground">{recommendation}</span>
                         </div>
                       ))}
                     </div>

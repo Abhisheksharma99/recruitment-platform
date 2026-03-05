@@ -17,12 +17,12 @@ import {
 import { cn } from '@/lib/utils'
 
 interface GlobalTokenWarningProps {
-  className?: string
+ className?: string
   showOnAllRoutes?: boolean
 }
 
 export function GlobalTokenWarning({
-  className,
+ className,
   showOnAllRoutes = false
 }: GlobalTokenWarningProps) {
   const { usage, setShowExhaustionModal } = useTokens()
@@ -136,40 +136,40 @@ export function GlobalTokenWarning({
   }
 
   return (
-    <Alert className={cn(
+ <Alert className={cn(
       "relative border-l-4",
       config.variant === 'destructive' && "border-l-red-500 bg-red-50 dark:bg-red-950/20",
       config.variant === 'default' && "border-l-blue-500 bg-blue-50 dark:bg-blue-950/20",
-      className
+ className
     )}>
-      <Icon className={cn(
+ <Icon className={cn(
         "h-4 w-4",
         config.variant === 'destructive' && "text-red-600 dark:text-red-400",
         config.variant === 'default' && "text-blue-600 dark:text-blue-400"
       )} />
 
-      <div className="flex items-start justify-between w-full">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="font-medium text-sm">{config.title}</span>
-            <Badge variant={config.badgeVariant} className="text-xs">
+ <div className="flex items-start justify-between w-full">
+ <div className="flex-1 min-w-0">
+ <div className="flex items-center gap-2 mb-1">
+ <span className="font-medium text-sm">{config.title}</span>
+ <Badge variant={config.badgeVariant} className="text-xs">
               {config.badgeText}
             </Badge>
           </div>
 
-          <AlertDescription className="text-sm mb-3">
+ <AlertDescription className="text-sm mb-3">
             {config.message}
           </AlertDescription>
 
           {/* Usage Progress Bar */}
-          <div className="mb-3">
-            <div className="flex justify-between text-xs text-muted-foreground mb-1">
+ <div className="mb-3">
+ <div className="flex justify-between text-xs text-muted-foreground mb-1">
               <span>Monthly Usage</span>
               <span>{usage.usedThisMonth.toLocaleString()} / {usage.monthlyLimit.toLocaleString()}</span>
             </div>
-            <div className="w-full bg-muted rounded-full h-2">
+ <div className="w-full bg-muted rounded-full h-2">
               <div
-                className={cn(
+ className={cn(
                   "h-2 rounded-full transition-all",
                   config.variant === 'destructive' ? "bg-red-500" : "bg-blue-500"
                 )}
@@ -182,13 +182,13 @@ export function GlobalTokenWarning({
 
           {/* Action Buttons */}
           {(isExhausted || isCritical || isLow) && (
-            <div className="flex flex-wrap gap-2">
+ <div className="flex flex-wrap gap-2">
               <Button
                 size="sm"
                 onClick={handleUpgrade}
-                className="h-8 px-3 text-xs"
+ className="h-8 px-3 text-xs"
               >
-                <TrendingUp className="h-3 w-3 mr-1" />
+ <TrendingUp className="h-3 w-3 mr-1" />
                 Upgrade Plan
               </Button>
 
@@ -196,9 +196,9 @@ export function GlobalTokenWarning({
                 size="sm"
                 variant="outline"
                 onClick={handleBuyCredits}
-                className="h-8 px-3 text-xs"
+ className="h-8 px-3 text-xs"
               >
-                <CreditCard className="h-3 w-3 mr-1" />
+ <CreditCard className="h-3 w-3 mr-1" />
                 Buy Credits
               </Button>
             </div>
@@ -210,9 +210,9 @@ export function GlobalTokenWarning({
           variant="ghost"
           size="sm"
           onClick={() => setIsDismissed(true)}
-          className="h-6 w-6 p-0 hover:bg-transparent"
+ className="h-6 w-6 p-0 hover:bg-transparent"
         >
-          <X className="h-3 w-3" />
+ <X className="h-3 w-3" />
         </Button>
       </div>
     </Alert>

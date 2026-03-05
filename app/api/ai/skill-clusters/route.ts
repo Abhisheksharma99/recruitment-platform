@@ -214,16 +214,16 @@ Provide a comprehensive analysis in JSON format:
         // TIER 2: Fallback to Gemini if Groq failed
         if (!analysis) {
           try {
-            console.log('🚀 TIER 2: Trying Gemini (gemini-2.5-flash) as fallback...')
+            console.log('🚀 TIER 2: Trying Gemini (gemini-2.0-flash) as fallback...')
             const model = new ChatGoogleGenerativeAI({
-              model: "gemini-2.5-flash",
+              model: "gemini-2.0-flash",
               temperature: 0.3,
               apiKey: process.env.GEMINI_API_KEY,
             })
 
             const response = await model.invoke(analysisPrompt)
             analysis = response.content.toString()
-            modelUsed = 'gemini/gemini-2.5-flash'
+            modelUsed = 'gemini/gemini-2.0-flash'
             console.log('✅ Gemini succeeded for skill clusters')
           } catch (geminiError) {
             console.error('❌ Gemini TIER 2 also failed:', geminiError)

@@ -127,11 +127,11 @@ export function ResumePreviewModal({
 
   return (
     <ResponsiveModal open={isOpen} onOpenChange={onClose}>
-      <ResponsiveModalContent className="max-w-6xl max-h-[95vh] w-[95vw] h-[90vh] p-0 flex flex-col">
-        <ResponsiveModalHeader className="px-6 py-4 border-b flex-shrink-0">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <FileText className="h-5 w-5" />
+ <ResponsiveModalContent className="max-w-6xl max-h-[95vh] w-[95vw] h-[90vh] p-0 flex flex-col">
+ <ResponsiveModalHeader className="px-6 py-4 border-b flex-shrink-0">
+ <div className="flex items-center justify-between">
+ <div className="flex items-center space-x-2">
+ <FileText className="h-5 w-5" />
               <div>
                 <ResponsiveModalTitle>Resume Preview</ResponsiveModalTitle>
                 <ResponsiveModalDescription>
@@ -139,23 +139,23 @@ export function ResumePreviewModal({
                 </ResponsiveModalDescription>
               </div>
             </div>
-            <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={handleOpenInNewTab}
-                className="flex items-center space-x-1"
+ className="flex items-center space-x-1"
               >
-                <ExternalLink className="h-4 w-4" />
+ <ExternalLink className="h-4 w-4" />
                 <span>Open in New Tab</span>
               </Button>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={handleDownload}
-                className="flex items-center space-x-1"
+ className="flex items-center space-x-1"
               >
-                <Download className="h-4 w-4" />
+ <Download className="h-4 w-4" />
                 <span>Download</span>
               </Button>
               <Button
@@ -163,44 +163,44 @@ export function ResumePreviewModal({
                 size="sm"
                 onClick={onClose}
               >
-                <X className="h-4 w-4" />
+ <X className="h-4 w-4" />
               </Button>
             </div>
           </div>
         </ResponsiveModalHeader>
         
-        <div className="flex-1 relative min-h-0 overflow-hidden">
+ <div className="flex-1 relative min-h-0 overflow-hidden">
           {/* Always try iframe preview first */}
-          <div className="w-full h-full relative">
+ <div className="w-full h-full relative">
             {isLoading && (
-              <div className="absolute inset-0 flex items-center justify-center bg-gray-50 z-10">
-                <div className="flex flex-col items-center space-y-4">
-                  <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
-                  <p className="text-sm text-gray-600">Loading resume preview...</p>
+ <div className="absolute inset-0 flex items-center justify-center bg-muted z-10">
+ <div className="flex flex-col items-center space-y-4">
+ <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
+ <p className="text-sm text-muted-foreground">Loading resume preview...</p>
                 </div>
               </div>
             )}
             
             {error && (
-              <div className="absolute inset-0 flex items-center justify-center bg-gray-50 z-10">
-                <div className="flex flex-col items-center space-y-4 text-center px-4">
-                  <AlertTriangle className="h-12 w-12 text-amber-500" />
+ <div className="absolute inset-0 flex items-center justify-center bg-muted z-10">
+ <div className="flex flex-col items-center space-y-4 text-center px-4">
+ <AlertTriangle className="h-12 w-12 text-amber-500" />
                   <div>
-                    <h3 className="font-medium text-gray-900">Preview Not Available</h3>
-                    <p className="text-sm text-gray-600 mt-1">
+ <h3 className="font-medium text-foreground">Preview Not Available</h3>
+ <p className="text-sm text-muted-foreground mt-1">
                       {isDocument(resumeUrl) 
                         ? `${fileExtension.toUpperCase()} files cannot be previewed inline.`
                         : 'This file cannot be previewed in the browser.'
                       }
                     </p>
                   </div>
-                  <div className="flex space-x-2">
+ <div className="flex space-x-2">
                     <Button onClick={handleDownload} size="sm">
-                      <Download className="h-4 w-4 mr-2" />
+ <Download className="h-4 w-4 mr-2" />
                       Download Resume
                     </Button>
                     <Button onClick={handleOpenInNewTab} variant="outline" size="sm">
-                      <ExternalLink className="h-4 w-4 mr-2" />
+ <ExternalLink className="h-4 w-4 mr-2" />
                       Open in New Tab
                     </Button>
                   </div>
@@ -211,7 +211,7 @@ export function ResumePreviewModal({
             {!error && (
               <iframe
                 src={viewUrl}
-                className="w-full h-full border-0 rounded-lg"
+ className="w-full h-full border-0 rounded-lg"
                 onLoad={handleIframeLoad}
                 onError={handleIframeError}
                 title={`${candidateName}'s Resume`}

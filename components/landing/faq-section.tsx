@@ -66,39 +66,39 @@ export function FAQSection({ onContactClick, onDemoClick }: FAQSectionProps) {
   ]
 
   return (
-    <section id="faq" className="py-20 bg-gradient-to-b from-gray-50 to-white dark:from-gray-800 dark:to-gray-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-2xl sm:text-3xl md:text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+ <section id="faq" className="py-20 bg-gradient-to-b from-gray-50 to-white dark:from-gray-800 dark:to-gray-900">
+ <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+ <div className="text-center mb-16">
+ <h2 className="text-2xl sm:text-3xl md:text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground mb-4">
             Frequently Asked Questions
           </h2>
-          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+ <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
             Get answers to common questions about NCHRecruitPro's features, pricing, and implementation
           </p>
         </div>
 
-        <div className="max-w-4xl mx-auto">
-          <Accordion type="single" collapsible className="space-y-4">
+ <div className="max-w-4xl mx-auto">
+ <Accordion type="single" collapsible className="space-y-4">
             {/* General Questions */}
-            <AccordionItem value="general" className="border border-blue-200 dark:border-blue-700/50 rounded-lg px-6 bg-white dark:bg-gray-800 shadow-lg">
-              <AccordionTrigger className="text-xl font-bold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 py-6">
-                <div className="flex items-center">
-                  <HelpCircle className="w-6 h-6 mr-3 text-blue-600 dark:text-blue-400" />
+ <AccordionItem value="general" className="border border-primary/20 rounded-lg px-6 bg-card shadow-lg">
+ <AccordionTrigger className="text-xl font-bold text-foreground hover:text-primary py-6">
+ <div className="flex items-center">
+ <HelpCircle className="w-6 h-6 mr-3 text-primary" />
                   General Questions
                 </div>
               </AccordionTrigger>
               <AccordionContent>
-                <Accordion type="single" collapsible className="space-y-3 pl-2">
+ <Accordion type="single" collapsible className="space-y-3 pl-2">
                   {generalQuestions.map((faq, index) => (
                     <AccordionItem
                       key={index}
                       value={`general-${index}`}
-                      className="border border-slate-200 dark:border-slate-700 rounded-md px-4 bg-slate-50 dark:bg-slate-900/50"
+ className="border border-border rounded-md px-4 bg-muted dark:bg-card/50"
                     >
-                      <AccordionTrigger className="text-base font-semibold text-gray-800 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 py-4">
+ <AccordionTrigger className="text-base font-semibold text-foreground hover:text-primary py-4">
                         {faq.question}
                       </AccordionTrigger>
-                      <AccordionContent className="text-gray-600 dark:text-gray-300 pb-4 pt-2">
+ <AccordionContent className="text-muted-foreground pb-4 pt-2">
                         {faq.answer}
                       </AccordionContent>
                     </AccordionItem>
@@ -108,25 +108,25 @@ export function FAQSection({ onContactClick, onDemoClick }: FAQSectionProps) {
             </AccordionItem>
 
             {/* Implementation & Support */}
-            <AccordionItem value="implementation" className="border border-green-200 dark:border-green-700/50 rounded-lg px-6 bg-white dark:bg-gray-800 shadow-lg">
-              <AccordionTrigger className="text-xl font-bold text-gray-900 dark:text-white hover:text-green-600 dark:hover:text-green-400 py-6">
-                <div className="flex items-center">
-                  <MessageSquare className="w-6 h-6 mr-3 text-green-600 dark:text-green-400" />
+ <AccordionItem value="implementation" className="border border-green-200 dark:border-green-700/50 rounded-lg px-6 bg-card shadow-lg">
+ <AccordionTrigger className="text-xl font-bold text-foreground hover:text-green-600 dark:hover:text-green-400 py-6">
+ <div className="flex items-center">
+ <MessageSquare className="w-6 h-6 mr-3 text-green-600 dark:text-green-400" />
                   Implementation & Support
                 </div>
               </AccordionTrigger>
               <AccordionContent>
-                <Accordion type="single" collapsible className="space-y-3 pl-2">
+ <Accordion type="single" collapsible className="space-y-3 pl-2">
                   {implementationQuestions.map((faq, index) => (
                     <AccordionItem
                       key={index}
                       value={`implementation-${index}`}
-                      className="border border-slate-200 dark:border-slate-700 rounded-md px-4 bg-slate-50 dark:bg-slate-900/50"
+ className="border border-border rounded-md px-4 bg-muted dark:bg-card/50"
                     >
-                      <AccordionTrigger className="text-base font-semibold text-gray-800 dark:text-gray-200 hover:text-green-600 dark:hover:text-green-400 py-4">
+ <AccordionTrigger className="text-base font-semibold text-foreground hover:text-green-600 dark:hover:text-green-400 py-4">
                         {faq.question}
                       </AccordionTrigger>
-                      <AccordionContent className="text-gray-600 dark:text-gray-300 pb-4 pt-2">
+ <AccordionContent className="text-muted-foreground pb-4 pt-2">
                         {faq.answer}
                       </AccordionContent>
                     </AccordionItem>
@@ -136,25 +136,25 @@ export function FAQSection({ onContactClick, onDemoClick }: FAQSectionProps) {
             </AccordionItem>
 
             {/* Pricing & Plans */}
-            <AccordionItem value="pricing" className="border border-purple-200 dark:border-purple-700/50 rounded-lg px-6 bg-white dark:bg-gray-800 shadow-lg">
-              <AccordionTrigger className="text-xl font-bold text-gray-900 dark:text-white hover:text-purple-600 dark:hover:text-purple-400 py-6">
-                <div className="flex items-center">
-                  <Calendar className="w-6 h-6 mr-3 text-purple-600 dark:text-purple-400" />
+ <AccordionItem value="pricing" className="border border-purple-200 dark:border-purple-700/50 rounded-lg px-6 bg-card shadow-lg">
+ <AccordionTrigger className="text-xl font-bold text-foreground hover:text-purple-600 dark:hover:text-purple-400 py-6">
+ <div className="flex items-center">
+ <Calendar className="w-6 h-6 mr-3 text-purple-600 dark:text-purple-400" />
                   Pricing & Plans
                 </div>
               </AccordionTrigger>
               <AccordionContent>
-                <Accordion type="single" collapsible className="space-y-3 pl-2">
+ <Accordion type="single" collapsible className="space-y-3 pl-2">
                   {pricingQuestions.map((faq, index) => (
                     <AccordionItem
                       key={index}
                       value={`pricing-${index}`}
-                      className="border border-slate-200 dark:border-slate-700 rounded-md px-4 bg-slate-50 dark:bg-slate-900/50"
+ className="border border-border rounded-md px-4 bg-muted dark:bg-card/50"
                     >
-                      <AccordionTrigger className="text-base font-semibold text-gray-800 dark:text-gray-200 hover:text-purple-600 dark:hover:text-purple-400 py-4">
+ <AccordionTrigger className="text-base font-semibold text-foreground hover:text-purple-600 dark:hover:text-purple-400 py-4">
                         {faq.question}
                       </AccordionTrigger>
-                      <AccordionContent className="text-gray-600 dark:text-gray-300 pb-4 pt-2">
+ <AccordionContent className="text-muted-foreground pb-4 pt-2">
                         {faq.answer}
                       </AccordionContent>
                     </AccordionItem>
@@ -166,28 +166,28 @@ export function FAQSection({ onContactClick, onDemoClick }: FAQSectionProps) {
         </div>
 
         {/* CTA */}
-        <div className="text-center mt-16">
-          <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-900/30 rounded-2xl p-8 backdrop-blur-sm">
-            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+ <div className="text-center mt-16">
+ <div className="bg-gradient-to-r from-primary/5 to-primary/10 rounded-2xl p-8 backdrop-blur-sm">
+ <h3 className="text-2xl font-bold text-foreground mb-4">
               Still have questions?
             </h3>
-            <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">
+ <p className="text-lg text-muted-foreground mb-6">
               Our team is here to help you get started with the perfect solution for your business
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+ <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button
                 onClick={onContactClick}
-                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white shadow-lg shadow-blue-500/30"
+ className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-white shadow-lg shadow-primary/20"
               >
-                <MessageSquare className="w-4 h-4 mr-2" />
+ <MessageSquare className="w-4 h-4 mr-2" />
                 Contact Sales
               </Button>
               <Button
                 variant="outline"
                 onClick={onDemoClick}
-                className="border-2 border-blue-600 dark:border-blue-500 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20"
+ className="border-2 border-primary text-primary hover:bg-primary/5"
               >
-                <Calendar className="w-4 h-4 mr-2" />
+ <Calendar className="w-4 h-4 mr-2" />
                 Schedule Demo
               </Button>
             </div>

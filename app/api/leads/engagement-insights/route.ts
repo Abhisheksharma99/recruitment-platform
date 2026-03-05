@@ -220,7 +220,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Generate recommendations if requested
-    let recommendations = { immediate: [], strategic: [] }
+    let recommendations: { immediate: any[]; strategic: any[] } = { immediate: [], strategic: [] }
     if (includeRecommendations) {
       recommendations = await generateEngagementRecommendations(engagementMetrics, user)
     }
@@ -542,9 +542,16 @@ async function addEngagementPredictions(metrics: EngagementMetrics[], user: any)
   // This would integrate with ML models for predictions
   // For demo purposes, we'll use rule-based predictions
 
-  for (const metric of metrics.slice(0, 10)) { // Limit for demo
-    // Predict next engagement probability based on historical pattern
-    metric.predictions.nextEngagementProbability = Math.random() * 0.4 + 0.3 // 30-70%
+  for (const metric of metrics.slice(0, 50)) {
+    // Predict next engagement probability based on engagement score and response history
+    const engagementFactor = metric.engagement.engagementScore / 100
+    const hasResponse = metric.engagement.responseRate > 0
+    const interactionBonus = metric.engagement.interactionDepth === 'deep' ? 0.3 :
+                            metric.engagement.interactionDepth === 'moderate' ? 0.15 : 0
+    metric.predictions.nextEngagementProbability = Math.min(
+      (hasResponse ? 0.4 : 0.15) + engagementFactor * 0.3 + interactionBonus,
+      0.95
+    )
 
     // Predict response time based on past behavior
     metric.predictions.responseTimePrediction = metric.engagement.avgResponseTime > 0
@@ -552,15 +559,22 @@ async function addEngagementPredictions(metrics: EngagementMetrics[], user: any)
       : 48
 
     // Update conversion likelihood based on engagement pattern
-    const engagementFactor = metric.engagement.engagementScore / 100
     metric.predictions.conversionLikelihood = metric.progression.conversionProbability * engagementFactor
 
-    // Calculate churn risk
+    // Calculate churn risk based on days since last contact
     const daysSinceLastContact = metric.engagement.lastResponseDate
       ? (Date.now() - new Date(metric.engagement.lastResponseDate).getTime()) / (1000 * 60 * 60 * 24)
       : 30
 
     metric.predictions.churnRisk = Math.min(daysSinceLastContact / 30, 1.0)
+
+    // Determine optimal contact time based on response patterns
+    metric.predictions.optimalContactTime = daysSinceLastContact < 7 ? '10:00 AM' :
+                                           daysSinceLastContact < 14 ? '2:00 PM' : '9:00 AM'
+
+    // Recommend approach based on engagement data
+    metric.predictions.recommendedApproach = metric.engagement.interactionDepth === 'deep' ? 'phone_call' :
+                                            metric.engagement.interactionDepth === 'moderate' ? 'email' : 'linkedin'
   }
 }
 

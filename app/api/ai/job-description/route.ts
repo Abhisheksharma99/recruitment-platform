@@ -307,10 +307,10 @@ export async function POST(request: NextRequest) {
         // TIER 2: Fallback to Gemini if Groq failed
         if (!text) {
           try {
-            console.log('🚀 TIER 2: Trying Gemini (gemini-2.5-flash) as fallback...')
+            console.log('🚀 TIER 2: Trying Gemini (gemini-2.0-flash) as fallback...')
             const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
             const model = genAI.getGenerativeModel({
-              model: "gemini-2.5-flash",
+              model: "gemini-2.0-flash",
               generationConfig: {
                 temperature: 0.7,
                 topP: 0.95,
@@ -322,7 +322,7 @@ export async function POST(request: NextRequest) {
             const result = await model.generateContent(prompt)
             const response = await result.response
             text = response.text()
-            modelUsed = 'gemini/gemini-2.5-flash'
+            modelUsed = 'gemini/gemini-2.0-flash'
             console.log('✅ Gemini succeeded for job description')
           } catch (geminiError) {
             console.error('❌ Gemini TIER 2 also failed:', geminiError)
@@ -487,7 +487,7 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
   try {
     const user = await getCurrentUser()
-    if (!user && !user.tenantId) {
+    if (!user || !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 

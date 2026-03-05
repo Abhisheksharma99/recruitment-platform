@@ -11,7 +11,7 @@ import { useToast } from '@/components/ui/use-toast'
 import type { PerformanceGoal, PerformanceReview, PerformanceStats, PerformanceDashboardData } from '@/types/performance'
 
 interface PerformanceDashboardProps {
-  className?: string
+ className?: string
 }
 
 export default function PerformanceDashboard({ className = '' }: PerformanceDashboardProps) {
@@ -41,41 +41,49 @@ export default function PerformanceDashboard({ className = '' }: PerformanceDash
         setStats(reviewsData.stats)
       }
 
-      // Mock dashboard data (would come from API in real implementation)
+      // Derive dashboard data from real goals and reviews
+      const goalsData = goals.length > 0 ? goals : (await goalsResponse?.json?.())?.goals || []
+      const reviewsData = reviews.length > 0 ? reviews : (await reviewsResponse?.json?.())?.reviews || []
+
+      // Build upcoming deadlines from goals with due dates
+      const upcomingDeadlines = goalsData
+        .filter((g: any) => g.dueDate && g.status !== 'completed' && new Date(g.dueDate) > new Date())
+        .slice(0, 5)
+        .map((g: any) => ({
+          type: 'goal_deadline',
+          title: g.title || g.name || 'Goal',
+          dueDate: g.dueDate || g.due_date,
+          priority: g.priority || 'medium',
+          employeeName: g.employeeName || g.employee_name || '',
+        }))
+
+      // Build recent activity from completed goals
+      const recentActivity = goalsData
+        .filter((g: any) => g.status === 'completed')
+        .slice(0, 5)
+        .map((g: any) => ({
+          type: 'goal_completed',
+          description: `Completed: ${g.title || g.name || 'Goal'}`,
+          timestamp: g.updatedAt || g.updated_at || new Date().toISOString(),
+          employeeName: g.employeeName || g.employee_name || '',
+        }))
+
+      // Build alerts from overdue reviews
+      const performanceAlerts = reviewsData
+        .filter((r: any) => r.status === 'overdue' || (r.dueDate && new Date(r.dueDate) < new Date() && r.status !== 'completed'))
+        .slice(0, 5)
+        .map((r: any) => ({
+          type: 'overdue_review',
+          message: `Performance review ${r.status === 'overdue' ? 'overdue' : 'pending'}: ${r.title || r.reviewType || 'Review'}`,
+          severity: 'warning',
+          employeeName: r.employeeName || r.employee_name || '',
+          actionRequired: true,
+        }))
+
       setDashboardData({
-        upcomingDeadlines: [
-          {
-            type: 'goal_deadline',
-            title: 'Q4 Sales Target Review',
-            dueDate: '2024-12-31',
-            priority: 'high',
-            employeeName: 'John Doe'
-          },
-          {
-            type: 'review_due',
-            title: 'Annual Performance Review',
-            dueDate: '2024-12-15',
-            priority: 'medium',
-            employeeName: 'Jane Smith'
-          }
-        ],
-        recentActivity: [
-          {
-            type: 'goal_completed',
-            description: 'Completed Customer Satisfaction Goal',
-            timestamp: new Date().toISOString(),
-            employeeName: 'Alice Johnson'
-          }
-        ],
-        performanceAlerts: [
-          {
-            type: 'overdue_review',
-            message: 'Performance review overdue by 5 days',
-            severity: 'warning',
-            employeeName: 'Bob Wilson',
-            actionRequired: true
-          }
-        ]
+        upcomingDeadlines,
+        recentActivity,
+        performanceAlerts,
       })
       
     } catch (error: any) {
@@ -96,8 +104,8 @@ export default function PerformanceDashboard({ className = '' }: PerformanceDash
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {
-      active: { variant: 'default', text: 'Active', className: 'bg-blue-600' },
-      completed: { variant: 'default', text: 'Completed', className: 'bg-green-600' },
+ active: { variant: 'default', text: 'Active', className: 'bg-blue-600' },
+ completed: { variant: 'default', text: 'Completed', className: 'bg-green-600' },
       on_hold: { variant: 'secondary', text: 'On Hold' },
       cancelled: { variant: 'destructive', text: 'Cancelled' },
       draft: { variant: 'outline', text: 'Draft' }
@@ -105,7 +113,7 @@ export default function PerformanceDashboard({ className = '' }: PerformanceDash
 
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.draft
     return (
-      <Badge variant={config.variant as any} className={config.className}>
+ <Badge variant={config.variant as any} className={config.className}>
         {config.text}
       </Badge>
     )
@@ -117,7 +125,7 @@ export default function PerformanceDashboard({ className = '' }: PerformanceDash
       case 'exceeded': return 'text-green-700'
       case 'in_progress': return 'text-blue-600'
       case 'failed': return 'text-red-600'
-      default: return 'text-gray-600'
+      default: return 'text-muted-foreground'
     }
   }
 
@@ -127,7 +135,7 @@ export default function PerformanceDashboard({ className = '' }: PerformanceDash
       case 'critical': return 'text-red-700'
       case 'medium': return 'text-yellow-600'
       case 'low': return 'text-green-600'
-      default: return 'text-gray-600'
+      default: return 'text-muted-foreground'
     }
   }
 
@@ -139,29 +147,29 @@ export default function PerformanceDashboard({ className = '' }: PerformanceDash
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     )
   }
 
   return (
-    <div className={`space-y-6 ${className}`}>
+ <div className={`space-y-6 ${className}`}>
       {/* Header */}
-      <div className="flex justify-between items-center">
+ <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold">Performance Management</h1>
-          <p className="text-muted-foreground">
+ <h1 className="text-2xl font-bold">Performance Management</h1>
+ <p className="text-muted-foreground">
             Track goals, conduct reviews, and drive employee development
           </p>
         </div>
-        <div className="flex space-x-2">
+ <div className="flex space-x-2">
           <Button size="sm">
-            <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
             New Goal
           </Button>
           <Button size="sm" variant="outline">
-            <Calendar className="h-4 w-4 mr-2" />
+ <Calendar className="h-4 w-4 mr-2" />
             Start Review Cycle
           </Button>
         </div>
@@ -169,50 +177,50 @@ export default function PerformanceDashboard({ className = '' }: PerformanceDash
 
       {/* Stats Overview */}
       {stats && (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center space-x-2">
-                <Users className="h-8 w-8 text-blue-600" />
+ <CardContent className="pt-6">
+ <div className="flex items-center space-x-2">
+ <Users className="h-8 w-8 text-blue-600" />
                 <div>
-                  <p className="text-2xl font-bold">{stats.totalEmployees}</p>
-                  <p className="text-xs text-muted-foreground">Total Employees</p>
+ <p className="text-2xl font-bold">{stats.totalEmployees}</p>
+ <p className="text-xs text-muted-foreground">Total Employees</p>
                 </div>
               </div>
             </CardContent>
           </Card>
           
           <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center space-x-2">
-                <CheckCircle className="h-8 w-8 text-green-600" />
+ <CardContent className="pt-6">
+ <div className="flex items-center space-x-2">
+ <CheckCircle className="h-8 w-8 text-green-600" />
                 <div>
-                  <p className="text-2xl font-bold">{stats.reviewsCompleted}</p>
-                  <p className="text-xs text-muted-foreground">Reviews Completed</p>
+ <p className="text-2xl font-bold">{stats.reviewsCompleted}</p>
+ <p className="text-xs text-muted-foreground">Reviews Completed</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center space-x-2">
-                <TrendingUp className="h-8 w-8 text-purple-600" />
+ <CardContent className="pt-6">
+ <div className="flex items-center space-x-2">
+ <TrendingUp className="h-8 w-8 text-purple-600" />
                 <div>
-                  <p className="text-2xl font-bold">{stats.averageRating.toFixed(1)}</p>
-                  <p className="text-xs text-muted-foreground">Average Rating</p>
+ <p className="text-2xl font-bold">{stats.averageRating.toFixed(1)}</p>
+ <p className="text-xs text-muted-foreground">Average Rating</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center space-x-2">
-                <Award className="h-8 w-8 text-orange-600" />
+ <CardContent className="pt-6">
+ <div className="flex items-center space-x-2">
+ <Award className="h-8 w-8 text-orange-600" />
                 <div>
-                  <p className="text-2xl font-bold">{stats.highPerformers}</p>
-                  <p className="text-xs text-muted-foreground">High Performers</p>
+ <p className="text-2xl font-bold">{stats.highPerformers}</p>
+ <p className="text-xs text-muted-foreground">High Performers</p>
                 </div>
               </div>
             </CardContent>
@@ -220,14 +228,14 @@ export default function PerformanceDashboard({ className = '' }: PerformanceDash
         </div>
       )}
 
-      <Tabs defaultValue="goals" className="space-y-4">
+ <Tabs defaultValue="goals" className="space-y-4">
         <TabsList>
           <TabsTrigger value="goals">Active Goals</TabsTrigger>
           <TabsTrigger value="reviews">Recent Reviews</TabsTrigger>
           <TabsTrigger value="activity">Activity</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="goals" className="space-y-4">
+ <TabsContent value="goals" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>Active Performance Goals</CardTitle>
@@ -236,46 +244,46 @@ export default function PerformanceDashboard({ className = '' }: PerformanceDash
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+ <div className="space-y-4">
                 {goals.slice(0, 5).map((goal) => (
-                  <div key={goal.id} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between mb-2">
-                        <h3 className="font-medium">{goal.title}</h3>
-                        <div className="flex items-center space-x-2">
+ <div key={goal.id} className="flex items-center justify-between p-4 border rounded-lg">
+ <div className="flex-1">
+ <div className="flex items-center justify-between mb-2">
+ <h3 className="font-medium">{goal.title}</h3>
+ <div className="flex items-center space-x-2">
                           {getStatusBadge(goal.status)}
-                          <span className={`text-sm font-medium ${getPriorityColor(goal.priority)}`}>
+ <span className={`text-sm font-medium ${getPriorityColor(goal.priority)}`}>
                             {goal.priority.toUpperCase()}
                           </span>
                         </div>
                       </div>
-                      <p className="text-sm text-muted-foreground mb-3">{goal.description}</p>
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1 mr-4">
-                          <div className="flex justify-between text-sm mb-1">
+ <p className="text-sm text-muted-foreground mb-3">{goal.description}</p>
+ <div className="flex items-center justify-between">
+ <div className="flex-1 mr-4">
+ <div className="flex justify-between text-sm mb-1">
                             <span>Progress</span>
                             <span>{goal.progressPercentage.toFixed(0)}%</span>
                           </div>
-                          <Progress value={goal.progressPercentage} className="h-2" />
+ <Progress value={goal.progressPercentage} className="h-2" />
                         </div>
-                        <div className="text-right">
-                          <div className="text-sm text-muted-foreground">Due</div>
-                          <div className="text-sm font-medium">
+ <div className="text-right">
+ <div className="text-sm text-muted-foreground">Due</div>
+ <div className="text-sm font-medium">
                             {goal.endDate ? new Date(goal.endDate).toLocaleDateString() : '—'}
                           </div>
                         </div>
                       </div>
                     </div>
-                    <div className="ml-4">
+ <div className="ml-4">
                       <Button variant="outline" size="sm">
-                        <Eye className="h-4 w-4" />
+ <Eye className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>
                 ))}
                 
                 {goals.length === 0 && (
-                  <div className="text-center py-8 text-muted-foreground">
+ <div className="text-center py-8 text-muted-foreground">
                     No active goals found. Start by creating performance goals for your team.
                   </div>
                 )}
@@ -284,7 +292,7 @@ export default function PerformanceDashboard({ className = '' }: PerformanceDash
           </Card>
         </TabsContent>
 
-        <TabsContent value="reviews" className="space-y-4">
+ <TabsContent value="reviews" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>Recent Performance Reviews</CardTitle>
@@ -293,46 +301,46 @@ export default function PerformanceDashboard({ className = '' }: PerformanceDash
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+ <div className="space-y-4">
                 {reviews.slice(0, 5).map((review) => (
-                  <div key={review.id} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between mb-2">
+ <div key={review.id} className="flex items-center justify-between p-4 border rounded-lg">
+ <div className="flex-1">
+ <div className="flex items-center justify-between mb-2">
                         <div>
-                          <h3 className="font-medium">{review.employee?.name}</h3>
-                          <p className="text-sm text-muted-foreground">{review.employee?.departmentName}</p>
+ <h3 className="font-medium">{review.employee?.name}</h3>
+ <p className="text-sm text-muted-foreground">{review.employee?.departmentName}</p>
                         </div>
-                        <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                           {getStatusBadge(review.status)}
                           {review.overallRating && (
-                            <div className={`text-lg font-bold ${getRatingColor(review.overallRating)}`}>
+ <div className={`text-lg font-bold ${getRatingColor(review.overallRating)}`}>
                               {review.overallRating.toFixed(1)}
                             </div>
                           )}
                         </div>
                       </div>
-                      <div className="flex justify-between items-center">
+ <div className="flex justify-between items-center">
                         <div>
-                          <span className="text-sm text-muted-foreground">Review Period: </span>
-                          <span className="text-sm">
+ <span className="text-sm text-muted-foreground">Review Period: </span>
+ <span className="text-sm">
                             {new Date(review.reviewPeriodStart).toLocaleDateString()} - {new Date(review.reviewPeriodEnd).toLocaleDateString()}
                           </span>
                         </div>
-                        <div className="text-sm text-muted-foreground">
+ <div className="text-sm text-muted-foreground">
                           {review.reviewType.replace('_', ' ').toUpperCase()}
                         </div>
                       </div>
                     </div>
-                    <div className="ml-4">
+ <div className="ml-4">
                       <Button variant="outline" size="sm">
-                        <Eye className="h-4 w-4" />
+ <Eye className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>
                 ))}
                 
                 {reviews.length === 0 && (
-                  <div className="text-center py-8 text-muted-foreground">
+ <div className="text-center py-8 text-muted-foreground">
                     No recent reviews found. Start a review cycle to begin performance evaluations.
                   </div>
                 )}
@@ -341,23 +349,23 @@ export default function PerformanceDashboard({ className = '' }: PerformanceDash
           </Card>
         </TabsContent>
 
-        <TabsContent value="activity" className="space-y-4">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+ <TabsContent value="activity" className="space-y-4">
+ <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Upcoming Deadlines */}
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center">
-                  <Calendar className="h-5 w-5 mr-2" />
+ <CardTitle className="flex items-center">
+ <Calendar className="h-5 w-5 mr-2" />
                   Upcoming Deadlines
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-3">
+ <div className="space-y-3">
                   {dashboardData?.upcomingDeadlines.map((deadline, index) => (
-                    <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
+ <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
                       <div>
-                        <div className="font-medium">{deadline.title}</div>
-                        <div className="text-sm text-muted-foreground">
+ <div className="font-medium">{deadline.title}</div>
+ <div className="text-sm text-muted-foreground">
                           {deadline.employeeName} • Due {new Date(deadline.dueDate).toLocaleDateString()}
                         </div>
                       </div>
@@ -366,7 +374,7 @@ export default function PerformanceDashboard({ className = '' }: PerformanceDash
                       </Badge>
                     </div>
                   )) || (
-                    <div className="text-center py-4 text-muted-foreground">
+ <div className="text-center py-4 text-muted-foreground">
                       No upcoming deadlines
                     </div>
                   )}
@@ -377,32 +385,32 @@ export default function PerformanceDashboard({ className = '' }: PerformanceDash
             {/* Performance Alerts */}
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center">
-                  <AlertTriangle className="h-5 w-5 mr-2" />
+ <CardTitle className="flex items-center">
+ <AlertTriangle className="h-5 w-5 mr-2" />
                   Performance Alerts
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-3">
+ <div className="space-y-3">
                   {dashboardData?.performanceAlerts.map((alert, index) => (
-                    <div key={index} className="flex items-start justify-between p-3 border rounded-lg">
+ <div key={index} className="flex items-start justify-between p-3 border rounded-lg">
                       <div>
-                        <div className="font-medium text-sm">{alert.message}</div>
-                        <div className="text-sm text-muted-foreground">{alert.employeeName}</div>
+ <div className="font-medium text-sm">{alert.message}</div>
+ <div className="text-sm text-muted-foreground">{alert.employeeName}</div>
                       </div>
-                      <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                         <Badge variant={alert.severity === 'error' ? 'destructive' : 'secondary'}>
                           {alert.severity}
                         </Badge>
                         {alert.actionRequired && (
                           <Button variant="outline" size="sm">
-                            <Edit className="h-3 w-3" />
+ <Edit className="h-3 w-3" />
                           </Button>
                         )}
                       </div>
                     </div>
                   )) || (
-                    <div className="text-center py-4 text-muted-foreground">
+ <div className="text-center py-4 text-muted-foreground">
                       No active alerts
                     </div>
                   )}

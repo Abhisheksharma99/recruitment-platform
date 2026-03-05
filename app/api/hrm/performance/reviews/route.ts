@@ -205,12 +205,34 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         
         if (statsResult.rows.length > 0) {
           const row = statsResult.rows[0]
+
+          // Calculate goal completion rate from the goals table
+          let goalCompletionRate = 0
+          try {
+            const goalQuery = `
+              SELECT
+                COUNT(*) FILTER (WHERE status = 'completed') as completed,
+                COUNT(*) as total
+              FROM performance_goals
+              WHERE created_at >= DATE_TRUNC('year', CURRENT_DATE)
+              ${user.role === 'admin' ? 'AND tenant_id = $1' : ''}
+            `
+            const goalParams = user.role === 'admin' ? [user.tenantId] : []
+            const goalResult = await executeQuery(goalQuery, goalParams)
+            if (goalResult.rows.length > 0) {
+              const g = goalResult.rows[0]
+              const total = parseInt(g.total) || 0
+              const completed = parseInt(g.completed) || 0
+              goalCompletionRate = total > 0 ? Math.round((completed / total) * 100) : 0
+            }
+          } catch { /* goals table may not exist */ }
+
           stats = {
             totalEmployees: parseInt(row.total_employees) || 0,
             reviewsCompleted: parseInt(row.reviews_completed) || 0,
             reviewsPending: parseInt(row.reviews_pending) || 0,
             averageRating: parseFloat(row.average_rating) || 0,
-            goalCompletionRate: 0, // TODO: Calculate from goals
+            goalCompletionRate,
             highPerformers: parseInt(row.high_performers) || 0,
             lowPerformers: parseInt(row.low_performers) || 0,
             calibrationSessions: parseInt(row.calibration_sessions) || 0,

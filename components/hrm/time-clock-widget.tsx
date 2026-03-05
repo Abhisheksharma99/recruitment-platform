@@ -171,7 +171,7 @@ export function TimeClockWidget() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'clocked_in': return 'bg-green-100 text-green-800'
-      case 'clocked_out': return 'bg-gray-100 text-gray-800'
+      case 'clocked_out': return 'bg-muted text-foreground'
       case 'on_break': return 'bg-yellow-100 text-yellow-800'
       default: return 'bg-blue-100 text-blue-800'
     }
@@ -179,10 +179,10 @@ export function TimeClockWidget() {
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'clocked_in': return <Play className="h-4 w-4" />
-      case 'clocked_out': return <Square className="h-4 w-4" />
-      case 'on_break': return <Coffee className="h-4 w-4" />
-      default: return <Clock className="h-4 w-4" />
+ case 'clocked_in': return <Play className="h-4 w-4" />
+ case 'clocked_out': return <Square className="h-4 w-4" />
+ case 'on_break': return <Coffee className="h-4 w-4" />
+ default: return <Clock className="h-4 w-4" />
     }
   }
 
@@ -207,9 +207,9 @@ export function TimeClockWidget() {
 
   if (loading) {
     return (
-      <Card className="w-full max-w-md">
-        <CardContent className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <Card className="w-full max-w-md">
+ <CardContent className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
         </CardContent>
       </Card>
     )
@@ -217,12 +217,12 @@ export function TimeClockWidget() {
 
   if (!clockData || !employee) {
     return (
-      <Card className="w-full max-w-md">
-        <CardContent className="flex items-center justify-center h-64">
-          <div className="text-center">
-            <Clock className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <p className="text-gray-500">Unable to load time clock</p>
-            <Button onClick={fetchClockData} className="mt-4">
+ <Card className="w-full max-w-md">
+ <CardContent className="flex items-center justify-center h-64">
+ <div className="text-center">
+ <Clock className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <p className="text-muted-foreground">Unable to load time clock</p>
+ <Button onClick={fetchClockData} className="mt-4">
               Try Again
             </Button>
           </div>
@@ -234,40 +234,40 @@ export function TimeClockWidget() {
   const availableActions = getAvailableActions()
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader className="text-center">
-        <div className="flex items-center justify-center space-x-2 mb-2">
-          <Clock className="h-5 w-5 text-primary" />
-          <CardTitle className="text-lg">Time Clock</CardTitle>
+ <Card className="w-full max-w-md">
+ <CardHeader className="text-center">
+ <div className="flex items-center justify-center space-x-2 mb-2">
+ <Clock className="h-5 w-5 text-primary" />
+ <CardTitle className="text-lg">Time Clock</CardTitle>
         </div>
         <CardDescription>Welcome, {employee.name}</CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-4">
+ <CardContent className="space-y-4">
         {/* Current Time */}
-        <div className="text-center">
-          <div className="text-2xl sm:text-3xl font-bold text-primary">{formatTime(currentTime)}</div>
-          <div className="text-sm text-muted-foreground">{formatDate(currentTime)}</div>
+ <div className="text-center">
+ <div className="text-2xl sm:text-3xl font-bold text-primary">{formatTime(currentTime)}</div>
+ <div className="text-sm text-muted-foreground">{formatDate(currentTime)}</div>
         </div>
 
         <Separator />
 
         {/* Current Status */}
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-medium">Status:</span>
-          <Badge className={getStatusColor(clockData.currentStatus)}>
-            <div className="flex items-center space-x-1">
+ <div className="flex items-center justify-between">
+ <span className="text-sm font-medium">Status:</span>
+ <Badge className={getStatusColor(clockData.currentStatus)}>
+ <div className="flex items-center space-x-1">
               {getStatusIcon(clockData.currentStatus)}
-              <span className="capitalize">{clockData.currentStatus.replace('_', ' ')}</span>
+ <span className="capitalize">{clockData.currentStatus.replace('_', ' ')}</span>
             </div>
           </Badge>
         </div>
 
         {/* Last Action */}
         {clockData.lastAction && (
-          <div className="text-sm text-muted-foreground">
-            <div className="flex items-center space-x-1">
-              <MapPin className="h-3 w-3" />
+ <div className="text-sm text-muted-foreground">
+ <div className="flex items-center space-x-1">
+ <MapPin className="h-3 w-3" />
               <span>Last: {clockData.lastAction.type.replace('_', ' ')} at {new Date(clockData.lastAction.timestamp).toLocaleTimeString()}</span>
             </div>
           </div>
@@ -276,23 +276,23 @@ export function TimeClockWidget() {
         <Separator />
 
         {/* Today's Summary */}
-        <div className="space-y-2">
-          <h4 className="text-sm font-semibold">Today's Summary</h4>
-          <div className="grid grid-cols-2 gap-4 text-sm">
+ <div className="space-y-2">
+ <h4 className="text-sm font-semibold">Today's Summary</h4>
+ <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <span className="text-muted-foreground">Hours Worked:</span>
-              <div className="font-medium">{formatDuration(clockData.todaysSummary.hoursWorked)}</div>
+ <span className="text-muted-foreground">Hours Worked:</span>
+ <div className="font-medium">{formatDuration(clockData.todaysSummary.hoursWorked)}</div>
             </div>
             <div>
-              <span className="text-muted-foreground">Break Time:</span>
-              <div className="font-medium">{clockData.todaysSummary.breakTime}m</div>
+ <span className="text-muted-foreground">Break Time:</span>
+ <div className="font-medium">{clockData.todaysSummary.breakTime}m</div>
             </div>
           </div>
 
           {clockData.todaysSummary.clockInTime && (
-            <div className="text-sm">
-              <span className="text-muted-foreground">Started at:</span>
-              <span className="font-medium ml-1">
+ <div className="text-sm">
+ <span className="text-muted-foreground">Started at:</span>
+ <span className="font-medium ml-1">
                 {new Date(clockData.todaysSummary.clockInTime).toLocaleTimeString('en-US', {
                   hour: '2-digit',
                   minute: '2-digit'
@@ -302,9 +302,9 @@ export function TimeClockWidget() {
           )}
 
           {clockData.todaysSummary.overtimeHours > 0 && (
-            <div className="text-sm">
-              <span className="text-muted-foreground">Overtime:</span>
-              <span className="font-medium ml-1 text-orange-600">
+ <div className="text-sm">
+ <span className="text-muted-foreground">Overtime:</span>
+ <span className="font-medium ml-1 text-orange-600">
                 {formatDuration(clockData.todaysSummary.overtimeHours)}
               </span>
             </div>
@@ -315,12 +315,12 @@ export function TimeClockWidget() {
         {clockData.schedule && (
           <>
             <Separator />
-            <div className="space-y-2">
-              <h4 className="text-sm font-semibold">Schedule</h4>
-              <div className="text-sm text-muted-foreground">
+ <div className="space-y-2">
+ <h4 className="text-sm font-semibold">Schedule</h4>
+ <div className="text-sm text-muted-foreground">
                 {clockData.schedule.startTime} - {clockData.schedule.endTime}
                 {clockData.schedule.isFlexible && (
-                  <Badge variant="outline" className="ml-2 text-xs">Flexible</Badge>
+ <Badge variant="outline" className="ml-2 text-xs">Flexible</Badge>
                 )}
               </div>
             </div>
@@ -331,8 +331,8 @@ export function TimeClockWidget() {
         <Separator />
 
         {/* Notes */}
-        <div className="space-y-2">
-          <Label htmlFor="notes" className="text-sm font-medium">
+ <div className="space-y-2">
+ <Label htmlFor="notes" className="text-sm font-medium">
             Notes (optional)
           </Label>
           <Textarea
@@ -341,12 +341,12 @@ export function TimeClockWidget() {
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Add a note for this clock action..."
             rows={2}
-            className="resize-none text-sm"
+ className="resize-none text-sm"
           />
         </div>
 
         {/* Action Buttons */}
-        <div className="space-y-2">
+ <div className="space-y-2">
           {availableActions.map((action) => {
             const Icon = action.icon
             return (
@@ -355,13 +355,13 @@ export function TimeClockWidget() {
                 onClick={() => handleClockAction(action.type as any)}
                 disabled={actionLoading}
                 variant={action.variant}
-                className="w-full"
+ className="w-full"
                 size="lg"
               >
                 {actionLoading ? (
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
+ <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
                 ) : (
-                  <Icon className="h-4 w-4 mr-2" />
+ <Icon className="h-4 w-4 mr-2" />
                 )}
                 {action.label}
               </Button>
@@ -374,9 +374,9 @@ export function TimeClockWidget() {
           onClick={fetchClockData}
           variant="ghost"
           size="sm"
-          className="w-full"
+ className="w-full"
         >
-          <Calendar className="h-4 w-4 mr-2" />
+ <Calendar className="h-4 w-4 mr-2" />
           Refresh
         </Button>
       </CardContent>

@@ -17,7 +17,7 @@ import { ResponsiveTable, createColumns } from '@/components/ui/responsive-table
 import type { PerformanceGoal, CreateGoalData } from '@/types/performance'
 
 interface GoalsPageProps {
-  className?: string
+ className?: string
 }
 
 export default function GoalsPage({ className = '' }: GoalsPageProps) {
@@ -167,8 +167,8 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {
-      active: { variant: 'default', text: 'Active', className: 'bg-blue-600' },
-      completed: { variant: 'default', text: 'Completed', className: 'bg-green-600' },
+ active: { variant: 'default', text: 'Active', className: 'bg-blue-600' },
+ completed: { variant: 'default', text: 'Completed', className: 'bg-green-600' },
       on_hold: { variant: 'secondary', text: 'On Hold' },
       cancelled: { variant: 'destructive', text: 'Cancelled' },
       draft: { variant: 'outline', text: 'Draft' }
@@ -176,7 +176,7 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
 
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.draft
     return (
-      <Badge variant={config.variant as any} className={config.className}>
+ <Badge variant={config.variant as any} className={config.className}>
         {config.text}
       </Badge>
     )
@@ -188,7 +188,7 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
       case 'critical': return 'text-red-700'
       case 'medium': return 'text-yellow-600'
       case 'low': return 'text-green-600'
-      default: return 'text-gray-600'
+      default: return 'text-muted-foreground'
     }
   }
 
@@ -199,25 +199,25 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     )
   }
 
   return (
-    <div className={`space-y-6 ${className}`}>
+ <div className={`space-y-6 ${className}`}>
       {/* Header */}
-      <div className="flex justify-between items-center">
+ <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold">Performance Goals</h1>
-          <p className="text-muted-foreground">
+ <h1 className="text-2xl font-bold">Performance Goals</h1>
+ <p className="text-muted-foreground">
             Set, track, and achieve SMART performance objectives
           </p>
         </div>
-        <div className="flex space-x-2">
+ <div className="flex space-x-2">
           <Button onClick={() => setCreateDialogOpen(true)}>
-            <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
             New Goal
           </Button>
         </div>
@@ -225,14 +225,14 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
 
       {/* Filters */}
       <Card>
-        <CardContent className="pt-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+ <CardContent className="pt-6">
+ <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
               <Input
                 placeholder="Search goals..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full"
+ className="w-full"
               />
             </div>
             
@@ -268,8 +268,8 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
             </div>
 
             <div>
-              <Button variant="outline" className="w-full">
-                <Filter className="h-4 w-4 mr-2" />
+ <Button variant="outline" className="w-full">
+ <Filter className="h-4 w-4 mr-2" />
                 More Filters
               </Button>
             </div>
@@ -294,8 +294,8 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
                 mobileOrder: 1,
                 render: (goal) => (
                   <div>
-                    <div className="font-medium">{goal.title}</div>
-                    <div className="text-sm text-muted-foreground line-clamp-2">
+ <div className="font-medium">{goal.title}</div>
+ <div className="text-sm text-muted-foreground line-clamp-2">
                       {goal.description}
                     </div>
                   </div>
@@ -316,11 +316,11 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
                 label: 'Progress',
                 mobileOrder: 3,
                 render: (goal) => (
-                  <div className="w-24">
-                    <div className="flex justify-between text-sm mb-1">
+ <div className="w-24">
+ <div className="flex justify-between text-sm mb-1">
                       <span>{goal.progressPercentage.toFixed(0)}%</span>
                     </div>
-                    <Progress value={goal.progressPercentage} className="h-2" />
+ <Progress value={goal.progressPercentage} className="h-2" />
                   </div>
                 )
               },
@@ -329,7 +329,7 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
                 label: 'Priority',
                 mobileOrder: 4,
                 render: (goal) => (
-                  <span className={`text-sm font-medium ${getPriorityColor(goal.priority)}`}>
+ <span className={`text-sm font-medium ${getPriorityColor(goal.priority)}`}>
                     {goal.priority.toUpperCase()}
                   </span>
                 )
@@ -351,7 +351,7 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
                 label: 'Actions',
                 mobileOrder: 7,
                 render: (goal) => (
-                  <div className="flex space-x-2">
+ <div className="flex space-x-2">
                     <Button
                       variant="outline"
                       size="sm"
@@ -360,7 +360,7 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
                         setViewDialogOpen(true)
                       }}
                     >
-                      <Eye className="h-4 w-4" />
+ <Eye className="h-4 w-4" />
                     </Button>
                     {goal.status === 'active' && (
                       <Button
@@ -375,7 +375,7 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
                           setUpdateProgressOpen(true)
                         }}
                       >
-                        <Edit className="h-4 w-4" />
+ <Edit className="h-4 w-4" />
                       </Button>
                     )}
                   </div>
@@ -393,7 +393,7 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
 
       {/* Create Goal Dialog */}
       <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
-        <DialogContent className="max-w-2xl">
+ <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Create New Goal</DialogTitle>
             <DialogDescription>
@@ -401,8 +401,8 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
             </DialogDescription>
           </DialogHeader>
           
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+ <div className="space-y-4">
+ <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="title">Goal Title *</Label>
                 <Input
@@ -443,7 +443,7 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-4">
+ <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <Label htmlFor="targetValue">Target Value</Label>
                 <Input
@@ -482,7 +482,7 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+ <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="startDate">Start Date</Label>
                 <Input
@@ -503,12 +503,12 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
               </div>
             </div>
 
-            <div className="flex justify-end space-x-2">
+ <div className="flex justify-end space-x-2">
               <Button variant="outline" onClick={() => setCreateDialogOpen(false)}>
                 Cancel
               </Button>
               <Button onClick={handleCreateGoal}>
-                <Target className="h-4 w-4 mr-2" />
+ <Target className="h-4 w-4 mr-2" />
                 Create Goal
               </Button>
             </div>
@@ -518,7 +518,7 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
 
       {/* View Goal Dialog */}
       <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
-        <DialogContent className="max-w-2xl">
+ <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>{selectedGoal?.title}</DialogTitle>
             <DialogDescription>
@@ -527,15 +527,15 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
           </DialogHeader>
           
           {selectedGoal && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+ <div className="space-y-4">
+ <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label>Status</Label>
                   {getStatusBadge(selectedGoal.status)}
                 </div>
                 <div>
                   <Label>Priority</Label>
-                  <span className={`font-medium ${getPriorityColor(selectedGoal.priority)}`}>
+ <span className={`font-medium ${getPriorityColor(selectedGoal.priority)}`}>
                     {selectedGoal.priority.toUpperCase()}
                   </span>
                 </div>
@@ -543,25 +543,25 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
 
               <div>
                 <Label>Description</Label>
-                <p className="text-sm">{selectedGoal.description || 'No description provided'}</p>
+ <p className="text-sm">{selectedGoal.description || 'No description provided'}</p>
               </div>
 
               <div>
                 <Label>Progress</Label>
-                <div className="mt-2">
-                  <div className="flex justify-between text-sm mb-1">
+ <div className="mt-2">
+ <div className="flex justify-between text-sm mb-1">
                     <span>Current: {selectedGoal.currentValue || 0} {selectedGoal.unitOfMeasure}</span>
                     <span>Target: {selectedGoal.targetValue || 'Not set'} {selectedGoal.unitOfMeasure}</span>
                   </div>
-                  <Progress value={selectedGoal.progressPercentage} className="h-3" />
-                  <div className="text-center text-sm mt-1">{selectedGoal.progressPercentage.toFixed(1)}% Complete</div>
+ <Progress value={selectedGoal.progressPercentage} className="h-3" />
+ <div className="text-center text-sm mt-1">{selectedGoal.progressPercentage.toFixed(1)}% Complete</div>
                 </div>
               </div>
 
               {selectedGoal.employeeComments && (
                 <div>
                   <Label>Latest Comments</Label>
-                  <p className="text-sm bg-muted p-3 rounded-lg">{selectedGoal.employeeComments}</p>
+ <p className="text-sm bg-muted p-3 rounded-lg">{selectedGoal.employeeComments}</p>
                 </div>
               )}
             </div>
@@ -579,7 +579,7 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
             </DialogDescription>
           </DialogHeader>
           
-          <div className="space-y-4">
+ <div className="space-y-4">
             <div>
               <Label htmlFor="currentValue">Current Value</Label>
               <Input
@@ -590,7 +590,7 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
                 placeholder="Enter current progress"
               />
               {selectedGoal?.unitOfMeasure && (
-                <p className="text-sm text-muted-foreground mt-1">Unit: {selectedGoal.unitOfMeasure}</p>
+ <p className="text-sm text-muted-foreground mt-1">Unit: {selectedGoal.unitOfMeasure}</p>
               )}
             </div>
 
@@ -605,12 +605,12 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
               />
             </div>
 
-            <div className="flex justify-end space-x-2">
+ <div className="flex justify-end space-x-2">
               <Button variant="outline" onClick={() => setUpdateProgressOpen(false)}>
                 Cancel
               </Button>
               <Button onClick={handleUpdateProgress}>
-                <TrendingUp className="h-4 w-4 mr-2" />
+ <TrendingUp className="h-4 w-4 mr-2" />
                 Update Progress
               </Button>
             </div>

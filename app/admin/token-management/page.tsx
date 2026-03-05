@@ -332,10 +332,10 @@ export default function TokenManagementPage() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'pending':
-        return <Badge variant="outline" className="text-orange-600"><Clock className="h-3 w-3 mr-1" />Pending</Badge>
+ return <Badge variant="outline" className="text-orange-600"><Clock className="h-3 w-3 mr-1" />Pending</Badge>
       case 'approved':
       case 'completed':
-        return <Badge variant="outline" className="text-green-600"><CheckCircle className="h-3 w-3 mr-1" />Completed</Badge>
+ return <Badge variant="outline" className="text-green-600"><CheckCircle className="h-3 w-3 mr-1" />Completed</Badge>
       case 'rejected':
         return <Badge variant="destructive">Rejected</Badge>
       default:
@@ -348,14 +348,14 @@ export default function TokenManagementPage() {
     if (!plan) return <Badge variant="secondary">{planId}</Badge>
 
     const icons = {
-      free: <Zap className="h-3 w-3 mr-1" />,
-      starter: <Star className="h-3 w-3 mr-1" />,
-      professional: <Crown className="h-3 w-3 mr-1" />,
-      enterprise: <Building2 className="h-3 w-3 mr-1" />
+ free: <Zap className="h-3 w-3 mr-1" />,
+ starter: <Star className="h-3 w-3 mr-1" />,
+ professional: <Crown className="h-3 w-3 mr-1" />,
+ enterprise: <Building2 className="h-3 w-3 mr-1" />
     }
 
     return (
-      <Badge variant="outline" className={`text-${plan.color}-600`}>
+ <Badge variant="outline" className={`text-${plan.color}-600`}>
         {icons[planId as keyof typeof icons]}
         {plan.name}
       </Badge>
@@ -364,27 +364,27 @@ export default function TokenManagementPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <RefreshCw className="h-8 w-8 animate-spin" />
+ <div className="flex items-center justify-center min-h-[400px]">
+ <RefreshCw className="h-8 w-8 animate-spin" />
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+ <div className="space-y-6">
+ <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold">Token Management</h1>
-          <p className="text-muted-foreground">Manage AI token usage, upgrades, and purchases</p>
+ <h1 className="text-2xl sm:text-3xl font-bold">Token Management</h1>
+ <p className="text-muted-foreground">Manage AI token usage, upgrades, and purchases</p>
         </div>
 
         <Button onClick={loadData} variant="outline">
-          <RefreshCw className="h-4 w-4 mr-2" />
+ <RefreshCw className="h-4 w-4 mr-2" />
           Refresh
         </Button>
       </div>
 
-      <Tabs defaultValue="overview" className="space-y-6">
+ <Tabs defaultValue="overview" className="space-y-6">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="upgrades">Upgrade Requests</TabsTrigger>
@@ -392,49 +392,49 @@ export default function TokenManagementPage() {
           <TabsTrigger value="manage">Manage Tenants</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview" className="space-y-6">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+ <TabsContent value="overview" className="space-y-6">
+ <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Tenants</CardTitle>
-                <Users className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Total Tenants</CardTitle>
+ <Users className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{tenants.length}</div>
+ <div className="text-2xl font-bold">{tenants.length}</div>
               </CardContent>
             </Card>
 
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Pending Upgrades</CardTitle>
-                <Crown className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Pending Upgrades</CardTitle>
+ <Crown className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">
+ <div className="text-2xl font-bold">
                   {upgradeRequests.filter(r => r.status === 'pending').length}
                 </div>
               </CardContent>
             </Card>
 
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Pending Purchases</CardTitle>
-                <CreditCard className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Pending Purchases</CardTitle>
+ <CreditCard className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">
+ <div className="text-2xl font-bold">
                   {purchaseRequests.filter(r => r.status === 'pending').length}
                 </div>
               </CardContent>
             </Card>
 
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-                <IndianRupee className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+ <IndianRupee className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">
+ <div className="text-2xl font-bold">
                   ₹{purchaseRequests.reduce((sum, req) => sum + req.totalCost, 0).toLocaleString()}
                 </div>
               </CardContent>
@@ -453,7 +453,7 @@ export default function TokenManagementPage() {
                     key: 'tenant',
                     label: 'Tenant',
                     mobileOrder: 1,
-                    render: (tenant) => <span className="font-medium">{tenant.tenantName}</span>
+ render: (tenant) => <span className="font-medium">{tenant.tenantName}</span>
                   },
                   {
                     key: 'plan',
@@ -466,13 +466,13 @@ export default function TokenManagementPage() {
                     label: 'Usage',
                     mobileOrder: 3,
                     render: (tenant) => (
-                      <div className="space-y-1">
-                        <div className="text-sm">
+ <div className="space-y-1">
+ <div className="text-sm">
                           {tenant.usedThisMonth.toLocaleString()} / {tenant.monthlyLimit.toLocaleString()}
                         </div>
-                        <div className="w-full bg-gray-200 rounded-full h-2">
+ <div className="w-full bg-muted rounded-full h-2">
                           <div
-                            className={`h-2 rounded-full ${
+ className={`h-2 rounded-full ${
                               (tenant.usedThisMonth / tenant.monthlyLimit) > 0.9
                                 ? 'bg-red-600'
                                 : (tenant.usedThisMonth / tenant.monthlyLimit) > 0.7
@@ -497,12 +497,12 @@ export default function TokenManagementPage() {
                     mobileOrder: 5,
                     render: (tenant) => (
                       tenant.upgradeRequested ? (
-                        <Badge variant="outline" className="text-orange-600">
-                          <Clock className="h-3 w-3 mr-1" />
+ <Badge variant="outline" className="text-orange-600">
+ <Clock className="h-3 w-3 mr-1" />
                           Upgrade Requested
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="text-green-600">Active</Badge>
+ <Badge variant="outline" className="text-green-600">Active</Badge>
                       )
                     )
                   }
@@ -517,7 +517,7 @@ export default function TokenManagementPage() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="upgrades" className="space-y-6">
+ <TabsContent value="upgrades" className="space-y-6">
           <Card>
             <CardHeader>
               <CardTitle>Plan Upgrade Requests</CardTitle>
@@ -537,8 +537,8 @@ export default function TokenManagementPage() {
                       mobileOrder: 1,
                       render: (request) => (
                         <div>
-                          <div className="font-medium">{request.userName}</div>
-                          <div className="text-sm text-muted-foreground">{request.userEmail}</div>
+ <div className="font-medium">{request.userName}</div>
+ <div className="text-sm text-muted-foreground">{request.userEmail}</div>
                         </div>
                       )
                     },
@@ -572,7 +572,7 @@ export default function TokenManagementPage() {
                       mobileOrder: 6,
                       render: (request) => (
                         request.status === 'pending' && (
-                          <div className="flex gap-2">
+ <div className="flex gap-2">
                             <Button
                               size="sm"
                               onClick={() => handleApproveUpgrade(request)}
@@ -602,7 +602,7 @@ export default function TokenManagementPage() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="purchases" className="space-y-6">
+ <TabsContent value="purchases" className="space-y-6">
           <Card>
             <CardHeader>
               <CardTitle>Token Purchase Requests</CardTitle>
@@ -622,8 +622,8 @@ export default function TokenManagementPage() {
                       mobileOrder: 1,
                       render: (request) => (
                         <div>
-                          <div className="font-medium">{request.userName}</div>
-                          <div className="text-sm text-muted-foreground">{request.userEmail}</div>
+ <div className="font-medium">{request.userName}</div>
+ <div className="text-sm text-muted-foreground">{request.userEmail}</div>
                         </div>
                       )
                     },
@@ -638,8 +638,8 @@ export default function TokenManagementPage() {
                       label: 'Total Cost',
                       mobileOrder: 3,
                       render: (request) => (
-                        <div className="flex items-center">
-                          <IndianRupee className="h-4 w-4 mr-1" />
+ <div className="flex items-center">
+ <IndianRupee className="h-4 w-4 mr-1" />
                           {request.totalCost}
                         </div>
                       )
@@ -683,15 +683,15 @@ export default function TokenManagementPage() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="manage" className="space-y-6">
-          <div className="grid gap-6 md:grid-cols-2">
+ <TabsContent value="manage" className="space-y-6">
+ <div className="grid gap-6 md:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle>Add Custom Tokens</CardTitle>
                 <CardDescription>Add custom tokens to a tenant's account</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
+ <CardContent className="space-y-4">
+ <div className="space-y-2">
                   <Label htmlFor="tenant-select">Select Tenant</Label>
                   <Select value={selectedTenant} onValueChange={setSelectedTenant}>
                     <SelectTrigger>
@@ -707,7 +707,7 @@ export default function TokenManagementPage() {
                   </Select>
                 </div>
 
-                <div className="space-y-2">
+ <div className="space-y-2">
                   <Label htmlFor="tokens-amount">Tokens to Add</Label>
                   <Input
                     id="tokens-amount"
@@ -722,9 +722,9 @@ export default function TokenManagementPage() {
                 <Button
                   onClick={handleAddCustomTokens}
                   disabled={!selectedTenant || tokensToAdd <= 0}
-                  className="w-full"
+ className="w-full"
                 >
-                  <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
                   Add Tokens
                 </Button>
               </CardContent>
@@ -735,8 +735,8 @@ export default function TokenManagementPage() {
                 <CardTitle>Change Plan</CardTitle>
                 <CardDescription>Update a tenant's subscription plan</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
+ <CardContent className="space-y-4">
+ <div className="space-y-2">
                   <Label htmlFor="tenant-select-plan">Select Tenant</Label>
                   <Select value={selectedTenant} onValueChange={setSelectedTenant}>
                     <SelectTrigger>
@@ -752,7 +752,7 @@ export default function TokenManagementPage() {
                   </Select>
                 </div>
 
-                <div className="space-y-2">
+ <div className="space-y-2">
                   <Label htmlFor="new-plan">New Plan</Label>
                   <Select value={newPlan} onValueChange={setNewPlan}>
                     <SelectTrigger>
@@ -771,9 +771,9 @@ export default function TokenManagementPage() {
                 <Button
                   onClick={handleChangePlan}
                   disabled={!selectedTenant || !newPlan}
-                  className="w-full"
+ className="w-full"
                 >
-                  <Settings className="h-4 w-4 mr-2" />
+ <Settings className="h-4 w-4 mr-2" />
                   Update Plan
                 </Button>
               </CardContent>

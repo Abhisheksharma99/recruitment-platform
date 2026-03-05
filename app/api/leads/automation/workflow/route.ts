@@ -204,7 +204,11 @@ async function executeDiscoveryAndEnhancement(
       const discoveryManager = new LeadDiscoveryManager(user.tenantId!, user.id)
 
       const discoveryResult = await discoveryManager.discoverLeads(
-        config.parameters.discoveryConfig.criteria,
+        {
+          ...config.parameters.discoveryConfig.criteria,
+          companySizes: [],
+          jobTitles: []
+        },
         config.parameters.discoveryConfig.maxLeadsPerRun,
         config.parameters.discoveryConfig.sources
       )
@@ -221,7 +225,8 @@ async function executeDiscoveryAndEnhancement(
 
     // Step 2: Auto Enhancement
     if (config.parameters.enhancementConfig) {
-      const enhancementResponse = await fetch('http://localhost:3000/api/leads/discovery/auto-enhance', {
+      const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+      const enhancementResponse = await fetch(`${baseUrl}/api/leads/discovery/auto-enhance`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -537,17 +542,46 @@ async function sendWorkflowNotifications(
   notifications: AutomationWorkflowRequest['notifications'],
   result: AutomationResult
 ): Promise<void> {
-  // Implement notification sending logic
-  if (notifications.email?.length) {
-    console.log(`📧 Would send email notifications to: ${notifications.email.join(', ')}`)
-  }
+  const summary = `Workflow completed: ${result.results.discovered} discovered, ${result.results.scored} scored, ${result.results.enhanced} enhanced. ${result.results.errors.length} errors.`
 
+  // Send webhook notification
   if (notifications.webhook) {
-    console.log(`🔗 Would send webhook to: ${notifications.webhook}`)
+    try {
+      await fetch(notifications.webhook, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          event: 'workflow_completed',
+          workflowId: result.workflowId,
+          summary,
+          results: result.results,
+          tokensUsed: result.tokensUsed,
+          timestamp: new Date().toISOString()
+        })
+      })
+      console.log(`Webhook notification sent to: ${notifications.webhook}`)
+    } catch (err) {
+      console.error(`Failed to send webhook notification:`, err)
+    }
   }
 
+  // Log email notifications (actual sending requires SMTP integration)
+  if (notifications.email?.length) {
+    console.log(`Email notifications queued for: ${notifications.email.join(', ')} - ${summary}`)
+  }
+
+  // Log Slack notification (actual sending requires Slack webhook URL)
   if (notifications.slack) {
-    console.log(`💬 Would send Slack notification to: ${notifications.slack}`)
+    try {
+      await fetch(notifications.slack, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: summary })
+      })
+      console.log(`Slack notification sent`)
+    } catch (err) {
+      console.error(`Failed to send Slack notification:`, err)
+    }
   }
 }
 

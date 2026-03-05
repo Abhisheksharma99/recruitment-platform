@@ -22,6 +22,8 @@ export interface TokenSecurityResult {
 
 // Rate limiting storage (in production, use Redis)
 const rateLimitStore = new Map<string, { count: number; resetTime: number }>()
+let lastCleanup = Date.now()
+const CLEANUP_INTERVAL_MS = 5 * 60 * 1000 // Clean up stale entries every 5 minutes
 
 export class TokenSecurityMiddleware {
   /**
@@ -216,11 +218,21 @@ export class TokenSecurityMiddleware {
   }
 
   /**
-   * Rate limiting check
+   * Rate limiting check with periodic cleanup of stale entries
    */
   private static checkRateLimit(key: string, maxRequests: number): boolean {
     const now = Date.now()
     const windowMs = 60 * 1000 // 1 minute window
+
+    // Periodically clean up expired entries to prevent memory leaks
+    if (now - lastCleanup > CLEANUP_INTERVAL_MS) {
+      for (const [k, v] of rateLimitStore) {
+        if (now > v.resetTime) {
+          rateLimitStore.delete(k)
+        }
+      }
+      lastCleanup = now
+    }
 
     const existing = rateLimitStore.get(key)
 

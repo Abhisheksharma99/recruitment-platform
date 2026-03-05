@@ -306,51 +306,51 @@ export function SuperAdminTenantsPage() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "active":
-        return <Badge className="bg-green-100 text-green-800">Active</Badge>
+ return <Badge className="bg-green-100 text-green-800">Active</Badge>
       case "trial":
-        return <Badge className="bg-blue-100 text-blue-800">Trial</Badge>
+ return <Badge className="bg-blue-100 text-blue-800">Trial</Badge>
       case "suspended":
-        return <Badge className="bg-red-100 text-red-800">Suspended</Badge>
+ return <Badge className="bg-red-100 text-red-800">Suspended</Badge>
       default:
-        return <Badge className="bg-gray-100 text-gray-800">{status}</Badge>
+ return <Badge className="bg-muted text-foreground">{status}</Badge>
     }
   }
 
   const getPlanBadge = (plan: string) => {
     const colors = {
-      free: "bg-gray-100 text-gray-800",
+      free: "bg-muted text-foreground",
       pro: "bg-blue-100 text-blue-800",
       enterprise: "bg-purple-100 text-purple-800",
     }
-    return <Badge className={colors[plan as keyof typeof colors] || colors.free}>{plan.toUpperCase()}</Badge>
+ return <Badge className={colors[plan as keyof typeof colors] || colors.free}>{plan.toUpperCase()}</Badge>
   }
 
   const getPaymentStatusIcon = (status: string) => {
     switch (status) {
       case "paid":
-        return <DollarSign className="h-4 w-4 text-green-600" />
+ return <DollarSign className="h-4 w-4 text-green-600" />
       case "overdue":
-        return <AlertTriangle className="h-4 w-4 text-red-600" />
+ return <AlertTriangle className="h-4 w-4 text-red-600" />
       case "trial":
-        return <Calendar className="h-4 w-4 text-blue-600" />
+ return <Calendar className="h-4 w-4 text-blue-600" />
       default:
-        return <DollarSign className="h-4 w-4 text-gray-600" />
+ return <DollarSign className="h-4 w-4 text-muted-foreground" />
     }
   }
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     )
   }
 
   if (error) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <p className="text-red-600 mb-2">Failed to load tenants</p>
+ <div className="flex items-center justify-center h-64">
+ <div className="text-center">
+ <p className="text-red-600 mb-2">Failed to load tenants</p>
           <Button onClick={() => window.location.reload()}>Retry</Button>
         </div>
       </div>
@@ -358,15 +358,15 @@ export function SuperAdminTenantsPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-      <div className="flex items-center justify-between">
+ <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+ <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Tenant Management</h1>
-          <p className="text-gray-600 dark:text-gray-400">Manage all companies using your platform</p>
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Tenant Management</h1>
+ <p className="text-muted-foreground">Manage all companies using your platform</p>
         </div>
         <Button asChild>
           <Link href="/super-admin/tenants/new">
-            <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
             Add Tenant
           </Link>
         </Button>
@@ -374,19 +374,19 @@ export function SuperAdminTenantsPage() {
 
       {/* Filters */}
       <Card>
-        <CardContent className="p-6">
-          <div className="flex items-center space-x-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+ <CardContent className="p-6">
+ <div className="flex items-center space-x-4">
+ <div className="relative flex-1">
+ <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
                 placeholder="Search tenants..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+ className="pl-10"
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-40">
+ <SelectTrigger className="w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -397,7 +397,7 @@ export function SuperAdminTenantsPage() {
               </SelectContent>
             </Select>
             <Select value={planFilter} onValueChange={setPlanFilter}>
-              <SelectTrigger className="w-40">
+ <SelectTrigger className="w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -412,68 +412,68 @@ export function SuperAdminTenantsPage() {
       </Card>
 
       {/* Tenants List */}
-      <div className="space-y-4">
+ <div className="space-y-4">
         {filteredTenants.map((tenant) => (
           <Card key={tenant.id}>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-4">
-                  <Building2 className="h-10 w-10 text-gray-400" />
+ <CardContent className="p-6">
+ <div className="flex items-center justify-between">
+ <div className="flex items-center space-x-4">
+ <Building2 className="h-10 w-10 text-muted-foreground" />
                   <div>
-                    <h3 className="text-lg font-semibold">{tenant.companyName}</h3>
-                    <div className="flex items-center space-x-4 text-sm text-gray-600">
-                      <div className="flex items-center">
-                        <Users className="h-4 w-4 mr-1" />
+ <h3 className="text-lg font-semibold">{tenant.companyName}</h3>
+ <div className="flex items-center space-x-4 text-sm text-muted-foreground">
+ <div className="flex items-center">
+ <Users className="h-4 w-4 mr-1" />
                         {tenant.usage?.activeUsers || 0} users
                       </div>
-                      <div className="flex items-center">
-                        <Briefcase className="h-4 w-4 mr-1" />
+ <div className="flex items-center">
+ <Briefcase className="h-4 w-4 mr-1" />
                         {tenant.usage?.jobsPosted || 0} jobs
                       </div>
-                      <div className="flex items-center">
-                        <ClipboardList className="h-4 w-4 mr-1" />
+ <div className="flex items-center">
+ <ClipboardList className="h-4 w-4 mr-1" />
                         {tenant.usage?.testsAssigned || 0} tests
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-4">
-                  <div className="text-right">
-                    <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-4">
+ <div className="text-right">
+ <div className="flex items-center space-x-2">
                       {getStatusBadge(tenant.subscriptionStatus)}
                       {getPlanBadge(tenant.plan)}
                     </div>
-                    <div className="flex items-center mt-1 text-sm text-gray-600">
+ <div className="flex items-center mt-1 text-sm text-muted-foreground">
                       {tenant.billing && getPaymentStatusIcon(tenant.billing.paymentStatus)}
-                      <span className="ml-1">${tenant.billing?.monthlyPrice || 0}/mo</span>
+ <span className="ml-1">${tenant.billing?.monthlyPrice || 0}/mo</span>
                     </div>
                   </div>
 
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="sm">
-                        <MoreHorizontal className="h-4 w-4" />
+ <MoreHorizontal className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>
                       <DropdownMenuItem onClick={() => handleEditTenant(tenant.id)}>
-                        <Edit className="h-4 w-4 mr-2" />
+ <Edit className="h-4 w-4 mr-2" />
                         Edit Details
                       </DropdownMenuItem>
                       {tenant.subscriptionStatus === "active" ? (
-                        <DropdownMenuItem onClick={() => handleSuspendTenant(tenant.id)} className="text-red-600">
-                          <Pause className="h-4 w-4 mr-2" />
+ <DropdownMenuItem onClick={() => handleSuspendTenant(tenant.id)} className="text-red-600">
+ <Pause className="h-4 w-4 mr-2" />
                           Suspend
                         </DropdownMenuItem>
                       ) : (
-                        <DropdownMenuItem onClick={() => handleActivateTenant(tenant.id)} className="text-green-600">
-                          <Play className="h-4 w-4 mr-2" />
+ <DropdownMenuItem onClick={() => handleActivateTenant(tenant.id)} className="text-green-600">
+ <Play className="h-4 w-4 mr-2" />
                           Activate
                         </DropdownMenuItem>
                       )}
-                      <DropdownMenuItem onClick={() => openDeleteModal(tenant)} className="text-red-600">
-                        <Trash2 className="h-4 w-4 mr-2" />
+ <DropdownMenuItem onClick={() => openDeleteModal(tenant)} className="text-red-600">
+ <Trash2 className="h-4 w-4 mr-2" />
                         Delete
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -482,22 +482,22 @@ export function SuperAdminTenantsPage() {
               </div>
 
               {/* Usage Details */}
-              <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+ <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                 <div>
-                  <p className="text-gray-600">Storage Used</p>
-                  <p className="font-medium">{tenant.usage?.storageUsed || '0 MB'}</p>
+ <p className="text-muted-foreground">Storage Used</p>
+ <p className="font-medium">{tenant.usage?.storageUsed || '0 MB'}</p>
                 </div>
                 <div>
-                  <p className="text-gray-600">Last Active</p>
-                  <p className="font-medium">{tenant.lastActive ? new Date(tenant.lastActive).toLocaleDateString() : 'Never'}</p>
+ <p className="text-muted-foreground">Last Active</p>
+ <p className="font-medium">{tenant.lastActive ? new Date(tenant.lastActive).toLocaleDateString() : 'Never'}</p>
                 </div>
                 <div>
-                  <p className="text-gray-600">Created</p>
-                  <p className="font-medium">{tenant.createdAt ? new Date(tenant.createdAt).toLocaleDateString() : 'Unknown'}</p>
+ <p className="text-muted-foreground">Created</p>
+ <p className="font-medium">{tenant.createdAt ? new Date(tenant.createdAt).toLocaleDateString() : 'Unknown'}</p>
                 </div>
                 <div>
-                  <p className="text-gray-600">Next Billing</p>
-                  <p className="font-medium">{tenant.billing?.nextBillingDate ? new Date(tenant.billing.nextBillingDate).toLocaleDateString() : 'N/A'}</p>
+ <p className="text-muted-foreground">Next Billing</p>
+ <p className="font-medium">{tenant.billing?.nextBillingDate ? new Date(tenant.billing.nextBillingDate).toLocaleDateString() : 'N/A'}</p>
                 </div>
               </div>
             </CardContent>
@@ -507,77 +507,77 @@ export function SuperAdminTenantsPage() {
 
       {filteredTenants.length === 0 && (
         <Card>
-          <CardContent className="p-12 text-center">
-            <Building2 className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No tenants found</h3>
-            <p className="text-gray-600">No tenants match your current filters.</p>
+ <CardContent className="p-12 text-center">
+ <Building2 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <h3 className="text-lg font-medium text-foreground mb-2">No tenants found</h3>
+ <p className="text-muted-foreground">No tenants match your current filters.</p>
           </CardContent>
         </Card>
       )}
 
       {/* Delete Confirmation Modal */}
       <ResponsiveModal open={deleteModal.isOpen} onOpenChange={closeDeleteModal}>
-        <ResponsiveModalContent className="sm:max-w-2xl">
+ <ResponsiveModalContent className="sm:max-w-2xl">
           <ResponsiveModalHeader>
-            <ResponsiveModalTitle className="flex items-center text-red-600">
-              <AlertTriangle className="h-5 w-5 mr-2" />
+ <ResponsiveModalTitle className="flex items-center text-red-600">
+ <AlertTriangle className="h-5 w-5 mr-2" />
               Selective Data Deletion
             </ResponsiveModalTitle>
-            <ResponsiveModalDescription className="text-left">
+ <ResponsiveModalDescription className="text-left">
               {deleteModal.isDeleting ? (
-                <div className="space-y-4">
-                  <div className="flex items-center space-x-3">
-                    <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
+ <div className="space-y-4">
+ <div className="flex items-center space-x-3">
+ <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
                     <span>Processing deletion...</span>
                   </div>
-                  <div className="bg-gray-50 rounded-lg p-3">
-                    <p className="text-sm text-gray-700">{deleteModal.progress}</p>
+ <div className="bg-muted rounded-lg p-3">
+ <p className="text-sm text-muted-foreground">{deleteModal.progress}</p>
                   </div>
-                  <div className="text-xs text-gray-500">
+ <div className="text-xs text-muted-foreground">
                     Please wait while we process your selection.
                   </div>
                 </div>
               ) : deleteModal.isLoadingCounts ? (
-                <div className="space-y-4">
-                  <div className="flex items-center space-x-3">
-                    <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
+ <div className="space-y-4">
+ <div className="flex items-center space-x-3">
+ <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
                     <span>Loading tenant details...</span>
                   </div>
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                    <p className="text-sm text-blue-800">
+ <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+ <p className="text-sm text-blue-800">
                       Please wait while we analyze the tenant's data to determine what can be deleted.
                     </p>
                   </div>
                 </div>
               ) : (
-                <div className="space-y-4">
+ <div className="space-y-4">
                   <p>
                     Select which data to delete for{" "}
-                    <span className="font-semibold">{deleteModal.tenant?.companyName}</span>:
+ <span className="font-semibold">{deleteModal.tenant?.companyName}</span>:
                   </p>
                   
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                    <p className="text-sm text-blue-800 font-medium">Choose what to delete:</p>
-                    <p className="text-sm text-blue-700 mt-1">
+ <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+ <p className="text-sm text-blue-800 font-medium">Choose what to delete:</p>
+ <p className="text-sm text-blue-700 mt-1">
                       Only items with existing records are shown below and can be selected for deletion.
                     </p>
                   </div>
 
-                  <div className="space-y-3 max-h-80 overflow-y-auto">
+ <div className="space-y-3 max-h-80 overflow-y-auto">
                     {/* Data Options - Only show items with records > 0 */}
-                    <div className="space-y-3">
+ <div className="space-y-3">
                       {deleteModal.dataCounts && deleteModal.dataCounts.candidates > 0 && (
-                        <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50">
+ <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-muted">
                           <Checkbox
                             id="candidates"
                             checked={deleteModal.options.candidates}
                             onCheckedChange={(checked) => updateDeletionOption('candidates', !!checked)}
                           />
-                          <div className="flex-1">
-                            <Label htmlFor="candidates" className="text-sm font-medium cursor-pointer">
+ <div className="flex-1">
+ <Label htmlFor="candidates" className="text-sm font-medium cursor-pointer">
                               Candidates
                             </Label>
-                            <p className="text-xs text-gray-600">
+ <p className="text-xs text-muted-foreground">
                               {deleteModal.dataCounts.candidates} records
                             </p>
                           </div>
@@ -585,17 +585,17 @@ export function SuperAdminTenantsPage() {
                       )}
 
                       {deleteModal.dataCounts && deleteModal.dataCounts.users > 0 && (
-                        <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50">
+ <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-muted">
                           <Checkbox
                             id="users"
                             checked={deleteModal.options.users}
                             onCheckedChange={(checked) => updateDeletionOption('users', !!checked)}
                           />
-                          <div className="flex-1">
-                            <Label htmlFor="users" className="text-sm font-medium cursor-pointer">
+ <div className="flex-1">
+ <Label htmlFor="users" className="text-sm font-medium cursor-pointer">
                               User Accounts
                             </Label>
-                            <p className="text-xs text-gray-600">
+ <p className="text-xs text-muted-foreground">
                               {deleteModal.dataCounts.users} records
                             </p>
                           </div>
@@ -603,17 +603,17 @@ export function SuperAdminTenantsPage() {
                       )}
 
                       {deleteModal.dataCounts && deleteModal.dataCounts.jobs > 0 && (
-                        <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50">
+ <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-muted">
                           <Checkbox
                             id="jobs"
                             checked={deleteModal.options.jobs}
                             onCheckedChange={(checked) => updateDeletionOption('jobs', !!checked)}
                           />
-                          <div className="flex-1">
-                            <Label htmlFor="jobs" className="text-sm font-medium cursor-pointer">
+ <div className="flex-1">
+ <Label htmlFor="jobs" className="text-sm font-medium cursor-pointer">
                               Job Postings
                             </Label>
-                            <p className="text-xs text-gray-600">
+ <p className="text-xs text-muted-foreground">
                               {deleteModal.dataCounts.jobs} records
                             </p>
                           </div>
@@ -621,17 +621,17 @@ export function SuperAdminTenantsPage() {
                       )}
 
                       {deleteModal.dataCounts && deleteModal.dataCounts.applications > 0 && (
-                        <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50">
+ <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-muted">
                           <Checkbox
                             id="applications"
                             checked={deleteModal.options.applications}
                             onCheckedChange={(checked) => updateDeletionOption('applications', !!checked)}
                           />
-                          <div className="flex-1">
-                            <Label htmlFor="applications" className="text-sm font-medium cursor-pointer">
+ <div className="flex-1">
+ <Label htmlFor="applications" className="text-sm font-medium cursor-pointer">
                               Job Applications
                             </Label>
-                            <p className="text-xs text-gray-600">
+ <p className="text-xs text-muted-foreground">
                               {deleteModal.dataCounts.applications} records
                             </p>
                           </div>
@@ -639,17 +639,17 @@ export function SuperAdminTenantsPage() {
                       )}
 
                       {deleteModal.dataCounts && deleteModal.dataCounts.auditLogs > 0 && (
-                        <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50">
+ <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-muted">
                           <Checkbox
                             id="auditLogs"
                             checked={deleteModal.options.auditLogs}
                             onCheckedChange={(checked) => updateDeletionOption('auditLogs', !!checked)}
                           />
-                          <div className="flex-1">
-                            <Label htmlFor="auditLogs" className="text-sm font-medium cursor-pointer">
+ <div className="flex-1">
+ <Label htmlFor="auditLogs" className="text-sm font-medium cursor-pointer">
                               Audit Logs
                             </Label>
-                            <p className="text-xs text-gray-600">
+ <p className="text-xs text-muted-foreground">
                               {deleteModal.dataCounts.auditLogs} records
                             </p>
                           </div>
@@ -657,17 +657,17 @@ export function SuperAdminTenantsPage() {
                       )}
 
                       {deleteModal.dataCounts && deleteModal.dataCounts.notifications > 0 && (
-                        <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50">
+ <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-muted">
                           <Checkbox
                             id="notifications"
                             checked={deleteModal.options.notifications}
                             onCheckedChange={(checked) => updateDeletionOption('notifications', !!checked)}
                           />
-                          <div className="flex-1">
-                            <Label htmlFor="notifications" className="text-sm font-medium cursor-pointer">
+ <div className="flex-1">
+ <Label htmlFor="notifications" className="text-sm font-medium cursor-pointer">
                               Notifications
                             </Label>
-                            <p className="text-xs text-gray-600">
+ <p className="text-xs text-muted-foreground">
                               {deleteModal.dataCounts.notifications} records
                             </p>
                           </div>
@@ -682,44 +682,44 @@ export function SuperAdminTenantsPage() {
                        deleteModal.dataCounts.applications === 0 && 
                        deleteModal.dataCounts.auditLogs === 0 && 
                        deleteModal.dataCounts.notifications === 0 && (
-                        <div className="text-center py-4">
-                          <p className="text-sm text-gray-600">
+ <div className="text-center py-4">
+ <p className="text-sm text-muted-foreground">
                             No data records found for this tenant.
                           </p>
                         </div>
                       )}
 
                       {/* Tenant and Company - These are more dangerous and always shown */}
-                      <div className="border-t pt-3 mt-4">
-                        <p className="text-sm font-medium text-red-600 mb-3">⚠️ Dangerous Operations:</p>
+ <div className="border-t pt-3 mt-4">
+ <p className="text-sm font-medium text-red-600 mb-3">⚠️ Dangerous Operations:</p>
                         
-                        <div className="flex items-center space-x-3 p-3 border border-red-200 rounded-lg hover:bg-red-50">
+ <div className="flex items-center space-x-3 p-3 border border-red-200 rounded-lg hover:bg-red-50">
                           <Checkbox
                             id="tenant"
                             checked={deleteModal.options.tenant}
                             onCheckedChange={(checked) => updateDeletionOption('tenant', !!checked)}
                           />
-                          <div className="flex-1">
-                            <Label htmlFor="tenant" className="text-sm font-medium cursor-pointer text-red-700">
+ <div className="flex-1">
+ <Label htmlFor="tenant" className="text-sm font-medium cursor-pointer text-red-700">
                               Delete Tenant Record
                             </Label>
-                            <p className="text-xs text-red-600">
+ <p className="text-xs text-red-600">
                               This will remove the tenant entirely from the system
                             </p>
                           </div>
                         </div>
 
-                        <div className="flex items-center space-x-3 p-3 border border-red-200 rounded-lg hover:bg-red-50 mt-2">
+ <div className="flex items-center space-x-3 p-3 border border-red-200 rounded-lg hover:bg-red-50 mt-2">
                           <Checkbox
                             id="company"
                             checked={deleteModal.options.company}
                             onCheckedChange={(checked) => updateDeletionOption('company', !!checked)}
                           />
-                          <div className="flex-1">
-                            <Label htmlFor="company" className="text-sm font-medium cursor-pointer text-red-700">
+ <div className="flex-1">
+ <Label htmlFor="company" className="text-sm font-medium cursor-pointer text-red-700">
                               Delete Company Record
                             </Label>
-                            <p className="text-xs text-red-600">
+ <p className="text-xs text-red-600">
                               This will remove the company data entirely
                             </p>
                           </div>
@@ -729,9 +729,9 @@ export function SuperAdminTenantsPage() {
                   </div>
 
                   {Object.values(deleteModal.options).some(Boolean) && (
-                    <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-                      <p className="text-sm text-yellow-800 font-medium">⚠️ Warning</p>
-                      <p className="text-sm text-yellow-700 mt-1">
+ <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+ <p className="text-sm text-yellow-800 font-medium">⚠️ Warning</p>
+ <p className="text-sm text-yellow-700 mt-1">
                         Selected data will be permanently deleted and cannot be recovered.
                       </p>
                     </div>
@@ -741,7 +741,7 @@ export function SuperAdminTenantsPage() {
             </ResponsiveModalDescription>
           </ResponsiveModalHeader>
           {!deleteModal.isDeleting && !deleteModal.isLoadingCounts && deleteModal.dataCounts && (
-            <ResponsiveModalFooter className="flex space-x-2">
+ <ResponsiveModalFooter className="flex space-x-2">
               <Button variant="outline" onClick={closeDeleteModal}>
                 Cancel
               </Button>
@@ -750,7 +750,7 @@ export function SuperAdminTenantsPage() {
                 onClick={handleDeleteTenant}
                 disabled={!Object.values(deleteModal.options).some(Boolean)}
               >
-                <Trash2 className="h-4 w-4 mr-2" />
+ <Trash2 className="h-4 w-4 mr-2" />
                 Delete Selected Items
               </Button>
             </ResponsiveModalFooter>

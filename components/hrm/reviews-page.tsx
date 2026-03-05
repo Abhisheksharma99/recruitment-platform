@@ -16,7 +16,7 @@ import { ResponsiveTable, createColumns } from '@/components/ui/responsive-table
 import type { PerformanceReview, PerformanceReviewCycle, SubmitSelfAssessmentData, SubmitManagerReviewData } from '@/types/performance'
 
 interface ReviewsPageProps {
-  className?: string
+ className?: string
 }
 
 export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
@@ -161,16 +161,16 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
   const getStatusBadge = (status: string) => {
     const statusConfig = {
       not_started: { variant: 'outline', text: 'Not Started' },
-      self_assessment: { variant: 'secondary', text: 'Self Assessment', className: 'bg-yellow-600' },
-      manager_review: { variant: 'secondary', text: 'Manager Review', className: 'bg-blue-600' },
-      discussion_scheduled: { variant: 'secondary', text: 'Discussion Scheduled', className: 'bg-purple-600' },
-      completed: { variant: 'default', text: 'Completed', className: 'bg-green-600' },
-      acknowledged: { variant: 'default', text: 'Acknowledged', className: 'bg-green-700' }
+ self_assessment: { variant: 'secondary', text: 'Self Assessment', className: 'bg-yellow-600' },
+ manager_review: { variant: 'secondary', text: 'Manager Review', className: 'bg-blue-600' },
+ discussion_scheduled: { variant: 'secondary', text: 'Discussion Scheduled', className: 'bg-purple-600' },
+ completed: { variant: 'default', text: 'Completed', className: 'bg-green-600' },
+ acknowledged: { variant: 'default', text: 'Acknowledged', className: 'bg-green-700' }
     }
 
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.not_started
     return (
-      <Badge variant={config.variant as any} className={config.className}>
+ <Badge variant={config.variant as any} className={config.className}>
         {config.text}
       </Badge>
     )
@@ -188,16 +188,16 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
     const hasHalfStar = rating % 1 >= 0.5
 
     for (let i = 0; i < fullStars; i++) {
-      stars.push(<Star key={i} className="h-4 w-4 fill-current text-yellow-500" />)
+ stars.push(<Star key={i} className="h-4 w-4 fill-current text-yellow-500" />)
     }
     
     if (hasHalfStar) {
-      stars.push(<Star key="half" className="h-4 w-4 fill-current text-yellow-300" />)
+ stars.push(<Star key="half" className="h-4 w-4 fill-current text-yellow-300" />)
     }
     
     const remainingStars = 5 - Math.ceil(rating)
     for (let i = 0; i < remainingStars; i++) {
-      stars.push(<Star key={`empty-${i}`} className="h-4 w-4 text-gray-300" />)
+ stars.push(<Star key={`empty-${i}`} className="h-4 w-4 text-muted-foreground" />)
     }
 
     return stars
@@ -210,29 +210,29 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     )
   }
 
   return (
-    <div className={`space-y-6 ${className}`}>
+ <div className={`space-y-6 ${className}`}>
       {/* Header */}
-      <div className="flex justify-between items-center">
+ <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold">Performance Reviews</h1>
-          <p className="text-muted-foreground">
+ <h1 className="text-2xl font-bold">Performance Reviews</h1>
+ <p className="text-muted-foreground">
             Conduct comprehensive performance evaluations and feedback sessions
           </p>
         </div>
-        <div className="flex space-x-2">
+ <div className="flex space-x-2">
           <Button variant="outline" size="sm">
-            <Calendar className="h-4 w-4 mr-2" />
+ <Calendar className="h-4 w-4 mr-2" />
             New Review Cycle
           </Button>
           <Button size="sm">
-            <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
             Create Review
           </Button>
         </div>
@@ -240,14 +240,14 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
 
       {/* Filters */}
       <Card>
-        <CardContent className="pt-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+ <CardContent className="pt-6">
+ <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
               <Input
                 placeholder="Search employees..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full"
+ className="w-full"
               />
             </div>
             
@@ -284,8 +284,8 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
             </div>
 
             <div>
-              <Button variant="outline" className="w-full">
-                <Filter className="h-4 w-4 mr-2" />
+ <Button variant="outline" className="w-full">
+ <Filter className="h-4 w-4 mr-2" />
                 More Filters
               </Button>
             </div>
@@ -310,8 +310,8 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
                 mobileOrder: 1,
                 render: (review) => (
                   <div>
-                    <div className="font-medium">{review.employee?.name}</div>
-                    <div className="text-sm text-muted-foreground">
+ <div className="font-medium">{review.employee?.name}</div>
+ <div className="text-sm text-muted-foreground">
                       {review.employee?.departmentName}
                     </div>
                   </div>
@@ -322,7 +322,7 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
                 label: 'Review Period',
                 mobileOrder: 2,
                 render: (review) => (
-                  <div className="text-sm">
+ <div className="text-sm">
                     {new Date(review.reviewPeriodStart).toLocaleDateString()} - {new Date(review.reviewPeriodEnd).toLocaleDateString()}
                   </div>
                 )
@@ -343,16 +343,16 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
                 mobileOrder: 4,
                 render: (review) => (
                   review.overallRating ? (
-                    <div className="flex items-center space-x-2">
-                      <div className="flex">
+ <div className="flex items-center space-x-2">
+ <div className="flex">
                         {getRatingStars(review.overallRating)}
                       </div>
-                      <span className={`font-bold ${getRatingColor(review.overallRating)}`}>
+ <span className={`font-bold ${getRatingColor(review.overallRating)}`}>
                         {review.overallRating.toFixed(1)}
                       </span>
                     </div>
                   ) : (
-                    <span className="text-muted-foreground">—</span>
+ <span className="text-muted-foreground">—</span>
                   )
                 )
               },
@@ -373,7 +373,7 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
                 label: 'Actions',
                 mobileOrder: 7,
                 render: (review) => (
-                  <div className="flex space-x-2">
+ <div className="flex space-x-2">
                     <Button
                       variant="outline"
                       size="sm"
@@ -382,7 +382,7 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
                         setReviewDialogOpen(true)
                       }}
                     >
-                      <Eye className="h-4 w-4" />
+ <Eye className="h-4 w-4" />
                     </Button>
                     {review.status === 'not_started' || review.status === 'self_assessment' ? (
                       <Button
@@ -393,7 +393,7 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
                           setSelfAssessmentOpen(true)
                         }}
                       >
-                        <Edit className="h-4 w-4" />
+ <Edit className="h-4 w-4" />
                       </Button>
                     ) : review.status === 'manager_review' ? (
                       <Button
@@ -404,7 +404,7 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
                           setManagerReviewOpen(true)
                         }}
                       >
-                        <CheckCircle className="h-4 w-4" />
+ <CheckCircle className="h-4 w-4" />
                       </Button>
                     ) : null}
                   </div>
@@ -422,7 +422,7 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
 
       {/* View Review Dialog */}
       <Dialog open={reviewDialogOpen} onOpenChange={setReviewDialogOpen}>
-        <DialogContent className="max-w-3xl">
+ <DialogContent className="max-w-3xl">
           <DialogHeader>
             <DialogTitle>Performance Review Details</DialogTitle>
             <DialogDescription>
@@ -431,27 +431,27 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
           </DialogHeader>
           
           {selectedReview && (
-            <Tabs defaultValue="overview" className="space-y-4">
+ <Tabs defaultValue="overview" className="space-y-4">
               <TabsList>
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="assessment">Assessment</TabsTrigger>
                 <TabsTrigger value="development">Development</TabsTrigger>
               </TabsList>
 
-              <TabsContent value="overview" className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
+ <TabsContent value="overview" className="space-y-4">
+ <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label>Employee</Label>
-                    <p className="font-medium">{selectedReview.employee?.name}</p>
-                    <p className="text-sm text-muted-foreground">{selectedReview.employee?.departmentName}</p>
+ <p className="font-medium">{selectedReview.employee?.name}</p>
+ <p className="text-sm text-muted-foreground">{selectedReview.employee?.departmentName}</p>
                   </div>
                   <div>
                     <Label>Review Period</Label>
-                    <p className="text-sm">{new Date(selectedReview.reviewPeriodStart).toLocaleDateString()} - {new Date(selectedReview.reviewPeriodEnd).toLocaleDateString()}</p>
+ <p className="text-sm">{new Date(selectedReview.reviewPeriodStart).toLocaleDateString()} - {new Date(selectedReview.reviewPeriodEnd).toLocaleDateString()}</p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+ <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label>Status</Label>
                     {getStatusBadge(selectedReview.status)}
@@ -459,16 +459,16 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
                   <div>
                     <Label>Overall Rating</Label>
                     {selectedReview.overallRating ? (
-                      <div className="flex items-center space-x-2">
-                        <div className="flex">
+ <div className="flex items-center space-x-2">
+ <div className="flex">
                           {getRatingStars(selectedReview.overallRating)}
                         </div>
-                        <span className={`font-bold ${getRatingColor(selectedReview.overallRating)}`}>
+ <span className={`font-bold ${getRatingColor(selectedReview.overallRating)}`}>
                           {selectedReview.overallRating.toFixed(1)}
                         </span>
                       </div>
                     ) : (
-                      <span className="text-muted-foreground">Not yet rated</span>
+ <span className="text-muted-foreground">Not yet rated</span>
                     )}
                   </div>
                 </div>
@@ -476,36 +476,36 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
                 {selectedReview.strengths && (
                   <div>
                     <Label>Key Strengths</Label>
-                    <p className="text-sm bg-muted p-3 rounded-lg">{selectedReview.strengths}</p>
+ <p className="text-sm bg-muted p-3 rounded-lg">{selectedReview.strengths}</p>
                   </div>
                 )}
 
                 {selectedReview.developmentAreas && (
                   <div>
                     <Label>Development Areas</Label>
-                    <p className="text-sm bg-muted p-3 rounded-lg">{selectedReview.developmentAreas}</p>
+ <p className="text-sm bg-muted p-3 rounded-lg">{selectedReview.developmentAreas}</p>
                   </div>
                 )}
               </TabsContent>
 
-              <TabsContent value="assessment" className="space-y-4">
-                <div className="grid grid-cols-3 gap-4">
+ <TabsContent value="assessment" className="space-y-4">
+ <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {selectedReview.goalAchievementScore && (
                     <div>
                       <Label>Goal Achievement</Label>
-                      <div className="text-2xl font-bold text-blue-600">{selectedReview.goalAchievementScore.toFixed(1)}%</div>
+ <div className="text-2xl font-bold text-blue-600">{selectedReview.goalAchievementScore.toFixed(1)}%</div>
                     </div>
                   )}
                   {selectedReview.competencyScore && (
                     <div>
                       <Label>Competency Score</Label>
-                      <div className="text-2xl font-bold text-purple-600">{selectedReview.competencyScore.toFixed(1)}</div>
+ <div className="text-2xl font-bold text-purple-600">{selectedReview.competencyScore.toFixed(1)}</div>
                     </div>
                   )}
                   {selectedReview.behavioralScore && (
                     <div>
                       <Label>Behavioral Score</Label>
-                      <div className="text-2xl font-bold text-green-600">{selectedReview.behavioralScore.toFixed(1)}</div>
+ <div className="text-2xl font-bold text-green-600">{selectedReview.behavioralScore.toFixed(1)}</div>
                     </div>
                   )}
                 </div>
@@ -513,30 +513,30 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
                 {selectedReview.selfAssessmentCompletedDate && (
                   <div>
                     <Label>Self-Assessment Completed</Label>
-                    <p className="text-sm">{new Date(selectedReview.selfAssessmentCompletedDate).toLocaleDateString()}</p>
+ <p className="text-sm">{new Date(selectedReview.selfAssessmentCompletedDate).toLocaleDateString()}</p>
                   </div>
                 )}
 
                 {selectedReview.managerReviewCompletedDate && (
                   <div>
                     <Label>Manager Review Completed</Label>
-                    <p className="text-sm">{new Date(selectedReview.managerReviewCompletedDate).toLocaleDateString()}</p>
+ <p className="text-sm">{new Date(selectedReview.managerReviewCompletedDate).toLocaleDateString()}</p>
                   </div>
                 )}
               </TabsContent>
 
-              <TabsContent value="development" className="space-y-4">
+ <TabsContent value="development" className="space-y-4">
                 {selectedReview.careerAspirations && (
                   <div>
                     <Label>Career Aspirations</Label>
-                    <p className="text-sm bg-muted p-3 rounded-lg">{selectedReview.careerAspirations}</p>
+ <p className="text-sm bg-muted p-3 rounded-lg">{selectedReview.careerAspirations}</p>
                   </div>
                 )}
 
                 {selectedReview.developmentPlan && Object.keys(selectedReview.developmentPlan).length > 0 && (
                   <div>
                     <Label>Development Plan</Label>
-                    <div className="text-sm bg-muted p-3 rounded-lg">
+ <div className="text-sm bg-muted p-3 rounded-lg">
                       Development plan details available
                     </div>
                   </div>
@@ -549,7 +549,7 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
 
       {/* Self Assessment Dialog */}
       <Dialog open={selfAssessmentOpen} onOpenChange={setSelfAssessmentOpen}>
-        <DialogContent className="max-w-2xl">
+ <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Self Assessment</DialogTitle>
             <DialogDescription>
@@ -557,7 +557,7 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
             </DialogDescription>
           </DialogHeader>
           
-          <div className="space-y-4">
+ <div className="space-y-4">
             <div>
               <Label htmlFor="strengths">Key Strengths</Label>
               <Textarea
@@ -591,12 +591,12 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
               />
             </div>
 
-            <div className="flex justify-end space-x-2">
+ <div className="flex justify-end space-x-2">
               <Button variant="outline" onClick={() => setSelfAssessmentOpen(false)}>
                 Cancel
               </Button>
               <Button onClick={handleSubmitSelfAssessment}>
-                <FileText className="h-4 w-4 mr-2" />
+ <FileText className="h-4 w-4 mr-2" />
                 Submit Assessment
               </Button>
             </div>
@@ -606,7 +606,7 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
 
       {/* Manager Review Dialog */}
       <Dialog open={managerReviewOpen} onOpenChange={setManagerReviewOpen}>
-        <DialogContent className="max-w-2xl">
+ <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Manager Review</DialogTitle>
             <DialogDescription>
@@ -614,7 +614,7 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
             </DialogDescription>
           </DialogHeader>
           
-          <div className="space-y-4">
+ <div className="space-y-4">
             <div>
               <Label htmlFor="overallRating">Overall Rating (1-5)</Label>
               <Input
@@ -628,7 +628,7 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+ <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="goalScore">Goal Achievement (%)</Label>
                 <Input
@@ -676,12 +676,12 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
               />
             </div>
 
-            <div className="flex justify-end space-x-2">
+ <div className="flex justify-end space-x-2">
               <Button variant="outline" onClick={() => setManagerReviewOpen(false)}>
                 Cancel
               </Button>
               <Button onClick={handleSubmitManagerReview}>
-                <CheckCircle className="h-4 w-4 mr-2" />
+ <CheckCircle className="h-4 w-4 mr-2" />
                 Submit Review
               </Button>
             </div>

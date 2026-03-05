@@ -2,15 +2,16 @@ import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
 
-export async function GET(request: NextRequest, { params }: { params: { companyId: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ companyId: string }> }) {
   try {
+    const { companyId } = await params
     const user = await getCurrentUser()
     if (!user || (user.role !== "admin" && user.role !== "super_admin")) {
       return NextResponse.json({ error: "Admin access required" }, { status: 401 })
     }
 
     let whereClause = "WHERE id = $1"
-    const queryParams = [params.companyId]
+    const queryParams = [companyId]
     
     // Tenant isolation - tenant admins can only access their own companies
     if (user.role === "admin" && user.tenantId) {
@@ -36,19 +37,20 @@ export async function GET(request: NextRequest, { params }: { params: { companyI
   }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: { companyId: string } }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ companyId: string }> }) {
   try {
+    const { companyId } = await params
     const user = await getCurrentUser()
     if (!user || (user.role !== "admin" && user.role !== "super_admin")) {
       return NextResponse.json({ error: "Admin access required" }, { status: 401 })
     }
 
     const updateData = await request.json()
-    
+
     let whereClause = "WHERE id = $1"
     let paramCount = 10
     const queryParams = [
-      params.companyId,
+      companyId,
       updateData.name,
       updateData.location,
       updateData.industry,
@@ -88,15 +90,16 @@ export async function PUT(request: NextRequest, { params }: { params: { companyI
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: { companyId: string } }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ companyId: string }> }) {
   try {
+    const { companyId } = await params
     const user = await getCurrentUser()
     if (!user || (user.role !== "admin" && user.role !== "super_admin")) {
       return NextResponse.json({ error: "Admin access required" }, { status: 401 })
     }
 
     let whereClause = "WHERE id = $1"
-    const queryParams = [params.companyId]
+    const queryParams = [companyId]
     
     // Tenant isolation - tenant admins can only delete their own companies
     if (user.role === "admin" && user.tenantId) {

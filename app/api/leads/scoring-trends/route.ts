@@ -68,37 +68,45 @@ export async function GET(request: NextRequest) {
     const period = searchParams.get('period') || '30d'
     const granularity = searchParams.get('granularity') || 'daily'
 
-    let dateInterval = '1 day'
-    let dateFormat = 'YYYY-MM-DD'
-    let limit = 30
-
-    switch (period) {
-      case '7d':
-        limit = 7
-        break
-      case '90d':
-        limit = 90
-        dateInterval = '3 days'
-        break
-      case '1y':
-        limit = 12
-        dateInterval = '1 month'
-        dateFormat = 'YYYY-MM'
-        break
+    // Validate and map period/granularity to safe SQL intervals (prevent injection)
+    const periodMap: Record<string, { interval: string, limit: number }> = {
+      '7d': { interval: '7 days', limit: 7 },
+      '30d': { interval: '30 days', limit: 30 },
+      '90d': { interval: '90 days', limit: 90 },
+      '1y': { interval: '1 year', limit: 12 },
     }
 
+    const safePeriod = periodMap[period] || periodMap['30d']
+
+    const granularityMap: Record<string, string> = {
+      'daily': '1 day',
+      'weekly': '1 week',
+      'monthly': '1 month',
+    }
+
+    const safeInterval = granularityMap[granularity] || '1 day'
+    let limit = safePeriod.limit
     if (granularity === 'weekly') {
-      dateInterval = '1 week'
       limit = Math.ceil(limit / 7)
     }
 
-    // Scoring Trends Query
+    // Use parameterized start date instead of interpolating period
+    const startDate = new Date()
+    switch (period) {
+      case '7d': startDate.setDate(startDate.getDate() - 7); break
+      case '30d': startDate.setDate(startDate.getDate() - 30); break
+      case '90d': startDate.setDate(startDate.getDate() - 90); break
+      case '1y': startDate.setFullYear(startDate.getFullYear() - 1); break
+      default: startDate.setDate(startDate.getDate() - 30)
+    }
+
+    // Scoring Trends Query - using parameterized dates and whitelisted intervals
     const trendsQuery = `
       WITH date_series AS (
         SELECT generate_series(
-          CURRENT_DATE - INTERVAL '${period === '1y' ? '1 year' : period}',
+          $2::date,
           CURRENT_DATE,
-          INTERVAL '${dateInterval}'
+          INTERVAL '${safeInterval}'
         )::date as date
       ),
       daily_scores AS (
@@ -114,7 +122,7 @@ export async function GET(request: NextRequest) {
           COUNT(*) FILTER (WHERE l.hiring_urgency IN ('urgent', 'high')) as urgent_leads
         FROM leads l
         WHERE l.tenant_id = $1
-          AND l.updated_at >= CURRENT_DATE - INTERVAL '${period === '1y' ? '1 year' : period}'
+          AND l.updated_at >= $2
           AND (l.quality_score IS NOT NULL OR l.match_score IS NOT NULL)
         GROUP BY DATE(l.updated_at)
       )
@@ -136,10 +144,10 @@ export async function GET(request: NextRequest) {
       FROM date_series ds
       LEFT JOIN daily_scores sc ON ds.date = sc.score_date
       ORDER BY ds.date
-      LIMIT ${limit}
+      LIMIT $3
     `
 
-    const trendsResult = await executeQuery(trendsQuery, [user.tenantId])
+    const trendsResult = await executeQuery(trendsQuery, [user.tenantId, startDate.toISOString().split('T')[0], limit])
     const trends = trendsResult.rows.map(row => ({
       date: row.date,
       avgQualityScore: parseFloat(row.avg_quality_score) || 0,

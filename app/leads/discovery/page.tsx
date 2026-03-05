@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import {
   Search,
   Bot,
@@ -266,6 +267,7 @@ export default function LeadDiscoveryEnhanced() {
   const [discoveryResults, setDiscoveryResults] = useState<any>(null)
   const [availableSources, setAvailableSources] = useState<any[]>([])
   const [loadingSources, setLoadingSources] = useState(true)
+  const router = useRouter()
 
   const { hasActiveTasks } = useLeadDiscoveryQueue()
   const { addTask, updateTask } = useLeadDiscoveryActions()
@@ -693,12 +695,8 @@ export default function LeadDiscoveryEnhanced() {
 
     try {
       // Create task for tracking
-      const taskId = `discovery_${Date.now()}`
-      addTask({
-        id: taskId,
+      const taskId = addTask({
         type: 'ai_search',
-        status: 'pending',
-        progress: 0,
         message: 'Initializing enhanced lead discovery...',
         searchCriteria: configuration.criteria,
         results: []
@@ -710,7 +708,8 @@ export default function LeadDiscoveryEnhanced() {
 
       try {
         // Use the new enhanced Python API endpoints
-        const pythonApiUrl = 'http://localhost:5001/search-all-sources'
+        const pythonApiBase = process.env.NEXT_PUBLIC_PYTHON_API_URL || 'http://localhost:5001'
+        const pythonApiUrl = `${pythonApiBase}/search-all-sources`
 
         const pythonResponse = await fetch(pythonApiUrl, {
           method: 'POST',
@@ -869,16 +868,47 @@ export default function LeadDiscoveryEnhanced() {
         console.log('Python API not available, falling back to original API:', pythonError)
       }
 
-      // Fallback to original API
-      response = await fetch('/api/leads/discover-companies', {
+      // Fallback to Next.js API route (which uses LeadDiscoveryManager)
+      // Map the UI source toggles to the API's expected source array
+      const sourceMapping: Record<string, string> = {
+        reddit_jobs: 'crawl4ai',
+        github_jobs: 'crawl4ai',
+        linkedin_jobs: 'ai_search',
+        stackoverflow_jobs: 'crawl4ai',
+        indeed_jobs: 'jobspy',
+        glassdoor_jobs: 'jobspy',
+        angellist_jobs: 'ai_search',
+        remote_ok: 'jobspy',
+        we_work_remotely: 'jobspy',
+        naukri_jobs: 'jobspy',
+        instahyre_jobs: 'jobspy',
+        hirist_jobs: 'jobspy',
+        foundit_jobs: 'jobspy',
+        apna_jobs: 'jobspy',
+        hackernews_hiring: 'crawl4ai',
+        ycombinator_jobs: 'crawl4ai',
+        startup_jobs: 'ai_search',
+        dice_jobs: 'jobspy',
+        cyberseek_jobs: 'jobspy',
+        twitter_hiring: 'crawl4ai',
+        crunchbase_hiring: 'ai_search',
+        rss_feeds: 'crawl4ai',
+        custom_crawler: 'custom_crawler',
+        ai_search: 'ai_search',
+      }
+
+      const mappedSources = [...new Set(
+        enabledSources.map(s => sourceMapping[s] || 'ai_search')
+      )]
+
+      response = await fetch('/api/leads/discovery', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           searchCriteria: configuration.criteria,
-          timeFrame: configuration.timeFrame,
-          sources: configuration.sources,
+          sources: mappedSources,
           limits: configuration.limits,
           enrichment: configuration.enrichment
         })
@@ -887,15 +917,82 @@ export default function LeadDiscoveryEnhanced() {
       data = await response.json()
 
       if (response.ok && data.success) {
-        setDiscoveredLeads(data.companies || [])
-        setDiscoveryResults(data)
+        const leads = data.leads || []
+        // Transform API response to match UI format
+        const transformedLeads = leads.map((lead: any) => ({
+          id: lead.id || `lead_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+          companyName: lead.companyName || lead.company_name || 'Unknown Company',
+          industry: lead.industry || 'Technology',
+          location: lead.location || 'Remote',
+          companySize: lead.companySize || lead.employee_count || '51-200',
+          website: lead.companyWebsite || lead.website || '',
+          companyWebsite: lead.companyWebsite || lead.website || '',
+          companyDomain: lead.companyDomain || '',
+          activeJobPostings: [],
+          contacts: lead.contacts || [],
+          hiringManager: {
+            name: lead.contactName || 'Hiring Manager',
+            title: lead.contactTitle || 'HR Manager',
+            email: lead.contactEmail || '',
+            likely_contacts: []
+          },
+          hiringSignals: {
+            totalJobPostings: lead.postCount || 0,
+            recentJobPostings: lead.postCount || 0,
+            urgentPositions: [],
+            growthIndicators: [],
+            technicalRoles: lead.techStack || []
+          },
+          intelligence: {
+            technologies: lead.techStack || [],
+            competitors: [],
+            recentNews: [],
+            socialPresence: {},
+            keyPeople: []
+          },
+          quality: {
+            score: Math.round((lead.qualityScore || lead.quality?.score || 0.5) * (lead.qualityScore > 1 ? 1 : 100)),
+            confidence: lead.confidence || lead.quality?.confidence || 0.5,
+            completeness: 0.7,
+            freshness: 0.9,
+            relevance: lead.matchScore || 0.7
+          },
+          sources: {
+            primary: lead.platform || 'api',
+            secondary: [],
+            lastUpdated: {},
+            verificationStatus: 'verified' as const
+          },
+          metadata: {
+            createdAt: lead.createdAt || new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            processedBy: ['api'],
+            errors: []
+          }
+        }))
+
+        setDiscoveredLeads(transformedLeads)
+        setDiscoveryResults({
+          success: true,
+          summary: data.summary || {
+            totalLeads: transformedLeads.length,
+            avgConfidence: Math.round((transformedLeads.reduce((sum: number, l: any) => sum + l.quality.score, 0) / transformedLeads.length) || 0),
+            highQualityLeads: transformedLeads.filter((l: any) => l.quality.score >= 70).length,
+            enrichedLeads: transformedLeads.filter((l: any) => l.contacts.length > 0).length
+          },
+          processingTime: data.processingTime || 5000,
+          tokensUsed: data.tokensUsed || 0,
+          companies: transformedLeads,
+          sources_used: mappedSources,
+          message: `Found ${transformedLeads.length} companies`
+        })
         updateTask(taskId, {
           status: 'completed',
           progress: 100,
-          message: `Discovery completed! Found ${data.companies?.length || 0} companies`,
-          results: data.companies || []
+          message: `Discovery completed! Found ${transformedLeads.length} companies`,
+          results: transformedLeads
         })
-        toast.success(`Successfully discovered ${data.companies?.length || 0} companies!`)
+        toast.success(`Successfully discovered ${transformedLeads.length} companies!`)
       } else {
         updateTask(taskId, {
           status: 'failed',
@@ -921,7 +1018,8 @@ export default function LeadDiscoveryEnhanced() {
     try {
       // Try Python API trending endpoint first
       try {
-        const response = await fetch('http://localhost:5001/get-trending-companies')
+        const pythonApiBase = process.env.NEXT_PUBLIC_PYTHON_API_URL || 'http://localhost:5001'
+        const response = await fetch(`${pythonApiBase}/get-trending-companies`)
 
         if (response.ok) {
           const data = await response.json()
@@ -1064,7 +1162,7 @@ export default function LeadDiscoveryEnhanced() {
       'Primary Contact': lead.contacts[0]?.name || lead.hiringManager?.name || '',
       'Contact Title': lead.contacts[0]?.title || lead.hiringManager?.title || '',
       'Contact Email': lead.contacts[0]?.email || lead.hiringManager?.email || '',
-      'Contact Phone': lead.contacts[0]?.phone || '',
+      'Contact Phone': (lead.contacts[0] as any)?.phone || '',
       'LinkedIn': lead.contacts[0]?.linkedin || '',
       'Quality Score': lead.quality.score,
       'Confidence': lead.quality.confidence,
@@ -1111,48 +1209,48 @@ export default function LeadDiscoveryEnhanced() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto p-6 space-y-6">
+ <div className="min-h-screen bg-background">
+ <div className="container mx-auto p-6 space-y-6">
         {/* Header */}
-        <div className="flex justify-between items-center">
+ <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Enhanced Lead Discovery</h1>
-            <p className="text-muted-foreground mt-2">
+ <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Enhanced Lead Discovery</h1>
+ <p className="text-muted-foreground mt-2">
               Multi-source lead generation with AI-powered insights and real-time tracking
             </p>
           </div>
-          <div className="flex gap-3">
+ <div className="flex gap-3">
             <Button
               onClick={() => quickTrendingSearch()}
               variant="secondary"
               disabled={isDiscovering}
-              className="flex items-center gap-2"
+ className="flex items-center gap-2"
             >
-              <TrendingUp className="h-4 w-4" />
+ <TrendingUp className="h-4 w-4" />
               Trending Companies
             </Button>
             <Button
               onClick={exportLeads}
               variant="outline"
               disabled={discoveredLeads.length === 0}
-              className="flex items-center gap-2"
+ className="flex items-center gap-2"
             >
-              <Download className="h-4 w-4" />
+ <Download className="h-4 w-4" />
               Export CSV ({discoveredLeads.length})
             </Button>
             <Button
               onClick={startDiscovery}
               disabled={isDiscovering || hasActiveTasks}
-              className="flex items-center gap-2"
+ className="flex items-center gap-2"
             >
               {isDiscovering ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
+ <Loader2 className="h-4 w-4 animate-spin" />
                   Discovering...
                 </>
               ) : (
                 <>
-                  <Play className="h-4 w-4" />
+ <Play className="h-4 w-4" />
                   Start Discovery
                 </>
               )}
@@ -1161,36 +1259,36 @@ export default function LeadDiscoveryEnhanced() {
         </div>
 
         {/* Search Templates */}
-        <Card className="border-border">
+ <Card className="border-border">
           <CardHeader>
-            <CardTitle className="text-foreground flex items-center gap-2">
-              <Target className="h-5 w-5" />
+ <CardTitle className="text-foreground flex items-center gap-2">
+ <Target className="h-5 w-5" />
               Quick Search Templates
             </CardTitle>
-            <p className="text-sm text-muted-foreground">
+ <p className="text-sm text-muted-foreground">
               Click on a template to quickly fill the search criteria
             </p>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {searchTemplates.map((template, index) => (
                 <div
                   key={index}
-                  className="p-4 border border-border rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all group"
+ className="p-4 border border-border rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all group"
                   onClick={() => applyTemplate(template)}
                 >
-                  <div className="flex items-start gap-3">
-                    <template.icon className="h-5 w-5 text-primary mt-0.5 group-hover:scale-110 transition-transform" />
-                    <div className="flex-1">
-                      <h4 className="font-medium text-foreground group-hover:text-primary transition-colors">
+ <div className="flex items-start gap-3">
+ <template.icon className="h-5 w-5 text-primary mt-0.5 group-hover:scale-110 transition-transform" />
+ <div className="flex-1">
+ <h4 className="font-medium text-foreground group-hover:text-primary transition-colors">
                         {template.name}
                       </h4>
-                      <p className="text-sm text-muted-foreground mt-1">
+ <p className="text-sm text-muted-foreground mt-1">
                         {template.description}
                       </p>
-                      <div className="flex flex-wrap gap-1 mt-2">
+ <div className="flex flex-wrap gap-1 mt-2">
                         {template.preview.map((item, i) => (
-                          <Badge key={i} variant="outline" className="text-xs">
+ <Badge key={i} variant="outline" className="text-xs">
                             {item}
                           </Badge>
                         ))}
@@ -1203,11 +1301,11 @@ export default function LeadDiscoveryEnhanced() {
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+ <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Configuration Panel */}
-          <div className="lg:col-span-2 space-y-6">
-            <Tabs defaultValue="criteria" className="space-y-4">
-              <TabsList className="grid w-full grid-cols-4">
+ <div className="lg:col-span-2 space-y-6">
+ <Tabs defaultValue="criteria" className="space-y-4">
+ <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="criteria">Search Criteria</TabsTrigger>
                 <TabsTrigger value="sources">Sources</TabsTrigger>
                 <TabsTrigger value="limits">Limits</TabsTrigger>
@@ -1215,24 +1313,24 @@ export default function LeadDiscoveryEnhanced() {
               </TabsList>
 
               {/* Search Criteria Tab */}
-              <TabsContent value="criteria" className="space-y-4">
-                <Card className="border-border">
+ <TabsContent value="criteria" className="space-y-4">
+ <Card className="border-border">
                   <CardHeader>
-                    <CardTitle className="text-foreground">Search Criteria</CardTitle>
-                    <p className="text-sm text-muted-foreground">
+ <CardTitle className="text-foreground">Search Criteria</CardTitle>
+ <p className="text-sm text-muted-foreground">
                       Define the characteristics of companies you want to discover
                     </p>
                   </CardHeader>
-                  <CardContent className="space-y-6">
+ <CardContent className="space-y-6">
                     {/* Industries */}
                     <div>
-                      <Label className="text-sm font-medium text-foreground">Industries</Label>
-                      <div className="flex flex-wrap gap-2 mt-2 mb-3">
+ <Label className="text-sm font-medium text-foreground">Industries</Label>
+ <div className="flex flex-wrap gap-2 mt-2 mb-3">
                         {configuration.criteria.industries.map(industry => (
                           <Badge
                             key={industry}
                             variant="secondary"
-                            className="cursor-pointer hover:bg-destructive hover:text-destructive-foreground"
+ className="cursor-pointer hover:bg-destructive hover:text-destructive-foreground"
                             onClick={() => removeCriteriaItem('industries', industry)}
                           >
                             {industry} ×
@@ -1240,7 +1338,7 @@ export default function LeadDiscoveryEnhanced() {
                         ))}
                       </div>
                       <Select onValueChange={(value) => handleCriteriaChange('industries', value)}>
-                        <SelectTrigger className="border-border">
+ <SelectTrigger className="border-border">
                           <SelectValue placeholder="Add industry" />
                         </SelectTrigger>
                         <SelectContent>
@@ -1253,13 +1351,13 @@ export default function LeadDiscoveryEnhanced() {
 
                     {/* Locations */}
                     <div>
-                      <Label className="text-sm font-medium text-foreground">Locations</Label>
-                      <div className="flex flex-wrap gap-2 mt-2 mb-3">
+ <Label className="text-sm font-medium text-foreground">Locations</Label>
+ <div className="flex flex-wrap gap-2 mt-2 mb-3">
                         {configuration.criteria.locations.map(location => (
                           <Badge
                             key={location}
                             variant="secondary"
-                            className="cursor-pointer hover:bg-destructive hover:text-destructive-foreground"
+ className="cursor-pointer hover:bg-destructive hover:text-destructive-foreground"
                             onClick={() => removeCriteriaItem('locations', location)}
                           >
                             {location} ×
@@ -1267,7 +1365,7 @@ export default function LeadDiscoveryEnhanced() {
                         ))}
                       </div>
                       <Select onValueChange={(value) => handleCriteriaChange('locations', value)}>
-                        <SelectTrigger className="border-border">
+ <SelectTrigger className="border-border">
                           <SelectValue placeholder="Add location" />
                         </SelectTrigger>
                         <SelectContent>
@@ -1280,13 +1378,13 @@ export default function LeadDiscoveryEnhanced() {
 
                     {/* Company Sizes */}
                     <div>
-                      <Label className="text-sm font-medium text-foreground">Company Sizes</Label>
-                      <div className="flex flex-wrap gap-2 mt-2 mb-3">
+ <Label className="text-sm font-medium text-foreground">Company Sizes</Label>
+ <div className="flex flex-wrap gap-2 mt-2 mb-3">
                         {configuration.criteria.companySizes.map(size => (
                           <Badge
                             key={size}
                             variant="secondary"
-                            className="cursor-pointer hover:bg-destructive hover:text-destructive-foreground"
+ className="cursor-pointer hover:bg-destructive hover:text-destructive-foreground"
                             onClick={() => removeCriteriaItem('companySizes', size)}
                           >
                             {size} employees ×
@@ -1294,7 +1392,7 @@ export default function LeadDiscoveryEnhanced() {
                         ))}
                       </div>
                       <Select onValueChange={(value) => handleCriteriaChange('companySizes', value)}>
-                        <SelectTrigger className="border-border">
+ <SelectTrigger className="border-border">
                           <SelectValue placeholder="Add company size" />
                         </SelectTrigger>
                         <SelectContent>
@@ -1307,13 +1405,13 @@ export default function LeadDiscoveryEnhanced() {
 
                     {/* Job Titles */}
                     <div>
-                      <Label className="text-sm font-medium text-foreground">Target Job Titles</Label>
-                      <div className="flex flex-wrap gap-2 mt-2 mb-3">
+ <Label className="text-sm font-medium text-foreground">Target Job Titles</Label>
+ <div className="flex flex-wrap gap-2 mt-2 mb-3">
                         {configuration.criteria.jobTitles.map(title => (
                           <Badge
                             key={title}
                             variant="secondary"
-                            className="cursor-pointer hover:bg-destructive hover:text-destructive-foreground"
+ className="cursor-pointer hover:bg-destructive hover:text-destructive-foreground"
                             onClick={() => removeCriteriaItem('jobTitles', title)}
                           >
                             {title} ×
@@ -1321,7 +1419,7 @@ export default function LeadDiscoveryEnhanced() {
                         ))}
                       </div>
                       <Select onValueChange={(value) => handleCriteriaChange('jobTitles', value)}>
-                        <SelectTrigger className="border-border">
+ <SelectTrigger className="border-border">
                           <SelectValue placeholder="Add job title" />
                         </SelectTrigger>
                         <SelectContent>
@@ -1334,13 +1432,13 @@ export default function LeadDiscoveryEnhanced() {
 
                     {/* Technologies */}
                     <div>
-                      <Label className="text-sm font-medium text-foreground">Technologies</Label>
-                      <div className="flex flex-wrap gap-2 mt-2 mb-3">
+ <Label className="text-sm font-medium text-foreground">Technologies</Label>
+ <div className="flex flex-wrap gap-2 mt-2 mb-3">
                         {configuration.criteria.technologies.map(tech => (
                           <Badge
                             key={tech}
                             variant="secondary"
-                            className="cursor-pointer hover:bg-destructive hover:text-destructive-foreground"
+ className="cursor-pointer hover:bg-destructive hover:text-destructive-foreground"
                             onClick={() => removeCriteriaItem('technologies', tech)}
                           >
                             {tech} ×
@@ -1348,7 +1446,7 @@ export default function LeadDiscoveryEnhanced() {
                         ))}
                       </div>
                       <Select onValueChange={(value) => handleCriteriaChange('technologies', value)}>
-                        <SelectTrigger className="border-border">
+ <SelectTrigger className="border-border">
                           <SelectValue placeholder="Add technology" />
                         </SelectTrigger>
                         <SelectContent>
@@ -1361,7 +1459,7 @@ export default function LeadDiscoveryEnhanced() {
 
                     {/* Keywords */}
                     <div>
-                      <Label className="text-sm font-medium text-foreground">Keywords</Label>
+ <Label className="text-sm font-medium text-foreground">Keywords</Label>
                       <Textarea
                         placeholder="Enter keywords separated by commas (e.g., hiring, recruitment, scaling team)"
                         value={configuration.criteria.keywords.join(', ')}
@@ -1372,7 +1470,7 @@ export default function LeadDiscoveryEnhanced() {
                             criteria: { ...prev.criteria, keywords }
                           }))
                         }}
-                        className="border-border bg-background text-foreground"
+ className="border-border bg-background text-foreground"
                         rows={3}
                       />
                     </div>
@@ -1381,17 +1479,17 @@ export default function LeadDiscoveryEnhanced() {
               </TabsContent>
 
               {/* Sources Tab */}
-              <TabsContent value="sources" className="space-y-4">
-                <Card className="border-border">
+ <TabsContent value="sources" className="space-y-4">
+ <Card className="border-border">
                   <CardHeader>
-                    <CardTitle className="text-foreground flex items-center gap-2">
-                      <Network className="h-5 w-5" />
+ <CardTitle className="text-foreground flex items-center gap-2">
+ <Network className="h-5 w-5" />
                       Discovery Sources ({loadingSources ? '...' : availableSources.length} Available)
                     </CardTitle>
-                    <p className="text-sm text-muted-foreground">
+ <p className="text-sm text-muted-foreground">
                       Select which job platforms and sources to crawl for leads. {loadingSources ? 'Loading sources...' : `${availableSources.filter(s => s.status === 'active').length} active sources available`}
                     </p>
-                    <div className="flex gap-2 mt-2">
+ <div className="flex gap-2 mt-2">
                       <Button
                         size="sm"
                         variant="outline"
@@ -1420,50 +1518,50 @@ export default function LeadDiscoveryEnhanced() {
                       </Button>
                     </div>
                   </CardHeader>
-                  <CardContent className="space-y-6">
+ <CardContent className="space-y-6">
                     {loadingSources ? (
-                      <div className="text-center py-8 text-muted-foreground">Loading sources...</div>
+ <div className="text-center py-8 text-muted-foreground">Loading sources...</div>
                     ) : availableSources.length === 0 ? (
-                      <div className="text-center py-8">
-                        <p className="text-muted-foreground">No sources available</p>
-                        <Button variant="link" onClick={() => window.location.href = '/leads/sources'}>
+ <div className="text-center py-8">
+ <p className="text-muted-foreground">No sources available</p>
+                        <Button variant="link" onClick={() => router.push('/leads/sources')}>
                           Go to Sources Management
                         </Button>
                       </div>
                     ) : (
-                      <div className="space-y-4">
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+ <div className="space-y-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                           {availableSources.filter(source => source.status === 'active').map((source) => {
                             const isEnabled = configuration.sources[source.type as keyof typeof configuration.sources] || false
 
                             return (
                               <div
                                 key={source.id}
-                                className={`p-3 rounded-lg border-2 transition-all cursor-pointer ${
+ className={`p-3 rounded-lg border-2 transition-all cursor-pointer ${
                                   isEnabled
                                     ? 'border-primary bg-primary/5'
                                     : 'border-border hover:border-primary/50'
                                 }`}
                                 onClick={() => handleSourceToggle(source.type as keyof typeof configuration.sources)}
                               >
-                                <div className="flex items-start gap-3">
-                                  <div className={`p-2 rounded-lg ${isEnabled ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
-                                    <Globe className="h-4 w-4" />
+ <div className="flex items-start gap-3">
+ <div className={`p-2 rounded-lg ${isEnabled ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+ <Globe className="h-4 w-4" />
                                   </div>
-                                  <div className="flex-1 min-w-0">
-                                    <div className="flex items-center justify-between">
-                                      <h4 className="font-medium text-foreground text-sm truncate">{source.name}</h4>
+ <div className="flex-1 min-w-0">
+ <div className="flex items-center justify-between">
+ <h4 className="font-medium text-foreground text-sm truncate">{source.name}</h4>
                                       <Switch
                                         checked={isEnabled}
                                         onCheckedChange={() => handleSourceToggle(source.type as keyof typeof configuration.sources)}
-                                        className="ml-2 flex-shrink-0"
+ className="ml-2 flex-shrink-0"
                                       />
                                     </div>
-                                    <p className="text-xs text-muted-foreground mt-1">{source.configuration?.description || source.type}</p>
-                                    <div className="flex gap-2 mt-2 text-xs text-muted-foreground">
+ <p className="text-xs text-muted-foreground mt-1">{source.configuration?.description || source.type}</p>
+ <div className="flex gap-2 mt-2 text-xs text-muted-foreground">
                                       <span>Type: {source.type}</span>
                                       {source.totalLeadsCollected > 0 && (
-                                        <span className="text-green-600">• {source.totalLeadsCollected} leads</span>
+ <span className="text-green-600">• {source.totalLeadsCollected} leads</span>
                                       )}
                                     </div>
                                   </div>
@@ -1479,21 +1577,21 @@ export default function LeadDiscoveryEnhanced() {
               </TabsContent>
 
               {/* Limits Tab */}
-              <TabsContent value="limits" className="space-y-4">
-                <Card className="border-border">
+ <TabsContent value="limits" className="space-y-4">
+ <Card className="border-border">
                   <CardHeader>
-                    <CardTitle className="text-foreground">Discovery Limits</CardTitle>
-                    <p className="text-sm text-muted-foreground">
+ <CardTitle className="text-foreground">Discovery Limits</CardTitle>
+ <p className="text-sm text-muted-foreground">
                       Set constraints on discovery process
                     </p>
                   </CardHeader>
-                  <CardContent className="space-y-4">
+ <CardContent className="space-y-4">
                     <div>
-                      <Label className="text-sm font-medium text-foreground flex items-center gap-2">
-                        <Clock className="h-4 w-4" />
+ <Label className="text-sm font-medium text-foreground flex items-center gap-2">
+ <Clock className="h-4 w-4" />
                         Time Frame
                       </Label>
-                      <p className="text-xs text-muted-foreground mb-2">
+ <p className="text-xs text-muted-foreground mb-2">
                         Filter job postings by how recently they were posted
                       </p>
                       <Select
@@ -1503,31 +1601,31 @@ export default function LeadDiscoveryEnhanced() {
                           timeFrame: value
                         }))}
                       >
-                        <SelectTrigger className="border-border">
+ <SelectTrigger className="border-border">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="today">
-                            <div className="flex items-center gap-2">
-                              <Clock className="h-4 w-4" />
+ <div className="flex items-center gap-2">
+ <Clock className="h-4 w-4" />
                               Today (Last 24 hours)
                             </div>
                           </SelectItem>
                           <SelectItem value="week">
-                            <div className="flex items-center gap-2">
-                              <Clock className="h-4 w-4" />
+ <div className="flex items-center gap-2">
+ <Clock className="h-4 w-4" />
                               This Week (Last 7 days)
                             </div>
                           </SelectItem>
                           <SelectItem value="month">
-                            <div className="flex items-center gap-2">
-                              <Clock className="h-4 w-4" />
+ <div className="flex items-center gap-2">
+ <Clock className="h-4 w-4" />
                               This Month (Last 30 days)
                             </div>
                           </SelectItem>
                           <SelectItem value="all">
-                            <div className="flex items-center gap-2">
-                              <Globe className="h-4 w-4" />
+ <div className="flex items-center gap-2">
+ <Globe className="h-4 w-4" />
                               All Time (No filter)
                             </div>
                           </SelectItem>
@@ -1538,7 +1636,7 @@ export default function LeadDiscoveryEnhanced() {
                     <Separator />
 
                     <div>
-                      <Label className="text-sm font-medium text-foreground">Maximum Results</Label>
+ <Label className="text-sm font-medium text-foreground">Maximum Results</Label>
                       <Select
                         value={configuration.limits.maxResults.toString()}
                         onValueChange={(value) => setConfiguration(prev => ({
@@ -1546,7 +1644,7 @@ export default function LeadDiscoveryEnhanced() {
                           limits: { ...prev.limits, maxResults: parseInt(value) }
                         }))}
                       >
-                        <SelectTrigger className="border-border">
+ <SelectTrigger className="border-border">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -1559,7 +1657,7 @@ export default function LeadDiscoveryEnhanced() {
                     </div>
 
                     <div>
-                      <Label className="text-sm font-medium text-foreground">Maximum Time (minutes)</Label>
+ <Label className="text-sm font-medium text-foreground">Maximum Time (minutes)</Label>
                       <Select
                         value={configuration.limits.maxTimeMinutes.toString()}
                         onValueChange={(value) => setConfiguration(prev => ({
@@ -1567,7 +1665,7 @@ export default function LeadDiscoveryEnhanced() {
                           limits: { ...prev.limits, maxTimeMinutes: parseInt(value) }
                         }))}
                       >
-                        <SelectTrigger className="border-border">
+ <SelectTrigger className="border-border">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -1583,20 +1681,20 @@ export default function LeadDiscoveryEnhanced() {
               </TabsContent>
 
               {/* Enrichment Tab */}
-              <TabsContent value="enrichment" className="space-y-4">
-                <Card className="border-border">
+ <TabsContent value="enrichment" className="space-y-4">
+ <Card className="border-border">
                   <CardHeader>
-                    <CardTitle className="text-foreground">Data Enrichment</CardTitle>
-                    <p className="text-sm text-muted-foreground">
+ <CardTitle className="text-foreground">Data Enrichment</CardTitle>
+ <p className="text-sm text-muted-foreground">
                       Enhance discovered leads with additional data and intelligence
                     </p>
                   </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
+ <CardContent className="space-y-4">
+ <div className="space-y-4">
+ <div className="flex items-center justify-between">
                         <div>
-                          <Label className="text-sm font-medium text-foreground">Contact Enrichment</Label>
-                          <p className="text-xs text-muted-foreground">Find and verify email addresses and phone numbers</p>
+ <Label className="text-sm font-medium text-foreground">Contact Enrichment</Label>
+ <p className="text-xs text-muted-foreground">Find and verify email addresses and phone numbers</p>
                         </div>
                         <Switch
                           checked={configuration.enrichment.contactEnrichment}
@@ -1607,10 +1705,10 @@ export default function LeadDiscoveryEnhanced() {
                         />
                       </div>
 
-                      <div className="flex items-center justify-between">
+ <div className="flex items-center justify-between">
                         <div>
-                          <Label className="text-sm font-medium text-foreground">Company Intelligence</Label>
-                          <p className="text-xs text-muted-foreground">Gather company data, news, and market insights</p>
+ <Label className="text-sm font-medium text-foreground">Company Intelligence</Label>
+ <p className="text-xs text-muted-foreground">Gather company data, news, and market insights</p>
                         </div>
                         <Switch
                           checked={configuration.enrichment.companyIntelligence}
@@ -1621,10 +1719,10 @@ export default function LeadDiscoveryEnhanced() {
                         />
                       </div>
 
-                      <div className="flex items-center justify-between">
+ <div className="flex items-center justify-between">
                         <div>
-                          <Label className="text-sm font-medium text-foreground">Hiring Signals Analysis</Label>
-                          <p className="text-xs text-muted-foreground">Analyze job postings and growth indicators</p>
+ <Label className="text-sm font-medium text-foreground">Hiring Signals Analysis</Label>
+ <p className="text-xs text-muted-foreground">Analyze job postings and growth indicators</p>
                         </div>
                         <Switch
                           checked={configuration.enrichment.hiringSignalsAnalysis}
@@ -1635,10 +1733,10 @@ export default function LeadDiscoveryEnhanced() {
                         />
                       </div>
 
-                      <div className="flex items-center justify-between">
+ <div className="flex items-center justify-between">
                         <div>
-                          <Label className="text-sm font-medium text-foreground">Competitor Research</Label>
-                          <p className="text-xs text-muted-foreground">Identify competitors and market positioning</p>
+ <Label className="text-sm font-medium text-foreground">Competitor Research</Label>
+ <p className="text-xs text-muted-foreground">Identify competitors and market positioning</p>
                         </div>
                         <Switch
                           checked={configuration.enrichment.competitorResearch}
@@ -1656,37 +1754,37 @@ export default function LeadDiscoveryEnhanced() {
           </div>
 
           {/* Results Panel */}
-          <div className="space-y-6">
+ <div className="space-y-6">
             {/* Discovery Status */}
             {discoveryResults && (
-              <Card className="border-border">
+ <Card className="border-border">
                 <CardHeader>
-                  <CardTitle className="text-foreground flex items-center gap-2">
-                    <BarChart3 className="h-5 w-5" />
+ <CardTitle className="text-foreground flex items-center gap-2">
+ <BarChart3 className="h-5 w-5" />
                     Discovery Summary
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="grid grid-cols-2 gap-3 text-sm">
+ <CardContent className="space-y-3">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                     <div>
-                      <p className="text-muted-foreground">Total Leads</p>
-                      <p className="font-semibold text-foreground">{discoveryResults.summary?.totalLeads || 0}</p>
+ <p className="text-muted-foreground">Total Leads</p>
+ <p className="font-semibold text-foreground">{discoveryResults.summary?.totalLeads || 0}</p>
                     </div>
                     <div>
-                      <p className="text-muted-foreground">Avg Confidence</p>
-                      <p className="font-semibold text-foreground">{discoveryResults.summary?.avgConfidence || 0}%</p>
+ <p className="text-muted-foreground">Avg Confidence</p>
+ <p className="font-semibold text-foreground">{discoveryResults.summary?.avgConfidence || 0}%</p>
                     </div>
                     <div>
-                      <p className="text-muted-foreground">High Quality</p>
-                      <p className="font-semibold text-foreground">{discoveryResults.summary?.highQualityLeads || 0}</p>
+ <p className="text-muted-foreground">High Quality</p>
+ <p className="font-semibold text-foreground">{discoveryResults.summary?.highQualityLeads || 0}</p>
                     </div>
                     <div>
-                      <p className="text-muted-foreground">Enriched</p>
-                      <p className="font-semibold text-foreground">{discoveryResults.summary?.enrichedLeads || 0}</p>
+ <p className="text-muted-foreground">Enriched</p>
+ <p className="font-semibold text-foreground">{discoveryResults.summary?.enrichedLeads || 0}</p>
                     </div>
                   </div>
                   <Separator />
-                  <div className="text-xs text-muted-foreground">
+ <div className="text-xs text-muted-foreground">
                     <p>Processing Time: {Math.round((discoveryResults.processingTime || 0) / 1000)}s</p>
                     <p>Tokens Used: {discoveryResults.tokensUsed || 0}</p>
                   </div>
@@ -1696,40 +1794,40 @@ export default function LeadDiscoveryEnhanced() {
 
             {/* Source Performance Statistics */}
             {discoveryResults && (
-              <Card className="border-border">
+ <Card className="border-border">
                 <CardHeader>
-                  <CardTitle className="text-foreground flex items-center gap-2">
-                    <BarChart3 className="h-5 w-5" />
+ <CardTitle className="text-foreground flex items-center gap-2">
+ <BarChart3 className="h-5 w-5" />
                     Source Performance
                   </CardTitle>
-                  <p className="text-sm text-muted-foreground">
+ <p className="text-sm text-muted-foreground">
                     Detailed breakdown of leads discovered from each source
                   </p>
                 </CardHeader>
-                <CardContent className="space-y-4">
+ <CardContent className="space-y-4">
                   {/* Summary Stats */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-                      <div className="text-sm text-green-600 dark:text-green-400">Sources Used</div>
-                      <div className="text-xl font-bold text-green-700 dark:text-green-300">
+ <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+ <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+ <div className="text-sm text-green-600 dark:text-green-400">Sources Used</div>
+ <div className="text-xl font-bold text-green-700 dark:text-green-300">
                         {discoveryResults.sources_used?.length || 0}
                       </div>
                     </div>
-                    <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                      <div className="text-sm text-blue-600 dark:text-blue-400">Sources Attempted</div>
-                      <div className="text-xl font-bold text-blue-700 dark:text-blue-300">
+ <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+ <div className="text-sm text-blue-600 dark:text-blue-400">Sources Attempted</div>
+ <div className="text-xl font-bold text-blue-700 dark:text-blue-300">
                         {discoveryResults.sources_attempted?.length || 0}
                       </div>
                     </div>
-                    <div className="p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-200 dark:border-purple-800">
-                      <div className="text-sm text-purple-600 dark:text-purple-400">Total Leads</div>
-                      <div className="text-xl font-bold text-purple-700 dark:text-purple-300">
+ <div className="p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-200 dark:border-purple-800">
+ <div className="text-sm text-purple-600 dark:text-purple-400">Total Leads</div>
+ <div className="text-xl font-bold text-purple-700 dark:text-purple-300">
                         {discoveryResults.total_companies || discoveredLeads.length}
                       </div>
                     </div>
-                    <div className="p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
-                      <div className="text-sm text-orange-600 dark:text-orange-400">Total Posts</div>
-                      <div className="text-xl font-bold text-orange-700 dark:text-orange-300">
+ <div className="p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
+ <div className="text-sm text-orange-600 dark:text-orange-400">Total Posts</div>
+ <div className="text-xl font-bold text-orange-700 dark:text-orange-300">
                         {discoveryResults.total_posts_found || 0}
                       </div>
                     </div>
@@ -1738,28 +1836,28 @@ export default function LeadDiscoveryEnhanced() {
                   {/* Successful Sources */}
                   {discoveryResults.sources_used && discoveryResults.sources_used.length > 0 && (
                     <div>
-                      <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
-                        <CheckCircle className="h-4 w-4 text-green-500" />
+ <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+ <CheckCircle className="h-4 w-4 text-green-500" />
                         Successful Sources ({discoveryResults.sources_used.length})
                       </h4>
-                      <div className="grid gap-2">
+ <div className="grid gap-2">
                         {discoveryResults.sources_used.map((source: string) => {
                           const sourceDetails = sourceInfo[source as keyof typeof sourceInfo]
                           const IconComponent = sourceDetails?.icon || Briefcase
                           return (
-                            <div key={source} className="flex items-center gap-3 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-                              <div className="p-2 bg-green-100 dark:bg-green-800 rounded-lg">
-                                <IconComponent className="h-4 w-4 text-green-600 dark:text-green-400" />
+ <div key={source} className="flex items-center gap-3 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+ <div className="p-2 bg-green-100 dark:bg-green-800 rounded-lg">
+ <IconComponent className="h-4 w-4 text-green-600 dark:text-green-400" />
                               </div>
-                              <div className="flex-1">
-                                <div className="font-medium text-green-700 dark:text-green-300">
+ <div className="flex-1">
+ <div className="font-medium text-green-700 dark:text-green-300">
                                   {sourceDetails?.name || source}
                                 </div>
-                                <div className="text-sm text-green-600 dark:text-green-400">
+ <div className="text-sm text-green-600 dark:text-green-400">
                                   Successfully returned leads
                                 </div>
                               </div>
-                              <Badge variant="secondary" className="bg-green-100 dark:bg-green-800 text-green-700 dark:text-green-300">
+ <Badge variant="secondary" className="bg-green-100 dark:bg-green-800 text-green-700 dark:text-green-300">
                                 ✓ Active
                               </Badge>
                             </div>
@@ -1772,29 +1870,29 @@ export default function LeadDiscoveryEnhanced() {
                   {/* Failed Sources */}
                   {discoveryResults.errors && discoveryResults.errors.length > 0 && (
                     <div>
-                      <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
-                        <RefreshCw className="h-4 w-4 text-orange-500" />
+ <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+ <RefreshCw className="h-4 w-4 text-orange-500" />
                         No Results ({discoveryResults.errors.length})
                       </h4>
-                      <div className="grid gap-2">
+ <div className="grid gap-2">
                         {discoveryResults.errors.map((error: string, index: number) => {
                           const sourceName = error.split(':')[0]
                           const sourceDetails = sourceInfo[sourceName.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z_]/g, '') as keyof typeof sourceInfo]
                           const IconComponent = sourceDetails?.icon || RefreshCw
                           return (
-                            <div key={index} className="flex items-center gap-3 p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
-                              <div className="p-2 bg-orange-100 dark:bg-orange-800 rounded-lg">
-                                <IconComponent className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+ <div key={index} className="flex items-center gap-3 p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
+ <div className="p-2 bg-orange-100 dark:bg-orange-800 rounded-lg">
+ <IconComponent className="h-4 w-4 text-orange-600 dark:text-orange-400" />
                               </div>
-                              <div className="flex-1">
-                                <div className="font-medium text-orange-700 dark:text-orange-300">
+ <div className="flex-1">
+ <div className="font-medium text-orange-700 dark:text-orange-300">
                                   {sourceName}
                                 </div>
-                                <div className="text-sm text-orange-600 dark:text-orange-400">
+ <div className="text-sm text-orange-600 dark:text-orange-400">
                                   {error.split(':').slice(1).join(':').trim() || 'No results found'}
                                 </div>
                               </div>
-                              <Badge variant="outline" className="border-orange-300 dark:border-orange-700 text-orange-600 dark:text-orange-400">
+ <Badge variant="outline" className="border-orange-300 dark:border-orange-700 text-orange-600 dark:text-orange-400">
                                 No Results
                               </Badge>
                             </div>
@@ -1806,12 +1904,12 @@ export default function LeadDiscoveryEnhanced() {
 
                   {/* Message */}
                   {discoveryResults.message && (
-                    <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                      <div className="flex items-start gap-3">
-                        <Sparkles className="h-5 w-5 text-blue-500 mt-0.5" />
+ <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+ <div className="flex items-start gap-3">
+ <Sparkles className="h-5 w-5 text-blue-500 mt-0.5" />
                         <div>
-                          <div className="font-medium text-blue-700 dark:text-blue-300">Discovery Summary</div>
-                          <div className="text-sm text-blue-600 dark:text-blue-400 mt-1">
+ <div className="font-medium text-blue-700 dark:text-blue-300">Discovery Summary</div>
+ <div className="text-sm text-blue-600 dark:text-blue-400 mt-1">
                             {discoveryResults.message}
                           </div>
                         </div>
@@ -1823,67 +1921,67 @@ export default function LeadDiscoveryEnhanced() {
             )}
 
             {/* Discovered Leads */}
-            <Card className="border-border">
+ <Card className="border-border">
               <CardHeader>
-                <CardTitle className="text-foreground flex items-center gap-2">
-                  <Target className="h-5 w-5" />
+ <CardTitle className="text-foreground flex items-center gap-2">
+ <Target className="h-5 w-5" />
                   Discovered Leads ({discoveredLeads.length})
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 {discoveredLeads.length === 0 ? (
-                  <div className="text-center py-8">
-                    <Search className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                    <p className="text-muted-foreground">No leads discovered yet</p>
-                    <p className="text-sm text-muted-foreground">Configure your search and start discovery</p>
+ <div className="text-center py-8">
+ <Search className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <p className="text-muted-foreground">No leads discovered yet</p>
+ <p className="text-sm text-muted-foreground">Configure your search and start discovery</p>
                   </div>
                 ) : (
-                  <div className="space-y-3 max-h-96 overflow-y-auto">
+ <div className="space-y-3 max-h-96 overflow-y-auto">
                     {discoveredLeads.map((lead, index) => (
                       <div
                         key={lead.id || index}
-                        className="p-3 border border-border rounded-lg hover:border-primary/50 transition-colors cursor-pointer"
+ className="p-3 border border-border rounded-lg hover:border-primary/50 transition-colors cursor-pointer"
                         onClick={() => viewLeadDetails(lead)}
                       >
-                        <div className="flex justify-between items-start mb-2">
-                          <div className="flex-1">
-                            <h4 className="font-medium text-sm text-foreground">{lead.companyName}</h4>
-                            <p className="text-xs text-muted-foreground">
+ <div className="flex justify-between items-start mb-2">
+ <div className="flex-1">
+ <h4 className="font-medium text-sm text-foreground">{lead.companyName}</h4>
+ <p className="text-xs text-muted-foreground">
                               {lead.industry} • {lead.location} • {lead.companySize}
                             </p>
                           </div>
-                          <div className="flex items-center gap-2">
-                            <Badge variant={getQualityBadgeVariant(lead.quality.score)} className="text-xs">
+ <div className="flex items-center gap-2">
+ <Badge variant={getQualityBadgeVariant(lead.quality.score)} className="text-xs">
                               {lead.quality.score}
                             </Badge>
-                            <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
-                              <Eye className="h-3 w-3" />
+ <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+ <Eye className="h-3 w-3" />
                             </Button>
                           </div>
                         </div>
 
                         {lead.contacts[0] && (
-                          <div className="text-xs mb-2">
-                            <p className="font-medium text-foreground">{lead.contacts[0].name}</p>
-                            <p className="text-muted-foreground">{lead.contacts[0].title}</p>
+ <div className="text-xs mb-2">
+ <p className="font-medium text-foreground">{lead.contacts[0].name}</p>
+ <p className="text-muted-foreground">{lead.contacts[0].title}</p>
                           </div>
                         )}
 
-                        <div className="flex justify-between items-center">
-                          <Badge variant="outline" className="text-xs">
+ <div className="flex justify-between items-center">
+ <Badge variant="outline" className="text-xs">
                             {lead.sources.primary}
                           </Badge>
-                          <div className="flex gap-1">
+ <div className="flex gap-1">
                             {lead.hiringSignals.recentJobPostings > 0 && (
-                              <Badge variant="secondary" className="text-xs">
+ <Badge variant="secondary" className="text-xs">
                                 {lead.hiringSignals.recentJobPostings} jobs
                               </Badge>
                             )}
                             {lead.contacts[0]?.email && (
-                              <Mail className="h-3 w-3 text-green-600 dark:text-green-400" />
+ <Mail className="h-3 w-3 text-green-600 dark:text-green-400" />
                             )}
                             {lead.website && (
-                              <ExternalLink className="h-3 w-3 text-blue-600 dark:text-blue-400" />
+ <ExternalLink className="h-3 w-3 text-blue-600 dark:text-blue-400" />
                             )}
                           </div>
                         </div>
@@ -1898,50 +1996,50 @@ export default function LeadDiscoveryEnhanced() {
 
         {/* Lead Detail Modal */}
         <Dialog open={showLeadDetail} onOpenChange={setShowLeadDetail}>
-          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+ <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="text-foreground">Lead Details</DialogTitle>
+ <DialogTitle className="text-foreground">Lead Details</DialogTitle>
             </DialogHeader>
             {selectedLead && (
-              <div className="space-y-6">
+ <div className="space-y-6">
                 {/* Company Overview */}
-                <Card className="border-border">
+ <Card className="border-border">
                   <CardHeader>
-                    <CardTitle className="text-foreground flex items-center gap-2">
-                      <Building className="h-5 w-5" />
+ <CardTitle className="text-foreground flex items-center gap-2">
+ <Building className="h-5 w-5" />
                       {selectedLead.companyName}
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-3">
-                    <div className="grid grid-cols-2 gap-4 text-sm">
+ <CardContent className="space-y-3">
+ <div className="grid grid-cols-2 gap-4 text-sm">
                       <div>
-                        <p className="text-muted-foreground">Industry</p>
-                        <p className="font-medium text-foreground">{selectedLead.industry || 'N/A'}</p>
+ <p className="text-muted-foreground">Industry</p>
+ <p className="font-medium text-foreground">{selectedLead.industry || 'N/A'}</p>
                       </div>
                       <div>
-                        <p className="text-muted-foreground">Location</p>
-                        <p className="font-medium text-foreground">{selectedLead.location || 'N/A'}</p>
+ <p className="text-muted-foreground">Location</p>
+ <p className="font-medium text-foreground">{selectedLead.location || 'N/A'}</p>
                       </div>
                       <div>
-                        <p className="text-muted-foreground">Company Size</p>
-                        <p className="font-medium text-foreground">{selectedLead.companySize || 'N/A'}</p>
+ <p className="text-muted-foreground">Company Size</p>
+ <p className="font-medium text-foreground">{selectedLead.companySize || 'N/A'}</p>
                       </div>
                       <div>
-                        <p className="text-muted-foreground">Employee Count</p>
-                        <p className="font-medium text-foreground">{selectedLead.employeeCount || 'N/A'}</p>
+ <p className="text-muted-foreground">Employee Count</p>
+ <p className="font-medium text-foreground">{(selectedLead as EnhancedLead).employeeCount || 'N/A'}</p>
                       </div>
                     </div>
                     {selectedLead.website && (
                       <div>
-                        <p className="text-muted-foreground">Website</p>
+ <p className="text-muted-foreground">Website</p>
                         <a
                           href={selectedLead.website}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-primary hover:underline flex items-center gap-1"
+ className="text-primary hover:underline flex items-center gap-1"
                         >
                           {selectedLead.website}
-                          <ExternalLink className="h-3 w-3" />
+ <ExternalLink className="h-3 w-3" />
                         </a>
                       </div>
                     )}
@@ -1950,45 +2048,45 @@ export default function LeadDiscoveryEnhanced() {
 
                 {/* Contacts */}
                 {selectedLead.contacts && selectedLead.contacts.length > 0 && (
-                  <Card className="border-border">
+ <Card className="border-border">
                     <CardHeader>
-                      <CardTitle className="text-foreground flex items-center gap-2">
-                        <Users className="h-5 w-5" />
+ <CardTitle className="text-foreground flex items-center gap-2">
+ <Users className="h-5 w-5" />
                         Contacts ({selectedLead.contacts?.length || 0})
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="space-y-3">
+ <div className="space-y-3">
                         {selectedLead.contacts.map((contact, index) => (
-                          <div key={index} className="p-3 border border-border rounded-lg">
-                            <div className="grid grid-cols-2 gap-3 text-sm">
+ <div key={index} className="p-3 border border-border rounded-lg">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                               <div>
-                                <p className="text-muted-foreground">Name</p>
-                                <p className="font-medium text-foreground">{contact.name || 'N/A'}</p>
+ <p className="text-muted-foreground">Name</p>
+ <p className="font-medium text-foreground">{contact.name || 'N/A'}</p>
                               </div>
                               <div>
-                                <p className="text-muted-foreground">Title</p>
-                                <p className="font-medium text-foreground">{contact.title || 'N/A'}</p>
+ <p className="text-muted-foreground">Title</p>
+ <p className="font-medium text-foreground">{contact.title || 'N/A'}</p>
                               </div>
                               <div>
-                                <p className="text-muted-foreground">Email</p>
-                                <p className="font-medium text-foreground">{contact.email || 'N/A'}</p>
+ <p className="text-muted-foreground">Email</p>
+ <p className="font-medium text-foreground">{contact.email || 'N/A'}</p>
                               </div>
                               <div>
-                                <p className="text-muted-foreground">Phone</p>
-                                <p className="font-medium text-foreground">{contact.phone || 'N/A'}</p>
+ <p className="text-muted-foreground">Phone</p>
+ <p className="font-medium text-foreground">{(contact as any).phone || 'N/A'}</p>
                               </div>
                             </div>
                             {contact.linkedin && (
-                              <div className="mt-2">
+ <div className="mt-2">
                                 <a
                                   href={contact.linkedin}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-primary hover:underline flex items-center gap-1 text-sm"
+ className="text-primary hover:underline flex items-center gap-1 text-sm"
                                 >
                                   LinkedIn Profile
-                                  <ExternalLink className="h-3 w-3" />
+ <ExternalLink className="h-3 w-3" />
                                 </a>
                               </div>
                             )}
@@ -2001,55 +2099,55 @@ export default function LeadDiscoveryEnhanced() {
 
                 {/* Active Job Postings */}
                 {selectedLead.activeJobPostings && selectedLead.activeJobPostings.length > 0 && (
-                  <Card className="border-border">
+ <Card className="border-border">
                     <CardHeader>
-                      <CardTitle className="text-foreground flex items-center gap-2">
-                        <Briefcase className="h-5 w-5" />
+ <CardTitle className="text-foreground flex items-center gap-2">
+ <Briefcase className="h-5 w-5" />
                         Active Job Postings ({selectedLead.activeJobPostings.length})
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="space-y-4">
+ <div className="space-y-4">
                         {selectedLead.activeJobPostings.slice(0, 5).map((job, index) => (
-                          <div key={index} className="p-4 border border-border rounded-lg">
-                            <div className="flex justify-between items-start mb-2">
-                              <h4 className="font-medium text-foreground">{job.title}</h4>
-                              <Badge variant={job.remote ? "secondary" : "outline"} className="text-xs">
+ <div key={index} className="p-4 border border-border rounded-lg">
+ <div className="flex justify-between items-start mb-2">
+ <h4 className="font-medium text-foreground">{job.title}</h4>
+ <Badge variant={job.remote ? "secondary" : "outline"} className="text-xs">
                                 {job.remote ? 'Remote' : job.location}
                               </Badge>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-3 text-sm mb-3">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm mb-3">
                               <div>
-                                <p className="text-muted-foreground">Job Type</p>
-                                <p className="font-medium text-foreground">{job.jobType || 'Full-time'}</p>
+ <p className="text-muted-foreground">Job Type</p>
+ <p className="font-medium text-foreground">{job.jobType || 'Full-time'}</p>
                               </div>
                               <div>
-                                <p className="text-muted-foreground">Experience Level</p>
-                                <p className="font-medium text-foreground">{job.experienceLevel || 'Mid-level'}</p>
+ <p className="text-muted-foreground">Experience Level</p>
+ <p className="font-medium text-foreground">{job.experienceLevel || 'Mid-level'}</p>
                               </div>
                               {job.salaryMin && (
                                 <div>
-                                  <p className="text-muted-foreground">Salary Range</p>
-                                  <p className="font-medium text-foreground">
+ <p className="text-muted-foreground">Salary Range</p>
+ <p className="font-medium text-foreground">
                                     ₹{job.salaryMin?.toLocaleString()} - ₹{job.salaryMax?.toLocaleString()}
                                   </p>
                                 </div>
                               )}
                               <div>
-                                <p className="text-muted-foreground">Posted Date</p>
-                                <p className="font-medium text-foreground">
+ <p className="text-muted-foreground">Posted Date</p>
+ <p className="font-medium text-foreground">
                                   {new Date(job.datePosted).toLocaleDateString()}
                                 </p>
                               </div>
                             </div>
 
                             {job.skills && job.skills.length > 0 && (
-                              <div className="mb-3">
-                                <p className="text-muted-foreground text-sm mb-2">Required Skills</p>
-                                <div className="flex flex-wrap gap-1">
+ <div className="mb-3">
+ <p className="text-muted-foreground text-sm mb-2">Required Skills</p>
+ <div className="flex flex-wrap gap-1">
                                   {job.skills.slice(0, 6).map((skill, skillIndex) => (
-                                    <Badge key={skillIndex} variant="outline" className="text-xs">
+ <Badge key={skillIndex} variant="outline" className="text-xs">
                                       {skill}
                                     </Badge>
                                   ))}
@@ -2058,24 +2156,24 @@ export default function LeadDiscoveryEnhanced() {
                             )}
 
                             {job.description && (
-                              <div className="mb-3">
-                                <p className="text-muted-foreground text-sm mb-1">Description</p>
-                                <p className="text-sm text-foreground line-clamp-3">
+ <div className="mb-3">
+ <p className="text-muted-foreground text-sm mb-1">Description</p>
+ <p className="text-sm text-foreground line-clamp-3">
                                   {job.description.substring(0, 200)}...
                                 </p>
                               </div>
                             )}
 
                             {job.jobUrl && (
-                              <div className="flex justify-end">
+ <div className="flex justify-end">
                                 <a
                                   href={job.jobUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-primary hover:underline flex items-center gap-1 text-sm"
+ className="text-primary hover:underline flex items-center gap-1 text-sm"
                                 >
                                   View Job Posting
-                                  <ExternalLink className="h-3 w-3" />
+ <ExternalLink className="h-3 w-3" />
                                 </a>
                               </div>
                             )}
@@ -2083,8 +2181,8 @@ export default function LeadDiscoveryEnhanced() {
                         ))}
 
                         {selectedLead.activeJobPostings.length > 5 && (
-                          <div className="text-center">
-                            <Badge variant="outline" className="text-xs">
+ <div className="text-center">
+ <Badge variant="outline" className="text-xs">
                               +{selectedLead.activeJobPostings.length - 5} more job postings
                             </Badge>
                           </div>
@@ -2096,37 +2194,37 @@ export default function LeadDiscoveryEnhanced() {
 
                 {/* Hiring Manager */}
                 {selectedLead.hiringManager && (
-                  <Card className="border-border">
+ <Card className="border-border">
                     <CardHeader>
-                      <CardTitle className="text-foreground flex items-center gap-2">
-                        <User className="h-5 w-5" />
+ <CardTitle className="text-foreground flex items-center gap-2">
+ <User className="h-5 w-5" />
                         Hiring Manager
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="space-y-3">
-                        <div className="grid grid-cols-2 gap-3 text-sm">
+ <div className="space-y-3">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                           <div>
-                            <p className="text-muted-foreground">Name</p>
-                            <p className="font-medium text-foreground">{selectedLead.hiringManager.name}</p>
+ <p className="text-muted-foreground">Name</p>
+ <p className="font-medium text-foreground">{selectedLead.hiringManager.name}</p>
                           </div>
                           <div>
-                            <p className="text-muted-foreground">Title</p>
-                            <p className="font-medium text-foreground">{selectedLead.hiringManager.title}</p>
+ <p className="text-muted-foreground">Title</p>
+ <p className="font-medium text-foreground">{selectedLead.hiringManager.title}</p>
                           </div>
                         </div>
 
                         <div>
-                          <p className="text-muted-foreground text-sm">Email</p>
-                          <p className="font-medium text-foreground">{selectedLead.hiringManager.email}</p>
+ <p className="text-muted-foreground text-sm">Email</p>
+ <p className="font-medium text-foreground">{selectedLead.hiringManager.email}</p>
                         </div>
 
                         {selectedLead.hiringManager.likely_contacts && selectedLead.hiringManager.likely_contacts.length > 0 && (
                           <div>
-                            <p className="text-muted-foreground text-sm mb-2">Likely Additional Contacts</p>
-                            <div className="flex flex-wrap gap-1">
+ <p className="text-muted-foreground text-sm mb-2">Likely Additional Contacts</p>
+ <div className="flex flex-wrap gap-1">
                               {selectedLead.hiringManager.likely_contacts.map((contact, index) => (
-                                <Badge key={index} variant="outline" className="text-xs">
+ <Badge key={index} variant="outline" className="text-xs">
                                   {contact}
                                 </Badge>
                               ))}
@@ -2139,31 +2237,31 @@ export default function LeadDiscoveryEnhanced() {
                 )}
 
                 {/* Hiring Signals */}
-                <Card className="border-border">
+ <Card className="border-border">
                   <CardHeader>
-                    <CardTitle className="text-foreground flex items-center gap-2">
-                      <TrendingUp className="h-5 w-5" />
+ <CardTitle className="text-foreground flex items-center gap-2">
+ <TrendingUp className="h-5 w-5" />
                       Hiring Signals
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-2 gap-4 text-sm mb-4">
+ <div className="grid grid-cols-2 gap-4 text-sm mb-4">
                       <div>
-                        <p className="text-muted-foreground">Total Job Postings</p>
-                        <p className="font-medium text-foreground">{selectedLead.hiringSignals?.totalJobPostings || 0}</p>
+ <p className="text-muted-foreground">Total Job Postings</p>
+ <p className="font-medium text-foreground">{selectedLead.hiringSignals?.totalJobPostings || 0}</p>
                       </div>
                       <div>
-                        <p className="text-muted-foreground">Recent Postings</p>
-                        <p className="font-medium text-foreground">{selectedLead.hiringSignals?.recentJobPostings || 0}</p>
+ <p className="text-muted-foreground">Recent Postings</p>
+ <p className="font-medium text-foreground">{selectedLead.hiringSignals?.recentJobPostings || 0}</p>
                       </div>
                     </div>
 
                     {selectedLead.hiringSignals?.urgentPositions && selectedLead.hiringSignals.urgentPositions.length > 0 && (
-                      <div className="mb-3">
-                        <p className="text-muted-foreground text-sm mb-2">Urgent Positions</p>
-                        <div className="flex flex-wrap gap-1">
+ <div className="mb-3">
+ <p className="text-muted-foreground text-sm mb-2">Urgent Positions</p>
+ <div className="flex flex-wrap gap-1">
                           {selectedLead.hiringSignals.urgentPositions.map((position, index) => (
-                            <Badge key={index} variant="destructive" className="text-xs">
+ <Badge key={index} variant="destructive" className="text-xs">
                               {position}
                             </Badge>
                           ))}
@@ -2173,10 +2271,10 @@ export default function LeadDiscoveryEnhanced() {
 
                     {selectedLead.hiringSignals?.technicalRoles && selectedLead.hiringSignals.technicalRoles.length > 0 && (
                       <div>
-                        <p className="text-muted-foreground text-sm mb-2">Technical Roles</p>
-                        <div className="flex flex-wrap gap-1">
+ <p className="text-muted-foreground text-sm mb-2">Technical Roles</p>
+ <div className="flex flex-wrap gap-1">
                           {selectedLead.hiringSignals.technicalRoles.map((role, index) => (
-                            <Badge key={index} variant="secondary" className="text-xs">
+ <Badge key={index} variant="secondary" className="text-xs">
                               {role}
                             </Badge>
                           ))}
@@ -2187,50 +2285,50 @@ export default function LeadDiscoveryEnhanced() {
                 </Card>
 
                 {/* Quality Metrics */}
-                <Card className="border-border">
+ <Card className="border-border">
                   <CardHeader>
-                    <CardTitle className="text-foreground flex items-center gap-2">
-                      <Star className="h-5 w-5" />
+ <CardTitle className="text-foreground flex items-center gap-2">
+ <Star className="h-5 w-5" />
                       Quality Metrics
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-2 gap-4 text-sm">
+ <div className="grid grid-cols-2 gap-4 text-sm">
                       <div>
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Overall Score</span>
-                          <span className={`font-medium ${getQualityColor(selectedLead.quality.score)}`}>
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Overall Score</span>
+ <span className={`font-medium ${getQualityColor(selectedLead.quality.score)}`}>
                             {selectedLead.quality.score}/100
                           </span>
                         </div>
-                        <Progress value={selectedLead.quality.score} className="h-2 mt-1" />
+ <Progress value={selectedLead.quality.score} className="h-2 mt-1" />
                       </div>
                       <div>
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Confidence</span>
-                          <span className="font-medium text-foreground">
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Confidence</span>
+ <span className="font-medium text-foreground">
                             {Math.round(selectedLead.quality.confidence * 100)}%
                           </span>
                         </div>
-                        <Progress value={selectedLead.quality.confidence * 100} className="h-2 mt-1" />
+ <Progress value={selectedLead.quality.confidence * 100} className="h-2 mt-1" />
                       </div>
                       <div>
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Completeness</span>
-                          <span className="font-medium text-foreground">
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Completeness</span>
+ <span className="font-medium text-foreground">
                             {Math.round(selectedLead.quality.completeness * 100)}%
                           </span>
                         </div>
-                        <Progress value={selectedLead.quality.completeness * 100} className="h-2 mt-1" />
+ <Progress value={selectedLead.quality.completeness * 100} className="h-2 mt-1" />
                       </div>
                       <div>
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Freshness</span>
-                          <span className="font-medium text-foreground">
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Freshness</span>
+ <span className="font-medium text-foreground">
                             {Math.round(selectedLead.quality.freshness * 100)}%
                           </span>
                         </div>
-                        <Progress value={selectedLead.quality.freshness * 100} className="h-2 mt-1" />
+ <Progress value={selectedLead.quality.freshness * 100} className="h-2 mt-1" />
                       </div>
                     </div>
                   </CardContent>

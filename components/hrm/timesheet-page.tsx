@@ -18,7 +18,7 @@ import { ResponsiveTable, createColumns } from '@/components/ui/responsive-table
 import type { EmployeeTimesheet, TimesheetPeriod, DailyTimeRecord } from '@/types/time-attendance'
 
 interface TimesheetPageProps {
-  className?: string
+ className?: string
 }
 
 export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
@@ -222,15 +222,15 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
   const getStatusBadge = (status: string) => {
     const statusConfig = {
       draft: { variant: 'secondary', text: 'Draft' },
-      submitted: { variant: 'outline', text: 'Submitted', className: 'border-blue-600 text-blue-600' },
-      approved: { variant: 'default', text: 'Approved', className: 'bg-green-600' },
+ submitted: { variant: 'outline', text: 'Submitted', className: 'border-blue-600 text-blue-600' },
+ approved: { variant: 'default', text: 'Approved', className: 'bg-green-600' },
       rejected: { variant: 'destructive', text: 'Rejected' },
-      processed: { variant: 'outline', text: 'Processed', className: 'border-purple-600 text-purple-600' }
+ processed: { variant: 'outline', text: 'Processed', className: 'border-purple-600 text-purple-600' }
     }
 
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.draft
     return (
-      <Badge variant={config.variant as any} className={config.className}>
+ <Badge variant={config.variant as any} className={config.className}>
         {config.text}
       </Badge>
     )
@@ -266,30 +266,30 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     )
   }
 
   return (
-    <div className={`space-y-6 ${className}`}>
+ <div className={`space-y-6 ${className}`}>
       {/* Header */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+ <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Timesheets</h1>
-          <p className="text-muted-foreground">
+ <h1 className="text-2xl font-bold">Timesheets</h1>
+ <p className="text-muted-foreground">
             {showAllEmployees && currentUser?.role === 'admin'
               ? 'Manage employee timesheets and payroll periods'
               : 'View and manage your timesheets'
             }
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+ <div className="flex flex-wrap items-center gap-2">
           {/* Admin Toggle */}
           {currentUser?.role === 'admin' && (
-            <div className="flex items-center space-x-2">
-              <Label htmlFor="employee-toggle" className="text-sm font-medium">
+ <div className="flex items-center space-x-2">
+ <Label htmlFor="employee-toggle" className="text-sm font-medium">
                 {showAllEmployees ? 'All Employees' : 'My Timesheets'}
               </Label>
               <Switch
@@ -306,7 +306,7 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
             onClick={() => fetchTimesheetData(true)}
             disabled={refreshing}
           >
-            <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+ <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
 
@@ -316,7 +316,7 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
             onClick={exportToCSV}
             disabled={filteredTimesheets.length === 0}
           >
-            <Download className="h-4 w-4 mr-2" />
+ <Download className="h-4 w-4 mr-2" />
             Export ({filteredTimesheets.length})
           </Button>
 
@@ -325,7 +325,7 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
               size="sm"
               onClick={() => setNewPeriodDialogOpen(true)}
             >
-              <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
               New Period
             </Button>
           )}
@@ -333,10 +333,10 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
       </div>
 
       {/* Period Selection & Stats */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-        <Card className="lg:col-span-1">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm">Current Period</CardTitle>
+ <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+ <Card className="lg:col-span-1">
+ <CardHeader className="pb-3">
+ <CardTitle className="text-sm">Current Period</CardTitle>
           </CardHeader>
           <CardContent>
             <Select value={selectedPeriod} onValueChange={setSelectedPeriod}>
@@ -352,9 +352,9 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
               </SelectContent>
             </Select>
             {currentPeriod && (
-              <div className="mt-3 text-sm text-muted-foreground">
+ <div className="mt-3 text-sm text-muted-foreground">
                 <p>{new Date(currentPeriod.startDate).toLocaleDateString()} - {new Date(currentPeriod.endDate).toLocaleDateString()}</p>
-                <Badge variant="outline" className="mt-1">
+ <Badge variant="outline" className="mt-1">
                   {currentPeriod.status}
                 </Badge>
               </div>
@@ -363,36 +363,36 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
         </Card>
 
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center space-x-2">
-              <AlertTriangle className="h-8 w-8 text-orange-600" />
+ <CardContent className="pt-6">
+ <div className="flex items-center space-x-2">
+ <AlertTriangle className="h-8 w-8 text-orange-600" />
               <div>
-                <p className="text-2xl font-bold">{pendingApprovals}</p>
-                <p className="text-xs text-muted-foreground">Pending Approval</p>
+ <p className="text-2xl font-bold">{pendingApprovals}</p>
+ <p className="text-xs text-muted-foreground">Pending Approval</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center space-x-2">
-              <CheckCircle className="h-8 w-8 text-green-600" />
+ <CardContent className="pt-6">
+ <div className="flex items-center space-x-2">
+ <CheckCircle className="h-8 w-8 text-green-600" />
               <div>
-                <p className="text-2xl font-bold">{approvedTimesheets}</p>
-                <p className="text-xs text-muted-foreground">Approved</p>
+ <p className="text-2xl font-bold">{approvedTimesheets}</p>
+ <p className="text-xs text-muted-foreground">Approved</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center space-x-2">
-              <FileText className="h-8 w-8 text-blue-600" />
+ <CardContent className="pt-6">
+ <div className="flex items-center space-x-2">
+ <FileText className="h-8 w-8 text-blue-600" />
               <div>
-                <p className="text-2xl font-bold">{totalTimesheets}</p>
-                <p className="text-xs text-muted-foreground">Total Timesheets</p>
+ <p className="text-2xl font-bold">{totalTimesheets}</p>
+ <p className="text-xs text-muted-foreground">Total Timesheets</p>
               </div>
             </div>
           </CardContent>
@@ -401,15 +401,15 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
 
       {/* Search and Filters */}
       <Card>
-        <CardContent className="pt-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+ <CardContent className="pt-6">
+ <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+ <div className="relative">
+ <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
                 placeholder="Search employees, IDs, or departments..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+ className="pl-10"
               />
             </div>
 
@@ -427,8 +427,8 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
               </SelectContent>
             </Select>
 
-            <div className="text-sm text-muted-foreground flex items-center">
-              <Users className="h-4 w-4 mr-2" />
+ <div className="text-sm text-muted-foreground flex items-center">
+ <Users className="h-4 w-4 mr-2" />
               Showing {filteredTimesheets.length} of {totalTimesheets} timesheets
             </div>
           </div>
@@ -455,8 +455,8 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
                 mobileOrder: 1,
                 render: (timesheet) => (
                   <div>
-                    <div className="font-medium">{timesheet.employee?.name}</div>
-                    <div className="text-sm text-muted-foreground">
+ <div className="font-medium">{timesheet.employee?.name}</div>
+ <div className="text-sm text-muted-foreground">
                       {timesheet.employee?.employeeId}
                     </div>
                   </div>
@@ -506,7 +506,7 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
                 label: 'Actions',
                 mobileOrder: 8,
                 render: (timesheet) => (
-                  <div className="flex space-x-2">
+ <div className="flex space-x-2">
                     <Button
                       variant="outline"
                       size="sm"
@@ -515,25 +515,25 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
                         setViewDetailsOpen(true)
                       }}
                     >
-                      <Eye className="h-4 w-4" />
+ <Eye className="h-4 w-4" />
                     </Button>
                     {timesheet.submissionStatus === 'submitted' && (
                       <>
                         <Button
                           variant="outline"
                           size="sm"
-                          className="text-green-600 border-green-600 hover:bg-green-50"
+ className="text-green-600 border-green-600 hover:bg-green-50"
                           onClick={() => handleTimesheetAction(timesheet.id, 'approve')}
                         >
-                          <CheckCircle className="h-4 w-4" />
+ <CheckCircle className="h-4 w-4" />
                         </Button>
                         <Button
                           variant="outline"
                           size="sm"
-                          className="text-red-600 border-red-600 hover:bg-red-50"
+ className="text-red-600 border-red-600 hover:bg-red-50"
                           onClick={() => handleTimesheetAction(timesheet.id, 'reject')}
                         >
-                          <XCircle className="h-4 w-4" />
+ <XCircle className="h-4 w-4" />
                         </Button>
                       </>
                     )}
@@ -552,7 +552,7 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
 
       {/* Timesheet Details Dialog */}
       <Dialog open={viewDetailsOpen} onOpenChange={setViewDetailsOpen}>
-        <DialogContent className="max-w-4xl">
+ <DialogContent className="max-w-4xl">
           <DialogHeader>
             <DialogTitle>Timesheet Details</DialogTitle>
             <DialogDescription>
@@ -561,11 +561,11 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
           </DialogHeader>
           
           {selectedTimesheet && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+ <div className="space-y-4">
+ <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
                   <Label>Employee</Label>
-                  <p className="font-medium">{selectedTimesheet.employee?.name}</p>
+ <p className="font-medium">{selectedTimesheet.employee?.name}</p>
                 </div>
                 <div>
                   <Label>Department</Label>
@@ -581,29 +581,29 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 p-4 bg-muted rounded-lg">
+ <div className="grid grid-cols-2 md:grid-cols-3 gap-4 p-4 bg-muted rounded-lg">
                 <div>
                   <Label>Regular Hours</Label>
-                  <p className="text-xl font-bold text-blue-600">
+ <p className="text-xl font-bold text-blue-600">
                     {formatDuration(selectedTimesheet.totalRegularHours)}
                   </p>
                 </div>
                 <div>
                   <Label>Overtime Hours</Label>
-                  <p className="text-xl font-bold text-orange-600">
+ <p className="text-xl font-bold text-orange-600">
                     {formatDuration(selectedTimesheet.totalOvertimeHours)}
                   </p>
                 </div>
                 <div>
                   <Label>Total Pay</Label>
-                  <p className="text-xl font-bold text-green-600">
+ <p className="text-xl font-bold text-green-600">
                     {formatCurrency(selectedTimesheet.totalGrossPay || 0)}
                   </p>
                 </div>
               </div>
 
               {selectedTimesheet.submissionStatus === 'submitted' && (
-                <div className="space-y-3">
+ <div className="space-y-3">
                   <Label htmlFor="managerNotes">Manager Notes</Label>
                   <Textarea
                     id="managerNotes"
@@ -612,20 +612,20 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
                     placeholder="Add notes about this timesheet review..."
                     rows={3}
                   />
-                  <div className="flex justify-end space-x-2">
+ <div className="flex justify-end space-x-2">
                     <Button 
                       variant="outline"
-                      className="text-red-600 border-red-600 hover:bg-red-50"
+ className="text-red-600 border-red-600 hover:bg-red-50"
                       onClick={() => handleTimesheetAction(selectedTimesheet.id, 'reject', managerNotes)}
                     >
-                      <XCircle className="h-4 w-4 mr-2" />
+ <XCircle className="h-4 w-4 mr-2" />
                       Reject
                     </Button>
                     <Button 
-                      className="bg-green-600 hover:bg-green-700"
+ className="bg-green-600 hover:bg-green-700"
                       onClick={() => handleTimesheetAction(selectedTimesheet.id, 'approve', managerNotes)}
                     >
-                      <CheckCircle className="h-4 w-4 mr-2" />
+ <CheckCircle className="h-4 w-4 mr-2" />
                       Approve
                     </Button>
                   </div>

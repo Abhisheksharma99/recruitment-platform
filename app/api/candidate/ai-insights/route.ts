@@ -188,16 +188,16 @@ Respond ONLY with the JSON object, no additional text.
     // TIER 2: Fallback to Gemini if Groq failed
     if (!aiResponse) {
       try {
-        console.log('🚀 TIER 2: Trying Gemini (gemini-2.5-flash) as fallback...')
+        console.log('🚀 TIER 2: Trying Gemini (gemini-2.0-flash) as fallback...')
         const model = new ChatGoogleGenerativeAI({
-          model: "gemini-2.5-flash",
+          model: "gemini-2.0-flash",
           temperature: 0.7,
           apiKey: process.env.GEMINI_API_KEY,
         })
 
         const response = await model.invoke(context)
         aiResponse = response.content.toString()
-        modelUsed = 'gemini/gemini-2.5-flash'
+        modelUsed = 'gemini/gemini-2.0-flash'
         console.log('✅ Gemini succeeded for candidate insights')
       } catch (geminiError) {
         console.error('❌ Gemini TIER 2 also failed:', geminiError)

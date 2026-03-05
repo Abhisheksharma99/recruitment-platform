@@ -116,36 +116,36 @@ export function SuperAdminNavbar({ userName = "Super Admin" }: SuperAdminNavbarP
   ]
 
   return (
-    <nav className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
+ <nav className="bg-white dark:bg-card border-b border-border">
+ <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+ <div className="flex justify-between h-16">
           {/* Logo and Brand */}
-          <div className="flex items-center">
-            <div className="flex-shrink-0 flex items-center">
-              <Shield className="h-8 w-8 text-red-600" />
-              <span className="ml-2 text-xl font-bold text-gray-900 dark:text-white">
+ <div className="flex items-center">
+ <div className="flex-shrink-0 flex items-center">
+ <Shield className="h-8 w-8 text-red-600" />
+ <span className="ml-2 text-xl font-bold text-foreground">
                 RecruitPro
               </span>
-              <Badge className="ml-2 bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
+ <Badge className="ml-2 bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
                 Super Admin
               </Badge>
             </div>
             
             {/* Desktop Navigation */}
-            <div className="hidden md:ml-10 md:flex md:space-x-8">
+ <div className="hidden md:ml-10 md:flex md:space-x-8">
               {navigationItems.map((item) => {
                 const Icon = item.icon
                 return (
                   <Link
                     key={item.name}
                     href={item.href}
-                    className={`inline-flex items-center px-1 pt-1 text-sm font-medium border-b-2 transition-colors ${
+ className={`inline-flex items-center px-1 pt-1 text-sm font-medium border-b-2 transition-colors ${
                       item.current
                         ? "border-red-500 text-red-600 dark:text-red-400"
-                        : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-200"
+                        : "border-transparent text-muted-foreground hover:border-border hover:text-muted-foreground "
                     }`}
                   >
-                    <Icon className="h-4 w-4 mr-2" />
+ <Icon className="h-4 w-4 mr-2" />
                     {item.name}
                   </Link>
                 )
@@ -154,7 +154,7 @@ export function SuperAdminNavbar({ userName = "Super Admin" }: SuperAdminNavbarP
           </div>
 
           {/* Right side - Notifications, Theme toggle and User menu */}
-          <div className="hidden md:flex md:items-center md:space-x-4">
+ <div className="hidden md:flex md:items-center md:space-x-4">
             {/* Notifications */}
             {mounted && <NotificationsDropdown />}
 
@@ -166,9 +166,9 @@ export function SuperAdminNavbar({ userName = "Super Admin" }: SuperAdminNavbarP
                 onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
               >
                 {theme === "dark" ? (
-                  <Sun className="h-4 w-4" />
+ <Sun className="h-4 w-4" />
                 ) : (
-                  <Moon className="h-4 w-4" />
+ <Moon className="h-4 w-4" />
                 )}
               </Button>
             )}
@@ -176,20 +176,20 @@ export function SuperAdminNavbar({ userName = "Super Admin" }: SuperAdminNavbarP
             {/* User Menu */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="flex items-center space-x-2">
-                  <div className="w-8 h-8 bg-red-100 dark:bg-red-900 rounded-full flex items-center justify-center">
-                    <User className="h-4 w-4 text-red-600 dark:text-red-400" />
+ <Button variant="ghost" className="flex items-center space-x-2">
+ <div className="w-8 h-8 bg-red-100 dark:bg-red-900 rounded-full flex items-center justify-center">
+ <User className="h-4 w-4 text-red-600 dark:text-red-400" />
                   </div>
-                  <span className="text-sm font-medium">{userName}</span>
+ <span className="text-sm font-medium">{userName}</span>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
+ <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuItem disabled>
-                  <User className="h-4 w-4 mr-2" />
+ <User className="h-4 w-4 mr-2" />
                   {userName}
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={handleLogout} className="text-red-600">
-                  <LogOut className="h-4 w-4 mr-2" />
+ <DropdownMenuItem onClick={handleLogout} className="text-red-600">
+ <LogOut className="h-4 w-4 mr-2" />
                   Sign Out
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -197,7 +197,7 @@ export function SuperAdminNavbar({ userName = "Super Admin" }: SuperAdminNavbarP
           </div>
 
           {/* Mobile menu button */}
-          <div className="md:hidden flex items-center space-x-2">
+ <div className="md:hidden flex items-center space-x-2">
             {/* Mobile Theme Toggle */}
             {mounted && (
               <Button
@@ -206,9 +206,9 @@ export function SuperAdminNavbar({ userName = "Super Admin" }: SuperAdminNavbarP
                 onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
               >
                 {theme === "dark" ? (
-                  <Sun className="h-4 w-4" />
+ <Sun className="h-4 w-4" />
                 ) : (
-                  <Moon className="h-4 w-4" />
+ <Moon className="h-4 w-4" />
                 )}
               </Button>
             )}
@@ -218,9 +218,9 @@ export function SuperAdminNavbar({ userName = "Super Admin" }: SuperAdminNavbarP
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
               {mobileMenuOpen ? (
-                <X className="h-6 w-6" />
+ <X className="h-6 w-6" />
               ) : (
-                <Menu className="h-6 w-6" />
+ <Menu className="h-6 w-6" />
               )}
             </Button>
           </div>
@@ -229,8 +229,8 @@ export function SuperAdminNavbar({ userName = "Super Admin" }: SuperAdminNavbarP
 
       {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden">
-          <div className="px-2 pt-2 pb-3 space-y-1 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700">
+ <div className="md:hidden">
+ <div className="px-2 pt-2 pb-3 space-y-1 bg-white dark:bg-card border-t border-border">
             {navigationItems.map((item) => {
               const Icon = item.icon
               return (
@@ -238,32 +238,32 @@ export function SuperAdminNavbar({ userName = "Super Admin" }: SuperAdminNavbarP
                   key={item.name}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center px-3 py-2 rounded-md text-base font-medium transition-colors ${
+ className={`flex items-center px-3 py-2 rounded-md text-base font-medium transition-colors ${
                     item.current
                       ? "bg-red-50 border-red-500 text-red-600 dark:bg-red-900/20 dark:text-red-400"
-                      : "text-gray-500 hover:bg-gray-50 hover:text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-gray-200"
+                      : "text-muted-foreground hover:bg-muted hover:text-muted-foreground dark:hover:bg-card "
                   }`}
                 >
-                  <Icon className="h-5 w-5 mr-3" />
+ <Icon className="h-5 w-5 mr-3" />
                   {item.name}
                 </Link>
               )
             })}
             
             {/* Mobile User Section */}
-            <div className="border-t border-gray-200 dark:border-gray-700 mt-4 pt-4">
-              <div className="flex items-center px-3 py-2">
-                <div className="w-8 h-8 bg-red-100 dark:bg-red-900 rounded-full flex items-center justify-center">
-                  <User className="h-4 w-4 text-red-600 dark:text-red-400" />
+ <div className="border-t border-border mt-4 pt-4">
+ <div className="flex items-center px-3 py-2">
+ <div className="w-8 h-8 bg-red-100 dark:bg-red-900 rounded-full flex items-center justify-center">
+ <User className="h-4 w-4 text-red-600 dark:text-red-400" />
                 </div>
-                <span className="ml-3 text-sm font-medium text-gray-900 dark:text-white">{userName}</span>
+ <span className="ml-3 text-sm font-medium text-foreground">{userName}</span>
               </div>
               <Button
                 variant="ghost"
                 onClick={handleLogout}
-                className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+ className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
               >
-                <LogOut className="h-4 w-4 mr-3" />
+ <LogOut className="h-4 w-4 mr-3" />
                 Sign Out
               </Button>
             </div>

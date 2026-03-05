@@ -4,171 +4,133 @@ import React from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { RegistrationForm } from "@/components/auth/registration-form"
-import { Building2, CheckCircle, Users, Zap, Shield, BarChart3 } from "lucide-react"
+import { CheckCircle, Users, Zap, Shield, BarChart3 } from "lucide-react"
 
 export default function RegisterPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-850 dark:to-gray-800">
-      <div className="container mx-auto px-4 py-8">
+ <div className="min-h-screen bg-background relative">
+      {/* Subtle background effect */}
+ <div className="fixed inset-0 pointer-events-none">
+ <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-primary/3 rounded-full blur-3xl -translate-y-1/3 -translate-x-1/4" />
+ <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-chart-3/3 rounded-full blur-3xl translate-y-1/3 translate-x-1/4" />
+      </div>
+
+ <div className="container relative mx-auto px-4 py-8">
         {/* Header */}
-        <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-3 text-2xl font-bold text-gray-900 dark:text-white hover:opacity-80 transition-opacity">
-            <Image
-              src="/assets/nch_logo.png"
-              alt="NCHRecruitPro Logo"
-              width={32}
-              height={32}
-              className="rounded-md"
-            />
-            NCHRecruitPro
+ <div className="text-center mb-8">
+ <Link href="/" className="inline-flex items-center gap-3 hover:opacity-80 transition-opacity">
+ <div className="relative w-9 h-9 rounded-xl overflow-hidden shadow-md shadow-primary/20">
+              <Image
+                src="/assets/nch_logo.png"
+                alt="NCHRecruitPro"
+                width={36}
+                height={36}
+ className="object-cover"
+              />
+            </div>
+ <span className="text-xl font-bold text-foreground tracking-tight">NCHRecruitPro</span>
           </Link>
-          <p className="text-gray-600 dark:text-gray-300 mt-2">
+ <p className="text-muted-foreground mt-2 text-sm">
             Join thousands of companies revolutionizing their hiring process
           </p>
         </div>
 
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-start">
+ <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-start">
           {/* Left Side - Benefits */}
-          <div className="space-y-8">
+ <div className="space-y-8 hidden lg:block">
             <div>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+ <h1 className="text-3xl lg:text-4xl font-bold text-foreground mb-4 tracking-tight">
                 Start Your Free Trial Today
               </h1>
-              <p className="text-xl text-gray-600 dark:text-gray-300">
+ <p className="text-lg text-muted-foreground">
                 Transform your recruitment process with AI-powered tools designed for modern hiring teams.
               </p>
             </div>
 
             {/* Key Benefits */}
-            <div className="space-y-6">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <Zap className="w-6 h-6 text-blue-600" />
+ <div className="space-y-5">
+              {[
+                { icon: Zap, color: "text-primary", bg: "bg-primary/10", title: "AI-Powered Matching", desc: "Our advanced AI analyzes resumes and automatically matches candidates with job requirements, saving hours of manual screening." },
+                { icon: Users, color: "text-chart-3", bg: "bg-chart-3/10", title: "Team Collaboration", desc: "Built-in messaging, notes, and feedback systems keep your entire hiring team aligned and productive." },
+                { icon: BarChart3, color: "text-chart-4", bg: "bg-chart-4/10", title: "Advanced Analytics", desc: "Track hiring metrics, performance, ROI, and identify bottlenecks with our comprehensive analytics dashboard." },
+                { icon: Shield, color: "text-chart-2", bg: "bg-chart-2/10", title: "Enterprise Security", desc: "SOC 2 Type II compliant with bank-level encryption, GDPR compliance, and enterprise-grade security standards." },
+              ].map((feature) => (
+ <div key={feature.title} className="flex items-start gap-4 group">
+ <div className={`w-11 h-11 ${feature.bg} rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform`}>
+ <feature.icon className={`w-5 h-5 ${feature.color}`} />
+                  </div>
+                  <div>
+ <h3 className="text-base font-semibold text-foreground">{feature.title}</h3>
+ <p className="text-sm text-muted-foreground mt-0.5">{feature.desc}</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">AI-Powered Matching</h3>
-                  <p className="text-gray-600 dark:text-gray-300">
-                    Our advanced AI analyzes resumes and automatically matches candidates with job requirements, 
-                    saving you hours of manual screening.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-green-100 dark:bg-green-900/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <Users className="w-6 h-6 text-green-600" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Team Collaboration</h3>
-                  <p className="text-gray-600 dark:text-gray-300">
-                    Built-in messaging, notes, and feedback systems keep your entire hiring team 
-                    aligned and productive throughout the process.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <BarChart3 className="w-6 h-6 text-purple-600" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Advanced Analytics</h3>
-                  <p className="text-gray-600 dark:text-gray-300">
-                    Track hiring metrics, performance, ROI, and identify bottlenecks 
-                    with our comprehensive analytics dashboard.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-orange-100 dark:bg-orange-900/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <Shield className="w-6 h-6 text-orange-600" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Enterprise Security</h3>
-                  <p className="text-gray-600 dark:text-gray-300">
-                    SOC 2 Type II compliant with bank-level encryption, GDPR compliance, 
-                    and enterprise-grade security standards.
-                  </p>
-                </div>
-              </div>
+              ))}
             </div>
 
-            {/* Trust Indicators */}
-            <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-lg">
-              <h3 className="font-semibold text-gray-900 dark:text-white mb-4">
+            {/* Trust Card */}
+ <div className="bg-card rounded-xl p-6 border border-border shadow-sm">
+ <h3 className="font-semibold text-foreground mb-4">
                 Trusted by 500+ Companies
               </h3>
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-500" />
-                  <span>Free trial</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-500" />
-                  <span>No credit card required</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-500" />
-                  <span>Cancel anytime</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-500" />
-                  <span>24/7 support</span>
-                </div>
+ <div className="grid grid-cols-2 gap-3 text-sm">
+                {["Free trial", "No credit card required", "Cancel anytime", "24/7 support"].map((item) => (
+ <div key={item} className="flex items-center gap-2 text-muted-foreground">
+ <CheckCircle className="w-4 h-4 text-chart-3 shrink-0" />
+                    <span>{item}</span>
+                  </div>
+                ))}
               </div>
             </div>
 
             {/* Social Proof */}
-            <div className="text-center lg:text-left">
-              <div className="flex items-center justify-center lg:justify-start gap-4 mb-4">
-                <div className="flex -space-x-2">
+            <div>
+ <div className="flex items-center gap-4 mb-3">
+ <div className="flex -space-x-2">
                   {[1, 2, 3, 4, 5].map((i) => (
                     <div
                       key={i}
-                      className="w-8 h-8 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full border-2 border-white dark:border-gray-800 flex items-center justify-center text-xs font-semibold text-white"
+ className="w-8 h-8 bg-gradient-to-br from-primary to-chart-4 rounded-full border-2 border-background flex items-center justify-center text-xs font-semibold text-white"
                     >
                       {String.fromCharCode(64 + i)}
                     </div>
                   ))}
                 </div>
-                <div className="text-sm text-gray-600 dark:text-gray-300">
-                  <div className="flex items-center gap-1">
+ <div className="text-sm text-muted-foreground">
+ <div className="flex items-center gap-0.5 text-amber-500">
                     {[1, 2, 3, 4, 5].map((i) => (
-                      <div key={i} className="w-4 h-4 text-yellow-400">★</div>
+ <span key={i} className="text-sm">&#9733;</span>
                     ))}
                   </div>
                   <span>Rated 4.9/5 by our users</span>
                 </div>
               </div>
-              <p className="text-sm text-gray-500 dark:text-gray-400 italic">
-                "NCHRecruitPro has transformed how we hire. The AI matching saves us 
-                hours every week, and the analytics help us make better decisions."
+ <p className="text-sm text-muted-foreground italic">
+                "NCHRecruitPro has transformed how we hire. The AI matching saves us
+                hours every week."
               </p>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-300 mt-1">
+ <p className="text-sm font-medium text-foreground/70 mt-1">
                 — Sarah Chen, HR Director at TechStart Inc.
               </p>
             </div>
           </div>
 
           {/* Right Side - Registration Form */}
-          <div className="lg:sticky lg:top-8">
+ <div className="lg:sticky lg:top-8">
             <RegistrationForm />
           </div>
         </div>
 
         {/* Footer */}
-        <div className="text-center mt-12 pt-8 border-t border-gray-200 dark:border-gray-700">
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+ <div className="text-center mt-12 pt-8 border-t border-border">
+ <p className="text-sm text-muted-foreground mb-4">
             Already have an account?{" "}
-            <Link href="/login" className="text-blue-600 hover:text-blue-700 font-medium">
+ <Link href="/login" className="text-primary hover:text-primary/80 font-medium transition-colors">
               Sign in here
             </Link>
           </p>
-          <div className="flex justify-center gap-6 text-xs text-gray-400">
-            <Link href="/privacy" className="hover:text-gray-600">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-gray-600">Terms of Service</Link>
-            <Link href="/contact" className="hover:text-gray-600">Support</Link>
+ <div className="flex justify-center gap-6 text-xs text-muted-foreground">
+ <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</Link>
+ <Link href="/terms" className="hover:text-foreground transition-colors">Terms of Service</Link>
           </div>
         </div>
       </div>

@@ -392,10 +392,10 @@ export function EnhancedChatbotWidget() {
     const isLow = percentage > 80;
 
     return (
-      <div className={`text-xs flex items-center gap-1 ${isLow ? 'text-orange-500' : 'text-muted-foreground'}`}>
-        <Zap className="h-3 w-3" />
+ <div className={`text-xs flex items-center gap-1 ${isLow ? 'text-orange-500' : 'text-muted-foreground'}`}>
+ <Zap className="h-3 w-3" />
         <span>{usage.remainingTokens.toLocaleString()} tokens left</span>
-        {isLow && <AlertTriangle className="h-3 w-3" />}
+ {isLow && <AlertTriangle className="h-3 w-3" />}
       </div>
     );
   };
@@ -409,16 +409,16 @@ export function EnhancedChatbotWidget() {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             exit={{ scale: 0 }}
-            className="fixed bottom-4 right-4 z-50"
+ className="fixed bottom-4 right-4 z-50"
           >
             <Button
               size="lg"
-              className="h-14 w-14 rounded-full shadow-lg bg-primary hover:bg-primary/90 relative"
+ className="h-14 w-14 rounded-full shadow-lg bg-primary hover:bg-primary/90 relative"
               onClick={() => setIsOpen(true)}
             >
-              <MessageCircle className="h-6 w-6" />
+ <MessageCircle className="h-6 w-6" />
               {hasNewMessage && (
-                <div className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full animate-pulse" />
+ <div className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full animate-pulse" />
               )}
             </Button>
           </motion.div>
@@ -432,55 +432,55 @@ export function EnhancedChatbotWidget() {
             initial={{ opacity: 0, y: 100 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 100 }}
-            className="fixed bottom-4 right-4 z-50 w-[480px] h-[600px] shadow-2xl max-h-[calc(100vh-2rem)]"
+ className="fixed bottom-4 right-4 left-4 sm:left-auto z-50 sm:w-[480px] h-[600px] shadow-2xl max-h-[calc(100vh-2rem)]"
           >
-            <Card className="h-full flex flex-col">
-              <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <Bot className="h-5 w-5 text-primary" />
+ <Card className="h-full flex flex-col">
+ <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-lg flex items-center gap-2">
+ <Bot className="h-5 w-5 text-primary" />
                   AI Assistant
                 </CardTitle>
-                <div className="flex items-center gap-1">
+ <div className="flex items-center gap-1">
                   {formatTokenInfo()}
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => setIsMinimized(!isMinimized)}
                   >
-                    {isMinimized ? <Maximize2 className="h-4 w-4" /> : <Minimize2 className="h-4 w-4" />}
+ {isMinimized ? <Maximize2 className="h-4 w-4" /> : <Minimize2 className="h-4 w-4" />}
                   </Button>
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => setIsOpen(false)}
                   >
-                    <X className="h-4 w-4" />
+ <X className="h-4 w-4" />
                   </Button>
                 </div>
               </CardHeader>
 
               {!isMinimized && (
                 <>
-                  <CardContent className="flex-1 p-0 overflow-hidden">
-                    <ScrollArea className="h-full px-4">
-                      <div className="space-y-4 py-4 min-h-0">
+ <CardContent className="flex-1 p-0 overflow-hidden">
+ <ScrollArea className="h-full px-4">
+ <div className="space-y-4 py-4 min-h-0">
                         {messages.map((message) => (
                           <div
                             key={message.id}
-                            className={`flex gap-3 ${
+ className={`flex gap-3 ${
                               message.role === 'user' ? 'justify-end' : 'justify-start'
                             }`}
                           >
                             {message.role === 'assistant' && (
-                              <Avatar className="h-8 w-8">
+ <Avatar className="h-8 w-8">
                                 <AvatarFallback>
-                                  <Bot className="h-4 w-4" />
+ <Bot className="h-4 w-4" />
                                 </AvatarFallback>
                               </Avatar>
                             )}
 
                             <div
-                              className={`max-w-[80%] rounded-lg p-3 ${
+ className={`max-w-[80%] rounded-lg p-3 ${
                                 message.role === 'user'
                                   ? 'bg-primary text-primary-foreground'
                                   : message.error
@@ -491,17 +491,17 @@ export function EnhancedChatbotWidget() {
                               <AIChatMarkdown content={message.content} />
 
                               {message.tokensUsed && (
-                                <div className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
-                                  <Zap className="h-3 w-3" />
+ <div className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
+ <Zap className="h-3 w-3" />
                                   {message.tokensUsed} tokens
                                 </div>
                               )}
                             </div>
 
                             {message.role === 'user' && (
-                              <Avatar className="h-8 w-8">
+ <Avatar className="h-8 w-8">
                                 <AvatarFallback>
-                                  <User className="h-4 w-4" />
+ <User className="h-4 w-4" />
                                 </AvatarFallback>
                               </Avatar>
                             )}
@@ -509,16 +509,16 @@ export function EnhancedChatbotWidget() {
                         ))}
 
                         {isLoading && (
-                          <div className="flex gap-3 justify-start">
-                            <Avatar className="h-8 w-8">
+ <div className="flex gap-3 justify-start">
+ <Avatar className="h-8 w-8">
                               <AvatarFallback>
-                                <Bot className="h-4 w-4" />
+ <Bot className="h-4 w-4" />
                               </AvatarFallback>
                             </Avatar>
-                            <div className="bg-muted rounded-lg p-3">
-                              <div className="flex items-center gap-2">
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                                <span className="text-sm">AI is thinking...</span>
+ <div className="bg-muted rounded-lg p-3">
+ <div className="flex items-center gap-2">
+ <Loader2 className="h-4 w-4 animate-spin" />
+ <span className="text-sm">AI is thinking...</span>
                               </div>
                             </div>
                           </div>
@@ -528,22 +528,22 @@ export function EnhancedChatbotWidget() {
                     </ScrollArea>
                   </CardContent>
 
-                  <CardFooter className="flex-col gap-2 p-4 bg-background border-t shrink-0">
+ <CardFooter className="flex-col gap-2 p-4 bg-background border-t shrink-0">
                     {file && (
-                      <div className="w-full flex items-center gap-2 p-2 bg-muted rounded-lg">
-                        <FileText className="h-4 w-4" />
-                        <span className="text-sm flex-1 truncate">{file.name}</span>
+ <div className="w-full flex items-center gap-2 p-2 bg-muted rounded-lg">
+ <FileText className="h-4 w-4" />
+ <span className="text-sm flex-1 truncate">{file.name}</span>
                         <Button
                           variant="ghost"
                           size="sm"
                           onClick={() => setFile(null)}
                         >
-                          <X className="h-3 w-3" />
+ <X className="h-3 w-3" />
                         </Button>
                       </div>
                     )}
 
-                    <div className="flex gap-2 w-full items-end">
+ <div className="flex gap-2 w-full items-end">
                       <Input
                         placeholder="Type your message..."
                         value={input}
@@ -555,7 +555,7 @@ export function EnhancedChatbotWidget() {
                           }
                         }}
                         disabled={isLoading || tokenLoading}
-                        className="flex-1 min-h-[40px]"
+ className="flex-1 min-h-[40px]"
                       />
 
                       <Button
@@ -564,7 +564,7 @@ export function EnhancedChatbotWidget() {
                         onClick={() => fileInputRef.current?.click()}
                         disabled={isLoading}
                       >
-                        <Upload className="h-4 w-4" />
+ <Upload className="h-4 w-4" />
                       </Button>
 
                       <Button
@@ -573,7 +573,7 @@ export function EnhancedChatbotWidget() {
                         onClick={clearChat}
                         disabled={isLoading || messages.length === 0}
                       >
-                        <Trash2 className="h-4 w-4" />
+ <Trash2 className="h-4 w-4" />
                       </Button>
 
                       <Button
@@ -581,7 +581,7 @@ export function EnhancedChatbotWidget() {
                         onClick={() => handleSendMessage()}
                         disabled={(!input.trim() && !file) || isLoading || tokenLoading}
                       >
-                        <Send className="h-4 w-4" />
+ <Send className="h-4 w-4" />
                       </Button>
                     </div>
 
@@ -590,7 +590,7 @@ export function EnhancedChatbotWidget() {
                       type="file"
                       accept=".pdf,.doc,.docx"
                       onChange={handleFileUpload}
-                      className="hidden"
+ className="hidden"
                     />
                   </CardFooter>
                 </>

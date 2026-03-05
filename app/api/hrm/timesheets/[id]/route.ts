@@ -4,7 +4,7 @@ import { executeQuery } from "@/lib/db";
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const user = await getCurrentUser();
@@ -12,7 +12,7 @@ export async function PUT(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { id: timesheetId } = params;
+    const { id: timesheetId } = await params;
     const { action, managerNotes } = await request.json();
 
     if (!action || !['approve', 'reject'].includes(action)) {

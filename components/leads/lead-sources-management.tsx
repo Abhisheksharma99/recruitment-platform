@@ -221,7 +221,7 @@ export default function LeadSourcesManagement() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'active': return 'text-green-600'
-      case 'inactive': return 'text-gray-600'
+      case 'inactive': return 'text-muted-foreground'
       case 'error': return 'text-red-600'
       default: return 'text-yellow-600'
     }
@@ -229,10 +229,10 @@ export default function LeadSourcesManagement() {
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'active': return <CheckCircle className="h-4 w-4 text-green-500" />
-      case 'inactive': return <XCircle className="h-4 w-4 text-gray-500" />
-      case 'error': return <AlertCircle className="h-4 w-4 text-red-500" />
-      default: return <Clock className="h-4 w-4 text-yellow-500" />
+ case 'active': return <CheckCircle className="h-4 w-4 text-green-500" />
+ case 'inactive': return <XCircle className="h-4 w-4 text-muted-foreground" />
+ case 'error': return <AlertCircle className="h-4 w-4 text-red-500" />
+ default: return <Clock className="h-4 w-4 text-yellow-500" />
     }
   }
 
@@ -243,37 +243,37 @@ export default function LeadSourcesManagement() {
   }
 
   return (
-    <div className="space-y-6">
+ <div className="space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-center">
+ <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold">Lead Sources</h1>
-          <p className="text-muted-foreground">
+ <h1 className="text-2xl sm:text-3xl font-bold">Lead Sources</h1>
+ <p className="text-muted-foreground">
             Manage and monitor your lead generation sources
           </p>
         </div>
-        <div className="flex gap-2">
+ <div className="flex gap-2">
           <Button variant="outline" onClick={fetchSources} disabled={loading}>
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+ <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
           <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
             <DialogTrigger asChild>
               <Button>
-                <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
                 Add Source
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl">
+ <DialogContent className="max-w-2xl">
               <DialogHeader>
                 <DialogTitle>Create Lead Source</DialogTitle>
                 <DialogDescription>
                   Add a new source for lead generation
                 </DialogDescription>
               </DialogHeader>
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
+ <div className="space-y-4">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+ <div className="space-y-2">
                     <Label htmlFor="name">Source Name</Label>
                     <Input
                       id="name"
@@ -282,7 +282,7 @@ export default function LeadSourcesManagement() {
                       placeholder="e.g., LinkedIn Tech Companies"
                     />
                   </div>
-                  <div className="space-y-2">
+ <div className="space-y-2">
                     <Label htmlFor="type">Source Type</Label>
                     <Select
                       value={createForm.type}
@@ -296,8 +296,8 @@ export default function LeadSourcesManagement() {
                           const Icon = type.icon
                           return (
                             <SelectItem key={type.value} value={type.value}>
-                              <div className="flex items-center space-x-2">
-                                <Icon className="h-4 w-4" />
+ <div className="flex items-center space-x-2">
+ <Icon className="h-4 w-4" />
                                 <span>{type.label}</span>
                               </div>
                             </SelectItem>
@@ -310,8 +310,8 @@ export default function LeadSourcesManagement() {
 
                 {/* Type-specific configuration */}
                 {createForm.type === 'linkedin' && (
-                  <div className="space-y-4">
-                    <div className="space-y-2">
+ <div className="space-y-4">
+ <div className="space-y-2">
                       <Label>Search Keywords</Label>
                       <Textarea
                         placeholder="software engineer, developer, tech lead"
@@ -324,7 +324,7 @@ export default function LeadSourcesManagement() {
                         }))}
                       />
                     </div>
-                    <div className="space-y-2">
+ <div className="space-y-2">
                       <Label>Daily Limit</Label>
                       <Input
                         type="number"
@@ -342,8 +342,8 @@ export default function LeadSourcesManagement() {
                 )}
 
                 {createForm.type === 'api' && (
-                  <div className="space-y-4">
-                    <div className="space-y-2">
+ <div className="space-y-4">
+ <div className="space-y-2">
                       <Label>API Endpoint</Label>
                       <Input
                         placeholder="https://api.example.com/leads"
@@ -356,7 +356,7 @@ export default function LeadSourcesManagement() {
                         }))}
                       />
                     </div>
-                    <div className="space-y-2">
+ <div className="space-y-2">
                       <Label>API Key</Label>
                       <Input
                         type="password"
@@ -374,8 +374,8 @@ export default function LeadSourcesManagement() {
                 )}
 
                 {createForm.type === 'csv_import' && (
-                  <div className="space-y-4">
-                    <div className="space-y-2">
+ <div className="space-y-4">
+ <div className="space-y-2">
                       <Label>Required Fields</Label>
                       <Textarea
                         placeholder="company_name, contact_email, contact_name"
@@ -388,7 +388,7 @@ export default function LeadSourcesManagement() {
                         }))}
                       />
                     </div>
-                    <div className="space-y-2">
+ <div className="space-y-2">
                       <Label>Max File Size (MB)</Label>
                       <Input
                         type="number"
@@ -405,7 +405,7 @@ export default function LeadSourcesManagement() {
                   </div>
                 )}
 
-                <div className="space-y-2">
+ <div className="space-y-2">
                   <Label>Rate Limit (requests per minute)</Label>
                   <Input
                     type="number"
@@ -420,7 +420,7 @@ export default function LeadSourcesManagement() {
                   />
                 </div>
 
-                <div className="flex justify-end space-x-2">
+ <div className="flex justify-end space-x-2">
                   <Button variant="outline" onClick={() => setShowCreateDialog(false)}>
                     Cancel
                   </Button>
@@ -436,61 +436,61 @@ export default function LeadSourcesManagement() {
 
       {/* Stats Cards */}
       {stats && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Sources</CardTitle>
-              <Database className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Total Sources</CardTitle>
+ <Database className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.total}</div>
-              <p className="text-xs text-muted-foreground">
+ <div className="text-2xl font-bold">{stats.total}</div>
+ <p className="text-xs text-muted-foreground">
                 {stats.active} active, {stats.inactive} inactive
               </p>
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Leads</CardTitle>
-              <TrendingUp className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Total Leads</CardTitle>
+ <TrendingUp className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.totalLeadsCollected.toLocaleString()}</div>
-              <p className="text-xs text-muted-foreground">
+ <div className="text-2xl font-bold">{stats.totalLeadsCollected.toLocaleString()}</div>
+ <p className="text-xs text-muted-foreground">
                 Collected from all sources
               </p>
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">API Sources</CardTitle>
-              <Code className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">API Sources</CardTitle>
+ <Code className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.byType.api || 0}</div>
+ <div className="text-2xl font-bold">{stats.byType.api || 0}</div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">JobSpy Sources</CardTitle>
-              <Zap className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">JobSpy Sources</CardTitle>
+ <Zap className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.byType.jobspy || 0}</div>
+ <div className="text-2xl font-bold">{stats.byType.jobspy || 0}</div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Recently Synced</CardTitle>
-              <RefreshCw className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Recently Synced</CardTitle>
+ <RefreshCw className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.recentlySynced}</div>
-              <p className="text-xs text-muted-foreground">
+ <div className="text-2xl font-bold">{stats.recentlySynced}</div>
+ <p className="text-xs text-muted-foreground">
                 Last 24 hours
               </p>
             </CardContent>
@@ -499,18 +499,18 @@ export default function LeadSourcesManagement() {
       )}
 
       {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="flex-1">
+ <div className="flex flex-col sm:flex-row gap-4">
+ <div className="flex-1">
           <Input
             placeholder="Search sources..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="max-w-sm"
+ className="max-w-sm"
           />
         </div>
-        <div className="flex gap-2">
+ <div className="flex gap-2">
           <Select value={typeFilter} onValueChange={setTypeFilter}>
-            <SelectTrigger className="w-[140px]">
+ <SelectTrigger className="w-[140px]">
               <SelectValue placeholder="All Types" />
             </SelectTrigger>
             <SelectContent>
@@ -523,7 +523,7 @@ export default function LeadSourcesManagement() {
             </SelectContent>
           </Select>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[140px]">
+ <SelectTrigger className="w-[140px]">
               <SelectValue placeholder="All Status" />
             </SelectTrigger>
             <SelectContent>
@@ -536,52 +536,52 @@ export default function LeadSourcesManagement() {
       </div>
 
       {/* Sources Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredSources.map((source) => {
           const SourceIcon = getSourceIcon(source.type)
           return (
             <Card key={source.id}>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <div className="flex items-center space-x-2">
-                  <SourceIcon className="h-5 w-5" />
-                  <CardTitle className="text-lg">{source.name}</CardTitle>
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <div className="flex items-center space-x-2">
+ <SourceIcon className="h-5 w-5" />
+ <CardTitle className="text-lg">{source.name}</CardTitle>
                 </div>
-                <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                   {getStatusIcon(source.status)}
-                  <Badge variant="outline" className="text-xs">
+ <Badge variant="outline" className="text-xs">
                     {source.type}
                   </Badge>
                 </div>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4 text-sm">
+ <CardContent className="space-y-4">
+ <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
-                    <p className="text-muted-foreground">Total Leads</p>
-                    <p className="font-semibold">{source.leadsCount.toLocaleString()}</p>
+ <p className="text-muted-foreground">Total Leads</p>
+ <p className="font-semibold">{source.leadsCount.toLocaleString()}</p>
                   </div>
                   <div>
-                    <p className="text-muted-foreground">This Month</p>
-                    <p className="font-semibold">{source.leadsThisMonth}</p>
+ <p className="text-muted-foreground">This Month</p>
+ <p className="font-semibold">{source.leadsThisMonth}</p>
                   </div>
                   <div>
-                    <p className="text-muted-foreground">Qualified</p>
-                    <p className="font-semibold">{source.qualifiedLeads}</p>
+ <p className="text-muted-foreground">Qualified</p>
+ <p className="font-semibold">{source.qualifiedLeads}</p>
                   </div>
                   <div>
-                    <p className="text-muted-foreground">Quality Score</p>
-                    <p className={`font-semibold ${getPerformanceColor(source.avgQualityScore)}`}>
+ <p className="text-muted-foreground">Quality Score</p>
+ <p className={`font-semibold ${getPerformanceColor(source.avgQualityScore)}`}>
                       {source.avgQualityScore ? source.avgQualityScore.toFixed(1) : 'N/A'}
                     </p>
                   </div>
                 </div>
 
                 {source.lastSyncAt && (
-                  <div className="text-xs text-muted-foreground">
+ <div className="text-xs text-muted-foreground">
                     Last sync: {new Date(source.lastSyncAt).toLocaleDateString()}
                   </div>
                 )}
 
-                <div className="flex justify-between">
+ <div className="flex justify-between">
                   <Button
                     size="sm"
                     variant="outline"
@@ -590,7 +590,7 @@ export default function LeadSourcesManagement() {
                       setShowEditDialog(true)
                     }}
                   >
-                    <Edit className="h-4 w-4 mr-2" />
+ <Edit className="h-4 w-4 mr-2" />
                     Edit
                   </Button>
                   <Button
@@ -598,7 +598,7 @@ export default function LeadSourcesManagement() {
                     variant="outline"
                     onClick={() => handleDeleteSource(source.id)}
                   >
-                    <Trash2 className="h-4 w-4 mr-2" />
+ <Trash2 className="h-4 w-4 mr-2" />
                     Delete
                   </Button>
                 </div>
@@ -610,18 +610,18 @@ export default function LeadSourcesManagement() {
 
       {filteredSources.length === 0 && (
         <Card>
-          <CardContent className="flex items-center justify-center py-8">
-            <div className="text-center">
-              <Database className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-semibold">No Sources Found</h3>
-              <p className="text-muted-foreground mb-4">
+ <CardContent className="flex items-center justify-center py-8">
+ <div className="text-center">
+ <Database className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <h3 className="text-lg font-semibold">No Sources Found</h3>
+ <p className="text-muted-foreground mb-4">
                 {searchTerm || typeFilter !== 'all' || statusFilter !== 'all'
                   ? 'No sources match your current filters'
                   : 'Get started by adding your first lead source'
                 }
               </p>
               <Button onClick={() => setShowCreateDialog(true)}>
-                <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
                 Add First Source
               </Button>
             </div>
@@ -631,7 +631,7 @@ export default function LeadSourcesManagement() {
 
       {/* Edit Dialog */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-        <DialogContent className="max-w-2xl">
+ <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Edit Source: {selectedSource?.name}</DialogTitle>
             <DialogDescription>
@@ -639,9 +639,9 @@ export default function LeadSourcesManagement() {
             </DialogDescription>
           </DialogHeader>
           {selectedSource && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
+ <div className="space-y-4">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+ <div className="space-y-2">
                   <Label htmlFor="edit-name">Source Name</Label>
                   <Input
                     id="edit-name"
@@ -649,7 +649,7 @@ export default function LeadSourcesManagement() {
                     onChange={(e) => setSelectedSource(prev => prev ? { ...prev, name: e.target.value } : null)}
                   />
                 </div>
-                <div className="space-y-2">
+ <div className="space-y-2">
                   <Label htmlFor="edit-status">Status</Label>
                   <Select
                     defaultValue={selectedSource.status}
@@ -666,7 +666,7 @@ export default function LeadSourcesManagement() {
                 </div>
               </div>
 
-              <div className="flex justify-end space-x-2">
+ <div className="flex justify-end space-x-2">
                 <Button variant="outline" onClick={() => setShowEditDialog(false)}>
                   Cancel
                 </Button>

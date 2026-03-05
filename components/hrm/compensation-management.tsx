@@ -31,7 +31,7 @@ import {
 import { CompensationPlan, PayGrade } from '@/types/payroll'
 
 interface CompensationManagementProps {
-  className?: string
+ className?: string
 }
 
 export function CompensationManagement({ className }: CompensationManagementProps) {
@@ -209,24 +209,24 @@ export function CompensationManagement({ className }: CompensationManagementProp
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+ <div className="flex items-center justify-center p-8">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
       </div>
     )
   }
 
   return (
-    <div className={className}>
-      <div className="flex justify-between items-center mb-6">
+ <div className={className}>
+ <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Compensation Management</h1>
-          <p className="text-gray-600">Manage salary structures and compensation plans</p>
+ <h1 className="text-2xl font-bold text-foreground">Compensation Management</h1>
+ <p className="text-muted-foreground">Manage salary structures and compensation plans</p>
         </div>
-        <div className="flex space-x-2">
+ <div className="flex space-x-2">
           <ResponsiveModal open={isGradeDialogOpen} onOpenChange={setIsGradeDialogOpen}>
             <ResponsiveModalTrigger asChild>
               <Button variant="outline">
-                <Award className="h-4 w-4 mr-2" />
+ <Award className="h-4 w-4 mr-2" />
                 Manage Pay Grades
               </Button>
             </ResponsiveModalTrigger>
@@ -237,7 +237,7 @@ export function CompensationManagement({ className }: CompensationManagementProp
                   Define a new pay grade with salary ranges
                 </ResponsiveModalDescription>
               </ResponsiveModalHeader>
-              <div className="space-y-4">
+ <div className="space-y-4">
                 <div>
                   <Label htmlFor="gradeName">Grade Name</Label>
                   <Input 
@@ -247,7 +247,7 @@ export function CompensationManagement({ className }: CompensationManagementProp
                     onChange={(e) => setFormData({...formData, gradeName: e.target.value})}
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="gradeCode">Grade Code</Label>
                     <Input 
@@ -284,7 +284,7 @@ export function CompensationManagement({ className }: CompensationManagementProp
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="grid grid-cols-3 gap-4">
+ <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <Label htmlFor="minSalary">Min Salary</Label>
                     <Input 
@@ -336,8 +336,8 @@ export function CompensationManagement({ className }: CompensationManagementProp
           
           <ResponsiveModal open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
             <ResponsiveModalTrigger asChild>
-              <Button className="bg-blue-600 hover:bg-blue-700">
-                <Plus className="h-4 w-4 mr-2" />
+ <Button className="bg-blue-600 hover:bg-blue-700">
+ <Plus className="h-4 w-4 mr-2" />
                 New Compensation Plan
               </Button>
             </ResponsiveModalTrigger>
@@ -348,7 +348,7 @@ export function CompensationManagement({ className }: CompensationManagementProp
                   Set up compensation for an employee
                 </ResponsiveModalDescription>
               </ResponsiveModalHeader>
-              <div className="space-y-4">
+ <div className="space-y-4">
                 <div>
                   <Label htmlFor="employee">Employee</Label>
                   <Select value={formData.employeeId} onValueChange={(value) => setFormData({...formData, employeeId: value})}>
@@ -389,7 +389,7 @@ export function CompensationManagement({ className }: CompensationManagementProp
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="baseSalary">Base Salary</Label>
                     <Input 
@@ -416,7 +416,7 @@ export function CompensationManagement({ className }: CompensationManagementProp
                     </Select>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="overtimeRate">Overtime Rate</Label>
                     <Input 
@@ -449,7 +449,7 @@ export function CompensationManagement({ className }: CompensationManagementProp
                     onChange={(e) => setFormData({...formData, effectiveDate: e.target.value})}
                   />
                 </div>
-                <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                   <input
                     type="checkbox"
                     id="bonusEligible"
@@ -469,68 +469,68 @@ export function CompensationManagement({ className }: CompensationManagementProp
         </div>
       </div>
 
-      <div className="grid gap-6 mb-8 md:grid-cols-2 lg:grid-cols-4">
+ <div className="grid gap-6 mb-8 md:grid-cols-2 lg:grid-cols-4">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Budget</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Total Budget</CardTitle>
+ <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${totalCompensationBudget.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground">
+ <div className="text-2xl font-bold">${totalCompensationBudget.toLocaleString()}</div>
+ <p className="text-xs text-muted-foreground">
               Annual compensation budget
             </p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Average Salary</CardTitle>
-            <BarChart3 className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Average Salary</CardTitle>
+ <BarChart3 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${averageSalary.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground">
+ <div className="text-2xl font-bold">${averageSalary.toLocaleString()}</div>
+ <p className="text-xs text-muted-foreground">
               Across all employees
             </p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Plans</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Active Plans</CardTitle>
+ <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{compensationPlans.length}</div>
-            <p className="text-xs text-muted-foreground">
+ <div className="text-2xl font-bold">{compensationPlans.length}</div>
+ <p className="text-xs text-muted-foreground">
               Current compensation plans
             </p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Pay Grades</CardTitle>
-            <Award className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Pay Grades</CardTitle>
+ <Award className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{payGrades.length}</div>
-            <p className="text-xs text-muted-foreground">
+ <div className="text-2xl font-bold">{payGrades.length}</div>
+ <p className="text-xs text-muted-foreground">
               Defined salary structures
             </p>
           </CardContent>
         </Card>
       </div>
 
-      <Tabs defaultValue="plans" className="space-y-4">
+ <Tabs defaultValue="plans" className="space-y-4">
         <TabsList>
           <TabsTrigger value="plans">Compensation Plans</TabsTrigger>
           <TabsTrigger value="grades">Pay Grades</TabsTrigger>
           <TabsTrigger value="analytics">Pay Equity</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="plans" className="space-y-4">
+ <TabsContent value="plans" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>Compensation Plans</CardTitle>
@@ -539,31 +539,31 @@ export function CompensationManagement({ className }: CompensationManagementProp
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+ <div className="space-y-4">
                 {compensationPlans.map((plan) => (
-                  <div key={plan.id} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div className="flex items-center space-x-4">
+ <div key={plan.id} className="flex items-center justify-between p-4 border rounded-lg">
+ <div className="flex items-center space-x-4">
                       <div>
-                        <p className="font-medium">{plan.planName}</p>
-                        <p className="text-sm text-gray-500">
+ <p className="font-medium">{plan.planName}</p>
+ <p className="text-sm text-muted-foreground">
                           {plan.payFrequency} • Effective: {new Date(plan.effectiveDate).toLocaleDateString()}
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center space-x-4">
-                      <div className="text-right">
-                        <p className="font-semibold">${plan.baseSalary.toLocaleString()}</p>
-                        <p className="text-sm text-gray-500">Base Salary</p>
+ <div className="flex items-center space-x-4">
+ <div className="text-right">
+ <p className="font-semibold">${plan.baseSalary.toLocaleString()}</p>
+ <p className="text-sm text-muted-foreground">Base Salary</p>
                       </div>
-                      <Badge className={plan.isActive ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}>
+ <Badge className={plan.isActive ? 'bg-green-100 text-green-800' : 'bg-muted text-foreground'}>
                         {plan.isActive ? 'Active' : 'Inactive'}
                       </Badge>
-                      <div className="flex space-x-1">
+ <div className="flex space-x-1">
                         <Button variant="outline" size="sm">
-                          <Edit className="h-4 w-4" />
+ <Edit className="h-4 w-4" />
                         </Button>
                         <Button variant="outline" size="sm">
-                          <Trash2 className="h-4 w-4" />
+ <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
@@ -574,7 +574,7 @@ export function CompensationManagement({ className }: CompensationManagementProp
           </Card>
         </TabsContent>
 
-        <TabsContent value="grades" className="space-y-4">
+ <TabsContent value="grades" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>Pay Grades</CardTitle>
@@ -583,32 +583,32 @@ export function CompensationManagement({ className }: CompensationManagementProp
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+ <div className="space-y-4">
                 {payGrades.map((grade) => (
-                  <div key={grade.id} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div className="flex items-center space-x-4">
+ <div key={grade.id} className="flex items-center justify-between p-4 border rounded-lg">
+ <div className="flex items-center space-x-4">
                       <div>
-                        <p className="font-medium">{grade.gradeName}</p>
-                        <p className="text-sm text-gray-500">
+ <p className="font-medium">{grade.gradeName}</p>
+ <p className="text-sm text-muted-foreground">
                           Level {grade.gradeLevel} • {grade.gradeCode}
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center space-x-4">
-                      <div className="text-right">
-                        <p className="font-semibold">
+ <div className="flex items-center space-x-4">
+ <div className="text-right">
+ <p className="font-semibold">
                           ${grade.minSalary.toLocaleString()} - ${grade.maxSalary.toLocaleString()}
                         </p>
-                        <p className="text-sm text-gray-500">
+ <p className="text-sm text-muted-foreground">
                           Mid: ${grade.midSalary.toLocaleString()}
                         </p>
                       </div>
-                      <div className="flex space-x-1">
+ <div className="flex space-x-1">
                         <Button variant="outline" size="sm">
-                          <Edit className="h-4 w-4" />
+ <Edit className="h-4 w-4" />
                         </Button>
                         <Button variant="outline" size="sm">
-                          <Trash2 className="h-4 w-4" />
+ <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
@@ -619,7 +619,7 @@ export function CompensationManagement({ className }: CompensationManagementProp
           </Card>
         </TabsContent>
 
-        <TabsContent value="analytics" className="space-y-4">
+ <TabsContent value="analytics" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>Pay Equity Analysis</CardTitle>
@@ -628,10 +628,10 @@ export function CompensationManagement({ className }: CompensationManagementProp
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="text-center py-8 text-gray-500">
-                <TrendingUp className="h-12 w-12 mx-auto mb-4 opacity-50" />
+ <div className="text-center py-8 text-muted-foreground">
+ <TrendingUp className="h-12 w-12 mx-auto mb-4 opacity-50" />
                 <p>Pay equity analytics coming soon</p>
-                <p className="text-sm">Monitor compensation fairness and market competitiveness</p>
+ <p className="text-sm">Monitor compensation fairness and market competitiveness</p>
               </div>
             </CardContent>
           </Card>

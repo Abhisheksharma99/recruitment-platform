@@ -1,11 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/theme-toggle"
-import { Menu, X, Sparkles } from "lucide-react"
-import Image from "next/image";
+import { Menu, X, ArrowRight } from "lucide-react"
+import Image from "next/image"
 import nchlogo from "@/public/assets/nch_logo.png"
 
 interface LandingNavProps {
@@ -15,84 +15,86 @@ interface LandingNavProps {
 export function LandingNav({ onLoginClick }: LandingNavProps) {
   const router = useRouter()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 20)
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
+  const navLinks = [
+    { label: "Features", id: "features" },
+    { label: "Pricing", id: "pricing" },
+    { label: "About", id: "about" },
+    { label: "Contact", id: "contact" },
+  ]
+
+  const scrollTo = (id: string) => {
+    setMobileMenuOpen(false)
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+  }
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border-b border-slate-200/50 dark:border-slate-800/50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <div className="flex items-center space-x-3">
-            <div className="w-11 h-11 bg-gradient-to-br from-blue-600 via-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/30 dark:shadow-blue-500/20 hover:scale-105 transition-transform duration-300">
-              <Image src={nchlogo} alt="Logo" width={44} height={44} />
+ <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      scrolled
+        ? "bg-background/80 backdrop-blur-xl border-b border-border/50 shadow-sm"
+        : "bg-transparent"
+    }`}>
+ <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+ <div className="flex justify-between items-center h-16">
+          {/* Brand */}
+ <div className="flex items-center gap-3">
+ <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-md shadow-primary/20">
+ <Image src={nchlogo} alt="Logo" width={40} height={40} className="object-cover" />
             </div>
-            <span className="text-2xl font-bold bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text">
-              NCHRecruitPro
-            </span>
+ <div className="flex flex-col">
+ <span className="text-lg font-bold tracking-tight text-foreground">
+                NCHRecruitPro
+              </span>
+ <span className="text-2xs text-muted-foreground font-medium -mt-0.5 hidden sm:block">
+                Recruitment Platform
+              </span>
+            </div>
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
-            <a
-              href="#features"
-              className="text-sm font-medium text-slate-700 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400 transition-colors cursor-pointer"
-              onClick={(e) => {
-                e.preventDefault()
-                document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })
-              }}
-            >
-              Features
-            </a>
-            <a
-              href="#pricing"
-              className="text-sm font-medium text-slate-700 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400 transition-colors cursor-pointer"
-              onClick={(e) => {
-                e.preventDefault()
-                document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })
-              }}
-            >
-              Pricing
-            </a>
-            <a
-              href="#about"
-              className="text-sm font-medium text-slate-700 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400 transition-colors cursor-pointer"
-              onClick={(e) => {
-                e.preventDefault()
-                document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })
-              }}
-            >
-              About
-            </a>
-            <a
-              href="#contact"
-              className="text-sm font-medium text-slate-700 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400 transition-colors cursor-pointer"
-              onClick={(e) => {
-                e.preventDefault()
-                document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
-              }}
-            >
-              Contact
-            </a>
+ <div className="hidden md:flex items-center gap-1">
+            {navLinks.map((link) => (
+              <button
+                key={link.id}
+                onClick={() => scrollTo(link.id)}
+ className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-muted/50"
+              >
+                {link.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Desktop Actions */}
+ <div className="hidden md:flex items-center gap-3">
             <ThemeToggle />
             <Button
               variant="ghost"
               onClick={onLoginClick}
-              className="text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400"
+ className="text-muted-foreground hover:text-foreground font-medium"
             >
               Sign In
             </Button>
             <Button
               onClick={() => router.push('/register')}
-              className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg shadow-blue-500/30 dark:shadow-blue-500/20 hover:shadow-xl hover:shadow-blue-500/40 transition-all duration-300"
+ className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all duration-300 group"
             >
               Get Started
-              <Sparkles className="ml-2 h-4 w-4" />
+ <ArrowRight className="ml-1.5 h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
             </Button>
           </div>
 
-          {/* Mobile menu button */}
-          <div className="md:hidden flex items-center gap-2">
+          {/* Mobile */}
+ <div className="md:hidden flex items-center gap-2">
             <ThemeToggle />
-            <Button variant="ghost" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="text-slate-900 dark:text-white">
-              {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+ {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
           </div>
         </div>
@@ -100,87 +102,31 @@ export function LandingNav({ onLoginClick }: LandingNavProps) {
 
       {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-gray-200 dark:border-gray-700 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md">
-          <div className="px-2 pt-2 pb-3 space-y-1">
-            <a
-              href="#features"
-              className="block px-3 py-2 text-gray-600 dark:text-gray-300"
-              onClick={(e) => {
-                e.preventDefault()
-                setMobileMenuOpen(false)
-                document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })
-              }}
-            >
-              Features
-            </a>
-            <a
-              href="#pricing"
-              className="block px-3 py-2 text-gray-600 dark:text-gray-300"
-              onClick={(e) => {
-                e.preventDefault()
-                setMobileMenuOpen(false)
-                document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })
-              }}
-            >
-              Pricing
-            </a>
-            <a
-              href="#ai-features"
-              className="block px-3 py-2 text-gray-600 dark:text-gray-300"
-              onClick={(e) => {
-                e.preventDefault()
-                setMobileMenuOpen(false)
-                document.getElementById('ai-features')?.scrollIntoView({ behavior: 'smooth' })
-              }}
-            >
-              AI Features
-            </a>
-            <a
-              href="#about"
-              className="block px-3 py-2 text-gray-600 dark:text-gray-300"
-              onClick={(e) => {
-                e.preventDefault()
-                setMobileMenuOpen(false)
-                document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })
-              }}
-            >
-              About
-            </a>
-            <a
-              href="#contact"
-              className="block px-3 py-2 text-gray-600 dark:text-gray-300"
-              onClick={(e) => {
-                e.preventDefault()
-                setMobileMenuOpen(false)
-                document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
-              }}
-            >
-              Contact
-            </a>
-            <div className="px-3 py-2 flex items-center gap-2">
-              <span className="text-sm text-gray-600 dark:text-gray-300">Theme:</span>
-              <ThemeToggle />
-            </div>
-            <div className="px-3 py-2 space-y-2">
+ <div className="md:hidden border-t border-border bg-background/95 backdrop-blur-xl animate-slide-in">
+ <div className="px-4 py-3 space-y-1">
+            {navLinks.map((link) => (
+              <button
+                key={link.id}
+                onClick={() => scrollTo(link.id)}
+ className="block w-full text-left px-4 py-3 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors"
+              >
+                {link.label}
+              </button>
+            ))}
+ <div className="pt-3 space-y-2 border-t border-border mt-2">
               <Button
                 variant="outline"
-                className="w-full bg-transparent text-slate-900 dark:text-white border-slate-300 dark:border-slate-700"
-                onClick={() => {
-                  onLoginClick()
-                  setMobileMenuOpen(false)
-                }}
+ className="w-full justify-center"
+                onClick={() => { onLoginClick(); setMobileMenuOpen(false) }}
               >
                 Sign In
               </Button>
               <Button
-                className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white shadow-lg shadow-blue-500/30"
-                onClick={() => {
-                  router.push('/register')
-                  setMobileMenuOpen(false)
-                }}
+ className="w-full justify-center bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20"
+                onClick={() => { router.push('/register'); setMobileMenuOpen(false) }}
               >
                 Get Started
-                <Sparkles className="ml-2 h-4 w-4" />
+ <ArrowRight className="ml-1.5 h-4 w-4" />
               </Button>
             </div>
           </div>

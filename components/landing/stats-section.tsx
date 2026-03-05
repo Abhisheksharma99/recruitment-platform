@@ -13,7 +13,7 @@ export function StatsSection() {
       value: 75,
       suffix: "%",
       label: "Faster Hiring",
-      colorClass: "text-blue-600 dark:text-blue-400",
+      colorClass: "text-primary",
       iconType: "lightning",
       iconColor: "text-blue-500"
     },
@@ -21,7 +21,7 @@ export function StatsSection() {
       value: 90,
       suffix: "%",
       label: "Better Matches",
-      colorClass: "text-green-600 dark:text-green-400",
+      colorClass: "text-chart-3",
       iconType: "trending-up",
       iconColor: "text-green-500"
     },
@@ -29,7 +29,7 @@ export function StatsSection() {
       value: 60,
       suffix: "%",
       label: "Lower Costs",
-      colorClass: "text-purple-600 dark:text-purple-400",
+      colorClass: "text-chart-4",
       iconType: "trending-down",
       iconColor: "text-purple-500"
     },
@@ -37,7 +37,7 @@ export function StatsSection() {
       value: 95,
       suffix: "%",
       label: "Satisfaction",
-      colorClass: "text-orange-600 dark:text-orange-400",
+      colorClass: "text-chart-2",
       iconType: "smile",
       iconColor: "text-orange-500"
     },
@@ -99,7 +99,7 @@ export function StatsSection() {
           <svg
             viewBox="0 0 24 24"
             fill="none"
-            className={`w-10 h-10 md:w-12 md:h-12 ${iconColor}`}
+ className={`w-10 h-10 md:w-12 md:h-12 ${iconColor}`}
             style={{
               filter: isComplete ? 'drop-shadow(0 0 8px currentColor)' : 'none'
             }}
@@ -125,7 +125,7 @@ export function StatsSection() {
           <svg
             viewBox="0 0 24 24"
             fill="none"
-            className={`w-10 h-10 md:w-12 md:h-12 ${iconColor}`}
+ className={`w-10 h-10 md:w-12 md:h-12 ${iconColor}`}
           >
             <polyline
               points="23 6 13.5 15.5 8.5 10.5 1 18"
@@ -161,7 +161,7 @@ export function StatsSection() {
           <svg
             viewBox="0 0 24 24"
             fill="none"
-            className={`w-10 h-10 md:w-12 md:h-12 ${iconColor}`}
+ className={`w-10 h-10 md:w-12 md:h-12 ${iconColor}`}
           >
             <polyline
               points="23 18 13.5 8.5 8.5 13.5 1 6"
@@ -197,7 +197,7 @@ export function StatsSection() {
           <svg
             viewBox="0 0 24 24"
             fill="none"
-            className={`w-10 h-10 md:w-12 md:h-12 ${iconColor}`}
+ className={`w-10 h-10 md:w-12 md:h-12 ${iconColor}`}
           >
             {/* Face circle */}
             <circle
@@ -245,18 +245,18 @@ export function StatsSection() {
   }
 
   return (
-    <section ref={sectionRef} className="py-16 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+ <section ref={sectionRef} className="py-16 relative">
+ <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+ <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           {stats.map((stat, i) => (
-            <div key={i} className="text-center group hover:scale-105 transition-transform duration-300">
-              <div className="flex items-center justify-center mb-3">
+ <div key={i} className="text-center group hover:scale-105 transition-transform duration-300">
+ <div className="flex items-center justify-center mb-3">
                 {renderIcon(stat.iconType, stat.iconColor, progress)}
               </div>
-              <div className={`text-4xl md:text-5xl font-bold mb-2 ${stat.colorClass} transition-all duration-300`}>
+ <div className={`text-4xl md:text-5xl font-bold mb-2 ${stat.colorClass} transition-all duration-300`}>
                 {counts[i]}{stat.suffix}
               </div>
-              <div className="text-slate-600 dark:text-slate-400 font-medium">{stat.label}</div>
+ <div className="text-muted-foreground font-medium">{stat.label}</div>
             </div>
           ))}
         </div>

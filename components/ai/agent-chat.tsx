@@ -862,12 +862,12 @@ How can I help you today? Click the action buttons below to get started! 🤖`,
       ];
 
   return (
-    <Card className="flex flex-col h-[700px]">
-      <CardHeader className="shrink-0">
-        <div className="flex items-center justify-between">
+ <Card className="flex flex-col h-[700px]">
+ <CardHeader className="shrink-0">
+ <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="flex items-center gap-2">
-              <Bot className="h-5 w-5" />
+ <CardTitle className="flex items-center gap-2">
+ <Bot className="h-5 w-5" />
               AI Recruitment Agent
             </CardTitle>
             <CardDescription>
@@ -876,15 +876,15 @@ How can I help you today? Click the action buttons below to get started! 🤖`,
 
             {/* Dynamic Tips Section */}
             {showTips && currentTips.length > 0 && (
-              <div className="mt-2 space-y-1">
+ <div className="mt-2 space-y-1">
                 {currentTips.slice(0, 2).map((tip, index) => (
-                  <div key={tip.id} className="flex items-center gap-2 text-xs text-blue-600 bg-blue-50 rounded p-2">
+ <div key={tip.id} className="flex items-center gap-2 text-xs text-blue-600 bg-blue-50 rounded p-2">
                     <span>{tip.message}</span>
                     {tip.actionSuggestion && (
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-6 text-xs"
+ className="h-6 text-xs"
                         onClick={() => setInput(tip.actionSuggestion)}
                       >
                         Try It
@@ -895,7 +895,7 @@ How can I help you today? Click the action buttons below to get started! 🤖`,
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="h-6 text-xs text-muted-foreground"
+ className="h-6 text-xs text-muted-foreground"
                   onClick={() => setShowTips(false)}
                 >
                   Hide Tips
@@ -904,8 +904,8 @@ How can I help you today? Click the action buttons below to get started! 🤖`,
             )}
           </div>
           
-          <div className="flex items-center gap-4">
-            <div className="text-sm text-muted-foreground">
+ <div className="flex items-center gap-4">
+ <div className="text-sm text-muted-foreground">
               {tokenInfo ? (
                 <Badge variant={tokenInfo.remainingTokens > 1000 ? "default" : "destructive"}>
                   {tokenInfo.remainingTokens.toLocaleString()} tokens left
@@ -918,7 +918,7 @@ How can I help you today? Click the action buttons below to get started! 🤖`,
             </div>
             
             <Select value={selectedAgent} onValueChange={setSelectedAgent}>
-              <SelectTrigger className="w-48">
+ <SelectTrigger className="w-48">
                 <SelectValue placeholder="Select agent" />
               </SelectTrigger>
               <SelectContent>
@@ -934,29 +934,29 @@ How can I help you today? Click the action buttons below to get started! 🤖`,
         </div>
       </CardHeader>
 
-      <CardContent className="flex-1 flex flex-col min-h-0">
-        <ScrollArea className="flex-1 pr-4">
-          <div className="space-y-4">
+ <CardContent className="flex-1 flex flex-col min-h-0">
+ <ScrollArea className="flex-1 pr-4">
+ <div className="space-y-4">
             {messages.map((message) => (
               <div
                 key={message.id}
-                className={`flex gap-3 ${
+ className={`flex gap-3 ${
                   message.role === 'user' ? 'justify-end' : 'justify-start'
                 }`}
               >
                 <div
-                  className={`flex gap-2 max-w-[80%] ${
+ className={`flex gap-2 max-w-[80%] ${
                     message.role === 'user' ? 'flex-row-reverse' : 'flex-row'
                   }`}
                 >
-                  <Avatar className="h-8 w-8 shrink-0">
+ <Avatar className="h-8 w-8 shrink-0">
                     <AvatarFallback>
-                      {message.role === 'user' ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
+ {message.role === 'user' ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
                     </AvatarFallback>
                   </Avatar>
                   
                   <div
-                    className={`rounded-lg p-3 ${
+ className={`rounded-lg p-3 ${
                       message.role === 'user'
                         ? 'bg-primary text-primary-foreground ml-2'
                         : message.error
@@ -968,9 +968,9 @@ How can I help you today? Click the action buttons below to get started! 🤖`,
                     
                     {/* Navigation Action Indicator */}
                     {message.navigationAction && (
-                      <div className="mt-2 p-2 bg-blue-50 dark:bg-blue-900/20 rounded-md border border-blue-200 dark:border-blue-800">
-                        <div className="flex items-center gap-2 text-sm text-blue-700 dark:text-blue-300">
-                          <ExternalLink className="h-3 w-3" />
+ <div className="mt-2 p-2 bg-blue-50 dark:bg-blue-900/20 rounded-md border border-blue-200 dark:border-blue-800">
+ <div className="flex items-center gap-2 text-sm text-blue-700 dark:text-blue-300">
+ <ExternalLink className="h-3 w-3" />
                           <span>
                             {message.navigationAction.type === 'NAVIGATE' && 'Navigating to page...'}
                             {message.navigationAction.type === 'SHOW_SEARCH_RESULTS' && 'Displaying search results...'}
@@ -978,7 +978,7 @@ How can I help you today? Click the action buttons below to get started! 🤖`,
                           </span>
                         </div>
                         {message.navigationAction.searchQuery && (
-                          <div className="text-xs text-blue-600 dark:text-blue-400 mt-1">
+ <div className="text-xs text-blue-600 dark:text-blue-400 mt-1">
                             Search: "{message.navigationAction.searchQuery}"
                           </div>
                         )}
@@ -987,17 +987,17 @@ How can I help you today? Click the action buttons below to get started! 🤖`,
 
                     {/* UI Action Buttons */}
                     {message.uiActions && message.uiActions.length > 0 && (
-                      <div className="mt-3 space-y-2">
-                        <div className="text-xs font-medium text-muted-foreground mb-2">
+ <div className="mt-3 space-y-2">
+ <div className="text-xs font-medium text-muted-foreground mb-2">
                           🤖 Available Actions:
                         </div>
-                        <div className="flex flex-wrap gap-2">
+ <div className="flex flex-wrap gap-2">
                           {message.uiActions.slice(0, 4).map((action, index) => (
                             <Button
                               key={index}
                               size="sm"
                               variant={index === 0 ? "default" : "outline"}
-                              className={`text-xs h-7 ${index === 0 ? 'bg-blue-600 hover:bg-blue-700' : ''}`}
+ className={`text-xs h-7 ${index === 0 ? 'bg-blue-600 hover:bg-blue-700' : ''}`}
                               onClick={() => {
                                 console.log('🖱️ Button clicked for action:', action);
                                 executeUIActionDirect(action);
@@ -1008,35 +1008,35 @@ How can I help you today? Click the action buttons below to get started! 🤖`,
                               {action.type === 'modal_open' && '📋'}
                               {action.type === 'data_export' && '📊'}
                               {action.type === 'filter_apply' && '🔍'}
-                              <span className="ml-1">
+ <span className="ml-1">
                                 {action.description || action.type}
                               </span>
                             </Button>
                           ))}
                         </div>
                         {message.uiActions.length > 4 && (
-                          <div className="text-xs text-muted-foreground">
+ <div className="text-xs text-muted-foreground">
                             +{message.uiActions.length - 4} more actions available
                           </div>
                         )}
                       </div>
                     )}
 
-                    <div className="flex items-center justify-between mt-2 pt-2 border-t border-current/20">
-                      <span className="text-xs opacity-70">
+ <div className="flex items-center justify-between mt-2 pt-2 border-t border-current/20">
+ <span className="text-xs opacity-70">
                         {message.timestamp.toLocaleTimeString()}
                         {message.agent && ` • ${message.agent}`}
                       </span>
                       
-                      <div className="flex items-center gap-2">
+ <div className="flex items-center gap-2">
                         {message.navigationAction && (
-                          <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
-                            <ExternalLink className="h-2 w-2 mr-1" />
+ <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
+ <ExternalLink className="h-2 w-2 mr-1" />
                             Navigation
                           </Badge>
                         )}
                         {message.tokensUsed && (
-                          <Badge variant="outline" className="text-xs">
+ <Badge variant="outline" className="text-xs">
                             {message.tokensUsed} tokens
                           </Badge>
                         )}
@@ -1048,16 +1048,16 @@ How can I help you today? Click the action buttons below to get started! 🤖`,
             ))}
             
             {isLoading && (
-              <div className="flex gap-3 justify-start">
-                <div className="flex gap-2">
-                  <Avatar className="h-8 w-8">
+ <div className="flex gap-3 justify-start">
+ <div className="flex gap-2">
+ <Avatar className="h-8 w-8">
                     <AvatarFallback>
-                      <Bot className="h-4 w-4" />
+ <Bot className="h-4 w-4" />
                     </AvatarFallback>
                   </Avatar>
-                  <div className="bg-muted rounded-lg p-3 mr-2">
-                    <div className="flex items-center gap-2">
-                      <Loader2 className="h-4 w-4 animate-spin" />
+ <div className="bg-muted rounded-lg p-3 mr-2">
+ <div className="flex items-center gap-2">
+ <Loader2 className="h-4 w-4 animate-spin" />
                       <span>Processing...</span>
                     </div>
                   </div>
@@ -1069,9 +1069,9 @@ How can I help you today? Click the action buttons below to get started! 🤖`,
         </ScrollArea>
 
         {/* Quick Actions */}
-        <div className="mt-4 space-y-2">
-          <div className="text-sm font-medium">Quick Actions:</div>
-          <div className="flex flex-wrap gap-2">
+ <div className="mt-4 space-y-2">
+ <div className="text-sm font-medium">Quick Actions:</div>
+ <div className="flex flex-wrap gap-2">
             {quickActions.map((action, index) => (
               <Button
                 key={index}
@@ -1082,7 +1082,7 @@ How can I help you today? Click the action buttons below to get started! 🤖`,
                   sendMessage(action);
                 }}
                 disabled={isLoading}
-                className="text-xs"
+ className="text-xs"
               >
                 {action}
               </Button>
@@ -1091,16 +1091,16 @@ How can I help you today? Click the action buttons below to get started! 🤖`,
         </div>
       </CardContent>
 
-      <CardFooter className="shrink-0">
-        <div className="flex flex-col w-full gap-2">
+ <CardFooter className="shrink-0">
+ <div className="flex flex-col w-full gap-2">
           {/* File Upload */}
-          <div className="flex items-center gap-2">
+ <div className="flex items-center gap-2">
             <input
               type="file"
               ref={fileInputRef}
               onChange={handleFileChange}
               accept=".pdf,.docx,.doc,.txt"
-              className="hidden"
+ className="hidden"
             />
             <Button
               type="button"
@@ -1109,13 +1109,13 @@ How can I help you today? Click the action buttons below to get started! 🤖`,
               onClick={() => fileInputRef.current?.click()}
               disabled={isLoading}
             >
-              <Upload className="h-4 w-4 mr-2" />
+ <Upload className="h-4 w-4 mr-2" />
               Upload Resume
             </Button>
             
             {file && (
-              <Badge variant="secondary" className="flex items-center gap-1">
-                <FileText className="h-3 w-3" />
+ <Badge variant="secondary" className="flex items-center gap-1">
+ <FileText className="h-3 w-3" />
                 {file.name}
                 <button
                   onClick={() => {
@@ -1124,7 +1124,7 @@ How can I help you today? Click the action buttons below to get started! 🤖`,
                       fileInputRef.current.value = '';
                     }
                   }}
-                  className="ml-1 text-xs hover:text-destructive"
+ className="ml-1 text-xs hover:text-destructive"
                 >
                   ×
                 </button>
@@ -1133,7 +1133,7 @@ How can I help you today? Click the action buttons below to get started! 🤖`,
           </div>
           
           {/* Message Input */}
-          <div className="flex gap-2">
+ <div className="flex gap-2">
             <Input
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -1145,7 +1145,7 @@ How can I help you today? Click the action buttons below to get started! 🤖`,
                 }
               }}
               disabled={isLoading}
-              className="flex-1"
+ className="flex-1"
             />
             <Button
               onClick={() => sendMessage()}
@@ -1153,9 +1153,9 @@ How can I help you today? Click the action buttons below to get started! 🤖`,
               size="sm"
             >
               {isLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+ <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <Send className="h-4 w-4" />
+ <Send className="h-4 w-4" />
               )}
             </Button>
           </div>

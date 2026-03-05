@@ -221,7 +221,7 @@ async function getLeadsHandler(request: NextRequest): Promise<NextResponse> {
       'updatedAt': 'updated_at'
     }
 
-    const dbSortColumn = columnMap[sortBy] || sortBy
+    const dbSortColumn = columnMap[sortBy] || 'created_at' // Default to created_at for safety
 
     // Build the main query with sharing information
     const leadsQuery = `
@@ -247,19 +247,21 @@ async function getLeadsHandler(request: NextRequest): Promise<NextResponse> {
       FROM leads l
       LEFT JOIN lead_sources ls ON l.source_id = ls.id
       LEFT JOIN users u ON l.assigned_to = u.id
-      LEFT JOIN (
-        SELECT DISTINCT ON (lsh.lead_id)
+      LEFT JOIN LATERAL (
+        SELECT
           lsh.lead_id,
-          CASE WHEN lsh.shared_with = '${user.id}' THEN true ELSE false END as shared_with_me,
+          CASE WHEN lsh.shared_with = l.assigned_to THEN true ELSE false END as shared_with_me,
           lsh.permissions as sharing_permissions,
           ush.name as shared_by_name
         FROM lead_sharing lsh
         JOIN users ush ON ush.id = lsh.shared_by
-        WHERE lsh.tenant_id = $1
+        WHERE lsh.lead_id = l.id
+        AND lsh.tenant_id = $1
         AND lsh.status = 'accepted'
         AND (lsh.expires_at IS NULL OR lsh.expires_at > CURRENT_TIMESTAMP)
-        ORDER BY lsh.lead_id, lsh.created_at DESC
-      ) sharing ON sharing.lead_id = l.id
+        ORDER BY lsh.created_at DESC
+        LIMIT 1
+      ) sharing ON true
       ${whereClause}
       ORDER BY l.${dbSortColumn} ${sortOrder.toUpperCase()}
       LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
@@ -329,8 +331,19 @@ async function getLeadsHandler(request: NextRequest): Promise<NextResponse> {
       hiringKeywords: lead.hiring_keywords,
       engagementScore: lead.engagement_score || 0,
       leadScore: lead.lead_score || 0,
-      confidence: lead.confidence_score || 0
+      confidence: lead.confidence || 0,
+      aiAnalysis: lead.ai_analysis
     }))
+
+    // Get total count for pagination
+    const countQuery = `
+      SELECT COUNT(*) as total_count
+      FROM leads l
+      LEFT JOIN lead_sources ls ON l.source_id = ls.id
+      ${whereClause}
+    `
+    const countResult = await executeQuery(countQuery, queryParams.slice(0, -2))
+    const totalCount = parseInt(countResult.rows[0]?.total_count || '0')
 
     // Get stats if requested
     let stats = null
@@ -368,8 +381,8 @@ async function getLeadsHandler(request: NextRequest): Promise<NextResponse> {
       pagination: {
         limit,
         offset,
-        total: leads.length,
-        hasMore: leads.length === limit
+        total: totalCount,
+        hasMore: offset + leads.length < totalCount
       }
     })
 

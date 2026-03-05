@@ -23,7 +23,7 @@ interface HiringPost {
 // GET - Fetch hiring posts for a specific lead
 export async function GET(
   request: NextRequest,
-  { params }: { params: { leadId: string } }
+  { params }: { params: Promise<{ leadId: string }> }
 ): Promise<NextResponse> {
   try {
     console.log('=== Hiring Posts API GET Started ===')
@@ -33,7 +33,7 @@ export async function GET(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const { leadId } = params
+    const { leadId } = await params
     if (!leadId) {
       return NextResponse.json({ error: "Lead ID is required" }, { status: 400 })
     }
@@ -104,7 +104,7 @@ export async function GET(
 // POST - Associate a hiring post with a lead
 export async function POST(
   request: NextRequest,
-  { params }: { params: { leadId: string } }
+  { params }: { params: Promise<{ leadId: string }> }
 ): Promise<NextResponse> {
   try {
     console.log('=== Hiring Posts Association API POST Started ===')
@@ -114,7 +114,7 @@ export async function POST(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const { leadId } = params
+    const { leadId } = await params
     const { hiringPostId, relevanceScore } = await request.json()
 
     if (!leadId || !hiringPostId) {
@@ -185,7 +185,7 @@ export async function POST(
 // DELETE - Remove association between hiring post and lead
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { leadId: string } }
+  { params }: { params: Promise<{ leadId: string }> }
 ): Promise<NextResponse> {
   try {
     console.log('=== Hiring Posts Disassociation API DELETE Started ===')
@@ -195,7 +195,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const { leadId } = params
+    const { leadId } = await params
     const { hiringPostId } = await request.json()
 
     if (!leadId || !hiringPostId) {

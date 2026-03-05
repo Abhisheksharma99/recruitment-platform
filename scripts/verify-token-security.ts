@@ -422,7 +422,7 @@ class TokenSecurityVerifier {
         'medium'
       )
 
-      const hasEmailConfig = envContent.includes('ZEPTOMAIL_API_KEY')
+      const hasEmailConfig = envContent.includes('BREVO_API_KEY')
       this.addCheck(
         'Email Configuration',
         hasEmailConfig,

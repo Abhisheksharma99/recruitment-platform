@@ -53,84 +53,71 @@ export function RecruiterJobsPage() {
 
   const fetchJobs = async () => {
     try {
-      // Mock data - replace with actual API call
-      const mockJobs: Job[] = [
-        {
-          id: "1",
-          title: "Senior Frontend Developer",
-          department: "Engineering",
-          location: "New York, NY",
-          type: "Full-time",
-          salary: "$120,000 - $150,000",
-          status: "active",
-          applications: 24,
-          postedDate: "2024-01-10T10:00:00Z",
-          description: "We are looking for a senior frontend developer...",
-        },
-        {
-          id: "2",
-          title: "Backend Developer",
-          department: "Engineering",
-          location: "Remote",
-          type: "Full-time",
-          salary: "$100,000 - $130,000",
-          status: "active",
-          applications: 18,
-          postedDate: "2024-01-12T14:30:00Z",
-          description: "Join our backend team to build scalable systems...",
-        },
-        {
-          id: "3",
-          title: "UX Designer",
-          department: "Design",
-          location: "San Francisco, CA",
-          type: "Full-time",
-          salary: "$90,000 - $120,000",
-          status: "paused",
-          applications: 31,
-          postedDate: "2024-01-08T09:15:00Z",
-          description: "Create amazing user experiences...",
-        },
-        {
-          id: "4",
-          title: "Data Scientist",
-          department: "Analytics",
-          location: "Boston, MA",
-          type: "Contract",
-          salary: "$80 - $120/hour",
-          status: "closed",
-          applications: 45,
-          postedDate: "2024-01-05T16:45:00Z",
-          description: "Analyze data to drive business decisions...",
-        },
-      ]
-      setJobs(mockJobs)
+      const response = await fetch('/api/jobs', {
+        credentials: 'include',
+      })
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch jobs: ${response.statusText}`)
+      }
+
+      const data = await response.json()
+      const apiJobs: Job[] = (data.jobs || []).map((j: any) => ({
+        id: j.id,
+        title: j.title || 'Untitled',
+        department: j.department || 'General',
+        location: j.location || 'Not specified',
+        type: j.type || 'Full-time',
+        salary: j.salary || 'Competitive',
+        status: j.status || 'active',
+        applications: j.applicants || j.application_count || 0,
+        postedDate: j.createdAt || new Date().toISOString(),
+        description: j.description || '',
+      }))
+      setJobs(apiJobs)
     } catch (error) {
       console.error("Failed to fetch jobs:", error)
+      toast.error("Failed to load jobs")
     } finally {
       setLoading(false)
     }
   }
 
-  const handleCreateJob = () => {
-    const job: Job = {
-      id: Date.now().toString(),
-      ...newJob,
-      status: "active",
-      applications: 0,
-      postedDate: new Date().toISOString(),
+  const handleCreateJob = async () => {
+    if (!newJob.title || !newJob.description) {
+      toast.error("Title and description are required")
+      return
     }
-    setJobs([job, ...jobs])
-    setNewJob({
-      title: "",
-      department: "",
-      location: "",
-      type: "",
-      salary: "",
-      description: "",
-    })
-    setIsCreateJobOpen(false)
-    toast.success("Job posted successfully!")
+
+    try {
+      const response = await fetch('/api/jobs', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: newJob.title,
+          description: newJob.description,
+          department: newJob.department,
+          location: newJob.location,
+          type: newJob.type.toLowerCase() || 'full-time',
+          salary: newJob.salary,
+          status: 'active',
+        }),
+      })
+
+      if (!response.ok) {
+        const err = await response.json()
+        throw new Error(err.error || 'Failed to create job')
+      }
+
+      setNewJob({ title: "", department: "", location: "", type: "", salary: "", description: "" })
+      setIsCreateJobOpen(false)
+      toast.success("Job posted successfully!")
+      fetchJobs()
+    } catch (error) {
+      console.error("Failed to create job:", error)
+      toast.error(error instanceof Error ? error.message : "Failed to post job")
+    }
   }
 
   const filteredJobs = jobs.filter((job) => {
@@ -148,40 +135,40 @@ export function RecruiterJobsPage() {
       case "paused":
         return "bg-yellow-100 text-yellow-800"
       case "closed":
-        return "bg-gray-100 text-gray-800"
+        return "bg-muted text-foreground"
       default:
-        return "bg-gray-100 text-gray-800"
+        return "bg-muted text-foreground"
     }
   }
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+ <div className="space-y-6">
+ <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Job Management</h1>
-          <p className="text-gray-600 dark:text-gray-400">Create and manage job postings</p>
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Job Management</h1>
+ <p className="text-muted-foreground">Create and manage job postings</p>
         </div>
         <ResponsiveModal open={isCreateJobOpen} onOpenChange={setIsCreateJobOpen}>
           <ResponsiveModalTrigger asChild>
             <Button>
-              <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
               Post New Job
             </Button>
           </ResponsiveModalTrigger>
-          <ResponsiveModalContent className="max-w-2xl">
+ <ResponsiveModalContent className="max-w-2xl">
             <ResponsiveModalHeader>
               <ResponsiveModalTitle>Post New Job</ResponsiveModalTitle>
             </ResponsiveModalHeader>
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="space-y-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="title">Job Title</Label>
                   <Input
@@ -252,7 +239,7 @@ export function RecruiterJobsPage() {
                   rows={4}
                 />
               </div>
-              <div className="flex justify-end space-x-2">
+ <div className="flex justify-end space-x-2">
                 <Button variant="outline" onClick={() => setIsCreateJobOpen(false)}>
                   Cancel
                 </Button>
@@ -263,25 +250,25 @@ export function RecruiterJobsPage() {
         </ResponsiveModal>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+ <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Briefcase className="h-8 w-8 text-blue-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Total Jobs</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{jobs.length}</p>
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Briefcase className="h-8 w-8 text-blue-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Total Jobs</p>
+ <p className="text-2xl font-bold text-foreground">{jobs.length}</p>
               </div>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Users className="h-8 w-8 text-green-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Active Jobs</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Users className="h-8 w-8 text-green-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Active Jobs</p>
+ <p className="text-2xl font-bold text-foreground">
                   {jobs.filter((j) => j.status === "active").length}
                 </p>
               </div>
@@ -289,12 +276,12 @@ export function RecruiterJobsPage() {
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Clock className="h-8 w-8 text-yellow-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Paused Jobs</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Clock className="h-8 w-8 text-yellow-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Paused Jobs</p>
+ <p className="text-2xl font-bold text-foreground">
                   {jobs.filter((j) => j.status === "paused").length}
                 </p>
               </div>
@@ -302,12 +289,12 @@ export function RecruiterJobsPage() {
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Users className="h-8 w-8 text-purple-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Total Applications</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Users className="h-8 w-8 text-purple-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Total Applications</p>
+ <p className="text-2xl font-bold text-foreground">
                   {jobs.reduce((sum, job) => sum + job.applications, 0)}
                 </p>
               </div>
@@ -322,18 +309,18 @@ export function RecruiterJobsPage() {
           <CardDescription>Manage your job postings and track applications</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center space-x-4 mb-6">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+ <div className="flex items-center space-x-4 mb-6">
+ <div className="relative flex-1">
+ <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
                 placeholder="Search jobs..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+ className="pl-10"
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-40">
+ <SelectTrigger className="w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -347,60 +334,60 @@ export function RecruiterJobsPage() {
             </Select>
           </div>
 
-          <div className="space-y-4">
+ <div className="space-y-4">
             {filteredJobs.map((job) => (
               <div
                 key={job.id}
-                className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800"
+ className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted dark:hover:bg-card"
               >
-                <div className="flex-1">
-                  <div className="flex items-center space-x-4">
+ <div className="flex-1">
+ <div className="flex items-center space-x-4">
                     <div>
-                      <h3 className="font-medium text-lg">{job.title}</h3>
-                      <div className="flex items-center space-x-4 text-sm text-gray-600 mt-1">
-                        <span className="flex items-center">
-                          <Briefcase className="h-3 w-3 mr-1" />
+ <h3 className="font-medium text-lg">{job.title}</h3>
+ <div className="flex items-center space-x-4 text-sm text-muted-foreground mt-1">
+ <span className="flex items-center">
+ <Briefcase className="h-3 w-3 mr-1" />
                           {job.department}
                         </span>
-                        <span className="flex items-center">
-                          <MapPin className="h-3 w-3 mr-1" />
+ <span className="flex items-center">
+ <MapPin className="h-3 w-3 mr-1" />
                           {job.location}
                         </span>
-                        <span className="flex items-center">
-                          <DollarSign className="h-3 w-3 mr-1" />
+ <span className="flex items-center">
+ <DollarSign className="h-3 w-3 mr-1" />
                           {job.salary}
                         </span>
-                        <span className="flex items-center">
-                          <Clock className="h-3 w-3 mr-1" />
+ <span className="flex items-center">
+ <Clock className="h-3 w-3 mr-1" />
                           {job.type}
                         </span>
                       </div>
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center space-x-4">
-                  <div className="text-center">
-                    <p className="text-sm font-medium">{job.applications}</p>
-                    <p className="text-xs text-gray-500">Applications</p>
+ <div className="flex items-center space-x-4">
+ <div className="text-center">
+ <p className="text-sm font-medium">{job.applications}</p>
+ <p className="text-xs text-muted-foreground">Applications</p>
                   </div>
-                  <Badge className={getStatusBadgeColor(job.status)}>{job.status}</Badge>
+ <Badge className={getStatusBadgeColor(job.status)}>{job.status}</Badge>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="sm">
-                        <Eye className="h-4 w-4" />
+ <Eye className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>
                       <DropdownMenuItem>
-                        <Eye className="h-4 w-4 mr-2" />
+ <Eye className="h-4 w-4 mr-2" />
                         View Details
                       </DropdownMenuItem>
                       <DropdownMenuItem>
-                        <Edit className="h-4 w-4 mr-2" />
+ <Edit className="h-4 w-4 mr-2" />
                         Edit Job
                       </DropdownMenuItem>
-                      <DropdownMenuItem className="text-red-600">
-                        <Trash2 className="h-4 w-4 mr-2" />
+ <DropdownMenuItem className="text-red-600">
+ <Trash2 className="h-4 w-4 mr-2" />
                         Delete Job
                       </DropdownMenuItem>
                     </DropdownMenuContent>

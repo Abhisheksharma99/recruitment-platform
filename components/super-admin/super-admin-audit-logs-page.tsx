@@ -122,38 +122,38 @@ export function SuperAdminAuditLogsPage() {
       case "user_created":
       case "user_updated":
       case "user_deleted":
-        return <User className="h-4 w-4" />
+ return <User className="h-4 w-4" />
       case "job_posted":
       case "job_updated":
       case "job_deleted":
-        return <Briefcase className="h-4 w-4" />
+ return <Briefcase className="h-4 w-4" />
       case "test_assigned":
       case "test_submitted":
       case "test_reviewed":
-        return <FileText className="h-4 w-4" />
+ return <FileText className="h-4 w-4" />
       case "tenant_created":
       case "tenant_suspended":
       case "tenant_activated":
-        return <Building2 className="h-4 w-4" />
+ return <Building2 className="h-4 w-4" />
       case "settings_updated":
-        return <Settings className="h-4 w-4" />
+ return <Settings className="h-4 w-4" />
       default:
-        return <Activity className="h-4 w-4" />
+ return <Activity className="h-4 w-4" />
     }
   }
 
   const getSeverityBadge = (severity: string) => {
     switch (severity) {
       case "low":
-        return <Badge className="bg-green-100 text-green-800">Low</Badge>
+ return <Badge className="bg-green-100 text-green-800">Low</Badge>
       case "medium":
-        return <Badge className="bg-yellow-100 text-yellow-800">Medium</Badge>
+ return <Badge className="bg-yellow-100 text-yellow-800">Medium</Badge>
       case "high":
-        return <Badge className="bg-orange-100 text-orange-800">High</Badge>
+ return <Badge className="bg-orange-100 text-orange-800">High</Badge>
       case "critical":
-        return <Badge className="bg-red-100 text-red-800">Critical</Badge>
+ return <Badge className="bg-red-100 text-red-800">Critical</Badge>
       default:
-        return <Badge className="bg-gray-100 text-gray-800">{severity}</Badge>
+ return <Badge className="bg-muted text-foreground">{severity}</Badge>
     }
   }
 
@@ -171,8 +171,8 @@ export function SuperAdminAuditLogsPage() {
       tenant_activated: { label: "Tenant Activated", color: "bg-green-100 text-green-800" },
     }
 
-    const actionInfo = actionMap[action] || { label: action, color: "bg-gray-100 text-gray-800" }
-    return <Badge className={actionInfo.color}>{actionInfo.label}</Badge>
+    const actionInfo = actionMap[action] || { label: action, color: "bg-muted text-foreground" }
+ return <Badge className={actionInfo.color}>{actionInfo.label}</Badge>
   }
 
   useEffect(() => {
@@ -181,36 +181,36 @@ export function SuperAdminAuditLogsPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-      <div className="flex items-center justify-between">
+ <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+ <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Audit Logs</h1>
-          <p className="text-gray-600 dark:text-gray-400">Monitor all platform activity and security events</p>
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Audit Logs</h1>
+ <p className="text-muted-foreground">Monitor all platform activity and security events</p>
         </div>
         <Button onClick={exportLogs}>
-          <Download className="h-4 w-4 mr-2" />
+ <Download className="h-4 w-4 mr-2" />
           Export Logs
         </Button>
       </div>
 
       {/* Filters */}
       <Card>
-        <CardContent className="p-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+ <CardContent className="p-6">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
+ <div className="relative">
+ <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
                 placeholder="Search logs..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+ className="pl-10"
               />
             </div>
 
@@ -258,8 +258,8 @@ export function SuperAdminAuditLogsPage() {
 
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline" className="justify-start text-left font-normal">
-                  <CalendarIcon className="mr-2 h-4 w-4" />
+ <Button variant="outline" className="justify-start text-left font-normal">
+ <CalendarIcon className="mr-2 h-4 w-4" />
                   {dateRange.from ? (
                     dateRange.to ? (
                       <>
@@ -273,7 +273,7 @@ export function SuperAdminAuditLogsPage() {
                   )}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
+ <PopoverContent className="w-auto p-0" align="start">
                 <Calendar
                   initialFocus
                   mode="range"
@@ -295,7 +295,7 @@ export function SuperAdminAuditLogsPage() {
                 setDateRange({})
               }}
             >
-              <Filter className="h-4 w-4 mr-2" />
+ <Filter className="h-4 w-4 mr-2" />
               Clear
             </Button>
           </div>
@@ -303,26 +303,26 @@ export function SuperAdminAuditLogsPage() {
       </Card>
 
       {/* Logs List */}
-      <div className="space-y-4">
+ <div className="space-y-4">
         {logs.map((log) => (
           <Card key={log.id}>
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between">
-                <div className="flex items-start space-x-4">
-                  <div className="p-2 bg-gray-100 rounded-lg">{getActionIcon(log.action)}</div>
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-2 mb-2">
+ <CardContent className="p-6">
+ <div className="flex items-start justify-between">
+ <div className="flex items-start space-x-4">
+ <div className="p-2 bg-muted rounded-lg">{getActionIcon(log.action)}</div>
+ <div className="flex-1">
+ <div className="flex items-center space-x-2 mb-2">
                       {getActionBadge(log.action)}
                       {getSeverityBadge(log.severity)}
                       {log.companyName && (
-                        <Badge variant="outline" className="text-xs">
+ <Badge variant="outline" className="text-xs">
                           {log.companyName}
                         </Badge>
                       )}
                     </div>
-                    <h3 className="font-medium text-gray-900 dark:text-white">{log.details.description}</h3>
-                    <div className="mt-2 text-sm text-gray-600 space-y-1">
-                      <div className="flex items-center space-x-4">
+ <h3 className="font-medium text-foreground">{log.details.description}</h3>
+ <div className="mt-2 text-sm text-muted-foreground space-y-1">
+ <div className="flex items-center space-x-4">
                         <span>By: {log.userName}</span>
                         <span>•</span>
                         <span>{format(new Date(log.timestamp), "MMM dd, yyyy 'at' HH:mm")}</span>
@@ -331,26 +331,26 @@ export function SuperAdminAuditLogsPage() {
                       </div>
                       {log.details.jobTitle && (
                         <div>
-                          <span className="font-medium">Job:</span> {log.details.jobTitle}
+ <span className="font-medium">Job:</span> {log.details.jobTitle}
                         </div>
                       )}
                       {log.details.candidateName && (
                         <div>
-                          <span className="font-medium">Candidate:</span> {log.details.candidateName}
+ <span className="font-medium">Candidate:</span> {log.details.candidateName}
                         </div>
                       )}
                       {log.details.oldValue && log.details.newValue && (
                         <div>
-                          <span className="font-medium">Changed from:</span> {log.details.oldValue}{" "}
-                          <span className="font-medium">to:</span> {log.details.newValue}
+ <span className="font-medium">Changed from:</span> {log.details.oldValue}{" "}
+ <span className="font-medium">to:</span> {log.details.newValue}
                         </div>
                       )}
                     </div>
                   </div>
                 </div>
-                <div className="text-right text-xs text-gray-500">
+ <div className="text-right text-xs text-muted-foreground">
                   <div>{format(new Date(log.timestamp), "HH:mm:ss")}</div>
-                  <div className="mt-1">{log.userAgent.split(" ")[0]}</div>
+ <div className="mt-1">{log.userAgent.split(" ")[0]}</div>
                 </div>
               </div>
             </CardContent>
@@ -360,10 +360,10 @@ export function SuperAdminAuditLogsPage() {
 
       {logs.length === 0 && (
         <Card>
-          <CardContent className="p-12 text-center">
-            <Activity className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No audit logs found</h3>
-            <p className="text-gray-600">No logs match your current filters.</p>
+ <CardContent className="p-12 text-center">
+ <Activity className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <h3 className="text-lg font-medium text-foreground mb-2">No audit logs found</h3>
+ <p className="text-muted-foreground">No logs match your current filters.</p>
           </CardContent>
         </Card>
       )}

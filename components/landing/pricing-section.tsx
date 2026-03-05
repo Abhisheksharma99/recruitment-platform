@@ -53,7 +53,7 @@ export function PricingSection({ onContactClick }: PricingSectionProps) {
       buttonText: "Start Free Trial",
       buttonAction: () => router.push('/register'),
       buttonVariant: "default" as const,
-      borderColor: "border-blue-200 dark:border-blue-700/50",
+      borderColor: "border-primary/20",
       popular: false,
     },
     {
@@ -73,7 +73,7 @@ export function PricingSection({ onContactClick }: PricingSectionProps) {
       buttonText: "Start Free Trial",
       buttonAction: () => router.push('/register'),
       buttonVariant: "default" as const,
-      borderColor: "border-blue-500 dark:border-blue-600",
+      borderColor: "border-primary",
       popular: true,
     },
     {
@@ -114,79 +114,79 @@ export function PricingSection({ onContactClick }: PricingSectionProps) {
       buttonText: "Contact Sales",
       buttonAction: onContactClick,
       buttonVariant: "outline" as const,
-      borderColor: "border-slate-200 dark:border-slate-700/50",
+      borderColor: "border-border/50",
       popular: false,
     },
   ]
 
   return (
-    <section id="pricing" className="py-20 bg-gradient-to-b from-gray-50 to-white dark:from-gray-800 dark:to-gray-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-2xl sm:text-3xl md:text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+ <section id="pricing" className="py-20 bg-gradient-to-b from-gray-50 to-white dark:from-gray-800 dark:to-gray-900">
+ <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+ <div className="text-center mb-16">
+ <h2 className="text-2xl sm:text-3xl md:text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground mb-4">
             Simple, Transparent Pricing
           </h2>
-          <p className="text-xl text-gray-600 dark:text-gray-300">
+ <p className="text-xl text-muted-foreground">
             Choose the perfect plan for your team size and needs
           </p>
         </div>
 
-        <div className="max-w-4xl mx-auto">
-          <Accordion type="single" collapsible className="space-y-4">
+ <div className="max-w-4xl mx-auto">
+ <Accordion type="single" collapsible className="space-y-4">
             {plans.map((plan, index) => (
               <AccordionItem
                 key={index}
                 value={plan.name}
-                className={`border-2 ${plan.borderColor} rounded-lg px-6 bg-white dark:bg-gray-800 shadow-xl relative ${
-                  plan.popular ? 'ring-2 ring-blue-500 dark:ring-blue-400' : ''
+ className={`border-2 ${plan.borderColor} rounded-lg px-6 bg-card shadow-xl relative ${
+                  plan.popular ? 'ring-2 ring-primary' : ''
                 }`}
               >
                 {plan.popular && (
-                  <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 z-10">
-                    <Badge className="bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-lg">⭐ Most Popular</Badge>
+ <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 z-10">
+ <Badge className="bg-gradient-to-r from-primary to-chart-4 text-white shadow-lg">⭐ Most Popular</Badge>
                   </div>
                 )}
                 {plan.highlight && !plan.popular && (
-                  <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 z-10">
-                    <Badge className="bg-gradient-to-r from-green-500 to-emerald-500 text-white shadow-lg">{plan.highlight}</Badge>
+ <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 z-10">
+ <Badge className="bg-gradient-to-r from-green-500 to-emerald-500 text-white shadow-lg">{plan.highlight}</Badge>
                   </div>
                 )}
-                <AccordionTrigger className="text-xl font-bold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 py-6 hover:no-underline">
-                  <div className="flex items-center justify-between w-full pr-4">
-                    <div className="flex items-center gap-4">
-                      <DollarSign className={`w-6 h-6 ${
-                        plan.popular ? 'text-blue-600 dark:text-blue-400' : 'text-gray-600 dark:text-gray-400'
+ <AccordionTrigger className="text-xl font-bold text-foreground hover:text-primary py-6 hover:no-underline">
+ <div className="flex items-center justify-between w-full pr-4">
+ <div className="flex items-center gap-4">
+ <DollarSign className={`w-6 h-6 ${
+                        plan.popular ? 'text-primary' : 'text-muted-foreground'
                       }`} />
-                      <div className="text-left">
-                        <div className="text-xl font-bold">{plan.name}</div>
-                        <div className="text-sm text-gray-600 dark:text-gray-400 font-normal">{plan.description}</div>
+ <div className="text-left">
+ <div className="text-xl font-bold">{plan.name}</div>
+ <div className="text-sm text-muted-foreground font-normal">{plan.description}</div>
                       </div>
                     </div>
-                    <div className="text-right">
-                      <div className="text-2xl sm:text-3xl font-bold text-blue-600 dark:text-blue-400">
+ <div className="text-right">
+ <div className="text-2xl sm:text-3xl font-bold text-primary">
                         {plan.price}
-                        <span className="text-base font-normal text-gray-600 dark:text-gray-400">{plan.period}</span>
+ <span className="text-base font-normal text-muted-foreground">{plan.period}</span>
                       </div>
-                      <div className="text-xs text-gray-500 dark:text-gray-500 font-normal mt-1">{plan.tokens}</div>
+ <div className="text-xs text-muted-foreground dark:text-muted-foreground font-normal mt-1">{plan.tokens}</div>
                     </div>
                   </div>
                 </AccordionTrigger>
                 <AccordionContent>
-                  <div className="pt-4 pb-6 space-y-6">
-                    <div className="grid gap-3">
+ <div className="pt-4 pb-6 space-y-6">
+ <div className="grid gap-3">
                       {plan.features.map((feature, featureIndex) => (
-                        <div key={featureIndex} className="flex items-center gap-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
-                          <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
-                          <span className="text-gray-700 dark:text-gray-300">{feature}</span>
+ <div key={featureIndex} className="flex items-center gap-3 p-3 rounded-lg bg-muted dark:bg-card/50 border border-border">
+ <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
+ <span className="text-muted-foreground">{feature}</span>
                         </div>
                       ))}
                     </div>
                     <Button
                       variant={plan.buttonVariant}
-                      className={`w-full mt-4 h-12 text-base ${
+ className={`w-full mt-4 h-12 text-base ${
                         plan.buttonVariant === 'default'
-                          ? 'bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg shadow-blue-500/30'
-                          : 'border-2 border-blue-300 dark:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 bg-transparent text-slate-900 dark:text-white'
+                          ? 'bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-white shadow-lg shadow-primary/20'
+                          : 'border-2 border-primary/30 hover:bg-primary/5 bg-transparent text-foreground'
                       }`}
                       onClick={plan.buttonAction}
                     >

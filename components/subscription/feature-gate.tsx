@@ -20,8 +20,8 @@ export function FeatureGate({ feature, children, fallback, showUpgrade = true }:
   // Show loading state while subscription data is loading
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center p-8">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     )
   }
@@ -53,28 +53,28 @@ export function FeatureGate({ feature, children, fallback, showUpgrade = true }:
   const tierPrices = { free: 0, pro: 49, enterprise: 199 }
 
   return (
-    <div className="relative">
-      <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-lg blur-sm" />
-      <Card className="relative border-2 border-dashed border-primary/30">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-            {tier === "free" ? <Crown className="h-6 w-6 text-primary" /> : <Zap className="h-6 w-6 text-primary" />}
+ <div className="relative">
+ <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-lg blur-sm" />
+ <Card className="relative border-2 border-dashed border-primary/30">
+ <CardHeader className="text-center">
+ <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+ {tier === "free" ? <Crown className="h-6 w-6 text-primary" /> : <Zap className="h-6 w-6 text-primary" />}
           </div>
-          <CardTitle className="flex items-center justify-center gap-2">
-            <Lock className="h-4 w-4" />
+ <CardTitle className="flex items-center justify-center gap-2">
+ <Lock className="h-4 w-4" />
             Premium Feature
           </CardTitle>
           <CardDescription>This feature requires a {requiredTier} subscription</CardDescription>
         </CardHeader>
-        <CardContent className="text-center space-y-4">
-          <div className="space-y-2">
-            <Badge variant="outline" className="text-sm">
+ <CardContent className="text-center space-y-4">
+ <div className="space-y-2">
+ <Badge variant="outline" className="text-sm">
               {requiredTier.charAt(0).toUpperCase() + requiredTier.slice(1)} - $
               {tierPrices[requiredTier as keyof typeof tierPrices]}/month
             </Badge>
-            <div className="text-sm text-muted-foreground">Unlock advanced AI features and unlimited access</div>
+ <div className="text-sm text-muted-foreground">Unlock advanced AI features and unlimited access</div>
           </div>
-          <Button className="w-full" onClick={() => console.log("Upgrade clicked")}>
+ <Button className="w-full" onClick={() => console.log("Upgrade clicked")}>
             Upgrade to {requiredTier.charAt(0).toUpperCase() + requiredTier.slice(1)}
           </Button>
         </CardContent>

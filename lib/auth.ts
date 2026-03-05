@@ -4,30 +4,22 @@ import { verifyJWT } from "./jwt"
 export async function getCurrentUser() {
   try {
     const cookieStore = await cookies()
-    
-    // Look for auth-token instead of session
     const authToken = cookieStore.get("auth-token")
-    console.log("Auth token cookie:", !!authToken)
-    
+
     if (!authToken) {
-      console.log("No auth-token cookie found")
       return null
     }
 
-    // Verify and decode the JWT token
     const payload = verifyJWT(authToken.value)
-    
+
     if (!payload) {
-      console.log("Invalid or expired JWT token")
       return null
     }
-
-    console.log("JWT payload:", { email: payload.email, role: payload.role })
 
     // For super admin, return the payload directly
     if (payload.role === "super_admin") {
       return {
-        id: "super_admin_1", // Static ID for super admin
+        id: "super_admin_1",
         email: payload.email,
         name: payload.name,
         role: payload.role,
@@ -37,8 +29,7 @@ export async function getCurrentUser() {
       }
     }
 
-    // For regular users, you can either:
-    // Option 1: Return data from JWT payload (recommended)
+    // Return data from JWT payload
     if (payload.userId) {
       return {
         id: payload.userId,
@@ -46,34 +37,12 @@ export async function getCurrentUser() {
         name: payload.name,
         role: payload.role,
         tenantId: payload.tenantId || null,
+        companyId: payload.companyId || null,
         subscription: payload.subscription || null,
         permissions: payload.permissions || []
       }
     }
 
-    // Option 2: If you need to look up additional data from JSON file
-    // Uncomment this section if you need user data from the JSON file
-    /*
-    const { readJsonFile } = await import("./json-db")
-    const usersData = await readJsonFile("data/users.json")
-    const user = usersData.users.find((u: any) => u.email === payload.email)
-
-    if (!user) {
-      console.log("User not found in database")
-      return null
-    }
-
-    return {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
-      tenantId: user.tenantId,
-      subscription: user.subscription,
-    }
-    */
-
-    console.log("User payload does not contain userId")
     return null
 
   } catch (error) {
@@ -84,7 +53,7 @@ export async function getCurrentUser() {
 
 export async function requireAuth(allowedRoles?: string[]) {
   const user = await getCurrentUser()
-  
+
   if (!user) {
     throw new Error("Authentication required")
   }
@@ -113,10 +82,10 @@ export async function userHasPermission(permission: string): Promise<boolean> {
   try {
     const user = await getCurrentUser()
     if (!user) return false
-    
+
     // Super admin has all permissions
     if (user.role === "super_admin") return true
-    
+
     // Try database check if available
     try {
       const { executeQuery } = await import("./db")
@@ -125,7 +94,7 @@ export async function userHasPermission(permission: string): Promise<boolean> {
         [user.id, permission]
       )
       return result.rows[0]?.has_permission || false
-    } catch (dbError) {
+    } catch {
       // Fallback: check if permission is in user's permissions array
       return user.permissions?.includes(permission) || false
     }

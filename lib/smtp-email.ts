@@ -15,13 +15,13 @@ export class SMTPEmailService {
     try {
       console.log(`📧 Sending test assignment email to ${params.candidateEmail} via SMTP`)
       
-      // Create SMTP transporter using ZeptoMail
+      // Create SMTP transporter using Brevo
       const transport = nodemailer.createTransport({
-        host: "smtp.zeptomail.in",
+        host: "smtp-relay.brevo.com",
         port: 587,
         auth: {
-          user: "emailapikey",
-          pass: process.env.ZEPTOMAIL_API_KEY
+          user: process.env.BREVO_FROM_EMAIL || 'noreply@neocodehub.com',
+          pass: process.env.BREVO_API_KEY
         }
       });
 
@@ -121,7 +121,7 @@ export class SMTPEmailService {
               <p style="color: #a0aec0; margin: 0; font-size: 14px;">
                 Best regards,<br>
                 <strong style="color: #ffffff;">${params.assignedByName}</strong><br>
-                NeoCodeHub Recruitment Team
+                NCHRecruitPro Recruitment Team
               </p>
               <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #4a5568;">
                 <p style="color: #718096; margin: 0; font-size: 12px;">
@@ -162,11 +162,11 @@ If you have any questions, please contact our recruitment team.
 
 Best regards,
 ${params.assignedByName}
-NeoCodeHub Recruitment Team
+NCHRecruitPro Recruitment Team
       `
 
       const mailOptions = {
-        from: `"NeoCodeHub Recruitment" <${process.env.ZEPTOMAIL_FROM_EMAIL}>`,
+        from: `"${process.env.BREVO_FROM_NAME || 'NCHRecruitPro'}" <${process.env.BREVO_FROM_EMAIL || 'noreply@neocodehub.com'}>`,
         to: params.candidateEmail,
         subject: `🎯 Technical Assessment: ${params.jobTitle} Position`,
         html: htmlContent,

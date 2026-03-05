@@ -244,7 +244,7 @@ export default function AILeadScoringContent() {
     }
 
     const getQualityScoreColor = (score?: number) => {
-        if (!score) return 'text-gray-400'
+        if (!score) return 'text-muted-foreground'
         if (score >= 80) return 'text-green-600'
         if (score >= 60) return 'text-yellow-600'
         return 'text-red-600'
@@ -256,7 +256,7 @@ export default function AILeadScoringContent() {
             case 'medium': return 'bg-yellow-100 text-yellow-800'
             case 'low': return 'bg-green-100 text-green-800'
             case 'urgent': return 'bg-purple-100 text-purple-800'
-            default: return 'bg-gray-100 text-gray-800'
+            default: return 'bg-muted text-foreground'
         }
     }
 
@@ -269,7 +269,7 @@ export default function AILeadScoringContent() {
             case 'proposal_sent': return 'bg-orange-100 text-orange-800'
             case 'closed_won': return 'bg-emerald-100 text-emerald-800'
             case 'closed_lost': return 'bg-red-100 text-red-800'
-            default: return 'bg-gray-100 text-gray-800'
+            default: return 'bg-muted text-foreground'
         }
     }
 
@@ -277,26 +277,26 @@ export default function AILeadScoringContent() {
     const unscoredLeads = leads.filter(lead => !lead.qualityScore)
 
     return (
-        <div className="container mx-auto p-6">
-            <div className="flex justify-between items-center mb-6">
+ <div className="container mx-auto p-6">
+ <div className="flex justify-between items-center mb-6">
                 <div>
-                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">AI Lead Scoring</h1>
-                    <p className="text-muted-foreground">Analyze and score your leads using advanced AI algorithms</p>
+ <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">AI Lead Scoring</h1>
+ <p className="text-muted-foreground">Analyze and score your leads using advanced AI algorithms</p>
                 </div>
-                <div className="flex gap-2">
+ <div className="flex gap-2">
                     <Button
                         onClick={handleStartScoring}
                         disabled={selectedLeads.length === 0 || scoring}
-                        className="bg-blue-600 hover:bg-blue-700"
+ className="bg-blue-600 hover:bg-blue-700"
                     >
                         {scoring ? (
                             <>
-                                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+ <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                                 Scoring... ({Math.round(scoringProgress)}%)
                             </>
                         ) : (
                             <>
-                                <Brain className="h-4 w-4 mr-2" />
+ <Brain className="h-4 w-4 mr-2" />
                                 Score Selected ({selectedLeads.length})
                             </>
                         )}
@@ -309,12 +309,12 @@ export default function AILeadScoringContent() {
 
             {/* Scoring Progress */}
             {currentJob && (
-                <Card className="mb-6">
+ <Card className="mb-6">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            {currentJob.status === 'processing' && <Loader2 className="h-5 w-5 animate-spin" />}
-                            {currentJob.status === 'completed' && <CheckCircle className="h-5 w-5 text-green-600" />}
-                            {currentJob.status === 'failed' && <AlertCircle className="h-5 w-5 text-red-600" />}
+ <CardTitle className="flex items-center gap-2">
+ {currentJob.status === 'processing' && <Loader2 className="h-5 w-5 animate-spin" />}
+ {currentJob.status === 'completed' && <CheckCircle className="h-5 w-5 text-green-600" />}
+ {currentJob.status === 'failed' && <AlertCircle className="h-5 w-5 text-red-600" />}
                             AI Scoring Job - {currentJob.status}
                         </CardTitle>
                         <CardDescription>
@@ -322,30 +322,30 @@ export default function AILeadScoringContent() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <div className="space-y-4">
+ <div className="space-y-4">
                             <div>
-                                <div className="flex justify-between text-sm mb-2">
+ <div className="flex justify-between text-sm mb-2">
                                     <span>Progress</span>
                                     <span>{Math.round(currentJob.progress)}%</span>
                                 </div>
-                                <Progress value={currentJob.progress} className="h-3" />
+ <Progress value={currentJob.progress} className="h-3" />
                             </div>
-                            <div className="grid grid-cols-4 gap-4 text-sm">
+ <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                                 <div>
-                                    <div className="text-muted-foreground">Total Leads</div>
-                                    <div className="font-semibold">{currentJob.totalLeads}</div>
+ <div className="text-muted-foreground">Total Leads</div>
+ <div className="font-semibold">{currentJob.totalLeads}</div>
                                 </div>
                                 <div>
-                                    <div className="text-muted-foreground">Processed</div>
-                                    <div className="font-semibold">{currentJob.processedLeads}</div>
+ <div className="text-muted-foreground">Processed</div>
+ <div className="font-semibold">{currentJob.processedLeads}</div>
                                 </div>
                                 <div>
-                                    <div className="text-muted-foreground">Tokens Used</div>
-                                    <div className="font-semibold">{currentJob.tokensUsed}</div>
+ <div className="text-muted-foreground">Tokens Used</div>
+ <div className="font-semibold">{currentJob.tokensUsed}</div>
                                 </div>
                                 <div>
-                                    <div className="text-muted-foreground">Status</div>
-                                    <div className="font-semibold capitalize">{currentJob.status}</div>
+ <div className="text-muted-foreground">Status</div>
+ <div className="font-semibold capitalize">{currentJob.status}</div>
                                 </div>
                             </div>
                         </div>
@@ -353,15 +353,15 @@ export default function AILeadScoringContent() {
                 </Card>
             )}
 
-            <div className="grid gap-6 lg:grid-cols-4">
+ <div className="grid gap-6 lg:grid-cols-4">
                 {/* Scoring Configuration */}
-                <div className="lg:col-span-1">
+ <div className="lg:col-span-1">
                     <Card>
                         <CardHeader>
                             <CardTitle>Scoring Criteria</CardTitle>
                             <CardDescription>Adjust AI analysis parameters</CardDescription>
                         </CardHeader>
-                        <CardContent className="space-y-4">
+ <CardContent className="space-y-4">
                             <div>
                                 <Label>Industry Match ({criteria.industryMatch}%)</Label>
                                 <input
@@ -370,7 +370,7 @@ export default function AILeadScoringContent() {
                                     max="100"
                                     value={criteria.industryMatch}
                                     onChange={(e) => setCriteria(prev => ({ ...prev, industryMatch: parseInt(e.target.value) }))}
-                                    className="w-full mt-2"
+ className="w-full mt-2"
                                 />
                             </div>
 
@@ -382,7 +382,7 @@ export default function AILeadScoringContent() {
                                     max="100"
                                     value={criteria.companySizePreference}
                                     onChange={(e) => setCriteria(prev => ({ ...prev, companySizePreference: parseInt(e.target.value) }))}
-                                    className="w-full mt-2"
+ className="w-full mt-2"
                                 />
                             </div>
 
@@ -394,7 +394,7 @@ export default function AILeadScoringContent() {
                                     max="100"
                                     value={criteria.locationPreference}
                                     onChange={(e) => setCriteria(prev => ({ ...prev, locationPreference: parseInt(e.target.value) }))}
-                                    className="w-full mt-2"
+ className="w-full mt-2"
                                 />
                             </div>
 
@@ -406,7 +406,7 @@ export default function AILeadScoringContent() {
                                     max="100"
                                     value={criteria.technicalFitWeight}
                                     onChange={(e) => setCriteria(prev => ({ ...prev, technicalFitWeight: parseInt(e.target.value) }))}
-                                    className="w-full mt-2"
+ className="w-full mt-2"
                                 />
                             </div>
 
@@ -418,7 +418,7 @@ export default function AILeadScoringContent() {
                                     max="100"
                                     value={criteria.budgetWeight}
                                     onChange={(e) => setCriteria(prev => ({ ...prev, budgetWeight: parseInt(e.target.value) }))}
-                                    className="w-full mt-2"
+ className="w-full mt-2"
                                 />
                             </div>
 
@@ -430,12 +430,12 @@ export default function AILeadScoringContent() {
                                     max="100"
                                     value={criteria.urgencyWeight}
                                     onChange={(e) => setCriteria(prev => ({ ...prev, urgencyWeight: parseInt(e.target.value) }))}
-                                    className="w-full mt-2"
+ className="w-full mt-2"
                                 />
                             </div>
 
-                            <div className="pt-4 border-t">
-                                <div className="text-sm text-muted-foreground">
+ <div className="pt-4 border-t">
+ <div className="text-sm text-muted-foreground">
                                     Total Weight: {Object.values(criteria).reduce((a, b) => a + b, 0)}%
                                 </div>
                             </div>
@@ -443,38 +443,38 @@ export default function AILeadScoringContent() {
                     </Card>
 
                     {/* Quick Stats */}
-                    <Card className="mt-6">
+ <Card className="mt-6">
                         <CardHeader>
                             <CardTitle>Quick Stats</CardTitle>
                         </CardHeader>
-                        <CardContent className="space-y-3">
-                            <div className="flex justify-between">
-                                <span className="text-sm">Total Leads</span>
-                                <span className="font-semibold">{leads.length}</span>
+ <CardContent className="space-y-3">
+ <div className="flex justify-between">
+ <span className="text-sm">Total Leads</span>
+ <span className="font-semibold">{leads.length}</span>
                             </div>
-                            <div className="flex justify-between">
-                                <span className="text-sm">Scored</span>
-                                <span className="font-semibold text-green-600">{scoredLeads.length}</span>
+ <div className="flex justify-between">
+ <span className="text-sm">Scored</span>
+ <span className="font-semibold text-green-600">{scoredLeads.length}</span>
                             </div>
-                            <div className="flex justify-between">
-                                <span className="text-sm">Unscored</span>
-                                <span className="font-semibold text-orange-600">{unscoredLeads.length}</span>
+ <div className="flex justify-between">
+ <span className="text-sm">Unscored</span>
+ <span className="font-semibold text-orange-600">{unscoredLeads.length}</span>
                             </div>
-                            <div className="flex justify-between">
-                                <span className="text-sm">Selected</span>
-                                <span className="font-semibold text-blue-600">{selectedLeads.length}</span>
+ <div className="flex justify-between">
+ <span className="text-sm">Selected</span>
+ <span className="font-semibold text-blue-600">{selectedLeads.length}</span>
                             </div>
                         </CardContent>
                     </Card>
                 </div>
 
                 {/* Leads Table */}
-                <div className="lg:col-span-3">
+ <div className="lg:col-span-3">
                     {/* Filters */}
-                    <Card className="mb-6">
-                        <CardContent className="pt-6">
-                            <div className="flex flex-wrap gap-4 items-end">
-                                <div className="flex-1 min-w-[300px]">
+ <Card className="mb-6">
+ <CardContent className="pt-6">
+ <div className="flex flex-wrap gap-4 items-end">
+ <div className="flex-1 min-w-[300px]">
                                     <Label>Search Leads</Label>
                                     <Input
                                         placeholder="Search by company, contact, or email..."
@@ -485,7 +485,7 @@ export default function AILeadScoringContent() {
                                 <div>
                                     <Label>Status</Label>
                                     <Select value={filters.status} onValueChange={(value) => setFilters(prev => ({ ...prev, status: value }))}>
-                                        <SelectTrigger className="w-[150px]">
+ <SelectTrigger className="w-[150px]">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -500,7 +500,7 @@ export default function AILeadScoringContent() {
                                 <div>
                                     <Label>Scored</Label>
                                     <Select value={filters.scored} onValueChange={(value) => setFilters(prev => ({ ...prev, scored: value }))}>
-                                        <SelectTrigger className="w-[150px]">
+ <SelectTrigger className="w-[150px]">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -528,16 +528,16 @@ export default function AILeadScoringContent() {
                         </CardHeader>
                         <CardContent>
                             {loading ? (
-                                <div className="space-y-3">
+ <div className="space-y-3">
                                     {[...Array(5)].map((_, i) => (
-                                        <div key={i} className="h-12 bg-gray-200 rounded animate-pulse"></div>
+ <div key={i} className="h-12 bg-muted rounded animate-pulse"></div>
                                     ))}
                                 </div>
                             ) : leads.length === 0 ? (
-                                <div className="text-center py-12">
-                                    <Brain className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                                    <p className="text-lg font-medium">No leads found</p>
-                                    <p className="text-muted-foreground">Adjust your filters or add more leads to score</p>
+ <div className="text-center py-12">
+ <Brain className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <p className="text-lg font-medium">No leads found</p>
+ <p className="text-muted-foreground">Adjust your filters or add more leads to score</p>
                                 </div>
                             ) : (
                                 <ResponsiveTable
@@ -565,8 +565,8 @@ export default function AILeadScoringContent() {
                                             mobileOrder: 1,
                                             render: (lead) => (
                                                 <div>
-                                                    <div className="font-medium">{lead.companyName}</div>
-                                                    <div className="text-sm text-muted-foreground">
+ <div className="font-medium">{lead.companyName}</div>
+ <div className="text-sm text-muted-foreground">
                                                         {lead.industry} • {lead.location}
                                                     </div>
                                                 </div>
@@ -578,8 +578,8 @@ export default function AILeadScoringContent() {
                                             mobileOrder: 2,
                                             render: (lead) => (
                                                 <div>
-                                                    <div className="font-medium">{lead.contactName || 'No contact'}</div>
-                                                    <div className="text-sm text-muted-foreground">{lead.contactTitle || ''}</div>
+ <div className="font-medium">{lead.contactName || 'No contact'}</div>
+ <div className="text-sm text-muted-foreground">{lead.contactTitle || ''}</div>
                                                 </div>
                                             )
                                         },
@@ -588,7 +588,7 @@ export default function AILeadScoringContent() {
                                             label: 'Status',
                                             mobileOrder: 3,
                                             render: (lead) => (
-                                                <Badge className={getStatusColor(lead.status)}>
+ <Badge className={getStatusColor(lead.status)}>
                                                     {lead.status.replace('_', ' ')}
                                                 </Badge>
                                             )
@@ -598,7 +598,7 @@ export default function AILeadScoringContent() {
                                             label: 'Priority',
                                             mobileOrder: 4,
                                             render: (lead) => (
-                                                <Badge className={getPriorityColor(lead.priority)}>
+ <Badge className={getPriorityColor(lead.priority)}>
                                                     {lead.priority}
                                                 </Badge>
                                             )
@@ -608,12 +608,12 @@ export default function AILeadScoringContent() {
                                             label: 'Quality Score',
                                             mobileOrder: 5,
                                             render: (lead) => (
-                                                <div className="flex items-center gap-2">
-                                                    <div className={`font-semibold ${getQualityScoreColor(lead.qualityScore)}`}>
+ <div className="flex items-center gap-2">
+ <div className={`font-semibold ${getQualityScoreColor(lead.qualityScore)}`}>
                                                         {lead.qualityScore ? `${lead.qualityScore}%` : 'Not scored'}
                                                     </div>
                                                     {lead.qualityScore && lead.qualityScore >= 80 && (
-                                                        <Star className="h-4 w-4 text-yellow-500" />
+ <Star className="h-4 w-4 text-yellow-500" />
                                                     )}
                                                 </div>
                                             )
@@ -623,7 +623,7 @@ export default function AILeadScoringContent() {
                                             label: 'Match Score',
                                             mobileOrder: 6,
                                             render: (lead) => (
-                                                <div className={`font-medium ${getQualityScoreColor(lead.matchScore)}`}>
+ <div className={`font-medium ${getQualityScoreColor(lead.matchScore)}`}>
                                                     {lead.matchScore ? `${lead.matchScore}%` : '-'}
                                                 </div>
                                             )
@@ -633,7 +633,7 @@ export default function AILeadScoringContent() {
                                             label: 'Hiring Likelihood',
                                             mobileOrder: 7,
                                             render: (lead) => (
-                                                <div className="font-medium">
+ <div className="font-medium">
                                                     {lead.hiringLikelihood ? `${Math.round(lead.hiringLikelihood * 100)}%` : '-'}
                                                 </div>
                                             )
@@ -643,7 +643,7 @@ export default function AILeadScoringContent() {
                                             label: 'Actions',
                                             mobileOrder: 9,
                                             render: (lead) => (
-                                                <div className="flex items-center gap-1">
+ <div className="flex items-center gap-1">
                                                     <Button
                                                         variant="ghost"
                                                         size="sm"
@@ -652,7 +652,7 @@ export default function AILeadScoringContent() {
                                                             toast.info('Lead details feature coming soon')
                                                         }}
                                                     >
-                                                        <Eye className="h-4 w-4" />
+ <Eye className="h-4 w-4" />
                                                     </Button>
                                                     <Button
                                                         variant="ghost"
@@ -663,7 +663,7 @@ export default function AILeadScoringContent() {
                                                         }}
                                                         disabled={!lead.qualityScore}
                                                     >
-                                                        <RefreshCw className="h-4 w-4" />
+ <RefreshCw className="h-4 w-4" />
                                                     </Button>
                                                 </div>
                                             )

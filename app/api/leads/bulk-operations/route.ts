@@ -244,11 +244,11 @@ export async function POST(request: NextRequest) {
       tenantId: user.tenantId!,
       userId: user.id,
       operationType: 'bulk_lead_operations',
-      requestData: await request.json().catch(() => ({})),
+      requestData: {},
       tokensUsed: 0,
       success: false,
       errorMessage: error instanceof Error ? error.message : 'Unknown error'
-    })
+    }).catch(() => {})
 
     return NextResponse.json({
       error: "Bulk operation failed"
@@ -442,11 +442,11 @@ async function executeBulkTagAssignment(
 
   for (const lead of leads) {
     try {
-      // Get existing tags
+      // Get existing tags from the tags column
       let existingTags: string[] = []
       try {
-        const existingDescription = JSON.parse(lead.company_description || '{}')
-        existingTags = existingDescription.tags || []
+        existingTags = Array.isArray(lead.tags) ? lead.tags :
+                       (typeof lead.tags === 'string' ? JSON.parse(lead.tags) : [])
       } catch (e) {
         existingTags = []
       }
@@ -459,18 +459,12 @@ async function executeBulkTagAssignment(
         ? newTags.filter(tag => !operationData.removeTags!.includes(tag))
         : newTags
 
-      // Update lead with new tags
-      const updatedDescription = {
-        ...JSON.parse(lead.company_description || '{}'),
-        tags: finalTags,
-        lastTaggedAt: new Date().toISOString()
-      }
-
+      // Update lead with new tags using the tags column
       await executeQuery(`
         UPDATE leads
-        SET company_description = $1, updated_at = CURRENT_TIMESTAMP
+        SET tags = $1, updated_at = CURRENT_TIMESTAMP
         WHERE id = $2 AND tenant_id = $3
-      `, [JSON.stringify(updatedDescription), lead.id, tenantId])
+      `, [JSON.stringify(finalTags), lead.id, tenantId])
 
       result.results.processedLeads.push({
         leadId: lead.id,
@@ -627,7 +621,8 @@ async function executeBulkEnhancement(
   // Call the auto-enhancement API for each lead
   for (const lead of leads.slice(0, 20)) { // Limit to prevent overload
     try {
-      const enhancementResponse = await fetch('http://localhost:3000/api/leads/discovery/auto-enhance', {
+      const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+      const enhancementResponse = await fetch(`${baseUrl}/api/leads/discovery/auto-enhance`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -214,16 +214,16 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error generating recommendations:', error)
 
-    // Log error
+    // Log error - safe defaults since context may not be available
     await AIUsageLogger.logUsage({
-      tenantId: validation.context?.tenantId || 'unknown',
-      userId: validation.context?.userId || 'unknown',
+      tenantId: 'unknown',
+      userId: 'unknown',
       operationType: 'ai_recommendations',
-      requestData: await request.json().catch(() => ({})),
+      requestData: {},
       tokensUsed: 0,
       success: false,
       errorMessage: error instanceof Error ? error.message : 'Unknown error'
-    })
+    }).catch(() => {})
 
     return NextResponse.json({
       error: "Failed to generate recommendations"

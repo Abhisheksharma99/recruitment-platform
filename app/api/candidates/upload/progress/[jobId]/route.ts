@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth"
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { jobId: string } }
+  { params }: { params: Promise<{ jobId: string }> }
 ) {
   try {
     const user = await getCurrentUser()
@@ -13,6 +13,7 @@ export async function GET(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
+    const { jobId } = await params
     const { searchParams } = new URL(request.url)
     const stream = searchParams.get('stream') === 'true'
 
@@ -27,7 +28,7 @@ export async function GET(
         },
         cancel() {
           // Cleanup when client disconnects
-          console.log(`SSE stream cancelled for job ${params.jobId}`)
+          console.log(`SSE stream cancelled for job ${jobId}`)
         }
       })
 
@@ -60,7 +61,7 @@ export async function GET(
                      updated_at, completed_at
               FROM candidate_upload_jobs 
               WHERE id = $1 AND user_id = $2
-            `, [params.jobId, user.id])
+            `, [jobId, user.id])
 
             if (result.rows.length === 0) {
               sendSSE({ type: 'error', message: 'Job not found' })
@@ -73,7 +74,7 @@ export async function GET(
             // Send progress update
             const progressData = {
               type: 'progress',
-              jobId: params.jobId,
+              jobId: jobId,
               status: job.status,
               progress: {
                 total: job.total_records || 0,
@@ -146,7 +147,7 @@ export async function GET(
                updated_at, completed_at
         FROM candidate_upload_jobs 
         WHERE id = $1 AND user_id = $2
-      `, [params.jobId, user.id])
+      `, [jobId, user.id])
 
       if (result.rows.length === 0) {
         return NextResponse.json({ error: "Job not found" }, { status: 404 })
@@ -155,7 +156,7 @@ export async function GET(
       const job = result.rows[0]
       
       return NextResponse.json({
-        jobId: params.jobId,
+        jobId: jobId,
         status: job.status,
         progress: {
           total: job.total_records || 0,

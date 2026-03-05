@@ -2,10 +2,10 @@ import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery, getClient } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
 
-export async function PUT(request: NextRequest, { params }: { params: { tenantId: string } }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ tenantId: string }> }) {
   try {
     console.log('=== Subscription Plan Update API Started ===')
-    
+
     const user = await getCurrentUser()
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
@@ -17,7 +17,7 @@ export async function PUT(request: NextRequest, { params }: { params: { tenantId
     }
 
     const { plan, paymentStatus, trialEndsAt, features } = await request.json()
-    const tenantId = params.tenantId
+    const { tenantId } = await params
 
     console.log(`Updating subscription plan for tenant ${tenantId} to ${plan}`)
 

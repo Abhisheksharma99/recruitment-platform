@@ -273,17 +273,8 @@ export async function PUT(request: NextRequest) {
 
   } catch (error) {
     console.error("Error updating analysis:", error)
-        // Consume tokens for successful operation
-     consumeTokens(tokenUsage || 0, {
-      operationType: 'analyses',
-      success: true
-    })
-    return NextResponse.json({ 
-      error: "Failed to update analysis" 
+    return NextResponse.json({
+      error: "Failed to update analysis"
     }, { status: 500 })
   }
 }
-
-function consumeTokens(arg0: any, arg1: { operationType: string; success: boolean }) {
-    throw new Error("Function not implemented.")
-  }

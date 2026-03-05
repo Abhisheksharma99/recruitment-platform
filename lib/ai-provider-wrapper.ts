@@ -126,7 +126,7 @@ export async function callAI(options: CallAIOptions): Promise<CallAIResponse> {
 
   // TIER 2: Fallback to Gemini
   try {
-    console.log(`🚀 TIER 2: Trying Gemini (gemini-2.5-flash) as fallback for ${useCase}...`);
+    console.log(`🚀 TIER 2: Trying Gemini (gemini-2.0-flash) as fallback for ${useCase}...`);
     const { GoogleGenerativeAI } = await import("@google/generative-ai");
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
@@ -140,7 +140,7 @@ export async function callAI(options: CallAIOptions): Promise<CallAIResponse> {
       const conversationMessages = messages.filter(m => m.role !== 'system');
 
       const model = genAI.getGenerativeModel({
-        model: "gemini-2.5-flash",
+        model: "gemini-2.0-flash",
         generationConfig: {
           temperature,
           maxOutputTokens: maxTokens,
@@ -168,7 +168,7 @@ export async function callAI(options: CallAIOptions): Promise<CallAIResponse> {
     } else {
       // Single-turn - use simple generation
       const model = genAI.getGenerativeModel({
-        model: "gemini-2.5-flash",
+        model: "gemini-2.0-flash",
         generationConfig: {
           temperature,
           maxOutputTokens: maxTokens,
@@ -193,7 +193,7 @@ export async function callAI(options: CallAIOptions): Promise<CallAIResponse> {
     console.log(`✅ Gemini succeeded for ${useCase}`);
     return {
       content,
-      modelUsed: 'gemini/gemini-2.5-flash',
+      modelUsed: 'gemini/gemini-2.0-flash',
       tokensUsed
     };
   } catch (geminiError) {
@@ -204,11 +204,123 @@ export async function callAI(options: CallAIOptions): Promise<CallAIResponse> {
 
 /**
  * Stream AI response with automatic Groq->Gemini fallback
- * Note: Currently uses non-streaming fallback, streaming support can be added later
+ * Streams chunks of text as they become available from the AI provider
  */
 export async function* callAIStream(options: CallAIOptions): AsyncGenerator<string, void, unknown> {
-  // For now, use non-streaming and yield the full response
-  // TODO: Implement actual streaming support for both Groq and Gemini
-  const response = await callAI(options);
-  yield response.content;
+  const {
+    prompt,
+    messages: providedMessages,
+    systemPrompt = 'You are a helpful AI assistant for a recruitment platform.',
+    temperature = 0.7,
+    maxTokens = 2048,
+    useCase = 'chat'
+  } = options;
+
+  // Build message array
+  let messages: AIMessage[];
+  if (providedMessages && providedMessages.length > 0) {
+    messages = providedMessages;
+  } else if (prompt) {
+    messages = [
+      { role: 'system' as const, content: systemPrompt },
+      { role: 'user' as const, content: prompt }
+    ];
+  } else {
+    throw new Error('Either prompt or messages must be provided');
+  }
+
+  const groqModels = {
+    fast: 'llama-3.1-8b-instant',
+    balanced: 'llama-3.3-70b-versatile',
+    advanced: 'llama-3.3-70b-versatile'
+  };
+
+  const modelTypeMap: Record<UseCase, 'fast' | 'balanced' | 'advanced'> = {
+    chat: 'fast', reasoning: 'balanced', parsing: 'fast',
+    generation: 'balanced', evaluation: 'balanced', analysis: 'balanced', vision: 'balanced'
+  };
+  const groqModel = groqModels[modelTypeMap[useCase]];
+
+  // TIER 1: Try Groq streaming
+  if (process.env.GROQ_API_KEY) {
+    try {
+      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: groqModel,
+          messages,
+          temperature,
+          max_tokens: maxTokens,
+          stream: true
+        })
+      });
+
+      if (response.ok && response.body) {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (trimmed.startsWith('data: ') && trimmed !== 'data: [DONE]') {
+              try {
+                const json = JSON.parse(trimmed.slice(6));
+                const content = json.choices?.[0]?.delta?.content;
+                if (content) {
+                  yield content;
+                }
+              } catch {
+                // Skip malformed JSON chunks
+              }
+            }
+          }
+        }
+        return;
+      }
+    } catch (groqError) {
+      console.warn(`Groq streaming failed, falling back to Gemini:`, groqError);
+    }
+  }
+
+  // TIER 2: Gemini streaming
+  try {
+    const { GoogleGenerativeAI } = await import("@google/generative-ai");
+    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+    const model = genAI.getGenerativeModel({
+      model: "gemini-2.0-flash",
+      generationConfig: { temperature, maxOutputTokens: maxTokens }
+    });
+
+    const systemMessage = messages.find(m => m.role === 'system');
+    const userMessage = messages.find(m => m.role === 'user');
+    const fullPrompt = systemMessage
+      ? `${systemMessage.content}\n\n${userMessage?.content || ''}`
+      : userMessage?.content || '';
+
+    const result = await model.generateContentStream(fullPrompt);
+
+    for await (const chunk of result.stream) {
+      const text = chunk.text();
+      if (text) {
+        yield text;
+      }
+    }
+  } catch (geminiError) {
+    // Final fallback: non-streaming
+    console.error('Gemini streaming failed, using non-streaming fallback:', geminiError);
+    const response = await callAI(options);
+    yield response.content;
+  }
 }

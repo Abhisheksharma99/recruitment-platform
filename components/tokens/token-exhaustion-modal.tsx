@@ -60,11 +60,11 @@ const TokenExhaustionModal: React.FC<TokenExhaustionModalProps> = ({
   // Get plan icons
   const getPlanIcon = (planId: string) => {
     switch (planId) {
-      case 'free': return <Zap className="h-5 w-5" />
-      case 'starter': return <Star className="h-5 w-5" />
-      case 'professional': return <Crown className="h-5 w-5" />
-      case 'enterprise': return <Building2 className="h-5 w-5" />
-      default: return <Zap className="h-5 w-5" />
+ case 'free': return <Zap className="h-5 w-5" />
+ case 'starter': return <Star className="h-5 w-5" />
+ case 'professional': return <Crown className="h-5 w-5" />
+ case 'enterprise': return <Building2 className="h-5 w-5" />
+ default: return <Zap className="h-5 w-5" />
     }
   }
 
@@ -124,29 +124,29 @@ const TokenExhaustionModal: React.FC<TokenExhaustionModalProps> = ({
   if (requestSent) {
     return (
       <ResponsiveModal open={isOpen} onOpenChange={onClose}>
-        <ResponsiveModalContent className="max-w-md">
+ <ResponsiveModalContent className="max-w-md">
           <ResponsiveModalHeader>
-            <ResponsiveModalTitle className="flex items-center gap-2">
-              <CheckCircle className="h-5 w-5 text-green-500" />
+ <ResponsiveModalTitle className="flex items-center gap-2">
+ <CheckCircle className="h-5 w-5 text-green-500" />
               Request Submitted
             </ResponsiveModalTitle>
           </ResponsiveModalHeader>
 
-          <div className="space-y-4">
+ <div className="space-y-4">
             <Alert>
-              <Mail className="h-4 w-4" />
+ <Mail className="h-4 w-4" />
               <AlertDescription>
                 Your request has been sent to our team. You'll receive an email confirmation shortly with next steps.
               </AlertDescription>
             </Alert>
 
-            <div className="text-center">
-              <p className="text-sm text-muted-foreground">
+ <div className="text-center">
+ <p className="text-sm text-muted-foreground">
                 You can continue using the platform. Your tokens will reset in {daysUntilReset} days.
               </p>
             </div>
 
-            <Button onClick={onClose} className="w-full">
+ <Button onClick={onClose} className="w-full">
               Continue
             </Button>
           </div>
@@ -157,32 +157,32 @@ const TokenExhaustionModal: React.FC<TokenExhaustionModalProps> = ({
 
   return (
     <ResponsiveModal open={isOpen} onOpenChange={onClose}>
-      <ResponsiveModalContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+ <ResponsiveModalContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <ResponsiveModalHeader>
-          <ResponsiveModalTitle className="flex items-center gap-2">
-            <Zap className="h-5 w-5 text-orange-500" />
+ <ResponsiveModalTitle className="flex items-center gap-2">
+ <Zap className="h-5 w-5 text-orange-500" />
             AI Tokens Exhausted
           </ResponsiveModalTitle>
         </ResponsiveModalHeader>
 
-        <div className="space-y-6">
+ <div className="space-y-6">
           {/* Current Usage Info */}
           <Alert>
-            <Clock className="h-4 w-4" />
+ <Clock className="h-4 w-4" />
             <AlertDescription>
               You've used {(usage.usedThisMonth || 0).toLocaleString()} of your {(usage.monthlyLimit || 0).toLocaleString()} monthly tokens.
               Your tokens will reset in {daysUntilReset} days.
             </AlertDescription>
           </Alert>
 
-          <Tabs defaultValue="upgrade" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
+ <Tabs defaultValue="upgrade" className="w-full">
+ <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="upgrade">Upgrade Plan</TabsTrigger>
               <TabsTrigger value="tokens">Buy Tokens</TabsTrigger>
             </TabsList>
 
             {/* Upgrade Plans Tab */}
-            <TabsContent value="upgrade" className="space-y-4">
+ <TabsContent value="upgrade" className="space-y-4">
               {!plans || plans.length === 0 ? (
                 <Alert>
                   <AlertDescription>
@@ -190,45 +190,45 @@ const TokenExhaustionModal: React.FC<TokenExhaustionModalProps> = ({
                   </AlertDescription>
                 </Alert>
               ) : (
-                <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
+ <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
                   {plans.filter(plan => plan.id !== 'free').map((plan) => (
                   <Card
                     key={plan.id}
-                    className={`cursor-pointer transition-all ${
+ className={`cursor-pointer transition-all ${
                       selectedPlan === plan.id ? 'ring-2 ring-primary' : ''
                     } ${plan.id === 'professional' ? 'border-primary/50' : ''}`}
                     onClick={() => setSelectedPlan(plan.id)}
                   >
                     <CardHeader>
-                      <CardTitle className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
+ <CardTitle className="flex items-center justify-between">
+ <div className="flex items-center gap-2">
                           {getPlanIcon(plan.id)}
                           {plan.name}
                         </div>
                         {plan.id === 'professional' && (
                           <Badge variant="secondary">
-                            <Sparkles className="h-3 w-3 mr-1" />
+ <Sparkles className="h-3 w-3 mr-1" />
                             Popular
                           </Badge>
                         )}
                       </CardTitle>
                       <CardDescription>
-                        <div className="flex items-center gap-1">
-                          <IndianRupee className="h-4 w-4" />
-                          <span className="text-2xl font-bold">₹{plan.price || 0}</span>
-                          <span className="text-sm">/month</span>
+ <div className="flex items-center gap-1">
+ <IndianRupee className="h-4 w-4" />
+ <span className="text-2xl font-bold">₹{plan.price || 0}</span>
+ <span className="text-sm">/month</span>
                         </div>
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
-                      <div className="space-y-2">
-                        <div className="text-sm font-medium">
+ <div className="space-y-2">
+ <div className="text-sm font-medium">
                           {((plan.monthlyLimit || 0) / 1000).toLocaleString()}K tokens/month
                         </div>
-                        <ul className="text-xs space-y-1 text-muted-foreground">
+ <ul className="text-xs space-y-1 text-muted-foreground">
                           {plan.features && plan.features.map((feature, index) => (
-                            <li key={index} className="flex items-center gap-1">
-                              <CheckCircle className="h-3 w-3 text-green-500" />
+ <li key={index} className="flex items-center gap-1">
+ <CheckCircle className="h-3 w-3 text-green-500" />
                               {feature}
                             </li>
                           ))}
@@ -243,31 +243,31 @@ const TokenExhaustionModal: React.FC<TokenExhaustionModalProps> = ({
               <Button
                 onClick={() => handleUpgradeRequest(selectedPlan)}
                 disabled={!selectedPlan || loading}
-                className="w-full"
+ className="w-full"
                 size="lg"
               >
                 {loading ? 'Sending Request...' : 'Request Upgrade'}
               </Button>
 
-              <p className="text-xs text-center text-muted-foreground">
+ <p className="text-xs text-center text-muted-foreground">
                 Upgrade requests are processed manually. You'll receive an email within 24 hours.
               </p>
             </TabsContent>
 
             {/* Buy Custom Tokens Tab */}
-            <TabsContent value="tokens" className="space-y-4">
+ <TabsContent value="tokens" className="space-y-4">
               <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <CreditCard className="h-5 w-5" />
+ <CardTitle className="flex items-center gap-2">
+ <CreditCard className="h-5 w-5" />
                     Purchase Custom Tokens
                   </CardTitle>
                   <CardDescription>
                     Get additional tokens for immediate use at ₹6.25 per 1,000 tokens
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-2">
+ <CardContent className="space-y-4">
+ <div className="space-y-2">
                     <Label htmlFor="custom-tokens">Number of Tokens</Label>
                     <Input
                       id="custom-tokens"
@@ -281,26 +281,26 @@ const TokenExhaustionModal: React.FC<TokenExhaustionModalProps> = ({
                   </div>
 
                   {customCost > 0 && (
-                    <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
-                      <div className="flex items-center gap-2">
-                        <Calculator className="h-4 w-4" />
-                        <span className="font-medium">Total Cost</span>
+ <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
+ <div className="flex items-center gap-2">
+ <Calculator className="h-4 w-4" />
+ <span className="font-medium">Total Cost</span>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <IndianRupee className="h-4 w-4" />
-                        <span className="text-lg font-bold">₹{customCost}</span>
+ <div className="flex items-center gap-1">
+ <IndianRupee className="h-4 w-4" />
+ <span className="text-lg font-bold">₹{customCost}</span>
                       </div>
                     </div>
                   )}
 
-                  <div className="grid grid-cols-3 gap-2">
+ <div className="grid grid-cols-3 gap-2">
                     {[5000, 10000, 25000].map((amount) => (
                       <Button
                         key={amount}
                         variant="outline"
                         size="sm"
                         onClick={() => setCustomTokens(amount)}
-                        className="text-xs"
+ className="text-xs"
                       >
                         {(amount / 1000).toLocaleString()}K
                       </Button>
@@ -310,13 +310,13 @@ const TokenExhaustionModal: React.FC<TokenExhaustionModalProps> = ({
                   <Button
                     onClick={handleTokenPurchase}
                     disabled={customTokens <= 0 || loading}
-                    className="w-full"
+ className="w-full"
                     size="lg"
                   >
                     {loading ? 'Sending Request...' : `Request ${customTokens.toLocaleString()} Tokens`}
                   </Button>
 
-                  <p className="text-xs text-center text-muted-foreground">
+ <p className="text-xs text-center text-muted-foreground">
                     Token purchases are processed manually. Payment instructions will be sent via email.
                   </p>
                 </CardContent>
@@ -325,8 +325,8 @@ const TokenExhaustionModal: React.FC<TokenExhaustionModalProps> = ({
           </Tabs>
 
           {/* Footer */}
-          <div className="text-center space-y-2">
-            <p className="text-sm text-muted-foreground">
+ <div className="text-center space-y-2">
+ <p className="text-sm text-muted-foreground">
               Need help? Contact support at support@neocodehub.com
             </p>
             <Button variant="outline" onClick={onClose}>

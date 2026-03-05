@@ -4,6 +4,7 @@ import { executeQuery } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
 import { v4 as uuidv4 } from 'uuid'
 import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
+import { requireFeature } from "@/lib/subscription-guard"
 
 export async function POST(request: NextRequest) {
   // Apply comprehensive security middleware
@@ -31,6 +32,10 @@ export async function POST(request: NextRequest) {
     if (user.role !== "admin" && user.role !== "recruiter" && user.role !== "super_admin") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 })
     }
+
+    // Check feature access for bulk operations (enterprise only)
+    const featureDenied = await requireFeature(user.tenantId, "bulk_operations")
+    if (featureDenied) return featureDenied
 
     const formData = await request.formData()
     const file = formData.get('file') as File

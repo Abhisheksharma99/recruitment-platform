@@ -65,10 +65,9 @@ export function FeatureManagementModal({ isOpen, onClose, user, onSuccess }: Fea
   const handleSave = async () => {
     setLoading(true)
     try {
-      const response = await fetch(`/api/super-admin/users/${
-        credentials: 'include',
-        credentials: 'include',user.id}/features`, {
+      const response = await fetch(`/api/super-admin/users/${user.id}/features`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -113,10 +112,10 @@ export function FeatureManagementModal({ isOpen, onClose, user, onSuccess }: Fea
 
   return (
     <ResponsiveModal open={isOpen} onOpenChange={onClose}>
-      <ResponsiveModalContent className="max-w-4xl max-h-[90vh] flex flex-col">
+ <ResponsiveModalContent className="max-w-4xl max-h-[90vh] flex flex-col">
         <ResponsiveModalHeader>
-          <ResponsiveModalTitle className="flex items-center gap-2">
-            <Zap className="h-5 w-5" />
+ <ResponsiveModalTitle className="flex items-center gap-2">
+ <Zap className="h-5 w-5" />
             Manage User Features
           </ResponsiveModalTitle>
           <ResponsiveModalDescription>
@@ -125,61 +124,61 @@ export function FeatureManagementModal({ isOpen, onClose, user, onSuccess }: Fea
         </ResponsiveModalHeader>
 
         {/* User Info */}
-        <div className="flex items-center gap-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-          <div className="flex items-center gap-2">
-            <User className="h-4 w-4" />
-            <span className="font-medium">{user.name}</span>
-            <span className="text-gray-500">({user.email})</span>
+ <div className="flex items-center gap-4 p-4 bg-muted rounded-lg">
+ <div className="flex items-center gap-2">
+ <User className="h-4 w-4" />
+ <span className="font-medium">{user.name}</span>
+ <span className="text-muted-foreground">({user.email})</span>
           </div>
           <Badge variant="outline">{user.role}</Badge>
-          <div className="flex items-center gap-2">
-            <Building className="h-4 w-4" />
-            <span className="text-sm text-gray-600 dark:text-gray-400">Tenant: {user.tenantId}</span>
+ <div className="flex items-center gap-2">
+ <Building className="h-4 w-4" />
+ <span className="text-sm text-muted-foreground">Tenant: {user.tenantId}</span>
           </div>
         </div>
 
         {/* Feature Stats */}
-        <div className="flex items-center gap-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-          <div className="text-sm">
-            <span className="font-medium">Features: {stats.selected}/{stats.total}</span>
+ <div className="flex items-center gap-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+ <div className="text-sm">
+ <span className="font-medium">Features: {stats.selected}/{stats.total}</span>
           </div>
-          <div className="flex gap-2">
-            <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+ <div className="flex gap-2">
+ <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
               Free: {stats.byTier.free}
             </Badge>
-            <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+ <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
               Pro: {stats.byTier.pro}
             </Badge>
-            <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+ <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
               Enterprise: {stats.byTier.enterprise}
             </Badge>
           </div>
         </div>
 
         {/* Features List */}
-        <ScrollArea className="flex-1 pr-4">
-          <div className="space-y-6">
+ <ScrollArea className="flex-1 pr-4">
+ <div className="space-y-6">
             {categorizedFeatures.map((categoryGroup) => (
-              <div key={categoryGroup.category} className="space-y-3">
-                <h4 className="text-sm font-semibold text-gray-900 dark:text-white border-b pb-1">
+ <div key={categoryGroup.category} className="space-y-3">
+ <h4 className="text-sm font-semibold text-foreground border-b pb-1">
                   {categoryGroup.category}
                 </h4>
-                <div className="space-y-3 pl-2">
+ <div className="space-y-3 pl-2">
                   {categoryGroup.features.map((feature) => (
-                    <div key={feature.id} className="flex items-start space-x-3">
+ <div key={feature.id} className="flex items-start space-x-3">
                       <Checkbox
                         id={feature.id}
                         checked={selectedFeatures.includes(feature.id)}
                         onCheckedChange={() => toggleFeature(feature.id)}
                       />
-                      <div className="space-y-1 flex-1">
-                        <div className="flex items-center gap-2">
-                          <Label htmlFor={feature.id} className="text-sm font-medium cursor-pointer">
+ <div className="space-y-1 flex-1">
+ <div className="flex items-center gap-2">
+ <Label htmlFor={feature.id} className="text-sm font-medium cursor-pointer">
                             {feature.name}
                           </Label>
                           <Badge 
                             variant="outline" 
-                            className={`text-xs ${
+ className={`text-xs ${
                               feature.requiredTier === 'free' ? 'bg-green-50 text-green-700' :
                               feature.requiredTier === 'pro' ? 'bg-blue-50 text-blue-700' :
                               'bg-purple-50 text-purple-700'
@@ -188,9 +187,9 @@ export function FeatureManagementModal({ isOpen, onClose, user, onSuccess }: Fea
                             {feature.requiredTier}
                           </Badge>
                         </div>
-                        <p className="text-xs text-gray-500">{feature.description}</p>
+ <p className="text-xs text-muted-foreground">{feature.description}</p>
                         {feature.routePath && (
-                          <p className="text-xs text-blue-600 dark:text-blue-400">
+ <p className="text-xs text-blue-600 dark:text-blue-400">
                             Route: {feature.routePath}
                           </p>
                         )}
@@ -206,7 +205,7 @@ export function FeatureManagementModal({ isOpen, onClose, user, onSuccess }: Fea
         <Separator />
 
         {/* Actions */}
-        <div className="flex justify-end gap-2">
+ <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={onClose} disabled={loading}>
             Cancel
           </Button>

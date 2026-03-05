@@ -117,7 +117,7 @@ export function WellbeingPulsePage() {
       case "low":
         return "bg-green-100 text-green-800 border-green-200"
       default:
-        return "bg-gray-100 text-gray-800 border-gray-200"
+        return "bg-muted text-foreground border-border"
     }
   }
 
@@ -137,12 +137,12 @@ export function WellbeingPulsePage() {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <div className="animate-pulse">
-          <div className="h-8 bg-gray-200 rounded w-1/3 mb-4"></div>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+ <div className="space-y-6">
+ <div className="animate-pulse">
+ <div className="h-8 bg-muted rounded w-1/3 mb-4"></div>
+ <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             {[...Array(2)].map((_, i) => (
-              <div key={i} className="h-64 bg-gray-200 rounded"></div>
+ <div key={i} className="h-64 bg-muted rounded"></div>
             ))}
           </div>
         </div>
@@ -151,12 +151,12 @@ export function WellbeingPulsePage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <Heart className="h-8 w-8 text-primary" />
+ <div className="space-y-6">
+ <div className="flex items-center gap-3">
+ <Heart className="h-8 w-8 text-primary" />
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Wellbeing Pulse</h1>
-          <p className="text-gray-600 dark:text-gray-400">
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Wellbeing Pulse</h1>
+ <p className="text-muted-foreground">
             Weekly check-ins to monitor team wellbeing and prevent burnout
           </p>
         </div>
@@ -164,24 +164,24 @@ export function WellbeingPulsePage() {
 
       {/* Active Alerts */}
       {alerts.filter((alert) => !alert.resolved).length > 0 && (
-        <Card className="border-red-200 bg-red-50">
+ <Card className="border-red-200 bg-red-50">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-red-800">
-              <AlertTriangle className="h-5 w-5" />
+ <CardTitle className="flex items-center gap-2 text-red-800">
+ <AlertTriangle className="h-5 w-5" />
               Wellbeing Alerts
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3">
+ <div className="space-y-3">
               {alerts
                 .filter((alert) => !alert.resolved)
                 .map((alert) => (
-                  <div key={alert.id} className="flex items-center justify-between p-3 bg-white rounded border">
+ <div key={alert.id} className="flex items-center justify-between p-3 bg-white rounded border">
                     <div>
-                      <div className="font-medium text-sm">{alert.message}</div>
-                      <div className="text-xs text-gray-600">{new Date(alert.createdAt).toLocaleDateString()}</div>
+ <div className="font-medium text-sm">{alert.message}</div>
+ <div className="text-xs text-muted-foreground">{new Date(alert.createdAt).toLocaleDateString()}</div>
                     </div>
-                    <Badge className={getRiskColor(alert.severity)}>{alert.severity} priority</Badge>
+ <Badge className={getRiskColor(alert.severity)}>{alert.severity} priority</Badge>
                   </div>
                 ))}
             </div>
@@ -189,22 +189,22 @@ export function WellbeingPulsePage() {
         </Card>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+ <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Pulse Check Form */}
         <Card>
           <CardHeader>
             <CardTitle>Weekly Pulse Check</CardTitle>
             <CardDescription>How are you feeling this week? Your responses are confidential.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
+ <CardContent className="space-y-6">
             {/* Mood */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <label className="text-sm font-medium">Mood</label>
-                <div className="flex items-center gap-2">
-                  <Frown className="h-4 w-4 text-red-500" />
-                  <span className="text-sm">{currentResponse.mood[0]}/5</span>
-                  <Smile className="h-4 w-4 text-green-500" />
+ <div className="space-y-3">
+ <div className="flex items-center justify-between">
+ <label className="text-sm font-medium">Mood</label>
+ <div className="flex items-center gap-2">
+ <Frown className="h-4 w-4 text-red-500" />
+ <span className="text-sm">{currentResponse.mood[0]}/5</span>
+ <Smile className="h-4 w-4 text-green-500" />
                 </div>
               </div>
               <Slider
@@ -213,15 +213,15 @@ export function WellbeingPulsePage() {
                 max={5}
                 min={1}
                 step={1}
-                className="w-full"
+ className="w-full"
               />
             </div>
 
             {/* Stress Level */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <label className="text-sm font-medium">Stress Level</label>
-                <span className="text-sm">{currentResponse.stress[0]}/5</span>
+ <div className="space-y-3">
+ <div className="flex items-center justify-between">
+ <label className="text-sm font-medium">Stress Level</label>
+ <span className="text-sm">{currentResponse.stress[0]}/5</span>
               </div>
               <Slider
                 value={currentResponse.stress}
@@ -229,15 +229,15 @@ export function WellbeingPulsePage() {
                 max={5}
                 min={1}
                 step={1}
-                className="w-full"
+ className="w-full"
               />
             </div>
 
             {/* Workload */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <label className="text-sm font-medium">Workload</label>
-                <span className="text-sm">{currentResponse.workload[0]}/5</span>
+ <div className="space-y-3">
+ <div className="flex items-center justify-between">
+ <label className="text-sm font-medium">Workload</label>
+ <span className="text-sm">{currentResponse.workload[0]}/5</span>
               </div>
               <Slider
                 value={currentResponse.workload}
@@ -245,15 +245,15 @@ export function WellbeingPulsePage() {
                 max={5}
                 min={1}
                 step={1}
-                className="w-full"
+ className="w-full"
               />
             </div>
 
             {/* Job Satisfaction */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <label className="text-sm font-medium">Job Satisfaction</label>
-                <span className="text-sm">{currentResponse.satisfaction[0]}/5</span>
+ <div className="space-y-3">
+ <div className="flex items-center justify-between">
+ <label className="text-sm font-medium">Job Satisfaction</label>
+ <span className="text-sm">{currentResponse.satisfaction[0]}/5</span>
               </div>
               <Slider
                 value={currentResponse.satisfaction}
@@ -261,13 +261,13 @@ export function WellbeingPulsePage() {
                 max={5}
                 min={1}
                 step={1}
-                className="w-full"
+ className="w-full"
               />
             </div>
 
             {/* Comments */}
-            <div className="space-y-3">
-              <label className="text-sm font-medium">Additional Comments (Optional)</label>
+ <div className="space-y-3">
+ <label className="text-sm font-medium">Additional Comments (Optional)</label>
               <Textarea
                 placeholder="Share any thoughts or concerns..."
                 value={currentResponse.comments}
@@ -277,66 +277,66 @@ export function WellbeingPulsePage() {
             </div>
 
             {/* Burnout Risk Indicator */}
-            <div className="p-3 rounded-lg border">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Burnout Risk Assessment</span>
-                <Badge className={getRiskColor(currentRisk)}>{currentRisk} risk</Badge>
+ <div className="p-3 rounded-lg border">
+ <div className="flex items-center justify-between">
+ <span className="text-sm font-medium">Burnout Risk Assessment</span>
+ <Badge className={getRiskColor(currentRisk)}>{currentRisk} risk</Badge>
               </div>
             </div>
 
-            <Button onClick={handleSubmitPulse} disabled={submitting} className="w-full">
+ <Button onClick={handleSubmitPulse} disabled={submitting} className="w-full">
               {submitting ? "Submitting..." : "Submit Pulse Check"}
             </Button>
           </CardContent>
         </Card>
 
         {/* Recent Responses & Trends */}
-        <div className="space-y-6">
+ <div className="space-y-6">
           <Card>
             <CardHeader>
               <CardTitle>Your Wellbeing Trends</CardTitle>
               <CardDescription>Track your wellbeing over time</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+ <div className="space-y-4">
                 {responses.slice(0, 4).map((response, index) => (
                   <motion.div
                     key={response.id}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.1 }}
-                    className="p-3 border rounded-lg"
+ className="p-3 border rounded-lg"
                   >
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium">Week of {response.week}</span>
-                      <Badge className={getRiskColor(response.burnoutRisk)}>{response.burnoutRisk} risk</Badge>
+ <div className="flex items-center justify-between mb-2">
+ <span className="text-sm font-medium">Week of {response.week}</span>
+ <Badge className={getRiskColor(response.burnoutRisk)}>{response.burnoutRisk} risk</Badge>
                     </div>
-                    <div className="grid grid-cols-4 gap-2 text-xs">
-                      <div className="text-center">
-                        <div className="text-gray-600">Mood</div>
-                        <div className="font-medium">{response.mood}/5</div>
+ <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+ <div className="text-center">
+ <div className="text-muted-foreground">Mood</div>
+ <div className="font-medium">{response.mood}/5</div>
                       </div>
-                      <div className="text-center">
-                        <div className="text-gray-600">Stress</div>
-                        <div className="font-medium">{response.stress}/5</div>
+ <div className="text-center">
+ <div className="text-muted-foreground">Stress</div>
+ <div className="font-medium">{response.stress}/5</div>
                       </div>
-                      <div className="text-center">
-                        <div className="text-gray-600">Workload</div>
-                        <div className="font-medium">{response.workload}/5</div>
+ <div className="text-center">
+ <div className="text-muted-foreground">Workload</div>
+ <div className="font-medium">{response.workload}/5</div>
                       </div>
-                      <div className="text-center">
-                        <div className="text-gray-600">Satisfaction</div>
-                        <div className="font-medium">{response.satisfaction}/5</div>
+ <div className="text-center">
+ <div className="text-muted-foreground">Satisfaction</div>
+ <div className="font-medium">{response.satisfaction}/5</div>
                       </div>
                     </div>
                   </motion.div>
                 ))}
 
                 {responses.length === 0 && (
-                  <div className="text-center py-8">
-                    <Heart className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No pulse data yet</h3>
-                    <p className="text-gray-600 dark:text-gray-400">Submit your first pulse check to start tracking</p>
+ <div className="text-center py-8">
+ <Heart className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <h3 className="text-lg font-medium text-foreground mb-2">No pulse data yet</h3>
+ <p className="text-muted-foreground">Submit your first pulse check to start tracking</p>
                   </div>
                 )}
               </div>
@@ -348,18 +348,18 @@ export function WellbeingPulsePage() {
               <CardTitle>Wellbeing Resources</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3 text-sm">
-                <div className="p-3 bg-blue-50 rounded-lg">
-                  <div className="font-medium">Employee Assistance Program</div>
-                  <div className="text-gray-600">24/7 confidential support available</div>
+ <div className="space-y-3 text-sm">
+ <div className="p-3 bg-blue-50 rounded-lg">
+ <div className="font-medium">Employee Assistance Program</div>
+ <div className="text-muted-foreground">24/7 confidential support available</div>
                 </div>
-                <div className="p-3 bg-green-50 rounded-lg">
-                  <div className="font-medium">Mental Health Days</div>
-                  <div className="text-gray-600">Take time off when you need it</div>
+ <div className="p-3 bg-green-50 rounded-lg">
+ <div className="font-medium">Mental Health Days</div>
+ <div className="text-muted-foreground">Take time off when you need it</div>
                 </div>
-                <div className="p-3 bg-purple-50 rounded-lg">
-                  <div className="font-medium">Wellness Workshops</div>
-                  <div className="text-gray-600">Monthly sessions on stress management</div>
+ <div className="p-3 bg-purple-50 rounded-lg">
+ <div className="font-medium">Wellness Workshops</div>
+ <div className="text-muted-foreground">Monthly sessions on stress management</div>
                 </div>
               </div>
             </CardContent>

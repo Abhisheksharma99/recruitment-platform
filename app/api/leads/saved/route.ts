@@ -66,7 +66,7 @@ export async function GET(request: NextRequest) {
 
     // Parse company_description JSON for enhanced data
     const enhancedLeads = leadsResult.rows.map(lead => {
-      let parsedDescription = {}
+      let parsedDescription: any = {}
       try {
         parsedDescription = typeof lead.company_description === 'string'
           ? JSON.parse(lead.company_description)

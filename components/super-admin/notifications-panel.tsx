@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -53,6 +54,7 @@ interface Notification {
 }
 
 export function NotificationsPanel() {
+  const router = useRouter()
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
@@ -202,15 +204,15 @@ export function NotificationsPanel() {
   const getTypeIcon = (type: string) => {
     switch (type) {
       case "success":
-        return <CheckCircle className="h-4 w-4" />
+ return <CheckCircle className="h-4 w-4" />
       case "error":
-        return <AlertCircle className="h-4 w-4" />
+ return <AlertCircle className="h-4 w-4" />
       case "warning":
-        return <AlertTriangle className="h-4 w-4" />
+ return <AlertTriangle className="h-4 w-4" />
       case "alert":
-        return <Zap className="h-4 w-4" />
+ return <Zap className="h-4 w-4" />
       default:
-        return <Info className="h-4 w-4" />
+ return <Info className="h-4 w-4" />
     }
   }
 
@@ -238,24 +240,24 @@ export function NotificationsPanel() {
       case "medium":
         return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
       default:
-        return "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+        return "bg-muted text-foreground dark:bg-card "
     }
   }
 
   return (
-    <div className="space-y-6">
+ <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+ <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
             Notifications
           </h1>
-          <p className="text-gray-600 dark:text-gray-400">
+ <p className="text-muted-foreground">
             {unreadCount > 0 ? `${unreadCount} unread notification${unreadCount !== 1 ? 's' : ''}` : 'All caught up!'}
           </p>
         </div>
         <Button onClick={fetchNotifications} variant="outline">
-          <RefreshCw className="h-4 w-4 mr-2" />
+ <RefreshCw className="h-4 w-4 mr-2" />
           Refresh
         </Button>
       </div>
@@ -263,15 +265,15 @@ export function NotificationsPanel() {
       {/* Filters */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center">
-            <Filter className="h-5 w-5 mr-2" />
+ <CardTitle className="flex items-center">
+ <Filter className="h-5 w-5 mr-2" />
             Filters
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
-              <label className="text-sm font-medium mb-2 block">Category</label>
+ <label className="text-sm font-medium mb-2 block">Category</label>
               <Select value={categoryFilter || "all"} onValueChange={(value) => setCategoryFilter(value === "all" ? "" : value)}>
                 <SelectTrigger>
                   <SelectValue placeholder="All categories" />
@@ -288,7 +290,7 @@ export function NotificationsPanel() {
             </div>
 
             <div>
-              <label className="text-sm font-medium mb-2 block">Type</label>
+ <label className="text-sm font-medium mb-2 block">Type</label>
               <Select value={typeFilter || "all"} onValueChange={(value) => setTypeFilter(value === "all" ? "" : value)}>
                 <SelectTrigger>
                   <SelectValue placeholder="All types" />
@@ -305,7 +307,7 @@ export function NotificationsPanel() {
             </div>
 
             <div>
-              <label className="text-sm font-medium mb-2 block">Priority</label>
+ <label className="text-sm font-medium mb-2 block">Priority</label>
               <Select value={priorityFilter || "all"} onValueChange={(value) => setPriorityFilter(value === "all" ? "" : value)}>
                 <SelectTrigger>
                   <SelectValue placeholder="All priorities" />
@@ -320,31 +322,31 @@ export function NotificationsPanel() {
               </Select>
             </div>
 
-            <div className="flex flex-col justify-end space-y-2">
-              <div className="flex items-center space-x-2">
+ <div className="flex flex-col justify-end space-y-2">
+ <div className="flex items-center space-x-2">
                 <Checkbox
                   id="unread-only"
                   checked={unreadOnly}
                   onCheckedChange={(checked) => setUnreadOnly(checked as boolean)}
                 />
-                <label htmlFor="unread-only" className="text-sm font-medium">
+ <label htmlFor="unread-only" className="text-sm font-medium">
                   Unread only
                 </label>
               </div>
-              <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                 <Checkbox
                   id="include-archived"
                   checked={includeArchived}
                   onCheckedChange={(checked) => setIncludeArchived(checked as boolean)}
                 />
-                <label htmlFor="include-archived" className="text-sm font-medium">
+ <label htmlFor="include-archived" className="text-sm font-medium">
                   Include archived
                 </label>
               </div>
             </div>
           </div>
 
-          <div className="flex justify-end mt-4">
+ <div className="flex justify-end mt-4">
             <Button
               variant="outline"
               onClick={() => {
@@ -364,19 +366,19 @@ export function NotificationsPanel() {
 
       {/* Bulk Actions */}
       {selectedIds.length > 0 && (
-        <Card className="border-primary">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium">
+ <Card className="border-primary">
+ <CardContent className="p-4">
+ <div className="flex items-center justify-between">
+ <span className="text-sm font-medium">
                 {selectedIds.length} notification{selectedIds.length !== 1 ? 's' : ''} selected
               </span>
-              <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => handleBulkOperation("markRead")}
                 >
-                  <CheckCircle2 className="h-4 w-4 mr-2" />
+ <CheckCircle2 className="h-4 w-4 mr-2" />
                   Mark Read
                 </Button>
                 <Button
@@ -384,16 +386,16 @@ export function NotificationsPanel() {
                   size="sm"
                   onClick={() => handleBulkOperation("archive")}
                 >
-                  <Archive className="h-4 w-4 mr-2" />
+ <Archive className="h-4 w-4 mr-2" />
                   Archive
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => handleBulkOperation("delete")}
-                  className="text-red-600 hover:text-red-700"
+ className="text-red-600 hover:text-red-700"
                 >
-                  <Trash2 className="h-4 w-4 mr-2" />
+ <Trash2 className="h-4 w-4 mr-2" />
                   Delete
                 </Button>
               </div>
@@ -405,41 +407,41 @@ export function NotificationsPanel() {
       {/* Notifications List */}
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
+ <div className="flex items-center justify-between">
             <CardTitle>Notifications ({total})</CardTitle>
-            <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
               <Checkbox
                 checked={selectedIds?.length === notifications?.length && notifications?.length > 0}
                 onCheckedChange={handleSelectAll}
               />
-              <label className="text-sm font-medium">Select all</label>
+ <label className="text-sm font-medium">Select all</label>
             </div>
           </div>
         </CardHeader>
         <CardContent>
           {loading && currentPage === 1 ? (
-            <div className="flex items-center justify-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center py-12">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
             </div>
           ) : notifications?.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
-              <Bell className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+ <div className="text-center py-12 text-muted-foreground">
+ <Bell className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
               <p>No notifications found</p>
             </div>
           ) : (
-            <div className="space-y-3">
+ <div className="space-y-3">
               {notifications?.length > 0 && notifications.map((notification) => (
                 <div
                   key={notification.id}
-                  className={cn(
+ className={cn(
                     "border rounded-lg p-4 transition-colors",
                     notification.isRead
-                      ? "bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700"
+                      ? "bg-white dark:bg-card border-border"
                       : "bg-blue-50 dark:bg-blue-900/10 border-blue-200 dark:border-blue-800",
                     notification.isArchived && "opacity-60"
                   )}
                 >
-                  <div className="flex items-start space-x-3">
+ <div className="flex items-start space-x-3">
                     <Checkbox
                       checked={selectedIds.includes(notification.id)}
                       onCheckedChange={(checked) => {
@@ -451,20 +453,20 @@ export function NotificationsPanel() {
                       }}
                     />
 
-                    <div className={cn("p-2 rounded-full", getTypeColor(notification.type))}>
+ <div className={cn("p-2 rounded-full", getTypeColor(notification.type))}>
                       {getTypeIcon(notification.type)}
                     </div>
 
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between mb-2">
-                        <div className="flex items-center space-x-2 flex-wrap">
-                          <h3 className="font-medium text-gray-900 dark:text-white">
+ <div className="flex-1 min-w-0">
+ <div className="flex items-start justify-between mb-2">
+ <div className="flex items-center space-x-2 flex-wrap">
+ <h3 className="font-medium text-foreground">
                             {notification.title}
                           </h3>
-                          <Badge className={getTypeColor(notification.type)}>
+ <Badge className={getTypeColor(notification.type)}>
                             {notification.type}
                           </Badge>
-                          <Badge className={getPriorityColor(notification.priority)}>
+ <Badge className={getPriorityColor(notification.priority)}>
                             {notification.priority}
                           </Badge>
                           <Badge variant="outline">{notification.category}</Badge>
@@ -478,20 +480,20 @@ export function NotificationsPanel() {
                           onClick={() => handleMarkRead(notification.id, !notification.isRead)}
                         >
                           {notification.isRead ? (
-                            <Circle className="h-4 w-4" />
+ <Circle className="h-4 w-4" />
                           ) : (
-                            <CheckCircle2 className="h-4 w-4 text-blue-600" />
+ <CheckCircle2 className="h-4 w-4 text-blue-600" />
                           )}
                         </Button>
                       </div>
 
-                      <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">
+ <p className="text-sm text-muted-foreground mb-2">
                         {notification.message}
                       </p>
 
                       {/* Related entities */}
                       {(notification.tenantName || notification.userName) && (
-                        <div className="flex items-center space-x-4 text-xs text-gray-600 dark:text-gray-400 mb-2">
+ <div className="flex items-center space-x-4 text-xs text-muted-foreground mb-2">
                           {notification.tenantName && (
                             <span>Tenant: {notification.tenantName}</span>
                           )}
@@ -501,20 +503,20 @@ export function NotificationsPanel() {
                         </div>
                       )}
 
-                      <div className="flex items-center justify-between mt-3">
-                        <span className="text-xs text-gray-500">
+ <div className="flex items-center justify-between mt-3">
+ <span className="text-xs text-muted-foreground">
                           {format(new Date(notification.createdAt), "PPp")}
                         </span>
 
-                        <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                           {notification.actionUrl && notification.actionLabel && (
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => window.location.href = notification.actionUrl!}
+                              onClick={() => router.push(notification.actionUrl!)}
                             >
                               {notification.actionLabel}
-                              <ExternalLink className="h-3 w-3 ml-2" />
+ <ExternalLink className="h-3 w-3 ml-2" />
                             </Button>
                           )}
                           {!notification.isArchived && (
@@ -523,16 +525,16 @@ export function NotificationsPanel() {
                               size="sm"
                               onClick={() => handleArchive(notification.id)}
                             >
-                              <Archive className="h-4 w-4" />
+ <Archive className="h-4 w-4" />
                             </Button>
                           )}
                           <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => handleDelete(notification.id)}
-                            className="text-red-600 hover:text-red-700"
+ className="text-red-600 hover:text-red-700"
                           >
-                            <Trash2 className="h-4 w-4" />
+ <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
                       </div>
@@ -545,22 +547,22 @@ export function NotificationsPanel() {
 
           {/* Pagination */}
           {total > limit && (
-            <div className="flex items-center justify-between mt-6 pt-4 border-t">
-              <div className="text-sm text-gray-600">
+ <div className="flex items-center justify-between mt-6 pt-4 border-t">
+ <div className="text-sm text-muted-foreground">
                 Showing {(currentPage - 1) * limit + 1} to{" "}
                 {Math.min(currentPage * limit, total)} of {total}
               </div>
-              <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
                 >
-                  <ChevronLeft className="h-4 w-4 mr-1" />
+ <ChevronLeft className="h-4 w-4 mr-1" />
                   Previous
                 </Button>
-                <span className="text-sm text-gray-600">
+ <span className="text-sm text-muted-foreground">
                   Page {currentPage} of {Math.ceil(total / limit)}
                 </span>
                 <Button
@@ -570,7 +572,7 @@ export function NotificationsPanel() {
                   disabled={!hasMore}
                 >
                   Next
-                  <ChevronRight className="h-4 w-4 ml-1" />
+ <ChevronRight className="h-4 w-4 ml-1" />
                 </Button>
               </div>
             </div>

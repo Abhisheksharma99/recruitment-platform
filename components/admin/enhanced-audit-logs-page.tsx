@@ -268,18 +268,18 @@ export default function EnhancedAuditLogsPage() {
       case 'high': return 'bg-orange-100 text-orange-800 border-orange-200'
       case 'medium': return 'bg-yellow-100 text-yellow-800 border-yellow-200'
       case 'low': return 'bg-green-100 text-green-800 border-green-200'
-      default: return 'bg-gray-100 text-gray-800 border-gray-200'
+      default: return 'bg-muted text-foreground border-border'
     }
   }
 
   // Status code colors
   const getStatusColor = (status?: number) => {
-    if (!status) return 'bg-gray-100 text-gray-800'
+    if (!status) return 'bg-muted text-foreground'
     if (status >= 200 && status < 300) return 'bg-green-100 text-green-800'
     if (status >= 300 && status < 400) return 'bg-blue-100 text-blue-800'
     if (status >= 400 && status < 500) return 'bg-yellow-100 text-yellow-800'
     if (status >= 500) return 'bg-red-100 text-red-800'
-    return 'bg-gray-100 text-gray-800'
+    return 'bg-muted text-foreground'
   }
 
   const formatDuration = (ms?: number) => {
@@ -289,17 +289,17 @@ export default function EnhancedAuditLogsPage() {
   }
 
   return (
-    <div className="space-y-6">
+ <div className="space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl sm:text-3xl font-bold">Enhanced Audit Logs</h1>
-        <div className="flex gap-2">
+ <div className="flex justify-between items-center">
+ <h1 className="text-2xl sm:text-3xl font-bold">Enhanced Audit Logs</h1>
+ <div className="flex gap-2">
           <Button onClick={() => fetchLogs()} disabled={loading}>
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+ <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
           <Button onClick={exportLogs} variant="outline">
-            <Download className="h-4 w-4 mr-2" />
+ <Download className="h-4 w-4 mr-2" />
             Export
           </Button>
         </div>
@@ -309,43 +309,43 @@ export default function EnhancedAuditLogsPage() {
       {rotationStats && (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Settings className="h-5 w-5" />
+ <CardTitle className="flex items-center gap-2">
+ <Settings className="h-5 w-5" />
               Log Rotation Management
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-              <div className="text-center">
-                <div className="text-2xl font-bold">{rotationStats.totalRotations}</div>
-                <div className="text-sm text-gray-600">Total Rotations</div>
+ <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+ <div className="text-center">
+ <div className="text-2xl font-bold">{rotationStats.totalRotations}</div>
+ <div className="text-sm text-muted-foreground">Total Rotations</div>
               </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold">{rotationStats.totalLogsRotated.toLocaleString()}</div>
-                <div className="text-sm text-gray-600">Logs Rotated</div>
+ <div className="text-center">
+ <div className="text-2xl font-bold">{rotationStats.totalLogsRotated.toLocaleString()}</div>
+ <div className="text-sm text-muted-foreground">Logs Rotated</div>
               </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold">{rotationStats.totalLogsArchived.toLocaleString()}</div>
-                <div className="text-sm text-gray-600">Logs Archived</div>
+ <div className="text-center">
+ <div className="text-2xl font-bold">{rotationStats.totalLogsArchived.toLocaleString()}</div>
+ <div className="text-sm text-muted-foreground">Logs Archived</div>
               </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold">
+ <div className="text-center">
+ <div className="text-2xl font-bold">
                   {rotationStats.lastRotationTime
                     ? new Date(rotationStats.lastRotationTime).toLocaleDateString()
                     : 'Never'
                   }
                 </div>
-                <div className="text-sm text-gray-600">Last Rotation</div>
+ <div className="text-sm text-muted-foreground">Last Rotation</div>
               </div>
             </div>
-            <div className="flex gap-2">
+ <div className="flex gap-2">
               <Button
                 onClick={() => triggerRotation(true)}
                 disabled={rotationLoading}
                 variant="outline"
                 size="sm"
               >
-                <Eye className="h-4 w-4 mr-2" />
+ <Eye className="h-4 w-4 mr-2" />
                 Dry Run
               </Button>
               <Button
@@ -354,7 +354,7 @@ export default function EnhancedAuditLogsPage() {
                 variant="destructive"
                 size="sm"
               >
-                <Activity className="h-4 w-4 mr-2" />
+ <Activity className="h-4 w-4 mr-2" />
                 Rotate Now
               </Button>
             </div>
@@ -365,25 +365,25 @@ export default function EnhancedAuditLogsPage() {
       {/* Filters */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Filter className="h-5 w-5" />
+ <CardTitle className="flex items-center gap-2">
+ <Filter className="h-5 w-5" />
             Filters
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
             <div>
-              <label className="text-sm font-medium mb-1 block">Search</label>
+ <label className="text-sm font-medium mb-1 block">Search</label>
               <Input
                 placeholder="Search logs..."
                 value={filters.search}
                 onChange={(e) => handleFilterChange('search', e.target.value)}
-                className="w-full"
+ className="w-full"
               />
             </div>
 
             <div>
-              <label className="text-sm font-medium mb-1 block">Action</label>
+ <label className="text-sm font-medium mb-1 block">Action</label>
               <Select value={filters.action} onValueChange={(value) => handleFilterChange('action', value)}>
                 <SelectTrigger>
                   <SelectValue />
@@ -398,7 +398,7 @@ export default function EnhancedAuditLogsPage() {
             </div>
 
             <div>
-              <label className="text-sm font-medium mb-1 block">Severity</label>
+ <label className="text-sm font-medium mb-1 block">Severity</label>
               <Select value={filters.severity} onValueChange={(value) => handleFilterChange('severity', value)}>
                 <SelectTrigger>
                   <SelectValue />
@@ -413,7 +413,7 @@ export default function EnhancedAuditLogsPage() {
             </div>
 
             <div>
-              <label className="text-sm font-medium mb-1 block">HTTP Method</label>
+ <label className="text-sm font-medium mb-1 block">HTTP Method</label>
               <Select value={filters.httpMethod} onValueChange={(value) => handleFilterChange('httpMethod', value)}>
                 <SelectTrigger>
                   <SelectValue />
@@ -428,7 +428,7 @@ export default function EnhancedAuditLogsPage() {
             </div>
 
             <div>
-              <label className="text-sm font-medium mb-1 block">Response Status</label>
+ <label className="text-sm font-medium mb-1 block">Response Status</label>
               <Select value={filters.responseStatus} onValueChange={(value) => handleFilterChange('responseStatus', value)}>
                 <SelectTrigger>
                   <SelectValue />
@@ -443,7 +443,7 @@ export default function EnhancedAuditLogsPage() {
             </div>
 
             <div>
-              <label className="text-sm font-medium mb-1 block">Source</label>
+ <label className="text-sm font-medium mb-1 block">Source</label>
               <Select value={filters.source} onValueChange={(value) => handleFilterChange('source', value)}>
                 <SelectTrigger>
                   <SelectValue />
@@ -458,7 +458,7 @@ export default function EnhancedAuditLogsPage() {
             </div>
 
             <div>
-              <label className="text-sm font-medium mb-1 block">From Date</label>
+ <label className="text-sm font-medium mb-1 block">From Date</label>
               <Input
                 type="datetime-local"
                 value={filters.from}
@@ -467,7 +467,7 @@ export default function EnhancedAuditLogsPage() {
             </div>
 
             <div>
-              <label className="text-sm font-medium mb-1 block">To Date</label>
+ <label className="text-sm font-medium mb-1 block">To Date</label>
               <Input
                 type="datetime-local"
                 value={filters.to}
@@ -481,7 +481,7 @@ export default function EnhancedAuditLogsPage() {
       {/* Error Alert */}
       {error && (
         <Alert variant="destructive">
-          <AlertTriangle className="h-4 w-4" />
+ <AlertTriangle className="h-4 w-4" />
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
@@ -489,7 +489,7 @@ export default function EnhancedAuditLogsPage() {
       {/* Logs Table */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center justify-between">
+ <CardTitle className="flex items-center justify-between">
             <span>Audit Logs ({pagination.total.toLocaleString()} total)</span>
             <Badge variant="outline">
               Page {pagination.page} of {pagination.totalPages}
@@ -498,24 +498,24 @@ export default function EnhancedAuditLogsPage() {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="text-center py-8">Loading logs...</div>
+ <div className="text-center py-8">Loading logs...</div>
           ) : logs.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">No logs found</div>
+ <div className="text-center py-8 text-muted-foreground">No logs found</div>
           ) : (
-            <div className="space-y-4">
+ <div className="space-y-4">
               {logs.map((log) => (
-                <Card key={log.id} className="border-l-4 border-l-blue-500">
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        <Badge className={getSeverityColor(log.severity)}>
+ <Card key={log.id} className="border-l-4 border-l-blue-500">
+ <CardContent className="p-4">
+ <div className="flex items-center justify-between mb-2">
+ <div className="flex items-center gap-2">
+ <Badge className={getSeverityColor(log.severity)}>
                           {log.severity}
                         </Badge>
                         {log.httpMethod && (
                           <Badge variant="outline">{log.httpMethod}</Badge>
                         )}
                         {log.responseStatus && (
-                          <Badge className={getStatusColor(log.responseStatus)}>
+ <Badge className={getStatusColor(log.responseStatus)}>
                             {log.responseStatus}
                           </Badge>
                         )}
@@ -528,11 +528,11 @@ export default function EnhancedAuditLogsPage() {
                       <Dialog>
                         <DialogTrigger asChild>
                           <Button variant="outline" size="sm" onClick={() => setSelectedLog(log)}>
-                            <Eye className="h-4 w-4 mr-2" />
+ <Eye className="h-4 w-4 mr-2" />
                             Details
                           </Button>
                         </DialogTrigger>
-                        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+ <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
                           <DialogHeader>
                             <DialogTitle>Log Details - {log.action}</DialogTitle>
                           </DialogHeader>
@@ -541,7 +541,7 @@ export default function EnhancedAuditLogsPage() {
                       </Dialog>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
                       <div>
                         <strong>Timestamp:</strong>
                         <div>{new Date(log.timestamp).toLocaleString()}</div>
@@ -557,7 +557,7 @@ export default function EnhancedAuditLogsPage() {
                       {log.endpoint && (
                         <div>
                           <strong>Endpoint:</strong>
-                          <div className="font-mono text-xs">{log.endpoint}</div>
+ <div className="font-mono text-xs">{log.endpoint}</div>
                         </div>
                       )}
                       <div>
@@ -579,17 +579,17 @@ export default function EnhancedAuditLogsPage() {
 
           {/* Pagination */}
           {pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between mt-6">
+ <div className="flex items-center justify-between mt-6">
               <Button
                 variant="outline"
                 onClick={() => handlePageChange(pagination.page - 1)}
                 disabled={!pagination.hasPrev}
               >
-                <ChevronLeft className="h-4 w-4 mr-2" />
+ <ChevronLeft className="h-4 w-4 mr-2" />
                 Previous
               </Button>
 
-              <span className="text-sm text-gray-600">
+ <span className="text-sm text-muted-foreground">
                 Showing {((pagination.page - 1) * pagination.limit) + 1} to{' '}
                 {Math.min(pagination.page * pagination.limit, pagination.total)} of{' '}
                 {pagination.total} logs
@@ -601,7 +601,7 @@ export default function EnhancedAuditLogsPage() {
                 disabled={!pagination.hasNext}
               >
                 Next
-                <ChevronRight className="h-4 w-4 ml-2" />
+ <ChevronRight className="h-4 w-4 ml-2" />
               </Button>
             </div>
           )}
@@ -614,30 +614,30 @@ export default function EnhancedAuditLogsPage() {
 // Log details component
 function LogDetailsView({ log }: { log: EnhancedAuditLog }) {
   return (
-    <Tabs defaultValue="overview" className="w-full">
-      <TabsList className="grid w-full grid-cols-4">
+ <Tabs defaultValue="overview" className="w-full">
+ <TabsList className="grid w-full grid-cols-4">
         <TabsTrigger value="overview">Overview</TabsTrigger>
         <TabsTrigger value="request">Request</TabsTrigger>
         <TabsTrigger value="response">Response</TabsTrigger>
         <TabsTrigger value="technical">Technical</TabsTrigger>
       </TabsList>
 
-      <TabsContent value="overview" className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
+ <TabsContent value="overview" className="space-y-4">
+ <div className="grid grid-cols-2 gap-4">
           <div>
-            <h4 className="font-semibold mb-2">Basic Information</h4>
-            <div className="space-y-2 text-sm">
+ <h4 className="font-semibold mb-2">Basic Information</h4>
+ <div className="space-y-2 text-sm">
               <div><strong>ID:</strong> {log.id}</div>
               <div><strong>Timestamp:</strong> {new Date(log.timestamp).toLocaleString()}</div>
               <div><strong>Action:</strong> {log.action}</div>
               <div><strong>User:</strong> {log.userName} ({log.byUser})</div>
-              <div><strong>Severity:</strong> <Badge className={getSeverityColor(log.severity)}>{log.severity}</Badge></div>
+ <div><strong>Severity:</strong> <Badge className={getSeverityColor(log.severity)}>{log.severity}</Badge></div>
               {log.transactionId && <div><strong>Transaction ID:</strong> {log.transactionId}</div>}
             </div>
           </div>
           <div>
-            <h4 className="font-semibold mb-2">Location & Device</h4>
-            <div className="space-y-2 text-sm">
+ <h4 className="font-semibold mb-2">Location & Device</h4>
+ <div className="space-y-2 text-sm">
               <div><strong>IP Address:</strong> {log.ipAddress}</div>
               {log.geoCountry && <div><strong>Country:</strong> {log.geoCountry}</div>}
               {log.geoCity && <div><strong>City:</strong> {log.geoCity}</div>}
@@ -650,8 +650,8 @@ function LogDetailsView({ log }: { log: EnhancedAuditLog }) {
 
         {log.tags && log.tags.length > 0 && (
           <div>
-            <h4 className="font-semibold mb-2">Tags</h4>
-            <div className="flex flex-wrap gap-2">
+ <h4 className="font-semibold mb-2">Tags</h4>
+ <div className="flex flex-wrap gap-2">
               {log.tags.map((tag, index) => (
                 <Badge key={index} variant="outline">{tag}</Badge>
               ))}
@@ -660,11 +660,11 @@ function LogDetailsView({ log }: { log: EnhancedAuditLog }) {
         )}
       </TabsContent>
 
-      <TabsContent value="request" className="space-y-4">
-        <div className="space-y-4">
+ <TabsContent value="request" className="space-y-4">
+ <div className="space-y-4">
           <div>
-            <h4 className="font-semibold mb-2">Request Details</h4>
-            <div className="grid grid-cols-2 gap-4 text-sm">
+ <h4 className="font-semibold mb-2">Request Details</h4>
+ <div className="grid grid-cols-2 gap-4 text-sm">
               {log.httpMethod && <div><strong>Method:</strong> {log.httpMethod}</div>}
               {log.endpoint && <div><strong>Endpoint:</strong> {log.endpoint}</div>}
               {log.source && <div><strong>Source:</strong> {log.source}</div>}
@@ -674,9 +674,9 @@ function LogDetailsView({ log }: { log: EnhancedAuditLog }) {
 
           {log.requestBody && (
             <div>
-              <h4 className="font-semibold mb-2">Request Body</h4>
-              <ScrollArea className="h-64 w-full border rounded p-2">
-                <pre className="text-xs">
+ <h4 className="font-semibold mb-2">Request Body</h4>
+ <ScrollArea className="h-64 w-full border rounded p-2">
+ <pre className="text-xs">
                   {JSON.stringify(log.requestBody, null, 2)}
                 </pre>
               </ScrollArea>
@@ -685,15 +685,15 @@ function LogDetailsView({ log }: { log: EnhancedAuditLog }) {
         </div>
       </TabsContent>
 
-      <TabsContent value="response" className="space-y-4">
-        <div className="space-y-4">
+ <TabsContent value="response" className="space-y-4">
+ <div className="space-y-4">
           <div>
-            <h4 className="font-semibold mb-2">Response Details</h4>
-            <div className="grid grid-cols-2 gap-4 text-sm">
+ <h4 className="font-semibold mb-2">Response Details</h4>
+ <div className="grid grid-cols-2 gap-4 text-sm">
               {log.responseStatus && (
                 <div>
                   <strong>Status:</strong>{' '}
-                  <Badge className={getStatusColor(log.responseStatus)}>
+ <Badge className={getStatusColor(log.responseStatus)}>
                     {log.responseStatus}
                   </Badge>
                 </div>
@@ -704,9 +704,9 @@ function LogDetailsView({ log }: { log: EnhancedAuditLog }) {
 
           {log.responseBody && (
             <div>
-              <h4 className="font-semibold mb-2">Response Body</h4>
-              <ScrollArea className="h-64 w-full border rounded p-2">
-                <pre className="text-xs">
+ <h4 className="font-semibold mb-2">Response Body</h4>
+ <ScrollArea className="h-64 w-full border rounded p-2">
+ <pre className="text-xs">
                   {JSON.stringify(log.responseBody, null, 2)}
                 </pre>
               </ScrollArea>
@@ -715,9 +715,9 @@ function LogDetailsView({ log }: { log: EnhancedAuditLog }) {
 
           {log.errorDetails && (
             <div>
-              <h4 className="font-semibold mb-2">Error Details</h4>
-              <ScrollArea className="h-64 w-full border rounded p-2">
-                <pre className="text-xs text-red-600">
+ <h4 className="font-semibold mb-2">Error Details</h4>
+ <ScrollArea className="h-64 w-full border rounded p-2">
+ <pre className="text-xs text-red-600">
                   {JSON.stringify(log.errorDetails, null, 2)}
                 </pre>
               </ScrollArea>
@@ -726,11 +726,11 @@ function LogDetailsView({ log }: { log: EnhancedAuditLog }) {
         </div>
       </TabsContent>
 
-      <TabsContent value="technical" className="space-y-4">
-        <div className="space-y-4">
+ <TabsContent value="technical" className="space-y-4">
+ <div className="space-y-4">
           <div>
-            <h4 className="font-semibold mb-2">Technical Information</h4>
-            <div className="space-y-2 text-sm">
+ <h4 className="font-semibold mb-2">Technical Information</h4>
+ <div className="space-y-2 text-sm">
               {log.sessionId && <div><strong>Session ID:</strong> {log.sessionId}</div>}
               {log.apiVersion && <div><strong>API Version:</strong> {log.apiVersion}</div>}
               <div><strong>User Agent:</strong> {log.userAgent}</div>
@@ -740,9 +740,9 @@ function LogDetailsView({ log }: { log: EnhancedAuditLog }) {
           </div>
 
           <div>
-            <h4 className="font-semibold mb-2">Additional Details</h4>
-            <ScrollArea className="h-64 w-full border rounded p-2">
-              <pre className="text-xs">
+ <h4 className="font-semibold mb-2">Additional Details</h4>
+ <ScrollArea className="h-64 w-full border rounded p-2">
+ <pre className="text-xs">
                 {JSON.stringify(log.details, null, 2)}
               </pre>
             </ScrollArea>
@@ -759,17 +759,17 @@ function getSeverityColor(severity: string) {
     case 'high': return 'bg-orange-100 text-orange-800 border-orange-200'
     case 'medium': return 'bg-yellow-100 text-yellow-800 border-yellow-200'
     case 'low': return 'bg-green-100 text-green-800 border-green-200'
-    default: return 'bg-gray-100 text-gray-800 border-gray-200'
+    default: return 'bg-muted text-foreground border-border'
   }
 }
 
 function getStatusColor(status?: number) {
-  if (!status) return 'bg-gray-100 text-gray-800'
+  if (!status) return 'bg-muted text-foreground'
   if (status >= 200 && status < 300) return 'bg-green-100 text-green-800'
   if (status >= 300 && status < 400) return 'bg-blue-100 text-blue-800'
   if (status >= 400 && status < 500) return 'bg-yellow-100 text-yellow-800'
   if (status >= 500) return 'bg-red-100 text-red-800'
-  return 'bg-gray-100 text-gray-800'
+  return 'bg-muted text-foreground'
 }
 
 function formatDuration(ms?: number) {

@@ -89,12 +89,12 @@ export function CredentialVaultPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <div className="animate-pulse">
-          <div className="h-8 bg-gray-200 rounded w-1/3 mb-4"></div>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+ <div className="space-y-6">
+ <div className="animate-pulse">
+ <div className="h-8 bg-muted rounded w-1/3 mb-4"></div>
+ <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[...Array(3)].map((_, i) => (
-              <div key={i} className="h-64 bg-gray-200 rounded"></div>
+ <div key={i} className="h-64 bg-muted rounded"></div>
             ))}
           </div>
         </div>
@@ -103,17 +103,17 @@ export function CredentialVaultPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <Shield className="h-8 w-8 text-primary" />
+ <div className="space-y-6">
+ <div className="flex items-center gap-3">
+ <Shield className="h-8 w-8 text-primary" />
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Credential Vault</h1>
-          <p className="text-gray-600 dark:text-gray-400">Blockchain-secured digital credentials and certifications</p>
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Credential Vault</h1>
+ <p className="text-muted-foreground">Blockchain-secured digital credentials and certifications</p>
         </div>
       </div>
 
       {/* Stats Overview */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+ <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {[
           {
             title: "Total Credentials",
@@ -146,13 +146,13 @@ export function CredentialVaultPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
           >
-            <Card className="hover:shadow-lg transition-shadow">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-                <stat.icon className={`h-4 w-4 ${stat.color}`} />
+ <Card className="hover:shadow-lg transition-shadow">
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
+ <stat.icon className={`h-4 w-4 ${stat.color}`} />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{stat.value}</div>
+ <div className="text-2xl font-bold">{stat.value}</div>
               </CardContent>
             </Card>
           </motion.div>
@@ -161,18 +161,18 @@ export function CredentialVaultPage() {
 
       {/* Search */}
       <Card>
-        <CardContent className="pt-6">
+ <CardContent className="pt-6">
           <Input
             placeholder="Search credentials by title, issuer, or skills..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="max-w-md"
+ className="max-w-md"
           />
         </CardContent>
       </Card>
 
       {/* Credentials Grid */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+ <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {filteredCredentials.map((credential, index) => (
           <motion.div
             key={credential.id}
@@ -180,47 +180,47 @@ export function CredentialVaultPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
           >
-            <Card className="h-full hover:shadow-lg transition-shadow">
+ <Card className="h-full hover:shadow-lg transition-shadow">
               <CardHeader>
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <CardTitle className="text-lg">{credential.title}</CardTitle>
+ <div className="flex items-start justify-between">
+ <div className="flex-1">
+ <CardTitle className="text-lg">{credential.title}</CardTitle>
                     <CardDescription>{credential.issuer}</CardDescription>
                   </div>
-                  <div className="flex flex-col gap-1">
+ <div className="flex flex-col gap-1">
                     {credential.verified && (
-                      <Badge className="bg-green-100 text-green-800">
-                        <CheckCircle className="h-3 w-3 mr-1" />
+ <Badge className="bg-green-100 text-green-800">
+ <CheckCircle className="h-3 w-3 mr-1" />
                         Verified
                       </Badge>
                     )}
                     {isExpired(credential.expiryDate) && <Badge variant="destructive">Expired</Badge>}
                     {isExpiringSoon(credential.expiryDate) && !isExpired(credential.expiryDate) && (
-                      <Badge className="bg-yellow-100 text-yellow-800">Expiring Soon</Badge>
+ <Badge className="bg-yellow-100 text-yellow-800">Expiring Soon</Badge>
                     )}
                   </div>
                 </div>
               </CardHeader>
 
-              <CardContent className="space-y-4">
+ <CardContent className="space-y-4">
                 {/* Dates */}
-                <div className="text-sm space-y-1">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Issued:</span>
+ <div className="text-sm space-y-1">
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Issued:</span>
                     <span>{new Date(credential.issuedDate).toLocaleDateString()}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Expires:</span>
+ <div className="flex justify-between">
+ <span className="text-muted-foreground">Expires:</span>
                     <span>{new Date(credential.expiryDate).toLocaleDateString()}</span>
                   </div>
                 </div>
 
                 {/* Skills */}
                 <div>
-                  <div className="text-sm font-medium mb-2">Skills Validated:</div>
-                  <div className="flex flex-wrap gap-1">
+ <div className="text-sm font-medium mb-2">Skills Validated:</div>
+ <div className="flex flex-wrap gap-1">
                     {credential.skills.map((skill) => (
-                      <Badge key={skill} variant="outline" className="text-xs">
+ <Badge key={skill} variant="outline" className="text-xs">
                         {skill}
                       </Badge>
                     ))}
@@ -228,35 +228,35 @@ export function CredentialVaultPage() {
                 </div>
 
                 {/* Blockchain Info */}
-                <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                  <div className="text-xs font-medium mb-1">Blockchain Hash:</div>
-                  <div className="text-xs font-mono text-gray-600 break-all">{credential.blockchainHash}</div>
+ <div className="p-3 bg-muted rounded-lg">
+ <div className="text-xs font-medium mb-1">Blockchain Hash:</div>
+ <div className="text-xs font-mono text-muted-foreground break-all">{credential.blockchainHash}</div>
                 </div>
 
                 {/* Actions */}
-                <div className="flex gap-2">
+ <div className="flex gap-2">
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => window.open(credential.verificationUrl, "_blank")}
-                    className="flex-1"
+ className="flex-1"
                   >
-                    <ExternalLink className="h-3 w-3 mr-1" />
+ <ExternalLink className="h-3 w-3 mr-1" />
                     Verify
                   </Button>
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => handleCopyUrl(credential.shareableUrl)}
-                    className="flex-1"
+ className="flex-1"
                   >
-                    <Share2 className="h-3 w-3 mr-1" />
+ <Share2 className="h-3 w-3 mr-1" />
                     Share
                   </Button>
                 </div>
 
                 {/* Credential ID */}
-                <div className="text-xs text-gray-500 text-center">ID: {credential.credentialId}</div>
+ <div className="text-xs text-muted-foreground text-center">ID: {credential.credentialId}</div>
               </CardContent>
             </Card>
           </motion.div>
@@ -265,12 +265,12 @@ export function CredentialVaultPage() {
 
       {filteredCredentials.length === 0 && (
         <Card>
-          <CardContent className="text-center py-12">
-            <Award className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+ <CardContent className="text-center py-12">
+ <Award className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <h3 className="text-lg font-medium text-foreground mb-2">
               {searchTerm ? "No credentials found" : "No credentials yet"}
             </h3>
-            <p className="text-gray-600 dark:text-gray-400">
+ <p className="text-muted-foreground">
               {searchTerm ? "Try adjusting your search terms" : "Upload your first credential to get started"}
             </p>
           </CardContent>
@@ -284,29 +284,29 @@ export function CredentialVaultPage() {
           <CardDescription>How your credentials are secured</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="text-center p-4">
-              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <Shield className="h-6 w-6 text-blue-600" />
+ <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+ <div className="text-center p-4">
+ <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
+ <Shield className="h-6 w-6 text-blue-600" />
               </div>
-              <h3 className="font-medium mb-2">Immutable Records</h3>
-              <p className="text-sm text-gray-600">
+ <h3 className="font-medium mb-2">Immutable Records</h3>
+ <p className="text-sm text-muted-foreground">
                 Credentials are permanently recorded on the blockchain and cannot be altered
               </p>
             </div>
-            <div className="text-center p-4">
-              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <CheckCircle className="h-6 w-6 text-green-600" />
+ <div className="text-center p-4">
+ <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+ <CheckCircle className="h-6 w-6 text-green-600" />
               </div>
-              <h3 className="font-medium mb-2">Instant Verification</h3>
-              <p className="text-sm text-gray-600">Anyone can verify the authenticity of your credentials in seconds</p>
+ <h3 className="font-medium mb-2">Instant Verification</h3>
+ <p className="text-sm text-muted-foreground">Anyone can verify the authenticity of your credentials in seconds</p>
             </div>
-            <div className="text-center p-4">
-              <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <Share2 className="h-6 w-6 text-purple-600" />
+ <div className="text-center p-4">
+ <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
+ <Share2 className="h-6 w-6 text-purple-600" />
               </div>
-              <h3 className="font-medium mb-2">Easy Sharing</h3>
-              <p className="text-sm text-gray-600">
+ <h3 className="font-medium mb-2">Easy Sharing</h3>
+ <p className="text-sm text-muted-foreground">
                 Share verifiable credentials with employers or institutions instantly
               </p>
             </div>

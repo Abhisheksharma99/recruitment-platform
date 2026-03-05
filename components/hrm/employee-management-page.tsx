@@ -373,21 +373,21 @@ export default function EmployeeManagementPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto p-6">
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="container mx-auto p-6">
+ <div className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+ <div className="container mx-auto p-6 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+ <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Employee Management</h1>
-          <p className="text-muted-foreground">
+ <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Employee Management</h1>
+ <p className="text-muted-foreground">
             Manage employee profiles, departments, and HR information
           </p>
         </div>
@@ -396,22 +396,22 @@ export default function EmployeeManagementPage() {
           <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
             <DialogTrigger asChild>
               <Button>
-                <Plus className="mr-2 h-4 w-4" />
+ <Plus className="mr-2 h-4 w-4" />
                 Add New Employee
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl">
+ <DialogContent className="max-w-2xl">
               <DialogHeader>
                 <DialogTitle>Add New Employee</DialogTitle>
                 <DialogDescription>
                   Create a new employee with user account and profile information
                 </DialogDescription>
               </DialogHeader>
-              <form onSubmit={handleCreateEmployee} className="space-y-4">
+ <form onSubmit={handleCreateEmployee} className="space-y-4">
                 {/* User Information */}
-                <div className="space-y-3">
-                  <h3 className="text-lg font-medium">User Information</h3>
-                  <div className="grid grid-cols-2 gap-4">
+ <div className="space-y-3">
+ <h3 className="text-lg font-medium">User Information</h3>
+ <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="name">Full Name</Label>
                       <Input
@@ -434,7 +434,7 @@ export default function EmployeeManagementPage() {
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+ <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="phone">Phone Number</Label>
                       <Input
@@ -460,10 +460,10 @@ export default function EmployeeManagementPage() {
                 <Separator />
 
                 {/* Job Information */}
-                <div className="space-y-3">
-                  <h3 className="text-lg font-medium">Job Information</h3>
+ <div className="space-y-3">
+ <h3 className="text-lg font-medium">Job Information</h3>
 
-                  <div className="grid grid-cols-2 gap-4">
+ <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="jobTitle">Job Title</Label>
                       <Input
@@ -496,7 +496,7 @@ export default function EmployeeManagementPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+ <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="employmentType">Employment Type</Label>
                       <Select
@@ -545,7 +545,7 @@ export default function EmployeeManagementPage() {
                     />
                   </div>
 
-                  <div className="grid grid-cols-3 gap-4">
+ <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                       <Label htmlFor="annualLeaveDays">Annual Leave Days</Label>
                       <Input
@@ -579,7 +579,7 @@ export default function EmployeeManagementPage() {
                   </div>
                 </div>
 
-                <div className="flex justify-end space-x-2">
+ <div className="flex justify-end space-x-2">
                   <Button type="button" variant="outline" onClick={() => setShowCreateDialog(false)}>
                     Cancel
                   </Button>
@@ -593,41 +593,41 @@ export default function EmployeeManagementPage() {
 
       {/* Stats Cards */}
       {stats && (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Employees</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Total Employees</CardTitle>
+ <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.totalEmployees}</div>
+ <div className="text-2xl font-bold">{stats.totalEmployees}</div>
             </CardContent>
           </Card>
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Active Employees</CardTitle>
-              <TrendingUp className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Active Employees</CardTitle>
+ <TrendingUp className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-green-600">{stats.activeEmployees}</div>
+ <div className="text-2xl font-bold text-green-600">{stats.activeEmployees}</div>
             </CardContent>
           </Card>
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">New Hires This Month</CardTitle>
-              <Calendar className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">New Hires This Month</CardTitle>
+ <Calendar className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-blue-600">{stats.newHiresThisMonth}</div>
+ <div className="text-2xl font-bold text-blue-600">{stats.newHiresThisMonth}</div>
             </CardContent>
           </Card>
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Avg. Tenure (Years)</CardTitle>
-              <Building2 className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Avg. Tenure (Years)</CardTitle>
+ <Building2 className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.averageTenureYears?.toFixed(1) || '0.0'}</div>
+ <div className="text-2xl font-bold">{stats.averageTenureYears?.toFixed(1) || '0.0'}</div>
             </CardContent>
           </Card>
         </div>
@@ -635,21 +635,21 @@ export default function EmployeeManagementPage() {
 
       {/* Filters */}
       <Card>
-        <CardContent className="pt-6">
-          <div className="flex flex-col space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+ <CardContent className="pt-6">
+ <div className="flex flex-col space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4">
+ <div className="flex-1">
+ <div className="relative">
+ <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Search employees..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-8"
+ className="pl-8"
                 />
               </div>
             </div>
             <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
-              <SelectTrigger className="w-[180px]">
+ <SelectTrigger className="w-[180px]">
                 <SelectValue placeholder="Department" />
               </SelectTrigger>
               <SelectContent>
@@ -662,7 +662,7 @@ export default function EmployeeManagementPage() {
               </SelectContent>
             </Select>
             <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-              <SelectTrigger className="w-[140px]">
+ <SelectTrigger className="w-[140px]">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
@@ -674,7 +674,7 @@ export default function EmployeeManagementPage() {
               </SelectContent>
             </Select>
             <Select value={selectedJobLevel} onValueChange={setSelectedJobLevel}>
-              <SelectTrigger className="w-[140px]">
+ <SelectTrigger className="w-[140px]">
                 <SelectValue placeholder="Job Level" />
               </SelectTrigger>
               <SelectContent>
@@ -709,17 +709,17 @@ export default function EmployeeManagementPage() {
                 label: 'Employee',
                 mobileOrder: 1,
                 render: (employee) => (
-                  <div className="flex items-center space-x-3">
-                    <Avatar className="h-8 w-8">
+ <div className="flex items-center space-x-3">
+ <Avatar className="h-8 w-8">
                       <AvatarFallback>
                         {employee.name.split(' ').map(n => n[0]).join('')}
                       </AvatarFallback>
                     </Avatar>
                     <div>
-                      <div className="font-medium">{employee.name}</div>
-                      <div className="text-sm text-muted-foreground">{employee.email}</div>
+ <div className="font-medium">{employee.name}</div>
+ <div className="text-sm text-muted-foreground">{employee.email}</div>
                       {employee.employeeProfile?.employeeId && (
-                        <div className="text-xs text-muted-foreground">ID: {employee.employeeProfile.employeeId}</div>
+ <div className="text-xs text-muted-foreground">ID: {employee.employeeProfile.employeeId}</div>
                       )}
                     </div>
                   </div>
@@ -731,9 +731,9 @@ export default function EmployeeManagementPage() {
                 mobileOrder: 2,
                 render: (employee) => (
                   <div>
-                    <div className="font-medium">{employee.displayTitle}</div>
+ <div className="font-medium">{employee.displayTitle}</div>
                     {employee.employeeProfile?.jobLevel && (
-                      <div className="text-sm text-muted-foreground capitalize">
+ <div className="text-sm text-muted-foreground capitalize">
                         {employee.employeeProfile.jobLevel.replace('_', ' ')}
                       </div>
                     )}
@@ -748,7 +748,7 @@ export default function EmployeeManagementPage() {
                   <div>
                     <div>{employee.displayDepartment}</div>
                     {employee.managerName && (
-                      <div className="text-sm text-muted-foreground">Manager: {employee.managerName}</div>
+ <div className="text-sm text-muted-foreground">Manager: {employee.managerName}</div>
                     )}
                   </div>
                 )
@@ -770,11 +770,11 @@ export default function EmployeeManagementPage() {
                 label: 'Reports',
                 mobileOrder: 6,
                 render: (employee) => (
-                  <div className="text-sm">
+ <div className="text-sm">
                     {employee.directReportsCount > 0 ? (
-                      <span className="font-medium">{employee.directReportsCount} reports</span>
+ <span className="font-medium">{employee.directReportsCount} reports</span>
                     ) : (
-                      <span className="text-muted-foreground">No reports</span>
+ <span className="text-muted-foreground">No reports</span>
                     )}
                   </div>
                 )
@@ -789,7 +789,7 @@ export default function EmployeeManagementPage() {
                       {employee.pendingLeaveRequests} pending
                     </Badge>
                   ) : (
-                    <span className="text-sm text-muted-foreground">None</span>
+ <span className="text-sm text-muted-foreground">None</span>
                   )
                 )
               },
@@ -800,13 +800,13 @@ export default function EmployeeManagementPage() {
                 render: (employee: Employee) => (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" className="h-8 w-8 p-0">
-                        <MoreHorizontal className="h-4 w-4" />
+ <Button variant="ghost" className="h-8 w-8 p-0">
+ <MoreHorizontal className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem>
-                        <Eye className="mr-2 h-4 w-4" />
+ <Eye className="mr-2 h-4 w-4" />
                         View Profile
                       </DropdownMenuItem>
                       {employee.hasEmployeeProfile && (
@@ -833,15 +833,15 @@ export default function EmployeeManagementPage() {
                               setShowEditDialog(true)
                             }}
                           >
-                            <Edit className="mr-2 h-4 w-4" />
+ <Edit className="mr-2 h-4 w-4" />
                             Edit Profile
                           </DropdownMenuItem>
                           <Separator />
                           <DropdownMenuItem
-                            className="text-red-600"
+ className="text-red-600"
                             onClick={() => handleTerminateEmployee(employee)}
                           >
-                            <Trash2 className="mr-2 h-4 w-4" />
+ <Trash2 className="mr-2 h-4 w-4" />
                             Terminate
                           </DropdownMenuItem>
                         </>
@@ -862,15 +862,15 @@ export default function EmployeeManagementPage() {
 
       {/* Edit Dialog */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-        <DialogContent className="max-w-2xl">
+ <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Edit Employee Profile</DialogTitle>
             <DialogDescription>
               Update employee profile information for {selectedEmployee?.name}
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleUpdateProfile} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+ <form onSubmit={handleUpdateProfile} className="space-y-4">
+ <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="edit-jobTitle">Job Title</Label>
                 <Input
@@ -903,7 +903,7 @@ export default function EmployeeManagementPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+ <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="edit-employmentType">Employment Type</Label>
                 <Select 
@@ -952,7 +952,7 @@ export default function EmployeeManagementPage() {
               />
             </div>
 
-            <div className="flex justify-end space-x-2">
+ <div className="flex justify-end space-x-2">
               <Button type="button" variant="outline" onClick={() => setShowEditDialog(false)}>
                 Cancel
               </Button>

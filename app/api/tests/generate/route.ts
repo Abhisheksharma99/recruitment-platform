@@ -203,7 +203,7 @@ export async function POST(request: NextRequest) {
       questions,
       tokensUsed: totalTokensUsed,
       aiGenerated: useAI,
-      modelUsed: useAI ? 'groq/llama-3.3-70b-versatile or gemini/gemini-2.5-flash' : 'template'
+      modelUsed: useAI ? 'groq/llama-3.3-70b-versatile or gemini/gemini-2.0-flash' : 'template'
     })
 
   } catch (error) {
@@ -359,10 +359,10 @@ Return JSON array with mixed question types:
     // TIER 2: Fallback to Gemini if Groq failed
     if (!text) {
       try {
-        console.log('🚀 TIER 2: Trying Gemini (gemini-2.5-flash) as fallback...')
+        console.log('🚀 TIER 2: Trying Gemini (gemini-2.0-flash) as fallback...')
         const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
         const model = genAI.getGenerativeModel({
-          model: "gemini-2.5-flash",
+          model: "gemini-2.0-flash",
           generationConfig: {
             temperature: 0.7,
             topP: 0.9,
@@ -374,7 +374,7 @@ Return JSON array with mixed question types:
         const result = await model.generateContent(prompt)
         const response = await result.response
         text = response.text()
-        modelUsed = 'gemini/gemini-2.5-flash'
+        modelUsed = 'gemini/gemini-2.0-flash'
         console.log('✅ Gemini succeeded for test generation')
       } catch (geminiError) {
         console.error('❌ Gemini TIER 2 also failed:', geminiError)

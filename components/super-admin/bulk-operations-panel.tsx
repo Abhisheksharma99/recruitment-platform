@@ -183,15 +183,15 @@ export function BulkOperationsPanel({ targetType, items, onOperationComplete }: 
   }
 
   return (
-    <div className="space-y-6">
+ <div className="space-y-6">
       {/* Operation Selection */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center">
+ <CardTitle className="flex items-center">
             {targetType === "tenants" ? (
-              <Building2 className="h-5 w-5 mr-2" />
+ <Building2 className="h-5 w-5 mr-2" />
             ) : (
-              <Users className="h-5 w-5 mr-2" />
+ <Users className="h-5 w-5 mr-2" />
             )}
             Bulk Operations - {targetType === "tenants" ? "Tenants" : "Users"}
           </CardTitle>
@@ -199,15 +199,15 @@ export function BulkOperationsPanel({ targetType, items, onOperationComplete }: 
             Select items and choose an operation to perform on multiple {targetType} at once
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+ <CardContent className="space-y-4">
           {/* Selection Summary */}
-          <div className="flex items-center justify-between p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-            <div className="flex items-center space-x-2">
+ <div className="flex items-center justify-between p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+ <div className="flex items-center space-x-2">
               <Checkbox
                 checked={selectedIds.length === items.length && items.length > 0}
                 onCheckedChange={handleSelectAll}
               />
-              <Label className="font-medium">
+ <Label className="font-medium">
                 {selectedIds.length} of {items.length} selected
               </Label>
             </div>
@@ -223,7 +223,7 @@ export function BulkOperationsPanel({ targetType, items, onOperationComplete }: 
           </div>
 
           {/* Operation Configuration */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="operation">Operation</Label>
               <Select value={operation} onValueChange={setOperation}>
@@ -235,7 +235,7 @@ export function BulkOperationsPanel({ targetType, items, onOperationComplete }: 
                     <SelectItem key={op.value} value={op.value}>
                       {op.label}
                       {op.dangerous && (
-                        <AlertTriangle className="h-3 w-3 ml-2 inline text-red-600" />
+ <AlertTriangle className="h-3 w-3 ml-2 inline text-red-600" />
                       )}
                     </SelectItem>
                   ))}
@@ -286,10 +286,10 @@ export function BulkOperationsPanel({ targetType, items, onOperationComplete }: 
 
           {/* Warning for Dangerous Operations */}
           {isDangerousOperation() && selectedIds.length > 0 && (
-            <div className="flex items-start space-x-2 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-              <AlertTriangle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
-              <div className="text-sm text-red-800 dark:text-red-200">
-                <p className="font-medium">Warning: Dangerous Operation</p>
+ <div className="flex items-start space-x-2 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+ <AlertTriangle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
+ <div className="text-sm text-red-800 dark:text-red-200">
+ <p className="font-medium">Warning: Dangerous Operation</p>
                 <p>
                   This operation will affect {selectedIds.length} {targetType} and cannot be easily
                   undone. Please review your selection carefully.
@@ -299,7 +299,7 @@ export function BulkOperationsPanel({ targetType, items, onOperationComplete }: 
           )}
 
           {/* Execute Button */}
-          <div className="flex justify-end">
+ <div className="flex justify-end">
             <Button
               onClick={() => {
                 if (validateOperation()) {
@@ -311,12 +311,12 @@ export function BulkOperationsPanel({ targetType, items, onOperationComplete }: 
             >
               {executing ? (
                 <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+ <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   Executing...
                 </>
               ) : (
                 <>
-                  <Play className="h-4 w-4 mr-2" />
+ <Play className="h-4 w-4 mr-2" />
                   Execute Bulk Operation
                 </>
               )}
@@ -335,37 +335,37 @@ export function BulkOperationsPanel({ targetType, items, onOperationComplete }: 
         </CardHeader>
         <CardContent>
           {items.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
+ <div className="text-center py-8 text-muted-foreground">
               No {targetType} available
             </div>
           ) : (
-            <div className="space-y-2 max-h-96 overflow-y-auto">
+ <div className="space-y-2 max-h-96 overflow-y-auto">
               {items.map((item) => (
                 <div
                   key={item.id}
-                  className={`flex items-center justify-between p-3 border rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors ${
+ className={`flex items-center justify-between p-3 border rounded-lg cursor-pointer hover:bg-muted dark:hover:bg-card transition-colors ${
                     selectedIds.includes(item.id)
                       ? "border-primary bg-primary/5"
-                      : "border-gray-200 dark:border-gray-700"
+                      : "border-border"
                   }`}
                   onClick={() => handleToggleItem(item.id)}
                 >
-                  <div className="flex items-center space-x-3">
+ <div className="flex items-center space-x-3">
                     <Checkbox
                       checked={selectedIds.includes(item.id)}
                       onCheckedChange={() => handleToggleItem(item.id)}
                       onClick={(e) => e.stopPropagation()}
                     />
                     <div>
-                      <p className="font-medium">
+ <p className="font-medium">
                         {targetType === "tenants" ? item.companyName : item.name}
                       </p>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
+ <p className="text-sm text-muted-foreground">
                         {item.email}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                     {item.plan && (
                       <Badge variant="outline">{item.plan}</Badge>
                     )}
@@ -387,11 +387,11 @@ export function BulkOperationsPanel({ targetType, items, onOperationComplete }: 
       <Dialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="flex items-center">
+ <DialogTitle className="flex items-center">
               {isDangerousOperation() ? (
-                <AlertTriangle className="h-5 w-5 mr-2 text-red-600" />
+ <AlertTriangle className="h-5 w-5 mr-2 text-red-600" />
               ) : (
-                <AlertCircle className="h-5 w-5 mr-2 text-blue-600" />
+ <AlertCircle className="h-5 w-5 mr-2 text-blue-600" />
               )}
               Confirm Bulk Operation
             </DialogTitle>
@@ -400,17 +400,17 @@ export function BulkOperationsPanel({ targetType, items, onOperationComplete }: 
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4">
-            <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-              <p className="font-medium text-sm mb-2">Operation Details:</p>
-              <p className="text-sm text-gray-700 dark:text-gray-300">
+ <div className="space-y-4">
+ <div className="p-4 bg-muted rounded-lg">
+ <p className="font-medium text-sm mb-2">Operation Details:</p>
+ <p className="text-sm text-muted-foreground">
                 {getOperationDescription()}
               </p>
             </div>
 
             {isDangerousOperation() && (
-              <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-                <p className="text-sm text-red-800 dark:text-red-200">
+ <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+ <p className="text-sm text-red-800 dark:text-red-200">
                   <strong>Warning:</strong> This operation may have significant impact. Please
                   ensure you have selected the correct items.
                 </p>
@@ -418,12 +418,12 @@ export function BulkOperationsPanel({ targetType, items, onOperationComplete }: 
             )}
 
             <div>
-              <p className="text-sm font-medium mb-2">Selected Items ({selectedIds.length}):</p>
-              <div className="max-h-40 overflow-y-auto space-y-1">
+ <p className="text-sm font-medium mb-2">Selected Items ({selectedIds.length}):</p>
+ <div className="max-h-40 overflow-y-auto space-y-1">
                 {items
                   .filter(item => selectedIds.includes(item.id))
                   .map(item => (
-                    <div key={item.id} className="text-sm text-gray-700 dark:text-gray-300">
+ <div key={item.id} className="text-sm text-muted-foreground">
                       • {targetType === "tenants" ? item.companyName : item.name} ({item.email})
                     </div>
                   ))}
@@ -442,7 +442,7 @@ export function BulkOperationsPanel({ targetType, items, onOperationComplete }: 
             >
               {executing ? (
                 <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+ <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   Executing...
                 </>
               ) : (
@@ -455,10 +455,10 @@ export function BulkOperationsPanel({ targetType, items, onOperationComplete }: 
 
       {/* Results Dialog */}
       <Dialog open={showResultsDialog} onOpenChange={setShowResultsDialog}>
-        <DialogContent className="max-w-2xl">
+ <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="flex items-center">
-              <CheckCircle2 className="h-5 w-5 mr-2 text-green-600" />
+ <DialogTitle className="flex items-center">
+ <CheckCircle2 className="h-5 w-5 mr-2 text-green-600" />
               Bulk Operation Results
             </DialogTitle>
             <DialogDescription>
@@ -466,54 +466,54 @@ export function BulkOperationsPanel({ targetType, items, onOperationComplete }: 
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4">
+ <div className="space-y-4">
             {/* Summary */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                <p className="text-sm font-medium text-green-800 dark:text-green-200">
+ <div className="grid grid-cols-2 gap-4">
+ <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+ <p className="text-sm font-medium text-green-800 dark:text-green-200">
                   Successful
                 </p>
-                <p className="text-2xl font-bold text-green-600">
+ <p className="text-2xl font-bold text-green-600">
                   {results.filter(r => r.success).length}
                 </p>
               </div>
-              <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg">
-                <p className="text-sm font-medium text-red-800 dark:text-red-200">
+ <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg">
+ <p className="text-sm font-medium text-red-800 dark:text-red-200">
                   Failed
                 </p>
-                <p className="text-2xl font-bold text-red-600">
+ <p className="text-2xl font-bold text-red-600">
                   {results.filter(r => !r.success).length}
                 </p>
               </div>
             </div>
 
             {/* Detailed Results */}
-            <div className="max-h-96 overflow-y-auto space-y-2">
+ <div className="max-h-96 overflow-y-auto space-y-2">
               {results.map((result, index) => {
                 const item = items.find(i => i.id === result.id)
                 return (
                   <div
                     key={index}
-                    className={`flex items-start space-x-3 p-3 border rounded-lg ${
+ className={`flex items-start space-x-3 p-3 border rounded-lg ${
                       result.success
                         ? "border-green-200 bg-green-50 dark:border-green-900 dark:bg-green-900/10"
                         : "border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-900/10"
                     }`}
                   >
                     {result.success ? (
-                      <CheckCircle2 className="h-5 w-5 text-green-600 flex-shrink-0" />
+ <CheckCircle2 className="h-5 w-5 text-green-600 flex-shrink-0" />
                     ) : (
-                      <XCircle className="h-5 w-5 text-red-600 flex-shrink-0" />
+ <XCircle className="h-5 w-5 text-red-600 flex-shrink-0" />
                     )}
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm">
+ <div className="flex-1 min-w-0">
+ <p className="font-medium text-sm">
                         {targetType === "tenants" ? item?.companyName : item?.name}
                       </p>
-                      <p className="text-xs text-gray-600 dark:text-gray-400">
+ <p className="text-xs text-muted-foreground">
                         {item?.email}
                       </p>
                       {result.error && (
-                        <p className="text-xs text-red-600 mt-1">
+ <p className="text-xs text-red-600 mt-1">
                           Error: {result.error}
                         </p>
                       )}

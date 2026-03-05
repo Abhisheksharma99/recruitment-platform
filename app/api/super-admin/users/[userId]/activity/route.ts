@@ -5,7 +5,7 @@ import { verifySuperAdminAuth } from '@/lib/auth/super-admin-auth'
 // GET /api/super-admin/users/[userId]/activity - Get user activity timeline
 export async function GET(
   req: NextRequest,
-  { params }: { params: { userId: string } }
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
     const authResult = await verifySuperAdminAuth(req)
@@ -13,7 +13,7 @@ export async function GET(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { userId } = params
+    const { userId } = await params
     const { searchParams } = new URL(req.url)
     const limit = parseInt(searchParams.get('limit') || '50')
     const offset = parseInt(searchParams.get('offset') || '0')
@@ -30,7 +30,7 @@ export async function GET(
         name,
         role,
         created_at as "createdAt",
-        last_login_at as "lastLoginAt",
+        last_login as "lastLoginAt",
         is_active as "isActive",
         tenant_id as "tenantId"
       FROM users

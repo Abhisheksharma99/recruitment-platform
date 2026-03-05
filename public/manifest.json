@@ -1,11 +1,11 @@
 {
-  "name": "NCHRecruitPro - AI-Powered ATS & HRM Platform",
+  "name": "NCHRecruitPro — AI-Powered Recruitment & HRM Platform",
   "short_name": "NCHRecruitPro",
-  "description": "AI-powered applicant tracking system and human resource management platform",
+  "description": "Next-generation AI-powered applicant tracking system and human resource management platform",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#0066FF",
+  "background_color": "#FAFAF8",
+  "theme_color": "#0891B2",
   "orientation": "portrait-primary",
   "icons": [
     {

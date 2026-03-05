@@ -160,8 +160,8 @@ export default function TenantUsageMonitoringDashboard() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <RefreshCw className="h-8 w-8 animate-spin" />
+ <div className="flex items-center justify-center h-64">
+ <RefreshCw className="h-8 w-8 animate-spin" />
       </div>
     )
   }
@@ -172,22 +172,22 @@ export default function TenantUsageMonitoringDashboard() {
   const criticalAlerts = activeAlerts.filter(alert => alert.severity === 'critical')
 
   return (
-    <div className="space-y-6">
+ <div className="space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-center">
+ <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold">Usage Monitoring</h1>
-          <p className="text-muted-foreground">
+ <h1 className="text-2xl sm:text-3xl font-bold">Usage Monitoring</h1>
+ <p className="text-muted-foreground">
             Monitor your tenant's resource usage and performance metrics
           </p>
         </div>
-        <div className="flex gap-2">
+ <div className="flex gap-2">
           <Button variant="outline" onClick={fetchUsageData}>
-            <RefreshCw className="h-4 w-4 mr-2" />
+ <RefreshCw className="h-4 w-4 mr-2" />
             Refresh
           </Button>
           <Button variant="outline">
-            <Settings className="h-4 w-4 mr-2" />
+ <Settings className="h-4 w-4 mr-2" />
             Settings
           </Button>
         </div>
@@ -196,7 +196,7 @@ export default function TenantUsageMonitoringDashboard() {
       {/* Critical Alerts Banner */}
       {criticalAlerts.length > 0 && (
         <Alert variant="destructive">
-          <AlertTriangle className="h-4 w-4" />
+ <AlertTriangle className="h-4 w-4" />
           <AlertTitle>Critical Alerts ({criticalAlerts.length})</AlertTitle>
           <AlertDescription>
             You have {criticalAlerts.length} critical alerts that require immediate attention.
@@ -204,13 +204,13 @@ export default function TenantUsageMonitoringDashboard() {
         </Alert>
       )}
 
-      <Tabs defaultValue="overview" className="space-y-4">
+ <Tabs defaultValue="overview" className="space-y-4">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="alerts" className="relative">
+ <TabsTrigger value="alerts" className="relative">
             Alerts
             {activeAlerts.length > 0 && (
-              <Badge variant="destructive" className="ml-2 h-5 w-5 rounded-full p-0 text-xs">
+ <Badge variant="destructive" className="ml-2 h-5 w-5 rounded-full p-0 text-xs">
                 {activeAlerts.length}
               </Badge>
             )}
@@ -218,22 +218,22 @@ export default function TenantUsageMonitoringDashboard() {
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview" className="space-y-6">
+ <TabsContent value="overview" className="space-y-6">
           {/* Usage Overview Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Leads Usage */}
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Leads</CardTitle>
-                <Users className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Leads</CardTitle>
+ <Users className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{usage.leads.total.toLocaleString()}</div>
-                <p className="text-xs text-muted-foreground">
+ <div className="text-2xl font-bold">{usage.leads.total.toLocaleString()}</div>
+ <p className="text-xs text-muted-foreground">
                   +{usage.leads.created_this_month} this month
                 </p>
-                <div className="mt-2">
-                  <div className="flex justify-between text-xs">
+ <div className="mt-2">
+ <div className="flex justify-between text-xs">
                     <span>Active: {usage.leads.active}</span>
                     <span>Qualified: {usage.leads.qualified}</span>
                   </div>
@@ -243,19 +243,19 @@ export default function TenantUsageMonitoringDashboard() {
 
             {/* AI Operations */}
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">AI Operations</CardTitle>
-                <Zap className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">AI Operations</CardTitle>
+ <Zap className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{usage.ai_operations.total_this_month}</div>
-                <p className="text-xs text-muted-foreground">
+ <div className="text-2xl font-bold">{usage.ai_operations.total_this_month}</div>
+ <p className="text-xs text-muted-foreground">
                   {usage.ai_operations.remaining} remaining
                 </p>
-                <div className="mt-2">
+ <div className="mt-2">
                   <Progress value={(usage.ai_operations.total_this_month / (usage.ai_operations.total_this_month + usage.ai_operations.remaining)) * 100} />
                 </div>
-                <p className="text-xs text-muted-foreground mt-1">
+ <p className="text-xs text-muted-foreground mt-1">
                   Est. cost: ${usage.ai_operations.cost_estimate.toFixed(2)}
                 </p>
               </CardContent>
@@ -263,13 +263,13 @@ export default function TenantUsageMonitoringDashboard() {
 
             {/* Storage */}
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Storage</CardTitle>
-                <Database className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Storage</CardTitle>
+ <Database className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{usage.storage.total_records.toLocaleString()}</div>
-                <p className="text-xs text-muted-foreground">
+ <div className="text-2xl font-bold">{usage.storage.total_records.toLocaleString()}</div>
+ <p className="text-xs text-muted-foreground">
                   {usage.storage.estimated_size_mb} MB used
                 </p>
               </CardContent>
@@ -277,14 +277,14 @@ export default function TenantUsageMonitoringDashboard() {
 
             {/* Activities */}
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Activities</CardTitle>
-                <Activity className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Activities</CardTitle>
+ <Activity className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{usage.activities.total_this_month}</div>
-                <p className="text-xs text-muted-foreground">This month</p>
-                <div className="mt-2 text-xs">
+ <div className="text-2xl font-bold">{usage.activities.total_this_month}</div>
+ <p className="text-xs text-muted-foreground">This month</p>
+ <div className="mt-2 text-xs">
                   <div>Emails: {usage.activities.emails_sent}</div>
                   <div>Calls: {usage.activities.calls_made}</div>
                   <div>Meetings: {usage.activities.meetings_scheduled}</div>
@@ -294,28 +294,28 @@ export default function TenantUsageMonitoringDashboard() {
           </div>
 
           {/* Detailed Usage Metrics */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+ <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Campaign Performance */}
             <Card>
               <CardHeader>
                 <CardTitle>Campaign Performance</CardTitle>
                 <CardDescription>Overview of your campaign metrics</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex justify-between items-center">
+ <CardContent className="space-y-4">
+ <div className="flex justify-between items-center">
                   <span>Total Campaigns</span>
-                  <span className="font-semibold">{usage.campaigns.total}</span>
+ <span className="font-semibold">{usage.campaigns.total}</span>
                 </div>
-                <div className="flex justify-between items-center">
+ <div className="flex justify-between items-center">
                   <span>Active</span>
-                  <span className="font-semibold text-green-600">{usage.campaigns.active}</span>
+ <span className="font-semibold text-green-600">{usage.campaigns.active}</span>
                 </div>
-                <div className="flex justify-between items-center">
+ <div className="flex justify-between items-center">
                   <span>Completed</span>
-                  <span className="font-semibold">{usage.campaigns.completed}</span>
+ <span className="font-semibold">{usage.campaigns.completed}</span>
                 </div>
                 <Separator />
-                <div className="flex justify-between items-center">
+ <div className="flex justify-between items-center">
                   <span>Success Rate</span>
                   <Badge variant={usage.campaigns.success_rate > 15 ? "default" : "secondary"}>
                     {usage.campaigns.success_rate.toFixed(1)}%
@@ -330,67 +330,67 @@ export default function TenantUsageMonitoringDashboard() {
                 <CardTitle>Export Usage</CardTitle>
                 <CardDescription>Monthly export quota and usage</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex justify-between items-center">
+ <CardContent className="space-y-4">
+ <div className="flex justify-between items-center">
                   <span>Used This Month</span>
-                  <span className="font-semibold">{usage.exports.total_this_month}</span>
+ <span className="font-semibold">{usage.exports.total_this_month}</span>
                 </div>
-                <div className="flex justify-between items-center">
+ <div className="flex justify-between items-center">
                   <span>Remaining</span>
-                  <span className={`font-semibold ${usage.exports.remaining < 10 ? 'text-red-600' : 'text-green-600'}`}>
+ <span className={`font-semibold ${usage.exports.remaining < 10 ? 'text-red-600' : 'text-green-600'}`}>
                     {usage.exports.remaining}
                   </span>
                 </div>
                 <Progress
                   value={(usage.exports.total_this_month / (usage.exports.total_this_month + usage.exports.remaining)) * 100}
-                  className="mt-2"
+ className="mt-2"
                 />
               </CardContent>
             </Card>
           </div>
         </TabsContent>
 
-        <TabsContent value="alerts" className="space-y-4">
-          <div className="flex justify-between items-center">
-            <h3 className="text-lg font-semibold">Active Alerts</h3>
+ <TabsContent value="alerts" className="space-y-4">
+ <div className="flex justify-between items-center">
+ <h3 className="text-lg font-semibold">Active Alerts</h3>
             <Button variant="outline" onClick={fetchAlerts} disabled={alertsLoading}>
-              <RefreshCw className={`h-4 w-4 mr-2 ${alertsLoading ? 'animate-spin' : ''}`} />
+ <RefreshCw className={`h-4 w-4 mr-2 ${alertsLoading ? 'animate-spin' : ''}`} />
               Refresh
             </Button>
           </div>
 
           {activeAlerts.length === 0 ? (
             <Card>
-              <CardContent className="flex items-center justify-center py-8">
-                <div className="text-center">
-                  <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold">No Active Alerts</h3>
-                  <p className="text-muted-foreground">All systems are operating normally</p>
+ <CardContent className="flex items-center justify-center py-8">
+ <div className="text-center">
+ <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-4" />
+ <h3 className="text-lg font-semibold">No Active Alerts</h3>
+ <p className="text-muted-foreground">All systems are operating normally</p>
                 </div>
               </CardContent>
             </Card>
           ) : (
-            <div className="space-y-4">
+ <div className="space-y-4">
               {activeAlerts.map((alert) => (
                 <Alert key={alert.id} variant={alert.severity === 'critical' || alert.severity === 'high' ? 'destructive' : 'default'}>
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-start space-x-3">
+ <div className="flex items-start justify-between">
+ <div className="flex items-start space-x-3">
                       {alert.severity === 'critical' ? (
-                        <XCircle className="h-5 w-5 text-red-500 mt-0.5" />
+ <XCircle className="h-5 w-5 text-red-500 mt-0.5" />
                       ) : (
-                        <AlertTriangle className="h-5 w-5 text-yellow-500 mt-0.5" />
+ <AlertTriangle className="h-5 w-5 text-yellow-500 mt-0.5" />
                       )}
-                      <div className="space-y-1">
-                        <div className="flex items-center space-x-2">
-                          <AlertTitle className="text-sm font-semibold">{alert.title}</AlertTitle>
+ <div className="space-y-1">
+ <div className="flex items-center space-x-2">
+ <AlertTitle className="text-sm font-semibold">{alert.title}</AlertTitle>
                           <Badge variant={getSeverityColor(alert.severity) as any}>
                             {alert.severity}
                           </Badge>
                         </div>
-                        <AlertDescription className="text-sm">
+ <AlertDescription className="text-sm">
                           {alert.message}
                         </AlertDescription>
-                        <p className="text-xs text-muted-foreground">
+ <p className="text-xs text-muted-foreground">
                           {new Date(alert.createdAt).toLocaleString()}
                         </p>
                       </div>
@@ -409,21 +409,21 @@ export default function TenantUsageMonitoringDashboard() {
           )}
         </TabsContent>
 
-        <TabsContent value="analytics" className="space-y-6">
+ <TabsContent value="analytics" className="space-y-6">
           <Card>
             <CardHeader>
               <CardTitle>Detailed Analytics</CardTitle>
               <CardDescription>Coming soon - Advanced analytics and insights</CardDescription>
             </CardHeader>
-            <CardContent className="flex items-center justify-center py-8">
-              <div className="text-center">
-                <BarChart3 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-semibold">Advanced Analytics</h3>
-                <p className="text-muted-foreground mb-4">
+ <CardContent className="flex items-center justify-center py-8">
+ <div className="text-center">
+ <BarChart3 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <h3 className="text-lg font-semibold">Advanced Analytics</h3>
+ <p className="text-muted-foreground mb-4">
                   Detailed charts and insights will be available here
                 </p>
                 <Button variant="outline">
-                  <PieChart className="h-4 w-4 mr-2" />
+ <PieChart className="h-4 w-4 mr-2" />
                   View Full Analytics
                 </Button>
               </div>

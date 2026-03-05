@@ -267,31 +267,31 @@ export default function CampaignManagement() {
     switch (status) {
       case 'active': return 'bg-green-100 text-green-800'
       case 'paused': return 'bg-yellow-100 text-yellow-800'
-      case 'draft': return 'bg-gray-100 text-gray-800'
+      case 'draft': return 'bg-muted text-foreground'
       case 'completed': return 'bg-blue-100 text-blue-800'
-      case 'archived': return 'bg-gray-100 text-gray-800'
-      default: return 'bg-gray-100 text-gray-800'
+      case 'archived': return 'bg-muted text-foreground'
+      default: return 'bg-muted text-foreground'
     }
   }
 
   const getTypeIcon = (type: string) => {
     switch (type) {
-      case 'email': return <Mail className="h-4 w-4" />
-      case 'linkedin': return <Users className="h-4 w-4" />
-      case 'phone': return <Send className="h-4 w-4" />
-      case 'multi_channel': return <Target className="h-4 w-4" />
-      default: return <Send className="h-4 w-4" />
+ case 'email': return <Mail className="h-4 w-4" />
+ case 'linkedin': return <Users className="h-4 w-4" />
+ case 'phone': return <Send className="h-4 w-4" />
+ case 'multi_channel': return <Target className="h-4 w-4" />
+ default: return <Send className="h-4 w-4" />
     }
   }
 
   if (loading) {
     return (
-      <div className="container mx-auto p-6">
-        <div className="animate-pulse">
-          <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-6">
+ <div className="container mx-auto p-6">
+ <div className="animate-pulse">
+ <div className="h-8 bg-muted rounded w-1/4 mb-6"></div>
+ <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-6">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-32 bg-gray-200 rounded"></div>
+ <div key={i} className="h-32 bg-muted rounded"></div>
             ))}
           </div>
         </div>
@@ -300,34 +300,34 @@ export default function CampaignManagement() {
   }
 
   return (
-    <div className="container mx-auto p-6">
-      <div className="flex justify-between items-center mb-6">
+ <div className="container mx-auto p-6">
+ <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Campaign Management</h1>
-          <p className="text-muted-foreground">Create and manage your lead generation campaigns</p>
+ <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Campaign Management</h1>
+ <p className="text-muted-foreground">Create and manage your lead generation campaigns</p>
         </div>
         <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
           <DialogTrigger asChild>
             <Button>
-              <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
               New Campaign
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+ <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Create Lead Campaign</DialogTitle>
               <DialogDescription>Set up automated lead generation campaign</DialogDescription>
             </DialogHeader>
-            <Tabs defaultValue="basic" className="space-y-4">
-              <TabsList className="grid w-full grid-cols-4">
+ <Tabs defaultValue="basic" className="space-y-4">
+ <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="basic">Basic Info</TabsTrigger>
                 <TabsTrigger value="targeting">Targeting</TabsTrigger>
                 <TabsTrigger value="messaging">Messaging</TabsTrigger>
                 <TabsTrigger value="schedule">Schedule</TabsTrigger>
               </TabsList>
 
-              <TabsContent value="basic" className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
+ <TabsContent value="basic" className="space-y-4">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <Label>Campaign Name</Label>
                     <Input
@@ -362,7 +362,7 @@ export default function CampaignManagement() {
                 </div>
               </TabsContent>
 
-              <TabsContent value="targeting" className="space-y-4">
+ <TabsContent value="targeting" className="space-y-4">
                 <div>
                   <Label>Target Industries</Label>
                   <Textarea
@@ -408,7 +408,7 @@ export default function CampaignManagement() {
                 </div>
               </TabsContent>
 
-              <TabsContent value="messaging" className="space-y-4">
+ <TabsContent value="messaging" className="space-y-4">
                 {newCampaign.type === 'email' && (
                   <div>
                     <Label>Email Subject</Label>
@@ -443,7 +443,7 @@ export default function CampaignManagement() {
                 </div>
               </TabsContent>
 
-              <TabsContent value="schedule" className="space-y-4">
+ <TabsContent value="schedule" className="space-y-4">
                 <div>
                   <Label>Start Date</Label>
                   <Input
@@ -457,9 +457,9 @@ export default function CampaignManagement() {
                 </div>
                 <div>
                   <Label>Send Days</Label>
-                  <div className="flex flex-wrap gap-2 mt-2">
+ <div className="flex flex-wrap gap-2 mt-2">
                     {['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map(day => (
-                      <div key={day} className="flex items-center space-x-2">
+ <div key={day} className="flex items-center space-x-2">
                         <Checkbox
                           id={day}
                           checked={newCampaign.scheduleConfig.sendDays.includes(day)}
@@ -473,7 +473,7 @@ export default function CampaignManagement() {
                             }))
                           }}
                         />
-                        <Label htmlFor={day} className="capitalize">{day}</Label>
+ <Label htmlFor={day} className="capitalize">{day}</Label>
                       </div>
                     ))}
                   </div>
@@ -505,52 +505,52 @@ export default function CampaignManagement() {
       </div>
 
       {/* Campaign Stats */}
-      <div className="grid gap-4 md:grid-cols-4 mb-6">
+ <div className="grid gap-4 md:grid-cols-4 mb-6">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Campaigns</CardTitle>
-            <Target className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Active Campaigns</CardTitle>
+ <Target className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{campaigns.filter(c => c.status === 'active').length}</div>
-            <p className="text-xs text-muted-foreground">Currently running</p>
+ <div className="text-2xl font-bold">{campaigns.filter(c => c.status === 'active').length}</div>
+ <p className="text-xs text-muted-foreground">Currently running</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Contacted</CardTitle>
-            <Send className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Total Contacted</CardTitle>
+ <Send className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{campaigns.reduce((sum, c) => sum + c.contactedLeads, 0)}</div>
-            <p className="text-xs text-muted-foreground">Leads contacted</p>
+ <div className="text-2xl font-bold">{campaigns.reduce((sum, c) => sum + c.contactedLeads, 0)}</div>
+ <p className="text-xs text-muted-foreground">Leads contacted</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Response Rate</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Response Rate</CardTitle>
+ <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+ <div className="text-2xl font-bold">
               {campaigns.length > 0
                 ? (campaigns.reduce((sum, c) => sum + (c.responseRate || 0), 0) / campaigns.length).toFixed(1)
                 : 0}%
             </div>
-            <p className="text-xs text-muted-foreground">Average response rate</p>
+ <p className="text-xs text-muted-foreground">Average response rate</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Meetings Booked</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">Meetings Booked</CardTitle>
+ <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{campaigns.reduce((sum, c) => sum + c.meetingsScheduled, 0)}</div>
-            <p className="text-xs text-muted-foreground">Total meetings</p>
+ <div className="text-2xl font-bold">{campaigns.reduce((sum, c) => sum + c.meetingsScheduled, 0)}</div>
+ <p className="text-xs text-muted-foreground">Total meetings</p>
           </CardContent>
         </Card>
       </div>
@@ -563,12 +563,12 @@ export default function CampaignManagement() {
         </CardHeader>
         <CardContent>
           {campaigns.length === 0 ? (
-            <div className="text-center py-12">
-              <Target className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <p className="text-lg font-medium">No campaigns yet</p>
-              <p className="text-muted-foreground mb-4">Create your first lead generation campaign</p>
+ <div className="text-center py-12">
+ <Target className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+ <p className="text-lg font-medium">No campaigns yet</p>
+ <p className="text-muted-foreground mb-4">Create your first lead generation campaign</p>
               <Button onClick={() => setIsCreateDialogOpen(true)}>
-                <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
                 Create First Campaign
               </Button>
             </div>
@@ -581,8 +581,8 @@ export default function CampaignManagement() {
                   mobileOrder: 1,
                   render: (campaign) => (
                     <div>
-                      <div className="font-medium">{campaign.name}</div>
-                      <div className="text-sm text-muted-foreground">{campaign.description}</div>
+ <div className="font-medium">{campaign.name}</div>
+ <div className="text-sm text-muted-foreground">{campaign.description}</div>
                     </div>
                   )
                 },
@@ -591,9 +591,9 @@ export default function CampaignManagement() {
                   label: 'Type',
                   mobileOrder: 2,
                   render: (campaign) => (
-                    <div className="flex items-center gap-2">
+ <div className="flex items-center gap-2">
                       {getTypeIcon(campaign.type)}
-                      <span className="capitalize">{campaign.type.replace('_', ' ')}</span>
+ <span className="capitalize">{campaign.type.replace('_', ' ')}</span>
                     </div>
                   )
                 },
@@ -602,7 +602,7 @@ export default function CampaignManagement() {
                   label: 'Status',
                   mobileOrder: 3,
                   render: (campaign) => (
-                    <Badge className={getStatusColor(campaign.status)}>
+ <Badge className={getStatusColor(campaign.status)}>
                       {campaign.status}
                     </Badge>
                   )
@@ -612,13 +612,13 @@ export default function CampaignManagement() {
                   label: 'Progress',
                   mobileOrder: 4,
                   render: (campaign) => (
-                    <div className="space-y-2">
-                      <div className="text-sm">
+ <div className="space-y-2">
+ <div className="text-sm">
                         {campaign.contactedLeads}/{campaign.totalLeads} contacted
                       </div>
                       <Progress
                         value={(campaign.contactedLeads / campaign.totalLeads) * 100}
-                        className="h-2"
+ className="h-2"
                       />
                     </div>
                   )
@@ -628,11 +628,11 @@ export default function CampaignManagement() {
                   label: 'Performance',
                   mobileOrder: 5,
                   render: (campaign) => (
-                    <div className="space-y-1">
-                      <div className="text-sm">
+ <div className="space-y-1">
+ <div className="text-sm">
                         {campaign.responsesReceived} responses ({campaign.responseRate?.toFixed(1)}%)
                       </div>
-                      <div className="text-sm text-muted-foreground">
+ <div className="text-sm text-muted-foreground">
                         {campaign.meetingsScheduled} meetings • {campaign.conversions} conversions
                       </div>
                     </div>
@@ -644,10 +644,10 @@ export default function CampaignManagement() {
                   mobileOrder: 6,
                   render: (campaign) => (
                     <div>
-                      <div className="text-sm">
+ <div className="text-sm">
                         {new Date(campaign.createdAt).toLocaleDateString()}
                       </div>
-                      <div className="text-xs text-muted-foreground">
+ <div className="text-xs text-muted-foreground">
                         by {campaign.createdByName || 'Unknown'}
                       </div>
                     </div>
@@ -658,7 +658,7 @@ export default function CampaignManagement() {
                   label: 'Actions',
                   mobileOrder: 7,
                   render: (campaign) => (
-                    <div className="flex items-center gap-1">
+ <div className="flex items-center gap-1">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -667,13 +667,13 @@ export default function CampaignManagement() {
                           handleToggleCampaign(campaign.id, campaign.status)
                         }}
                       >
-                        {campaign.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+ {campaign.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                       </Button>
                       <Button variant="ghost" size="sm" onClick={(e) => e.stopPropagation()}>
-                        <Edit className="h-4 w-4" />
+ <Edit className="h-4 w-4" />
                       </Button>
                       <Button variant="ghost" size="sm" onClick={(e) => e.stopPropagation()}>
-                        <Eye className="h-4 w-4" />
+ <Eye className="h-4 w-4" />
                       </Button>
                       <Button
                         variant="ghost"
@@ -683,7 +683,7 @@ export default function CampaignManagement() {
                           handleDeleteCampaign(campaign.id)
                         }}
                       >
-                        <Trash2 className="h-4 w-4" />
+ <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
                   )

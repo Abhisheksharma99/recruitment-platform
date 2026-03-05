@@ -253,6 +253,57 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         
         if (statsResult.rows.length > 0) {
           const row = statsResult.rows[0]
+
+          // Fetch monthly trends (last 6 months)
+          let monthlyTrends: any[] = []
+          try {
+            const trendsQuery = `
+              SELECT
+                TO_CHAR(dtr.work_date, 'YYYY-MM') as month,
+                ROUND(AVG(CASE WHEN dtr.attendance_status = 'present' THEN 1 ELSE 0 END) * 100, 1) as attendance_rate,
+                ROUND(AVG(dtr.actual_hours_worked), 1) as avg_hours,
+                SUM(dtr.overtime_hours) as overtime_hours
+              FROM daily_time_records dtr
+              JOIN employee_profiles ep ON dtr.employee_id = ep.id
+              WHERE dtr.work_date >= (CURRENT_DATE - INTERVAL '6 months')
+              ${user.role === 'admin' ? 'AND ep.tenant_id = $1' : ''}
+              GROUP BY TO_CHAR(dtr.work_date, 'YYYY-MM')
+              ORDER BY month ASC
+            `
+            const trendsParams = user.role === 'admin' ? [user.tenantId] : []
+            const trendsResult = await executeQuery(trendsQuery, trendsParams)
+            monthlyTrends = trendsResult.rows.map((r: any) => ({
+              month: r.month,
+              attendanceRate: parseFloat(r.attendance_rate) || 0,
+              avgHours: parseFloat(r.avg_hours) || 0,
+              overtimeHours: parseFloat(r.overtime_hours) || 0,
+            }))
+          } catch { /* trends query may fail if tables don't exist yet */ }
+
+          // Fetch department stats
+          let departmentStats: any[] = []
+          try {
+            const deptQuery = `
+              SELECT
+                ep.department,
+                COUNT(DISTINCT ep.id) as total_employees,
+                ROUND(AVG(CASE WHEN dtr.attendance_status = 'present' AND dtr.work_date >= $1 THEN 1 ELSE 0 END) * 100, 1) as attendance_rate
+              FROM employee_profiles ep
+              LEFT JOIN daily_time_records dtr ON ep.id = dtr.employee_id AND dtr.work_date >= $1
+              WHERE ep.employment_status = 'active' AND ep.department IS NOT NULL
+              ${user.role === 'admin' ? 'AND ep.tenant_id = $2' : ''}
+              GROUP BY ep.department
+              ORDER BY total_employees DESC
+            `
+            const deptParams = user.role === 'admin' ? [monthStart, user.tenantId] : [monthStart]
+            const deptResult = await executeQuery(deptQuery, deptParams)
+            departmentStats = deptResult.rows.map((r: any) => ({
+              department: r.department,
+              totalEmployees: parseInt(r.total_employees) || 0,
+              attendanceRate: parseFloat(r.attendance_rate) || 0,
+            }))
+          } catch { /* department query may fail */ }
+
           stats = {
             totalEmployees: parseInt(row.employees_today) || 0,
             presentToday: parseInt(row.present_today) || 0,
@@ -262,9 +313,9 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
             totalOvertimeHours: parseFloat(row.total_overtime_hours) || 0,
             attendanceRate: parseFloat(row.attendance_rate) || 0,
             punctualityRate: parseFloat(row.punctuality_rate) || 0,
-            monthlyTrends: [], // TODO: Implement monthly trends calculation
-            departmentStats: [], // TODO: Implement department stats
-            violationsSummary: [] // TODO: Implement violations summary
+            monthlyTrends,
+            departmentStats,
+            violationsSummary: []
           }
         }
       } catch (statsError) {

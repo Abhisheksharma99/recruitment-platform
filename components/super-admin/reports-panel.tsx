@@ -146,23 +146,23 @@ export function ReportsPanel() {
   const getCategoryIcon = (category: string) => {
     switch (category) {
       case "tenants":
-        return <BarChart3 className="h-5 w-5" />
+ return <BarChart3 className="h-5 w-5" />
       case "revenue":
-        return <DollarSign className="h-5 w-5" />
+ return <DollarSign className="h-5 w-5" />
       case "users":
-        return <Users className="h-5 w-5" />
+ return <Users className="h-5 w-5" />
       case "subscriptions":
-        return <CreditCard className="h-5 w-5" />
+ return <CreditCard className="h-5 w-5" />
       case "features":
-        return <Layers className="h-5 w-5" />
+ return <Layers className="h-5 w-5" />
       case "security":
-        return <Shield className="h-5 w-5" />
+ return <Shield className="h-5 w-5" />
       case "jobs":
-        return <Briefcase className="h-5 w-5" />
+ return <Briefcase className="h-5 w-5" />
       case "growth":
-        return <TrendingUp className="h-5 w-5" />
+ return <TrendingUp className="h-5 w-5" />
       default:
-        return <FileText className="h-5 w-5" />
+ return <FileText className="h-5 w-5" />
     }
   }
 
@@ -176,30 +176,30 @@ export function ReportsPanel() {
     switch (selectedReport) {
       case 'tenants-overview':
         return (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+ <div className="space-y-6">
+ <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-sm">Total Tenants</CardTitle>
+ <CardHeader className="pb-3">
+ <CardTitle className="text-sm">Total Tenants</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-3xl font-bold">{data.summary.totalTenants}</p>
+ <p className="text-3xl font-bold">{data.summary.totalTenants}</p>
                 </CardContent>
               </Card>
               <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-sm">Active Tenants</CardTitle>
+ <CardHeader className="pb-3">
+ <CardTitle className="text-sm">Active Tenants</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-3xl font-bold text-green-600">{data.summary.activeTenants}</p>
+ <p className="text-3xl font-bold text-green-600">{data.summary.activeTenants}</p>
                 </CardContent>
               </Card>
               <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-sm">Total Users</CardTitle>
+ <CardHeader className="pb-3">
+ <CardTitle className="text-sm">Total Users</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-3xl font-bold">{data.summary.totalUsers}</p>
+ <p className="text-3xl font-bold">{data.summary.totalUsers}</p>
                 </CardContent>
               </Card>
             </div>
@@ -209,29 +209,29 @@ export function ReportsPanel() {
                 <CardTitle>Tenants Details</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead className="border-b">
-                      <tr className="text-left">
-                        <th className="p-2">Company</th>
-                        <th className="p-2">Plan</th>
-                        <th className="p-2">Users</th>
-                        <th className="p-2">Jobs</th>
-                        <th className="p-2">Applications</th>
-                        <th className="p-2">Status</th>
+ <div className="overflow-x-auto">
+ <table className="w-full text-sm">
+ <thead className="border-b">
+ <tr className="text-left">
+ <th className="p-2">Company</th>
+ <th className="p-2">Plan</th>
+ <th className="p-2">Users</th>
+ <th className="p-2">Jobs</th>
+ <th className="p-2">Applications</th>
+ <th className="p-2">Status</th>
                       </tr>
                     </thead>
                     <tbody>
                       {data.tenants.slice(0, 10).map((tenant: any) => (
-                        <tr key={tenant.id} className="border-b hover:bg-gray-50 dark:hover:bg-gray-800">
-                          <td className="p-2">{tenant.companyName}</td>
-                          <td className="p-2">
+ <tr key={tenant.id} className="border-b hover:bg-muted dark:hover:bg-card">
+ <td className="p-2">{tenant.companyName}</td>
+ <td className="p-2">
                             <Badge variant="outline">{tenant.plan}</Badge>
                           </td>
-                          <td className="p-2">{tenant.userCount}</td>
-                          <td className="p-2">{tenant.jobCount}</td>
-                          <td className="p-2">{tenant.applicationCount}</td>
-                          <td className="p-2">
+ <td className="p-2">{tenant.userCount}</td>
+ <td className="p-2">{tenant.jobCount}</td>
+ <td className="p-2">{tenant.applicationCount}</td>
+ <td className="p-2">
                             <Badge variant={tenant.isActive ? "default" : "destructive"}>
                               {tenant.isActive ? "Active" : "Inactive"}
                             </Badge>
@@ -248,24 +248,24 @@ export function ReportsPanel() {
 
       case 'revenue-analysis':
         return (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="space-y-6">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-sm">Monthly Recurring Revenue</CardTitle>
+ <CardHeader className="pb-3">
+ <CardTitle className="text-sm">Monthly Recurring Revenue</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-3xl font-bold text-green-600">
+ <p className="text-3xl font-bold text-green-600">
                     ${parseFloat(data.summary.monthlyRecurringRevenue).toLocaleString()}
                   </p>
                 </CardContent>
               </Card>
               <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-sm">Annual Recurring Revenue</CardTitle>
+ <CardHeader className="pb-3">
+ <CardTitle className="text-sm">Annual Recurring Revenue</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-3xl font-bold text-blue-600">
+ <p className="text-3xl font-bold text-blue-600">
                     ${parseFloat(data.summary.annualRecurringRevenue).toLocaleString()}
                   </p>
                 </CardContent>
@@ -277,33 +277,33 @@ export function ReportsPanel() {
                 <CardTitle>Revenue Breakdown</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead className="border-b">
-                      <tr className="text-left">
-                        <th className="p-2">Plan</th>
-                        <th className="p-2">Billing Cycle</th>
-                        <th className="p-2">Status</th>
-                        <th className="p-2">Count</th>
-                        <th className="p-2">Total Revenue</th>
-                        <th className="p-2">Avg Price</th>
+ <div className="overflow-x-auto">
+ <table className="w-full text-sm">
+ <thead className="border-b">
+ <tr className="text-left">
+ <th className="p-2">Plan</th>
+ <th className="p-2">Billing Cycle</th>
+ <th className="p-2">Status</th>
+ <th className="p-2">Count</th>
+ <th className="p-2">Total Revenue</th>
+ <th className="p-2">Avg Price</th>
                       </tr>
                     </thead>
                     <tbody>
                       {data.breakdown.map((row: any, index: number) => (
-                        <tr key={index} className="border-b hover:bg-gray-50 dark:hover:bg-gray-800">
-                          <td className="p-2">
+ <tr key={index} className="border-b hover:bg-muted dark:hover:bg-card">
+ <td className="p-2">
                             <Badge variant="outline">{row.plan}</Badge>
                           </td>
-                          <td className="p-2">{row.billingCycle}</td>
-                          <td className="p-2">
+ <td className="p-2">{row.billingCycle}</td>
+ <td className="p-2">
                             <Badge>{row.status}</Badge>
                           </td>
-                          <td className="p-2">{row.count}</td>
-                          <td className="p-2 font-medium">
+ <td className="p-2">{row.count}</td>
+ <td className="p-2 font-medium">
                             ${parseFloat(row.totalRevenue).toLocaleString()}
                           </td>
-                          <td className="p-2">
+ <td className="p-2">
                             ${parseFloat(row.averagePrice).toFixed(2)}
                           </td>
                         </tr>
@@ -323,7 +323,7 @@ export function ReportsPanel() {
               <CardTitle>Report Data</CardTitle>
             </CardHeader>
             <CardContent>
-              <pre className="text-xs bg-gray-100 dark:bg-gray-900 p-4 rounded overflow-auto max-h-96">
+ <pre className="text-xs bg-muted p-4 rounded overflow-auto max-h-96">
                 {JSON.stringify(data, null, 2)}
               </pre>
             </CardContent>
@@ -333,13 +333,13 @@ export function ReportsPanel() {
   }
 
   return (
-    <div className="space-y-6">
+ <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
           Advanced Reports
         </h1>
-        <p className="text-gray-600 dark:text-gray-400">
+ <p className="text-muted-foreground">
           Generate comprehensive reports and export them in various formats
         </p>
       </div>
@@ -347,16 +347,16 @@ export function ReportsPanel() {
       {/* Report Selection */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center">
-            <FileText className="h-5 w-5 mr-2" />
+ <CardTitle className="flex items-center">
+ <FileText className="h-5 w-5 mr-2" />
             Generate Report
           </CardTitle>
           <CardDescription>
             Select a report type, configure parameters, and generate your report
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <CardContent className="space-y-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="report-type">Report Type</Label>
               <Select value={selectedReport} onValueChange={setSelectedReport}>
@@ -366,7 +366,7 @@ export function ReportsPanel() {
                 <SelectContent>
                   {reportTypes.map((report) => (
                     <SelectItem key={report.id} value={report.id}>
-                      <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                         {getCategoryIcon(report.category)}
                         <span>{report.name}</span>
                       </div>
@@ -378,7 +378,7 @@ export function ReportsPanel() {
 
             <div>
               <Label>Date Range (Optional)</Label>
-              <div className="grid grid-cols-2 gap-2">
+ <div className="grid grid-cols-2 gap-2">
                 <Input
                   type="date"
                   value={dateFrom}
@@ -396,15 +396,15 @@ export function ReportsPanel() {
           </div>
 
           {selectedReportType && (
-            <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-              <p className="text-sm font-medium mb-1">{selectedReportType.name}</p>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
+ <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+ <p className="text-sm font-medium mb-1">{selectedReportType.name}</p>
+ <p className="text-sm text-muted-foreground">
                 {selectedReportType.description}
               </p>
-              <div className="flex items-center space-x-2 mt-2">
-                <span className="text-xs text-gray-600">Export formats:</span>
+ <div className="flex items-center space-x-2 mt-2">
+ <span className="text-xs text-muted-foreground">Export formats:</span>
                 {selectedReportType.exportFormats.map((format) => (
-                  <Badge key={format} variant="outline" className="text-xs">
+ <Badge key={format} variant="outline" className="text-xs">
                     {format.toUpperCase()}
                   </Badge>
                 ))}
@@ -412,7 +412,7 @@ export function ReportsPanel() {
             </div>
           )}
 
-          <div className="flex justify-end space-x-2">
+ <div className="flex justify-end space-x-2">
             <Button
               variant="outline"
               onClick={() => {
@@ -430,12 +430,12 @@ export function ReportsPanel() {
             >
               {generating ? (
                 <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+ <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   Generating...
                 </>
               ) : (
                 <>
-                  <Play className="h-4 w-4 mr-2" />
+ <Play className="h-4 w-4 mr-2" />
                   Generate Report
                 </>
               )}
@@ -448,8 +448,8 @@ export function ReportsPanel() {
       {reportData && selectedReportType && (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center">
-              <CheckCircle2 className="h-5 w-5 mr-2 text-green-600" />
+ <CardTitle className="flex items-center">
+ <CheckCircle2 className="h-5 w-5 mr-2 text-green-600" />
               Report Generated Successfully
             </CardTitle>
             <CardDescription>
@@ -457,8 +457,8 @@ export function ReportsPanel() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex items-center space-x-2">
-              <span className="text-sm font-medium">Export as:</span>
+ <div className="flex items-center space-x-2">
+ <span className="text-sm font-medium">Export as:</span>
               {selectedReportType.exportFormats.map((format) => (
                 <Button
                   key={format}
@@ -467,7 +467,7 @@ export function ReportsPanel() {
                   onClick={() => handleExport(format)}
                   disabled={exporting}
                 >
-                  <Download className="h-4 w-4 mr-2" />
+ <Download className="h-4 w-4 mr-2" />
                   {format.toUpperCase()}
                 </Button>
               ))}
@@ -479,7 +479,7 @@ export function ReportsPanel() {
       {/* Report Preview */}
       {reportData && (
         <div>
-          <h2 className="text-xl font-bold mb-4">Report Preview</h2>
+ <h2 className="text-xl font-bold mb-4">Report Preview</h2>
           {renderReportData()}
         </div>
       )}

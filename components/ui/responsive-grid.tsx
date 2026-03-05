@@ -7,7 +7,7 @@ export type GridCols = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
 
 export interface ResponsiveGridProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode
-  className?: string
+ className?: string
   // Explicit column counts for each breakpoint
   cols?: GridCols
   sm?: GridCols
@@ -66,7 +66,7 @@ const presetLayouts: Record<string, string> = {
 
 export function ResponsiveGrid({
   children,
-  className,
+ className,
   cols,
   sm,
   md,
@@ -102,11 +102,11 @@ export function ResponsiveGrid({
 
   return (
     <div
-      className={cn(
+ className={cn(
         "grid",
         gridClasses,
         gapMap[gap],
-        className
+ className
       )}
       {...props}
     >
@@ -118,7 +118,7 @@ export function ResponsiveGrid({
 // Convenience components for common patterns
 export function AnalyticsGrid({ children, className, gap = 4, ...props }: Omit<ResponsiveGridProps, "preset">) {
   return (
-    <ResponsiveGrid preset="analytics" gap={gap} className={className} {...props}>
+ <ResponsiveGrid preset="analytics" gap={gap} className={className} {...props}>
       {children}
     </ResponsiveGrid>
   )
@@ -126,7 +126,7 @@ export function AnalyticsGrid({ children, className, gap = 4, ...props }: Omit<R
 
 export function FeaturesGrid({ children, className, gap = 6, ...props }: Omit<ResponsiveGridProps, "preset">) {
   return (
-    <ResponsiveGrid preset="features" gap={gap} className={className} {...props}>
+ <ResponsiveGrid preset="features" gap={gap} className={className} {...props}>
       {children}
     </ResponsiveGrid>
   )
@@ -134,7 +134,7 @@ export function FeaturesGrid({ children, className, gap = 6, ...props }: Omit<Re
 
 export function FormsGrid({ children, className, gap = 4, ...props }: Omit<ResponsiveGridProps, "preset">) {
   return (
-    <ResponsiveGrid preset="forms" gap={gap} className={className} {...props}>
+ <ResponsiveGrid preset="forms" gap={gap} className={className} {...props}>
       {children}
     </ResponsiveGrid>
   )
@@ -142,7 +142,7 @@ export function FormsGrid({ children, className, gap = 4, ...props }: Omit<Respo
 
 export function CardsGrid({ children, className, gap = 4, ...props }: Omit<ResponsiveGridProps, "preset">) {
   return (
-    <ResponsiveGrid preset="cards" gap={gap} className={className} {...props}>
+ <ResponsiveGrid preset="cards" gap={gap} className={className} {...props}>
       {children}
     </ResponsiveGrid>
   )
@@ -151,7 +151,7 @@ export function CardsGrid({ children, className, gap = 4, ...props }: Omit<Respo
 // Grid item component for fine-grained control
 export interface GridItemProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode
-  className?: string
+ className?: string
   colSpan?: GridCols
   smColSpan?: GridCols
   mdColSpan?: GridCols
@@ -176,7 +176,7 @@ const colSpanMap: Record<GridCols, string> = {
 
 export function GridItem({
   children,
-  className,
+ className,
   colSpan,
   smColSpan,
   mdColSpan,
@@ -197,7 +197,7 @@ export function GridItem({
   }, [colSpan, smColSpan, mdColSpan, lgColSpan, xlColSpan])
 
   return (
-    <div className={cn(spanClasses, className)} {...props}>
+ <div className={cn(spanClasses, className)} {...props}>
       {children}
     </div>
   )

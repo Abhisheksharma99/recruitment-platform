@@ -13,8 +13,8 @@ export async function POST(request: NextRequest) {
     const { participantId, participantType } = await request.json()
 
     if (!participantId || !participantType) {
-      return NextResponse.json({ 
-        error: "participantId and participantType are required" 
+      return NextResponse.json({
+        error: "participantId and participantType are required"
       }, { status: 400 })
     }
 
@@ -22,21 +22,21 @@ export async function POST(request: NextRequest) {
 
     // Check if conversation already exists
     const existingConversation = await executeQuery(`
-      SELECT 
+      SELECT
         c.id,
-        c.participant1_id as "participant1Id",
-        c.participant2_id as "participant2Id",
+        c.candidate_id as "candidateId",
+        c.recruiter_id as "recruiterId",
+        c.subject,
+        c.status,
         c.created_at as "createdAt",
         c.updated_at as "updatedAt"
       FROM conversations c
-      WHERE (c.participant1_id = $1 AND c.participant2_id = $2)
-         OR (c.participant1_id = $2 AND c.participant2_id = $1)
-    `, [user.id, participantId])
+      WHERE c.candidate_id = $1 AND c.recruiter_id = $2
+    `, [participantId, user.id])
 
     if (existingConversation.rows.length > 0) {
-      // Return existing conversation with participant details
       const conversation = existingConversation.rows[0]
-      
+
       let participantDetails
       if (participantType === 'candidate') {
         const candidate = await executeQuery('SELECT id, name, email FROM candidates WHERE id = $1', [participantId])
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
 
     // Use transaction to create new conversation
     const client = await getClient()
-    
+
     try {
       await client.query('BEGIN')
 
@@ -72,9 +72,9 @@ export async function POST(request: NextRequest) {
       // Create conversation
       await client.query(`
         INSERT INTO conversations (
-          id, participant1_id, participant2_id, created_at, updated_at
-        ) VALUES ($1, $2, $3, $4, $5)
-      `, [conversationId, user.id, participantId, currentTimestamp, currentTimestamp])
+          id, candidate_id, recruiter_id, tenant_id, status, created_at, updated_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7)
+      `, [conversationId, participantId, user.id, user.tenantId, 'active', currentTimestamp, currentTimestamp])
 
       // Get participant details
       let participantDetails
@@ -104,7 +104,7 @@ export async function POST(request: NextRequest) {
       console.log(`Successfully created conversation: ${conversationId}`)
 
       return NextResponse.json(newConversation, { status: 201 })
-      
+
     } catch (transactionError) {
       await client.query('ROLLBACK')
       throw transactionError
@@ -114,7 +114,7 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error('Failed to create conversation:', error)
-    return NextResponse.json({ 
+    return NextResponse.json({
       error: "Failed to create conversation",
       details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined
     }, { status: 500 })
@@ -137,7 +137,6 @@ export async function GET(request: NextRequest) {
 
     if (user.role === 'candidate') {
       // Fetch conversations between candidate and recruiters
-      // Get all applications to find recruiters the candidate has interacted with
       const result = await executeQuery(`
         SELECT DISTINCT ON (u.id)
           u.id as recruiter_id,
@@ -157,7 +156,6 @@ export async function GET(request: NextRequest) {
         ORDER BY u.id, a.updated_at DESC
       `, [user.id, user.tenantId])
 
-      // Group by recruiter and get the most recent job/application
       const recruiterMap = new Map()
 
       for (const row of result.rows) {
@@ -167,7 +165,6 @@ export async function GET(request: NextRequest) {
           let lastMessageTime = new Date().toISOString()
           let unreadCount = 0
 
-          // Extract messages from pipeline if exists
           try {
             if (row.pipeline) {
               const pipelineData = typeof row.pipeline === 'string' ? JSON.parse(row.pipeline) : row.pipeline
@@ -177,8 +174,6 @@ export async function GET(request: NextRequest) {
                   const lastMsg = messages[messages.length - 1]
                   lastMessage = lastMsg.content || ''
                   lastMessageTime = lastMsg.timestamp || new Date().toISOString()
-
-                  // Count unread messages (messages from recruiter that are not read)
                   unreadCount = messages.filter((msg: any) =>
                     msg.senderRole === 'recruiter' && !msg.read
                   ).length
@@ -208,7 +203,6 @@ export async function GET(request: NextRequest) {
 
       conversations = Array.from(recruiterMap.values())
     } else if (user.role === 'recruiter') {
-      // Fetch conversations between recruiter and candidates
       const result = await executeQuery(`
         SELECT DISTINCT ON (u.id)
           u.id as candidate_id,
@@ -226,7 +220,6 @@ export async function GET(request: NextRequest) {
         ORDER BY u.id, a.updated_at DESC
       `, [user.id, user.tenantId])
 
-      // Group by candidate
       const candidateMap = new Map()
 
       for (const row of result.rows) {
@@ -236,7 +229,6 @@ export async function GET(request: NextRequest) {
           let lastMessageTime = new Date().toISOString()
           let unreadCount = 0
 
-          // Extract messages from pipeline if exists
           try {
             if (row.pipeline) {
               const pipelineData = typeof row.pipeline === 'string' ? JSON.parse(row.pipeline) : row.pipeline
@@ -246,8 +238,6 @@ export async function GET(request: NextRequest) {
                   const lastMsg = messages[messages.length - 1]
                   lastMessage = lastMsg.content || ''
                   lastMessageTime = lastMsg.timestamp || new Date().toISOString()
-
-                  // Count unread messages (messages from candidate that are not read)
                   unreadCount = messages.filter((msg: any) =>
                     msg.senderRole === 'candidate' && !msg.read
                   ).length
@@ -294,4 +284,3 @@ export async function GET(request: NextRequest) {
     }, { status: 500 })
   }
 }
-

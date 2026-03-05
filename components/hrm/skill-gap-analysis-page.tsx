@@ -210,12 +210,12 @@ export function SkillGapAnalysisPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <div className="animate-pulse">
-          <div className="h-8 bg-gray-200 rounded w-1/3 mb-4"></div>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+ <div className="space-y-6">
+ <div className="animate-pulse">
+ <div className="h-8 bg-muted rounded w-1/3 mb-4"></div>
+ <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-32 bg-gray-200 rounded"></div>
+ <div key={i} className="h-32 bg-muted rounded"></div>
             ))}
           </div>
         </div>
@@ -225,15 +225,15 @@ export function SkillGapAnalysisPage() {
 
   return (
     <FeatureGate feature="skill_gap_analysis">
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
+ <div className="space-y-6">
+ <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Skill Gap Analysis</h1>
-            <p className="text-gray-600 dark:text-gray-400">Identify and address skill gaps across your organization</p>
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Skill Gap Analysis</h1>
+ <p className="text-muted-foreground">Identify and address skill gaps across your organization</p>
           </div>
-          <div className="flex gap-2">
+ <div className="flex gap-2">
             <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
-              <SelectTrigger className="w-48">
+ <SelectTrigger className="w-48">
                 <SelectValue placeholder="Select department" />
               </SelectTrigger>
               <SelectContent>
@@ -246,14 +246,14 @@ export function SkillGapAnalysisPage() {
               </SelectContent>
             </Select>
             <Button onClick={handleGenerateAnalysis}>
-              <Target className="h-4 w-4 mr-2" />
+ <Target className="h-4 w-4 mr-2" />
               Generate Analysis
             </Button>
           </div>
         </div>
 
         {/* Stats Overview */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+ <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {[
             {
               title: "Total Skill Gaps",
@@ -290,15 +290,15 @@ export function SkillGapAnalysisPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
             >
-              <Card className="hover:shadow-lg transition-shadow">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-                  <stat.icon className={`h-4 w-4 ${stat.color}`} />
+ <Card className="hover:shadow-lg transition-shadow">
+ <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+ <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
+ <stat.icon className={`h-4 w-4 ${stat.color}`} />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{stat.value}</div>
-                  <div className="flex items-center text-xs text-muted-foreground">
-                    <TrendingUp className="h-3 w-3 mr-1" />
+ <div className="text-2xl font-bold">{stat.value}</div>
+ <div className="flex items-center text-xs text-muted-foreground">
+ <TrendingUp className="h-3 w-3 mr-1" />
                     {stat.change} from last month
                   </div>
                 </CardContent>
@@ -307,17 +307,17 @@ export function SkillGapAnalysisPage() {
           ))}
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+ <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList>
             <TabsTrigger value="gaps">Skill Gaps</TabsTrigger>
             <TabsTrigger value="distribution">Skill Distribution</TabsTrigger>
             <TabsTrigger value="recommendations">Recommendations</TabsTrigger>
             <TabsTrigger value="ai-insights">
-              <div className="flex items-center gap-2">
-                <Brain className="h-4 w-4" />
+ <div className="flex items-center gap-2">
+ <Brain className="h-4 w-4" />
                 AI Insights
                 {aiAnalysis && activeTab !== "ai-insights" && (
-                  <Badge variant="secondary" className="bg-green-100 text-green-800 text-xs px-1 py-0">
+ <Badge variant="secondary" className="bg-green-100 text-green-800 text-xs px-1 py-0">
                     New
                   </Badge>
                 )}
@@ -325,38 +325,38 @@ export function SkillGapAnalysisPage() {
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="gaps" className="space-y-6">
+ <TabsContent value="gaps" className="space-y-6">
             <Card>
               <CardHeader>
                 <CardTitle>Individual Skill Gaps</CardTitle>
                 <CardDescription>Detailed breakdown of skill gaps by employee and role requirements</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-6">
+ <div className="space-y-6">
                   {skillGaps.map((gap, index) => (
                     <motion.div
                       key={gap.id}
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: index * 0.1 }}
-                      className="border rounded-lg p-4 space-y-4"
+ className="border rounded-lg p-4 space-y-4"
                     >
-                      <div className="flex items-center justify-between">
+ <div className="flex items-center justify-between">
                         <div>
-                          <h3 className="font-semibold">{gap.employeeName}</h3>
-                          <p className="text-sm text-gray-600">{gap.jobTitle}</p>
+ <h3 className="font-semibold">{gap.employeeName}</h3>
+ <p className="text-sm text-muted-foreground">{gap.jobTitle}</p>
                         </div>
                         <Badge variant={criticalGaps.includes(gap) ? "destructive" : "secondary"}>
                           {criticalGaps.includes(gap) ? "Critical" : "Standard"}
                         </Badge>
                       </div>
 
-                      <div className="space-y-3">
+ <div className="space-y-3">
                         {gap.gaps.map((skillGap, skillIndex) => (
-                          <div key={skillIndex} className="space-y-2">
-                            <div className="flex items-center justify-between">
-                              <span className="text-sm font-medium">{skillGap.skill}</span>
-                              <div className="flex items-center gap-2">
+ <div key={skillIndex} className="space-y-2">
+ <div className="flex items-center justify-between">
+ <span className="text-sm font-medium">{skillGap.skill}</span>
+ <div className="flex items-center gap-2">
                                 <Badge
                                   variant={
                                     skillGap.priority === "high"
@@ -365,16 +365,16 @@ export function SkillGapAnalysisPage() {
                                         ? "default"
                                         : "secondary"
                                   }
-                                  className="text-xs"
+ className="text-xs"
                                 >
                                   {skillGap.priority}
                                 </Badge>
-                                <span className="text-xs text-gray-500">
+ <span className="text-xs text-muted-foreground">
                                   {skillGap.currentLevel}/{skillGap.requiredLevel}
                                 </span>
                               </div>
                             </div>
-                            <Progress value={(skillGap.currentLevel / skillGap.requiredLevel) * 100} className="h-2" />
+ <Progress value={(skillGap.currentLevel / skillGap.requiredLevel) * 100} className="h-2" />
                           </div>
                         ))}
                       </div>
@@ -385,35 +385,35 @@ export function SkillGapAnalysisPage() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="distribution" className="space-y-6">
+ <TabsContent value="distribution" className="space-y-6">
             <Card>
               <CardHeader>
                 <CardTitle>Skill Level Distribution</CardTitle>
                 <CardDescription>Overview of skill levels across the organization</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-6">
+ <div className="space-y-6">
                   {Object.entries(skillDistribution).map(([skill, levels]) => {
                     const avgLevel = levels.reduce((a, b) => a + b, 0) / levels.length
                     const maxLevel = Math.max(...levels)
                     const minLevel = Math.min(...levels)
 
                     return (
-                      <div key={skill} className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="font-medium">{skill}</span>
-                          <div className="text-sm text-gray-600">
+ <div key={skill} className="space-y-2">
+ <div className="flex items-center justify-between">
+ <span className="font-medium">{skill}</span>
+ <div className="text-sm text-muted-foreground">
                             Avg: {avgLevel.toFixed(1)} | Range: {minLevel}-{maxLevel}
                           </div>
                         </div>
-                        <div className="flex gap-1">
+ <div className="flex gap-1">
                           {[1, 2, 3, 4, 5].map((level) => {
                             const count = levels.filter((l) => l === level).length
                             const percentage = (count / levels.length) * 100
                             return (
-                              <div key={level} className="flex-1 bg-gray-200 rounded-sm overflow-hidden">
+ <div key={level} className="flex-1 bg-muted rounded-sm overflow-hidden">
                                 <div
-                                  className="bg-primary h-6 flex items-center justify-center text-xs text-white font-medium"
+ className="bg-primary h-6 flex items-center justify-center text-xs text-white font-medium"
                                   style={{ height: `${Math.max(percentage, 10)}%` }}
                                 >
                                   {count > 0 && count}
@@ -422,7 +422,7 @@ export function SkillGapAnalysisPage() {
                             )
                           })}
                         </div>
-                        <div className="flex justify-between text-xs text-gray-500">
+ <div className="flex justify-between text-xs text-muted-foreground">
                           <span>Beginner</span>
                           <span>Expert</span>
                         </div>
@@ -434,22 +434,22 @@ export function SkillGapAnalysisPage() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="recommendations" className="space-y-6">
+ <TabsContent value="recommendations" className="space-y-6">
             <Card>
               <CardHeader>
                 <CardTitle>Training Recommendations</CardTitle>
                 <CardDescription>AI-generated recommendations to address skill gaps</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
+ <div className="space-y-4">
                   {skillGaps.map((gap) => (
-                    <div key={gap.id} className="border rounded-lg p-4">
-                      <h3 className="font-semibold mb-2">{gap.employeeName}</h3>
-                      <ul className="space-y-2">
+ <div key={gap.id} className="border rounded-lg p-4">
+ <h3 className="font-semibold mb-2">{gap.employeeName}</h3>
+ <ul className="space-y-2">
                         {gap.recommendations.map((rec, index) => (
-                          <li key={index} className="flex items-start gap-2">
-                            <BookOpen className="h-4 w-4 text-blue-500 mt-0.5 flex-shrink-0" />
-                            <span className="text-sm">{rec}</span>
+ <li key={index} className="flex items-start gap-2">
+ <BookOpen className="h-4 w-4 text-blue-500 mt-0.5 flex-shrink-0" />
+ <span className="text-sm">{rec}</span>
                           </li>
                         ))}
                       </ul>
@@ -460,61 +460,61 @@ export function SkillGapAnalysisPage() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="ai-insights" className="space-y-6">
+ <TabsContent value="ai-insights" className="space-y-6">
             {/* AI Analysis Configuration */}
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Settings className="h-5 w-5 text-purple-600" />
+ <CardTitle className="flex items-center gap-2">
+ <Settings className="h-5 w-5 text-purple-600" />
                   AI Analysis Configuration
                 </CardTitle>
                 <CardDescription>
                   Customize your AI analysis to get targeted insights and recommendations
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-6">
+ <CardContent className="space-y-6">
                 {/* Analysis Type Selection */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="text-sm font-medium mb-2 block">Analysis Type</label>
+ <label className="text-sm font-medium mb-2 block">Analysis Type</label>
                     <Select value={analysisType} onValueChange={setAnalysisType}>
                       <SelectTrigger>
                         <SelectValue placeholder="Select analysis type" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="comprehensive">
-                          <div className="flex items-center gap-2">
-                            <BarChart3 className="h-4 w-4" />
+ <div className="flex items-center gap-2">
+ <BarChart3 className="h-4 w-4" />
                             Comprehensive Overview
                           </div>
                         </SelectItem>
                         <SelectItem value="trends">
-                          <div className="flex items-center gap-2">
-                            <Growth className="h-4 w-4" />
+ <div className="flex items-center gap-2">
+ <Growth className="h-4 w-4" />
                             Skills Trend Analysis
                           </div>
                         </SelectItem>
                         <SelectItem value="strategic">
-                          <div className="flex items-center gap-2">
-                            <Target className="h-4 w-4" />
+ <div className="flex items-center gap-2">
+ <Target className="h-4 w-4" />
                             Strategic Planning
                           </div>
                         </SelectItem>
                         <SelectItem value="training">
-                          <div className="flex items-center gap-2">
-                            <BookOpen className="h-4 w-4" />
+ <div className="flex items-center gap-2">
+ <BookOpen className="h-4 w-4" />
                             Training Recommendations
                           </div>
                         </SelectItem>
                         <SelectItem value="hiring">
-                          <div className="flex items-center gap-2">
-                            <Users className="h-4 w-4" />
+ <div className="flex items-center gap-2">
+ <Users className="h-4 w-4" />
                             Hiring Strategy
                           </div>
                         </SelectItem>
                         <SelectItem value="performance">
-                          <div className="flex items-center gap-2">
-                            <TrendingUp className="h-4 w-4" />
+ <div className="flex items-center gap-2">
+ <TrendingUp className="h-4 w-4" />
                             Performance Impact
                           </div>
                         </SelectItem>
@@ -523,7 +523,7 @@ export function SkillGapAnalysisPage() {
                   </div>
 
                   <div>
-                    <label className="text-sm font-medium mb-2 block">Time Horizon</label>
+ <label className="text-sm font-medium mb-2 block">Time Horizon</label>
                     <Select value={timeHorizon} onValueChange={setTimeHorizon}>
                       <SelectTrigger>
                         <SelectValue placeholder="Select time frame" />
@@ -538,7 +538,7 @@ export function SkillGapAnalysisPage() {
                   </div>
 
                   <div>
-                    <label className="text-sm font-medium mb-2 block">Department</label>
+ <label className="text-sm font-medium mb-2 block">Department</label>
                     <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
                       <SelectTrigger>
                         <SelectValue placeholder="Select department" />
@@ -547,8 +547,8 @@ export function SkillGapAnalysisPage() {
                         <SelectItem value="all">All Departments</SelectItem>
                         {departments.map((dept) => (
                           <SelectItem key={dept} value={dept}>
-                            <div className="flex items-center gap-2">
-                              <Building2 className="h-4 w-4" />
+ <div className="flex items-center gap-2">
+ <Building2 className="h-4 w-4" />
                               {dept}
                             </div>
                           </SelectItem>
@@ -560,15 +560,15 @@ export function SkillGapAnalysisPage() {
 
                 {/* Focus Areas */}
                 <div>
-                  <label className="text-sm font-medium mb-2 block">Focus Areas</label>
-                  <div className="flex flex-wrap gap-2">
+ <label className="text-sm font-medium mb-2 block">Focus Areas</label>
+ <div className="flex flex-wrap gap-2">
                     {["Critical Skills", "Emerging Technologies", "Leadership", "Technical Skills", "Soft Skills", "Compliance", "Innovation", "Team Collaboration"].map((area) => (
                       <Button
                         key={area}
                         variant={focusAreas.includes(area) ? "default" : "outline"}
                         size="sm"
                         onClick={() => toggleFocusArea(area)}
-                        className={focusAreas.includes(area) ? "bg-purple-600 hover:bg-purple-700" : ""}
+ className={focusAreas.includes(area) ? "bg-purple-600 hover:bg-purple-700" : ""}
                       >
                         {area}
                       </Button>
@@ -578,23 +578,23 @@ export function SkillGapAnalysisPage() {
 
                 {/* Custom Prompt */}
                 <div>
-                  <label className="text-sm font-medium mb-2 block">Specific Questions or Focus (Optional)</label>
+ <label className="text-sm font-medium mb-2 block">Specific Questions or Focus (Optional)</label>
                   <Input
                     placeholder="e.g., 'How can we prepare for digital transformation?' or 'What training budget should we allocate?'"
                     value={customPrompt}
                     onChange={(e) => setCustomPrompt(e.target.value)}
-                    className="w-full"
+ className="w-full"
                   />
                 </div>
 
                 {/* Advanced Options Toggle */}
-                <div className="flex items-center gap-2">
+ <div className="flex items-center gap-2">
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => setShowAdvancedOptions(!showAdvancedOptions)}
                   >
-                    <Settings className="h-4 w-4 mr-2" />
+ <Settings className="h-4 w-4 mr-2" />
                     Advanced Options
                   </Button>
                 </div>
@@ -604,11 +604,11 @@ export function SkillGapAnalysisPage() {
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
-                    className="space-y-4 p-4 border rounded-lg bg-gray-50 dark:bg-gray-900"
+ className="space-y-4 p-4 border rounded-lg bg-muted"
                   >
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="text-sm font-medium mb-2 block">Analysis Depth</label>
+ <label className="text-sm font-medium mb-2 block">Analysis Depth</label>
                         <Select defaultValue="detailed">
                           <SelectTrigger>
                             <SelectValue />
@@ -621,7 +621,7 @@ export function SkillGapAnalysisPage() {
                         </Select>
                       </div>
                       <div>
-                        <label className="text-sm font-medium mb-2 block">Include Benchmarks</label>
+ <label className="text-sm font-medium mb-2 block">Include Benchmarks</label>
                         <Select defaultValue="yes">
                           <SelectTrigger>
                             <SelectValue />
@@ -637,21 +637,21 @@ export function SkillGapAnalysisPage() {
                 )}
 
                 {/* Generate Button */}
-                <div className="flex justify-center pt-4">
+ <div className="flex justify-center pt-4">
                   <Button 
                     onClick={handleGenerateAnalysis}
                     disabled={aiLoading}
-                    className="bg-purple-600 hover:bg-purple-700 px-8 py-2"
+ className="bg-purple-600 hover:bg-purple-700 px-8 py-2"
                     size="lg"
                   >
                     {aiLoading ? (
                       <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+ <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
                         Generating {getAnalysisTypeDescription(analysisType)}...
                       </>
                     ) : (
                       <>
-                        <Sparkles className="h-4 w-4 mr-2" />
+ <Sparkles className="h-4 w-4 mr-2" />
                         Generate {getAnalysisTypeDescription(analysisType)}
                       </>
                     )}
@@ -664,19 +664,19 @@ export function SkillGapAnalysisPage() {
             {aiAnalysis && (
               <Card>
                 <CardHeader>
-                  <div className="flex justify-between items-start">
+ <div className="flex justify-between items-start">
                     <div>
-                      <CardTitle className="flex items-center gap-2">
-                        <Lightbulb className="h-5 w-5 text-yellow-600" />
+ <CardTitle className="flex items-center gap-2">
+ <Lightbulb className="h-5 w-5 text-yellow-600" />
                         Analysis Results
                       </CardTitle>
                       <CardDescription>
                         {getAnalysisTypeDescription(analysisType)} • {selectedDepartment === 'all' ? 'All Departments' : selectedDepartment} • {timeHorizon}
                       </CardDescription>
                     </div>
-                    <div className="flex gap-2">
-                      <Badge variant="secondary" className="bg-green-100 text-green-800">
-                        <Clock className="h-3 w-3 mr-1" />
+ <div className="flex gap-2">
+ <Badge variant="secondary" className="bg-green-100 text-green-800">
+ <Clock className="h-3 w-3 mr-1" />
                         Just Generated
                       </Badge>
                       <Button
@@ -685,15 +685,15 @@ export function SkillGapAnalysisPage() {
                         size="sm"
                         disabled={aiLoading}
                       >
-                        <Search className="h-4 w-4 mr-2" />
+ <Search className="h-4 w-4 mr-2" />
                         Regenerate
                       </Button>
                     </div>
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <Card className="bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 border-purple-200">
-                    <CardContent className="p-6">
+ <Card className="bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 border-purple-200">
+ <CardContent className="p-6">
                       <AIInsightsMarkdown content={aiAnalysis} />
                     </CardContent>
                   </Card>
@@ -705,8 +705,8 @@ export function SkillGapAnalysisPage() {
             {analysisHistory.length > 0 && (
               <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Clock className="h-5 w-5 text-blue-600" />
+ <CardTitle className="flex items-center gap-2">
+ <Clock className="h-5 w-5 text-blue-600" />
                     Recent Analysis History
                   </CardTitle>
                   <CardDescription>
@@ -714,25 +714,25 @@ export function SkillGapAnalysisPage() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-3">
+ <div className="space-y-3">
                     {analysisHistory.map((item, index) => (
                       <div
                         key={item.id}
-                        className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer"
+ className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted dark:hover:bg-card cursor-pointer"
                         onClick={() => setAiAnalysis(item.result)}
                       >
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <Badge variant="outline" className="text-xs">
+ <div className="flex-1">
+ <div className="flex items-center gap-2 mb-1">
+ <Badge variant="outline" className="text-xs">
                               {item.type}
                             </Badge>
-                            <span className="text-sm text-gray-600">{item.department}</span>
+ <span className="text-sm text-muted-foreground">{item.department}</span>
                           </div>
-                          <p className="text-sm font-medium truncate">
+ <p className="text-sm font-medium truncate">
                             {item.prompt || getAnalysisTypeDescription(item.type)}
                           </p>
                         </div>
-                        <div className="text-xs text-gray-500">
+ <div className="text-xs text-muted-foreground">
                           {new Date(item.timestamp).toLocaleDateString()}
                         </div>
                       </div>

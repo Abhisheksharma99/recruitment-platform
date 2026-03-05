@@ -231,46 +231,46 @@ export function AdminCompaniesPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+ <div className="space-y-6">
+ <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Company Management</h1>
-          <p className="text-gray-600 dark:text-gray-400">Manage companies in the platform</p>
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Company Management</h1>
+ <p className="text-muted-foreground">Manage companies in the platform</p>
         </div>
         <ResponsiveModal open={isCreateCompanyOpen} onOpenChange={setIsCreateCompanyOpen}>
           <ResponsiveModalTrigger asChild>
             <Button>
-              <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-4 w-4 mr-2" />
               Add Company
             </Button>
           </ResponsiveModalTrigger>
-          <ResponsiveModalContent className="max-w-2xl">
+ <ResponsiveModalContent className="max-w-2xl">
             <ResponsiveModalHeader>
               <ResponsiveModalTitle>Add New Company</ResponsiveModalTitle>
             </ResponsiveModalHeader>
-            <div className="space-y-4">
+ <div className="space-y-4">
               {/* Company URL extraction section */}
-              <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                <Label htmlFor="company-url" className="text-sm font-medium text-blue-900 dark:text-blue-100">
+ <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+ <Label htmlFor="company-url" className="text-sm font-medium text-blue-900 dark:text-blue-100">
                   Auto-fill from Company URL
                 </Label>
-                <p className="text-xs text-blue-700 dark:text-blue-300 mb-3">
+ <p className="text-xs text-blue-700 dark:text-blue-300 mb-3">
                   Enter a company website URL to automatically extract and fill company details
                 </p>
-                <div className="flex gap-2">
+ <div className="flex gap-2">
                   <Input
                     id="company-url"
                     value={companyUrl}
                     onChange={(e) => setCompanyUrl(e.target.value)}
                     placeholder="https://company.com"
-                    className="flex-1"
+ className="flex-1"
                   />
                   <Button
                     onClick={handleGetCompanyDetails}
@@ -280,19 +280,19 @@ export function AdminCompaniesPage() {
                   >
                     {isExtracting ? (
                       <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary mr-2"></div>
+ <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary mr-2"></div>
                         Extracting...
                       </>
                     ) : (
                       <>
-                        <Download className="h-4 w-4 mr-2" />
+ <Download className="h-4 w-4 mr-2" />
                         Get Details
                       </>
                     )}
                   </Button>
                 </div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="name">Company Name</Label>
                   <Input
@@ -368,7 +368,7 @@ export function AdminCompaniesPage() {
                   rows={3}
                 />
               </div>
-              <div className="flex justify-end space-x-2">
+ <div className="flex justify-end space-x-2">
                 <Button variant="outline" onClick={() => setIsCreateCompanyOpen(false)}>
                   Cancel
                 </Button>
@@ -379,36 +379,36 @@ export function AdminCompaniesPage() {
         </ResponsiveModal>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+ <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Building2 className="h-8 w-8 text-blue-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Total Companies</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{companies.length}</p>
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Building2 className="h-8 w-8 text-blue-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Total Companies</p>
+ <p className="text-2xl font-bold text-foreground">{companies.length}</p>
               </div>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Users className="h-8 w-8 text-green-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Industries</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">{industries.length}</p>
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Users className="h-8 w-8 text-green-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Industries</p>
+ <p className="text-2xl font-bold text-foreground">{industries.length}</p>
               </div>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center">
-              <Calendar className="h-8 w-8 text-purple-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">This Month</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Calendar className="h-8 w-8 text-purple-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">This Month</p>
+ <p className="text-2xl font-bold text-foreground">
                   {companies.filter((c) => new Date(c.createdAt).getMonth() === new Date().getMonth()).length}
                 </p>
               </div>
@@ -423,18 +423,18 @@ export function AdminCompaniesPage() {
           <CardDescription>Manage all companies in the platform</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center space-x-4 mb-6">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+ <div className="flex items-center space-x-4 mb-6">
+ <div className="relative flex-1">
+ <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
                 placeholder="Search companies..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+ className="pl-10"
               />
             </div>
             <Select value={industryFilter} onValueChange={setIndustryFilter}>
-              <SelectTrigger className="w-48">
+ <SelectTrigger className="w-48">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -448,19 +448,19 @@ export function AdminCompaniesPage() {
             </Select>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredCompanies.map((company) => (
-              <Card key={company.id} className="hover:shadow-md transition-shadow">
-                <CardContent className="p-6">
-                  <div className="flex items-start justify-between mb-4">
+ <Card key={company.id} className="hover:shadow-md transition-shadow">
+ <CardContent className="p-6">
+ <div className="flex items-start justify-between mb-4">
                     <div>
-                      <h3 className="font-semibold text-lg">{company.name}</h3>
-                      <p className="text-sm text-gray-600">{company.industry}</p>
+ <h3 className="font-semibold text-lg">{company.name}</h3>
+ <p className="text-sm text-muted-foreground">{company.industry}</p>
                     </div>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="sm">
-                          <Edit className="h-4 w-4" />
+ <Edit className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent>
@@ -470,38 +470,38 @@ export function AdminCompaniesPage() {
                             setIsEditCompanyOpen(true)
                           }}
                         >
-                          <Edit className="h-4 w-4 mr-2" />
+ <Edit className="h-4 w-4 mr-2" />
                           Edit
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="text-red-600" onClick={() => openDeleteModal(company)}>
-                          <Trash2 className="h-4 w-4 mr-2" />
+ <DropdownMenuItem className="text-red-600" onClick={() => openDeleteModal(company)}>
+ <Trash2 className="h-4 w-4 mr-2" />
                           Delete
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
 
-                  <div className="space-y-2 mb-4">
-                    <div className="flex items-center text-sm text-gray-600">
-                      <MapPin className="h-3 w-3 mr-2" />
+ <div className="space-y-2 mb-4">
+ <div className="flex items-center text-sm text-muted-foreground">
+ <MapPin className="h-3 w-3 mr-2" />
                       <span>{company.location}</span>
                     </div>
-                    <div className="flex items-center text-sm text-gray-600">
-                      <Users className="h-3 w-3 mr-2" />
+ <div className="flex items-center text-sm text-muted-foreground">
+ <Users className="h-3 w-3 mr-2" />
                       <span>{company.size} employees</span>
                     </div>
-                    <div className="flex items-center text-sm text-gray-600">
-                      <Calendar className="h-3 w-3 mr-2" />
+ <div className="flex items-center text-sm text-muted-foreground">
+ <Calendar className="h-3 w-3 mr-2" />
                       <span>Founded {company.founded}</span>
                     </div>
                     {company.website && (
-                      <div className="flex items-center text-sm text-gray-600">
-                        <Globe className="h-3 w-3 mr-2" />
+ <div className="flex items-center text-sm text-muted-foreground">
+ <Globe className="h-3 w-3 mr-2" />
                         <a
                           href={company.website}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-blue-600 hover:underline"
+ className="text-blue-600 hover:underline"
                         >
                           Website
                         </a>
@@ -509,17 +509,17 @@ export function AdminCompaniesPage() {
                     )}
                   </div>
 
-                  <p className="text-sm text-gray-600 line-clamp-2">{company.description}</p>
+ <p className="text-sm text-muted-foreground line-clamp-2">{company.description}</p>
                 </CardContent>
               </Card>
             ))}
           </div>
 
           {filteredCompanies.length === 0 && (
-            <div className="text-center py-10">
-              <Building2 className="h-12 w-12 mx-auto text-gray-400" />
-              <h3 className="mt-4 text-lg font-medium text-gray-900 dark:text-white">No companies found</h3>
-              <p className="mt-1 text-gray-600">Try adjusting your search criteria.</p>
+ <div className="text-center py-10">
+ <Building2 className="h-12 w-12 mx-auto text-muted-foreground" />
+ <h3 className="mt-4 text-lg font-medium text-foreground">No companies found</h3>
+ <p className="mt-1 text-muted-foreground">Try adjusting your search criteria.</p>
             </div>
           )}
         </CardContent>
@@ -527,13 +527,13 @@ export function AdminCompaniesPage() {
 
       {/* Edit Company Dialog */}
       <ResponsiveModal open={isEditCompanyOpen} onOpenChange={setIsEditCompanyOpen}>
-        <ResponsiveModalContent className="max-w-2xl">
+ <ResponsiveModalContent className="max-w-2xl">
           <ResponsiveModalHeader>
             <ResponsiveModalTitle>Edit Company</ResponsiveModalTitle>
           </ResponsiveModalHeader>
           {selectedCompany && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="space-y-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="edit-name">Company Name</Label>
                   <Input
@@ -603,7 +603,7 @@ export function AdminCompaniesPage() {
                   rows={3}
                 />
               </div>
-              <div className="flex justify-end space-x-2">
+ <div className="flex justify-end space-x-2">
                 <Button variant="outline" onClick={() => setIsEditCompanyOpen(false)}>
                   Cancel
                 </Button>
@@ -616,18 +616,18 @@ export function AdminCompaniesPage() {
 
       {/* Delete Company Confirmation Modal */}
       <ResponsiveModal open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
-        <ResponsiveModalContent className="max-w-md">
+ <ResponsiveModalContent className="max-w-md">
           <ResponsiveModalHeader>
-            <ResponsiveModalTitle className="flex items-center gap-2 text-red-600">
-              <AlertTriangle className="h-5 w-5" />
+ <ResponsiveModalTitle className="flex items-center gap-2 text-red-600">
+ <AlertTriangle className="h-5 w-5" />
               Delete Company
             </ResponsiveModalTitle>
           </ResponsiveModalHeader>
-          <div className="space-y-4">
-            <p className="text-gray-600 dark:text-gray-400">
+ <div className="space-y-4">
+ <p className="text-muted-foreground">
               Are you sure you want to delete <strong>{companyToDelete?.name}</strong>? This action cannot be undone.
             </p>
-            <div className="flex justify-end space-x-2">
+ <div className="flex justify-end space-x-2">
               <Button 
                 variant="outline" 
                 onClick={() => {

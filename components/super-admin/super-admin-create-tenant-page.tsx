@@ -481,37 +481,37 @@ const handleSubmit = async (e: React.FormEvent) => {
   // Show loading spinner while fetching data in edit mode
   if (isEditMode && fetchingData) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-      <div className="flex items-center space-x-4">
+ <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+ <div className="flex items-center space-x-4">
         <Button variant="outline" size="sm" asChild>
           <Link href="/super-admin/tenants">
-            <ArrowLeft className="h-4 w-4 mr-2" />
+ <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Tenants
           </Link>
         </Button>
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
             {isEditMode ? "Edit Tenant" : "Create New Tenant"}
           </h1>
-          <p className="text-gray-600 dark:text-gray-400">
+ <p className="text-muted-foreground">
             {isEditMode ? "Update company information and settings" : "Add a new company to the platform"}
           </p>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <Tabs value={currentTab} onValueChange={setCurrentTab} className="space-y-6">
-          <TabsList className="grid w-full" style={{ gridTemplateColumns: `repeat(${availableTabs.length}, minmax(0, 1fr))` }}>
+ <form onSubmit={handleSubmit} className="space-y-6">
+ <Tabs value={currentTab} onValueChange={setCurrentTab} className="space-y-6">
+ <TabsList className="grid w-full" style={{ gridTemplateColumns: `repeat(${availableTabs.length}, minmax(0, 1fr))` }}>
             {availableTabs.map((tab) => (
-              <TabsTrigger key={tab.id} value={tab.id} className="flex items-center gap-2">
-                <tab.icon className="h-4 w-4" />
+ <TabsTrigger key={tab.id} value={tab.id} className="flex items-center gap-2">
+ <tab.icon className="h-4 w-4" />
                 {tab.label}
               </TabsTrigger>
             ))}
@@ -519,13 +519,13 @@ const handleSubmit = async (e: React.FormEvent) => {
 
           {/* Company Information Tab */}
           <TabsContent value="company">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+ <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <Card>
                 <CardHeader>
                   <CardTitle>Basic Information</CardTitle>
                   <CardDescription>Core company details and contact information</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
+ <CardContent className="space-y-4">
                   <div>
                     <Label htmlFor="companyName">Company Name *</Label>
                     <Input
@@ -588,7 +588,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                   <CardTitle>Admin User</CardTitle>
                   <CardDescription>Primary administrator for this tenant</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
+ <CardContent className="space-y-4">
                   <div>
                     <Label htmlFor="adminName">Admin Name *</Label>
                     <Input
@@ -629,7 +629,7 @@ const handleSubmit = async (e: React.FormEvent) => {
 
           {/* Users Tab */}
           <TabsContent value="users">
-            <div className="space-y-6">
+ <div className="space-y-6">
               <Card>
                 <CardHeader>
                   <CardTitle>User Management</CardTitle>
@@ -640,12 +640,12 @@ const handleSubmit = async (e: React.FormEvent) => {
                     }
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
+ <CardContent className="space-y-6">
                   {/* Add User Button */}
-                  <div className="flex items-center justify-between p-4 border rounded-lg bg-gray-50 dark:bg-gray-800">
+ <div className="flex items-center justify-between p-4 border rounded-lg bg-muted">
                     <div>
-                      <h3 className="font-medium">Add Team Members</h3>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
+ <h3 className="font-medium">Add Team Members</h3>
+ <p className="text-sm text-muted-foreground">
                         Create user accounts for this tenant with proper permissions
                       </p>
                     </div>
@@ -654,23 +654,23 @@ const handleSubmit = async (e: React.FormEvent) => {
                       onClick={() => setShowUserModal(true)}
                       disabled={!isEditMode && !currentlyCreatedTenantId}
                     >
-                      <UserPlus className="h-4 w-4 mr-2" />
+ <UserPlus className="h-4 w-4 mr-2" />
                       Add User
                     </Button>
                   </div>
 
                   {/* Display created users during tenant creation */}
                   {!isEditMode && createdUsers.length > 0 && (
-                    <div className="space-y-4">
-                      <h3 className="font-medium">Users Added to This Tenant</h3>
-                      <div className="space-y-2">
+ <div className="space-y-4">
+ <h3 className="font-medium">Users Added to This Tenant</h3>
+ <div className="space-y-2">
                         {createdUsers.map((user, index) => (
-                          <div key={index} className="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+ <div key={index} className="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
                             <div>
-                              <p className="font-medium text-green-800 dark:text-green-200">{user.name}</p>
-                              <p className="text-sm text-green-600 dark:text-green-400">{user.email} • {user.role}</p>
+ <p className="font-medium text-green-800 dark:text-green-200">{user.name}</p>
+ <p className="text-sm text-green-600 dark:text-green-400">{user.email} • {user.role}</p>
                             </div>
-                            <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+ <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
                               Added
                             </Badge>
                           </div>
@@ -681,17 +681,17 @@ const handleSubmit = async (e: React.FormEvent) => {
 
                   {/* Display existing users in edit mode */}
                   {isEditMode && (
-                    <div className="space-y-4">
-                      <h3 className="font-medium">Current Users</h3>
+ <div className="space-y-4">
+ <h3 className="font-medium">Current Users</h3>
                       
                       {/* Admin */}
-                      <div className="p-4 border rounded-lg">
-                        <div className="flex items-center justify-between">
+ <div className="p-4 border rounded-lg">
+ <div className="flex items-center justify-between">
                           <div>
-                            <p className="font-medium">{formData.adminName}</p>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">{formData.adminEmail} • Admin</p>
+ <p className="font-medium">{formData.adminName}</p>
+ <p className="text-sm text-muted-foreground">{formData.adminEmail} • Admin</p>
                           </div>
-                          <Badge className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
+ <Badge className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
                             Admin
                           </Badge>
                         </div>
@@ -699,15 +699,15 @@ const handleSubmit = async (e: React.FormEvent) => {
 
                       {/* Recruiters */}
                       {formData.recruiters.length > 0 && (
-                        <div className="space-y-2">
-                          <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">Recruiters</h4>
+ <div className="space-y-2">
+ <h4 className="text-sm font-medium text-muted-foreground">Recruiters</h4>
                           {formData.recruiters.map((recruiter, index) => (
-                            <div key={index} className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+ <div key={index} className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
                               <div>
-                                <p className="font-medium">{recruiter}</p>
-                                <p className="text-sm text-blue-600 dark:text-blue-400">Recruiter</p>
+ <p className="font-medium">{recruiter}</p>
+ <p className="text-sm text-blue-600 dark:text-blue-400">Recruiter</p>
                               </div>
-                              <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+ <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
                                 Recruiter
                               </Badge>
                             </div>
@@ -717,15 +717,15 @@ const handleSubmit = async (e: React.FormEvent) => {
 
                       {/* Candidates */}
                       {formData.candidates.length > 0 && (
-                        <div className="space-y-2">
-                          <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">Candidates</h4>
+ <div className="space-y-2">
+ <h4 className="text-sm font-medium text-muted-foreground">Candidates</h4>
                           {formData.candidates.map((candidate, index) => (
-                            <div key={index} className="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+ <div key={index} className="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
                               <div>
-                                <p className="font-medium">{candidate}</p>
-                                <p className="text-sm text-green-600 dark:text-green-400">Candidate</p>
+ <p className="font-medium">{candidate}</p>
+ <p className="text-sm text-green-600 dark:text-green-400">Candidate</p>
                               </div>
-                              <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+ <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
                                 Candidate
                               </Badge>
                             </div>
@@ -734,7 +734,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                       )}
 
                       {formData.recruiters.length === 0 && formData.candidates.length === 0 && (
-                        <p className="text-sm text-gray-500 text-center py-4">
+ <p className="text-sm text-muted-foreground text-center py-4">
                           Only admin user currently exists. Add more team members using the button above.
                         </p>
                       )}
@@ -743,11 +743,11 @@ const handleSubmit = async (e: React.FormEvent) => {
 
                   {/* Info for create mode */}
                   {!isEditMode && (
-                    <div className="p-4 bg-blue-50 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800">
-                      <h3 className="font-medium text-blue-800 dark:text-blue-200 mb-2">
+ <div className="p-4 bg-blue-50 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800">
+ <h3 className="font-medium text-blue-800 dark:text-blue-200 mb-2">
                         User Management Info
                       </h3>
-                      <p className="text-sm text-blue-700 dark:text-blue-300">
+ <p className="text-sm text-blue-700 dark:text-blue-300">
                         You can add users during tenant creation or later from the tenant management page. 
                         An admin user will be automatically created with the details from the Company tab.
                       </p>
@@ -760,13 +760,13 @@ const handleSubmit = async (e: React.FormEvent) => {
 
           {/* Settings Tab */}
           <TabsContent value="settings">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+ <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <Card>
                 <CardHeader>
                   <CardTitle>Plan & Features</CardTitle>
                   <CardDescription>Subscription plan and enabled features</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
+ <CardContent className="space-y-4">
                   <div>
                     <Label htmlFor="plan">Subscription Plan *</Label>
                     <Select 
@@ -780,27 +780,27 @@ const handleSubmit = async (e: React.FormEvent) => {
                       <SelectContent>
                         <SelectItem value="free">
                           <div>
-                            <div className="font-medium">Free Plan</div>
-                            <div className="text-sm text-gray-500">$0/month • 10 users • 5 jobs</div>
+ <div className="font-medium">Free Plan</div>
+ <div className="text-sm text-muted-foreground">$0/month • 10 users • 5 jobs</div>
                           </div>
                         </SelectItem>
                         <SelectItem value="pro">
                           <div>
-                            <div className="font-medium">Pro Plan</div>
-                            <div className="text-sm text-gray-500">$299/month • 100 users • 50 jobs</div>
+ <div className="font-medium">Pro Plan</div>
+ <div className="text-sm text-muted-foreground">$299/month • 100 users • 50 jobs</div>
                           </div>
                         </SelectItem>
                         <SelectItem value="enterprise">
                           <div>
-                            <div className="font-medium">Enterprise Plan</div>
-                            <div className="text-sm text-gray-500">$999/month • 500 users • 200 jobs</div>
+ <div className="font-medium">Enterprise Plan</div>
+ <div className="text-sm text-muted-foreground">$999/month • 500 users • 200 jobs</div>
                           </div>
                         </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+ <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="maxUsers">Max Users</Label>
                       <Input
@@ -823,7 +823,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                     </div>
                   </div>
 
-                  <div className="flex items-center space-x-2">
+ <div className="flex items-center space-x-2">
                     <Switch
                       id="customBranding"
                       key={`custom-branding-${formData.customBranding}`}
@@ -835,53 +835,53 @@ const handleSubmit = async (e: React.FormEvent) => {
                 </CardContent>
               </Card>
 
-              <Card className="flex flex-col h-[calc(100vh-200px)]">
-                <CardHeader className="flex-shrink-0">
-                  <CardTitle className="flex items-center gap-2">
-                    <Zap className="h-5 w-5" />
+ <Card className="flex flex-col h-[calc(100vh-200px)]">
+ <CardHeader className="flex-shrink-0">
+ <CardTitle className="flex items-center gap-2">
+ <Zap className="h-5 w-5" />
                     Features Enabled
                   </CardTitle>
                   <CardDescription>Select which features are available for this tenant</CardDescription>
                 </CardHeader>
-                <CardContent className="flex-1 overflow-y-auto">
-                  <div className="space-y-6 pr-2">
+ <CardContent className="flex-1 overflow-y-auto">
+ <div className="space-y-6 pr-2">
                     {getAvailableFeatures().map((categoryGroup) => (
-                      <div key={categoryGroup.category} className="space-y-3">
-                        <div className="flex items-center justify-between border-b pb-1 sticky top-0 bg-white dark:bg-gray-900 z-10">
-                          <div className="flex items-center space-x-2">
+ <div key={categoryGroup.category} className="space-y-3">
+ <div className="flex items-center justify-between border-b pb-1 sticky top-0 bg-white dark:bg-card z-10">
+ <div className="flex items-center space-x-2">
                             <Checkbox
                               id={`category-${categoryGroup.category}`}
                               checked={isCategoryAllSelected(categoryGroup.category)}
                               onCheckedChange={() => handleSelectAllCategory(categoryGroup.category)}
-                              className={isCategoryPartiallySelected(categoryGroup.category) ? "data-[state=checked]:bg-blue-500" : ""}
+ className={isCategoryPartiallySelected(categoryGroup.category) ? "data-[state=checked]:bg-blue-500" : ""}
                             />
                             <Label 
                               htmlFor={`category-${categoryGroup.category}`} 
-                              className="text-sm font-semibold text-gray-900 dark:text-white cursor-pointer"
+ className="text-sm font-semibold text-foreground cursor-pointer"
                             >
                               {categoryGroup.category}
                             </Label>
                           </div>
-                          <Badge variant="outline" className="text-xs">
+ <Badge variant="outline" className="text-xs">
                             {categoryGroup.features.length} features
                           </Badge>
                         </div>
-                        <div className="space-y-3 pl-2">
+ <div className="space-y-3 pl-2">
                           {categoryGroup.features.map((feature) => (
-                            <div key={feature.id} className="flex items-start space-x-3">
+ <div key={feature.id} className="flex items-start space-x-3">
                               <Checkbox
                                 id={feature.id}
                                 checked={formData.featuresEnabled.includes(feature.id)}
                                 onCheckedChange={() => toggleFeature(feature.id)}
                               />
-                              <div className="space-y-1 flex-1">
-                                <div className="flex items-center gap-2">
-                                  <Label htmlFor={feature.id} className="text-sm font-medium cursor-pointer">
+ <div className="space-y-1 flex-1">
+ <div className="flex items-center gap-2">
+ <Label htmlFor={feature.id} className="text-sm font-medium cursor-pointer">
                                     {feature.name}
                                   </Label>
                                   <Badge 
                                     variant="outline" 
-                                    className={`text-xs ${
+ className={`text-xs ${
                                       feature.requiredTier === 'free' ? 'bg-green-50 text-green-700' :
                                       feature.requiredTier === 'pro' ? 'bg-blue-50 text-blue-700' :
                                       'bg-purple-50 text-purple-700'
@@ -890,9 +890,9 @@ const handleSubmit = async (e: React.FormEvent) => {
                                     {feature.requiredTier}
                                   </Badge>
                                 </div>
-                                <p className="text-xs text-gray-500">{feature.description}</p>
+ <p className="text-xs text-muted-foreground">{feature.description}</p>
                                 {feature.routePath && (
-                                  <p className="text-xs text-blue-600 dark:text-blue-400">
+ <p className="text-xs text-blue-600 dark:text-blue-400">
                                     Route: {feature.routePath}
                                   </p>
                                 )}
@@ -910,13 +910,13 @@ const handleSubmit = async (e: React.FormEvent) => {
 
           {/* Billing Tab */}
           <TabsContent value="billing">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+ <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <Card>
                 <CardHeader>
                   <CardTitle>Subscription Status</CardTitle>
                   <CardDescription>Current subscription and payment information</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
+ <CardContent className="space-y-4">
                   <div>
                     <Label htmlFor="subscriptionStatus">Subscription Status</Label>
                     <Select 
@@ -972,7 +972,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                   <CardTitle>Billing Dates</CardTitle>
                   <CardDescription>Important billing and trial dates</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
+ <CardContent className="space-y-4">
                   <div>
                     <Label htmlFor="nextBillingDate">Next Billing Date</Label>
                     <Input
@@ -995,9 +995,9 @@ const handleSubmit = async (e: React.FormEvent) => {
                     </div>
                   )}
 
-                  <div className="p-4 bg-blue-50 rounded-lg">
-                    <h4 className="font-medium text-blue-900 mb-2">Billing Summary</h4>
-                    <div className="space-y-1 text-sm text-blue-800">
+ <div className="p-4 bg-blue-50 rounded-lg">
+ <h4 className="font-medium text-blue-900 mb-2">Billing Summary</h4>
+ <div className="space-y-1 text-sm text-blue-800">
                       <div>Plan: <Badge variant="outline">{formData.plan.toUpperCase()}</Badge></div>
                       <div>Monthly Price: ${formData.monthlyPrice}</div>
                       <div>Status: <Badge variant={formData.paymentStatus === 'paid' ? 'default' : 'secondary'}>{formData.paymentStatus}</Badge></div>
@@ -1017,48 +1017,48 @@ const handleSubmit = async (e: React.FormEvent) => {
                   <CardDescription>Current usage metrics for this tenant (read-only)</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                    <div className="text-center">
-                      <div className="text-2xl sm:text-3xl font-bold text-blue-600">{usageData.activeUsers}</div>
-                      <div className="text-sm text-gray-600">Active Users</div>
-                      <div className="text-xs text-gray-500">of {formData.maxUsers} allowed</div>
+ <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+ <div className="text-center">
+ <div className="text-2xl sm:text-3xl font-bold text-blue-600">{usageData.activeUsers}</div>
+ <div className="text-sm text-muted-foreground">Active Users</div>
+ <div className="text-xs text-muted-foreground">of {formData.maxUsers} allowed</div>
                     </div>
-                    <div className="text-center">
-                      <div className="text-2xl sm:text-3xl font-bold text-green-600">{usageData.jobsPosted}</div>
-                      <div className="text-sm text-gray-600">Jobs Posted</div>
-                      <div className="text-xs text-gray-500">of {formData.maxJobs} allowed</div>
+ <div className="text-center">
+ <div className="text-2xl sm:text-3xl font-bold text-green-600">{usageData.jobsPosted}</div>
+ <div className="text-sm text-muted-foreground">Jobs Posted</div>
+ <div className="text-xs text-muted-foreground">of {formData.maxJobs} allowed</div>
                     </div>
-                    <div className="text-center">
-                      <div className="text-2xl sm:text-3xl font-bold text-purple-600">{usageData.testsAssigned}</div>
-                      <div className="text-sm text-gray-600">Tests Assigned</div>
-                      <div className="text-xs text-gray-500">total assessments</div>
+ <div className="text-center">
+ <div className="text-2xl sm:text-3xl font-bold text-purple-600">{usageData.testsAssigned}</div>
+ <div className="text-sm text-muted-foreground">Tests Assigned</div>
+ <div className="text-xs text-muted-foreground">total assessments</div>
                     </div>
-                    <div className="text-center">
-                      <div className="text-2xl sm:text-3xl font-bold text-orange-600">{usageData.storageUsed}</div>
-                      <div className="text-sm text-gray-600">Storage Used</div>
-                      <div className="text-xs text-gray-500">files and data</div>
+ <div className="text-center">
+ <div className="text-2xl sm:text-3xl font-bold text-orange-600">{usageData.storageUsed}</div>
+ <div className="text-sm text-muted-foreground">Storage Used</div>
+ <div className="text-xs text-muted-foreground">files and data</div>
                     </div>
                   </div>
 
-                  <div className="mt-6 space-y-3">
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-600">User Capacity</span>
-                      <span className="text-sm font-medium">{usageData.activeUsers}/{formData.maxUsers}</span>
+ <div className="mt-6 space-y-3">
+ <div className="flex justify-between items-center">
+ <span className="text-sm text-muted-foreground">User Capacity</span>
+ <span className="text-sm font-medium">{usageData.activeUsers}/{formData.maxUsers}</span>
                     </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
+ <div className="w-full bg-muted rounded-full h-2">
                       <div 
-                        className="bg-blue-600 h-2 rounded-full" 
+ className="bg-blue-600 h-2 rounded-full" 
                         style={{ width: `${Math.min((usageData.activeUsers / formData.maxUsers) * 100, 100)}%` }}
                       ></div>
                     </div>
 
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-600">Job Capacity</span>
-                      <span className="text-sm font-medium">{usageData.jobsPosted}/{formData.maxJobs}</span>
+ <div className="flex justify-between items-center">
+ <span className="text-sm text-muted-foreground">Job Capacity</span>
+ <span className="text-sm font-medium">{usageData.jobsPosted}/{formData.maxJobs}</span>
                     </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
+ <div className="w-full bg-muted rounded-full h-2">
                       <div 
-                        className="bg-green-600 h-2 rounded-full" 
+ className="bg-green-600 h-2 rounded-full" 
                         style={{ width: `${Math.min((usageData.jobsPosted / formData.maxJobs) * 100, 100)}%` }}
                       ></div>
                     </div>
@@ -1070,18 +1070,18 @@ const handleSubmit = async (e: React.FormEvent) => {
         </Tabs>
 
         {/* Navigation Buttons */}
-        <div className="flex justify-between">
+ <div className="flex justify-between">
           <Button 
             type="button" 
             variant="outline" 
             onClick={handlePrevious}
             disabled={currentTabIndex === 0}
           >
-            <ChevronLeft className="h-4 w-4 mr-2" />
+ <ChevronLeft className="h-4 w-4 mr-2" />
             Previous
           </Button>
 
-          <div className="flex space-x-4">
+ <div className="flex space-x-4">
             <Button type="button" variant="outline" asChild>
               <Link href="/super-admin/tenants">Cancel</Link>
             </Button>
@@ -1093,7 +1093,7 @@ const handleSubmit = async (e: React.FormEvent) => {
             ) : (
               <Button type="button" onClick={handleNext}>
                 Next
-                <ChevronRight className="h-4 w-4 ml-2" />
+ <ChevronRight className="h-4 w-4 ml-2" />
               </Button>
             )}
           </div>

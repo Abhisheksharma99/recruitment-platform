@@ -56,6 +56,7 @@ export async function POST(request: NextRequest) {
 
   try {
     console.log('🧠 AI Lead Scoring API Started')
+    const startTime = Date.now()
 
     const requestData: LeadScoringRequest = await request.json()
     console.log(`Analyzing ${requestData.leadIds.length} leads for user: ${user.email}`)
@@ -302,6 +303,9 @@ IMPORTANT: Pay special attention to:
             decisionMakerConfidence: aiAnalysis.decisionMakerConfidence || 0.5,
             budgetEstimate: aiAnalysis.budgetEstimate || "TBD",
             priorityLevel: aiAnalysis.priorityLevel || "medium",
+            leadScore: aiAnalysis.leadScore || aiAnalysis.hiringLikelihood || 0.5,
+            engagementScore: aiAnalysis.engagementScore || Math.round((aiAnalysis.qualityScore || 50) * 0.8),
+            confidenceScore: aiAnalysis.confidenceScore || aiAnalysis.decisionMakerConfidence || 0.5,
             aiAnalysis: {
               strengths: aiAnalysis.strengths || [],
               concerns: aiAnalysis.concerns || [],
@@ -312,7 +316,7 @@ IMPORTANT: Pay special attention to:
               hiringSignals: aiAnalysis.hiringSignals || [],
               platformInsights: aiAnalysis.platformInsights || []
             }
-          })
+          } as any)
 
           totalTokensUsed += agentResponse.tokensUsed || 100
         } else {
@@ -387,9 +391,9 @@ IMPORTANT: Pay special attention to:
         result.budgetEstimate,
         result.priorityLevel,
         JSON.stringify(result.aiAnalysis),
-        0.5, // Default lead score
-        50,  // Default engagement score
-        0.5, // Default confidence
+        (result as any).leadScore ?? result.hiringLikelihood ?? 0.5,
+        (result as any).engagementScore ?? Math.round(result.qualityScore * 0.8) ?? 50,
+        (result as any).confidenceScore ?? result.decisionMakerConfidence ?? 0.5,
         result.leadId,
         user.tenantId
       ])
@@ -417,7 +421,7 @@ IMPORTANT: Pay special attention to:
       },
       tokensUsed: totalTokensUsed,
       success: true,
-      processingTimeMs: Date.now() - Date.parse(new Date().toISOString())
+      processingTimeMs: Date.now() - startTime
     })
 
     console.log(`✅ Successfully analyzed ${results.length} leads, used ${totalTokensUsed} tokens`)
@@ -442,11 +446,11 @@ IMPORTANT: Pay special attention to:
       tenantId: user.tenantId!,
       userId: user.id,
       operationType: 'ai_lead_scoring',
-      requestData: await request.json().catch(() => ({})),
+      requestData: {},
       tokensUsed: 0,
       success: false,
       errorMessage: error instanceof Error ? error.message : 'Unknown error'
-    })
+    }).catch(() => {})
 
     return NextResponse.json({
       error: "Failed to analyze leads. Please try again."

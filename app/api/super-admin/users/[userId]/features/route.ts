@@ -4,11 +4,11 @@ import { getCurrentUser } from "@/lib/auth"
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { userId: string } }
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
     console.log('=== Update User Features API Started ===')
-    
+
     // Check authentication
     const user = await getCurrentUser()
     if (!user || user.role !== "super_admin") {
@@ -16,7 +16,7 @@ export async function POST(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const { userId } = params
+    const { userId } = await params
     const { features } = await request.json()
 
     console.log('👑 Super admin updating features for user:', userId)

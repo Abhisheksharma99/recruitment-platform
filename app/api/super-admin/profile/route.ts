@@ -23,8 +23,7 @@ export async function GET(req: NextRequest) {
           name,
           role,
           created_at as "createdAt",
-          last_login_at as "lastLoginAt",
-          last_login_ip as "lastLoginIp"
+          last_login as "lastLoginAt"
         FROM users
         WHERE id = $1 AND role = 'super_admin'
       `, [user.id])

@@ -177,14 +177,14 @@ ${formData.salary ? `**Salary:** ${formData.salary}` : ''}
 
   return (
     <FeatureGate feature="job_description_generation">
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
+ <div className="space-y-6">
+ <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-3">
-              <Brain className="h-8 w-8 text-blue-600" />
+ <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-3">
+ <Brain className="h-8 w-8 text-blue-600" />
               AI Job Description Generator
             </h1>
-            <p className="text-muted-foreground">
+ <p className="text-muted-foreground">
               Generate comprehensive, professional job descriptions using AI
             </p>
           </div>
@@ -209,21 +209,21 @@ ${formData.salary ? `**Salary:** ${formData.salary}` : ''}
           }}
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+ <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Input Form */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Briefcase className="h-5 w-5" />
+ <CardTitle className="flex items-center gap-2">
+ <Briefcase className="h-5 w-5" />
                 Job Information
               </CardTitle>
               <CardDescription>
                 Provide basic job details to generate a comprehensive description
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
+ <CardContent className="space-y-4">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+ <div className="space-y-2">
                   <Label htmlFor="title">Job Title *</Label>
                   <Input
                     id="title"
@@ -232,7 +232,7 @@ ${formData.salary ? `**Salary:** ${formData.salary}` : ''}
                     onChange={(e) => handleInputChange('title', e.target.value)}
                   />
                 </div>
-                <div className="space-y-2">
+ <div className="space-y-2">
                   <Label htmlFor="department">Department *</Label>
                   <Input
                     id="department"
@@ -243,8 +243,8 @@ ${formData.salary ? `**Salary:** ${formData.salary}` : ''}
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+ <div className="space-y-2">
                   <Label htmlFor="location">Location</Label>
                   <Input
                     id="location"
@@ -253,7 +253,7 @@ ${formData.salary ? `**Salary:** ${formData.salary}` : ''}
                     onChange={(e) => handleInputChange('location', e.target.value)}
                   />
                 </div>
-                <div className="space-y-2">
+ <div className="space-y-2">
                   <Label htmlFor="type">Employment Type</Label>
                   <Select value={formData.type} onValueChange={(value) => handleInputChange('type', value)}>
                     <SelectTrigger>
@@ -269,7 +269,7 @@ ${formData.salary ? `**Salary:** ${formData.salary}` : ''}
                 </div>
               </div>
 
-              <div className="space-y-2">
+ <div className="space-y-2">
                 <Label htmlFor="salary">Salary Range</Label>
                 <Input
                   id="salary"
@@ -279,7 +279,7 @@ ${formData.salary ? `**Salary:** ${formData.salary}` : ''}
                 />
               </div>
 
-              <div className="space-y-2">
+ <div className="space-y-2">
                 <Label htmlFor="companyInfo">Company Information</Label>
                 <Textarea
                   id="companyInfo"
@@ -290,7 +290,7 @@ ${formData.salary ? `**Salary:** ${formData.salary}` : ''}
                 />
               </div>
 
-              <div className="space-y-2">
+ <div className="space-y-2">
                 <Label htmlFor="additionalRequirements">Additional Requirements</Label>
                 <Textarea
                   id="additionalRequirements"
@@ -302,18 +302,18 @@ ${formData.salary ? `**Salary:** ${formData.salary}` : ''}
               </div>
 
               {/* Quick fill samples */}
-              <div className="space-y-2">
+ <div className="space-y-2">
                 <Label>Quick Fill Examples</Label>
-                <div className="flex flex-wrap gap-2">
+ <div className="flex flex-wrap gap-2">
                   {sampleJobs.map((job, index) => (
                     <Button
                       key={index}
                       variant="outline"
                       size="sm"
                       onClick={() => fillSampleJob(job)}
-                      className="text-xs"
+ className="text-xs"
                     >
-                      <Sparkles className="h-3 w-3 mr-1" />
+ <Sparkles className="h-3 w-3 mr-1" />
                       {job.title}
                     </Button>
                   ))}
@@ -321,29 +321,29 @@ ${formData.salary ? `**Salary:** ${formData.salary}` : ''}
               </div>
 
               {generating && progress && (
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span className="text-sm">{progress.stage}</span>
+ <div className="space-y-3">
+ <div className="flex items-center gap-2">
+ <Loader2 className="h-4 w-4 animate-spin" />
+ <span className="text-sm">{progress.stage}</span>
                   </div>
-                  <Progress value={progress.progress} className="h-2" />
+ <Progress value={progress.progress} className="h-2" />
                 </div>
               )}
 
               <Button
                 onClick={handleGenerate}
                 disabled={generating || !formData.title.trim() || !formData.department.trim()}
-                className="w-full"
+ className="w-full"
                 size="lg"
               >
                 {generating ? (
                   <>
-                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+ <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                     Generating...
                   </>
                 ) : (
                   <>
-                    <Brain className="mr-2 h-5 w-5" />
+ <Brain className="mr-2 h-5 w-5" />
                     Generate Job Description
                   </>
                 )}
@@ -354,21 +354,21 @@ ${formData.salary ? `**Salary:** ${formData.salary}` : ''}
           {/* Generated Result */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <FileText className="h-5 w-5" />
+ <CardTitle className="flex items-center gap-2">
+ <FileText className="h-5 w-5" />
                 Generated Job Description
                 {result && (
-                  <div className="flex gap-2 ml-auto">
+ <div className="flex gap-2 ml-auto">
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={handleCopy}
-                      className="text-xs"
+ className="text-xs"
                     >
                       {copied ? (
-                        <Check className="h-3 w-3 mr-1 text-green-600" />
+ <Check className="h-3 w-3 mr-1 text-green-600" />
                       ) : (
-                        <Copy className="h-3 w-3 mr-1" />
+ <Copy className="h-3 w-3 mr-1" />
                       )}
                       {copied ? 'Copied!' : 'Copy'}
                     </Button>
@@ -385,21 +385,21 @@ ${formData.salary ? `**Salary:** ${formData.salary}` : ''}
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="space-y-6"
+ className="space-y-6"
                   >
                     <div>
-                      <h3 className="font-semibold text-lg mb-2">{formData.title}</h3>
-                      <p className="text-muted-foreground whitespace-pre-line">
+ <h3 className="font-semibold text-lg mb-2">{formData.title}</h3>
+ <p className="text-muted-foreground whitespace-pre-line">
                         {result.jobDescription}
                       </p>
                     </div>
 
                     <div>
-                      <h4 className="font-semibold mb-2">Key Responsibilities</h4>
-                      <ul className="space-y-1">
+ <h4 className="font-semibold mb-2">Key Responsibilities</h4>
+ <ul className="space-y-1">
                         {result.responsibilities.map((item, index) => (
-                          <li key={index} className="flex items-start gap-2 text-sm">
-                            <span className="text-blue-600 mt-1">•</span>
+ <li key={index} className="flex items-start gap-2 text-sm">
+ <span className="text-blue-600 mt-1">•</span>
                             {item}
                           </li>
                         ))}
@@ -407,11 +407,11 @@ ${formData.salary ? `**Salary:** ${formData.salary}` : ''}
                     </div>
 
                     <div>
-                      <h4 className="font-semibold mb-2">Requirements</h4>
-                      <ul className="space-y-1">
+ <h4 className="font-semibold mb-2">Requirements</h4>
+ <ul className="space-y-1">
                         {result.requirements.map((item, index) => (
-                          <li key={index} className="flex items-start gap-2 text-sm">
-                            <span className="text-green-600 mt-1">•</span>
+ <li key={index} className="flex items-start gap-2 text-sm">
+ <span className="text-green-600 mt-1">•</span>
                             {item}
                           </li>
                         ))}
@@ -420,11 +420,11 @@ ${formData.salary ? `**Salary:** ${formData.salary}` : ''}
 
                     {result.preferredQualifications.length > 0 && (
                       <div>
-                        <h4 className="font-semibold mb-2">Preferred Qualifications</h4>
-                        <ul className="space-y-1">
+ <h4 className="font-semibold mb-2">Preferred Qualifications</h4>
+ <ul className="space-y-1">
                           {result.preferredQualifications.map((item, index) => (
-                            <li key={index} className="flex items-start gap-2 text-sm">
-                              <span className="text-amber-600 mt-1">•</span>
+ <li key={index} className="flex items-start gap-2 text-sm">
+ <span className="text-amber-600 mt-1">•</span>
                               {item}
                             </li>
                           ))}
@@ -433,24 +433,24 @@ ${formData.salary ? `**Salary:** ${formData.salary}` : ''}
                     )}
 
                     {/* Metadata */}
-                    <div className="border-t pt-4">
-                      <div className="grid grid-cols-2 gap-4 text-xs text-muted-foreground">
+ <div className="border-t pt-4">
+ <div className="grid grid-cols-2 gap-4 text-xs text-muted-foreground">
                         <div>
-                          <span className="font-medium">Processing Time:</span> {(processingTime / 1000).toFixed(1)}s
+ <span className="font-medium">Processing Time:</span> {(processingTime / 1000).toFixed(1)}s
                         </div>
                         <div>
-                          <span className="font-medium">Tokens Used:</span> {tokensUsed}
+ <span className="font-medium">Tokens Used:</span> {tokensUsed}
                         </div>
                       </div>
                     </div>
                   </motion.div>
                 </AnimatePresence>
               ) : (
-                <div className="flex items-center justify-center py-12 text-center">
+ <div className="flex items-center justify-center py-12 text-center">
                   <div>
-                    <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                    <h3 className="text-lg font-semibold mb-2">Ready to Generate</h3>
-                    <p className="text-muted-foreground">
+ <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+ <h3 className="text-lg font-semibold mb-2">Ready to Generate</h3>
+ <p className="text-muted-foreground">
                       Fill in the job details and click "Generate Job Description" to create a professional job posting
                     </p>
                   </div>

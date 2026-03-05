@@ -115,20 +115,25 @@ export async function POST(request: NextRequest) {
     // Calculate target leads based on criteria
     let targetLeads = 0
     if (campaignData.targetCriteria) {
-      const countQuery = `
-        SELECT COUNT(*) as count FROM leads l
-        WHERE l.tenant_id = $1
-        ${campaignData.targetCriteria.minQualityScore ? 'AND l.quality_score >= $2' : ''}
-        ${campaignData.targetCriteria.statuses ? 'AND l.status = ANY($3)' : ''}
-      `
+      const countParams: any[] = [user.tenantId]
+      let countParamIndex = 2
+      let countFilters = ''
 
-      const countParams = [user.tenantId]
       if (campaignData.targetCriteria.minQualityScore) {
+        countFilters += ` AND l.quality_score >= $${countParamIndex}`
         countParams.push(campaignData.targetCriteria.minQualityScore)
+        countParamIndex++
       }
       if (campaignData.targetCriteria.statuses) {
+        countFilters += ` AND l.status = ANY($${countParamIndex})`
         countParams.push(campaignData.targetCriteria.statuses)
+        countParamIndex++
       }
+
+      const countQuery = `
+        SELECT COUNT(*) as count FROM leads l
+        WHERE l.tenant_id = $1 ${countFilters}
+      `
 
       try {
         const countResult = await executeQuery(countQuery, countParams)

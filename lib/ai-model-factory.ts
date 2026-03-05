@@ -25,12 +25,10 @@ export function createAIModel(config: AIModelConfig = {}): BaseChatModel {
     modelType = 'balanced'
   } = config
 
-  // For now, we use Gemini directly since LangChain doesn't have Groq support yet
-  // The API routes handle Groq fallback directly
-  // Agents use this Gemini model as the reliable provider
-
+  // Use Gemini as the LangChain-compatible model for agents
+  // Direct API routes use Groq with Gemini fallback via callGroqWithFallback
   const model = new ChatGoogleGenerativeAI({
-    model: "gemini-2.5-flash",
+    model: "gemini-2.0-flash",
     temperature,
     maxTokens,
     apiKey: process.env.GEMINI_API_KEY,
@@ -102,11 +100,11 @@ export async function callGroqWithFallback(params: {
 
   // TIER 2: Fallback to Gemini
   try {
-    console.log('🚀 TIER 2: Trying Gemini (gemini-2.5-flash) as fallback...')
+    console.log('🚀 TIER 2: Trying Gemini (gemini-2.0-flash) as fallback...')
     const { GoogleGenerativeAI } = await import("@google/generative-ai")
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
     const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash",
+      model: "gemini-2.0-flash",
       generationConfig: {
         temperature,
         maxOutputTokens: maxTokens,
@@ -129,7 +127,7 @@ export async function callGroqWithFallback(params: {
     console.log('✅ Gemini succeeded')
     return {
       text,
-      modelUsed: 'gemini/gemini-2.5-flash'
+      modelUsed: 'gemini/gemini-2.0-flash'
     }
   } catch (geminiError) {
     console.error('❌ Gemini TIER 2 also failed:', geminiError)

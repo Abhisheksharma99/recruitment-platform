@@ -99,7 +99,7 @@ export function SuperAdminAnalyticsPage() {
     const sign = growth >= 0 ? "+" : ""
     const color = growth >= 0 ? "text-green-600" : "text-red-600"
     return (
-      <span className={color}>
+ <span className={color}>
         {sign}
         {growth}%
       </span>
@@ -108,8 +108,8 @@ export function SuperAdminAnalyticsPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     )
   }
@@ -119,14 +119,14 @@ export function SuperAdminAnalyticsPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-      <div className="flex items-center justify-between">
+ <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+ <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Platform Analytics</h1>
-          <p className="text-gray-600 dark:text-gray-400">Comprehensive insights into platform performance</p>
+ <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Platform Analytics</h1>
+ <p className="text-muted-foreground">Comprehensive insights into platform performance</p>
         </div>
         <Select value={timeRange} onValueChange={setTimeRange}>
-          <SelectTrigger className="w-40">
+ <SelectTrigger className="w-40">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -138,7 +138,7 @@ export function SuperAdminAnalyticsPage() {
         </Select>
       </div>
 
-      <Tabs defaultValue="overview" className="space-y-6">
+ <Tabs defaultValue="overview" className="space-y-6">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="revenue">Revenue</TabsTrigger>
@@ -146,19 +146,19 @@ export function SuperAdminAnalyticsPage() {
           <TabsTrigger value="features">Features</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview" className="space-y-6">
+ <TabsContent value="overview" className="space-y-6">
           {/* Key Metrics */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <Card>
-              <CardContent className="p-6">
-                <div className="flex items-center">
-                  <DollarSign className="h-8 w-8 text-green-600" />
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600">Total Revenue</p>
-                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <DollarSign className="h-8 w-8 text-green-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Total Revenue</p>
+ <p className="text-2xl font-bold text-foreground">
                       ${analytics.overview.totalRevenue.toLocaleString()}
                     </p>
-                    <p className="text-xs text-gray-500">
+ <p className="text-xs text-muted-foreground">
                       {formatGrowth(analytics.overview.revenueGrowth)} from last period
                     </p>
                   </div>
@@ -167,15 +167,15 @@ export function SuperAdminAnalyticsPage() {
             </Card>
 
             <Card>
-              <CardContent className="p-6">
-                <div className="flex items-center">
-                  <Building2 className="h-8 w-8 text-blue-600" />
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600">Total Tenants</p>
-                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Building2 className="h-8 w-8 text-blue-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Total Tenants</p>
+ <p className="text-2xl font-bold text-foreground">
                       {analytics.overview.totalTenants}
                     </p>
-                    <p className="text-xs text-gray-500">
+ <p className="text-xs text-muted-foreground">
                       {formatGrowth(analytics.overview.tenantGrowth)} from last period
                     </p>
                   </div>
@@ -184,15 +184,15 @@ export function SuperAdminAnalyticsPage() {
             </Card>
 
             <Card>
-              <CardContent className="p-6">
-                <div className="flex items-center">
-                  <Users className="h-8 w-8 text-purple-600" />
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600">Total Users</p>
-                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Users className="h-8 w-8 text-purple-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Total Users</p>
+ <p className="text-2xl font-bold text-foreground">
                       {analytics.overview.totalUsers.toLocaleString()}
                     </p>
-                    <p className="text-xs text-gray-500">
+ <p className="text-xs text-muted-foreground">
                       {formatGrowth(analytics.overview.userGrowth)} from last period
                     </p>
                   </div>
@@ -201,15 +201,15 @@ export function SuperAdminAnalyticsPage() {
             </Card>
 
             <Card>
-              <CardContent className="p-6">
-                <div className="flex items-center">
-                  <Activity className="h-8 w-8 text-orange-600" />
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600">Active Users</p>
-                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Activity className="h-8 w-8 text-orange-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Active Users</p>
+ <p className="text-2xl font-bold text-foreground">
                       {analytics.overview?.activeUsers?.toLocaleString()}
                     </p>
-                    <p className="text-xs text-gray-500">
+ <p className="text-xs text-muted-foreground">
                       {formatGrowth(analytics.overview.activeUserGrowth)} from last period
                     </p>
                   </div>
@@ -219,14 +219,14 @@ export function SuperAdminAnalyticsPage() {
           </div>
 
           {/* Tenant Metrics */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <Card>
-              <CardContent className="p-6">
-                <div className="flex items-center">
-                  <Target className="h-8 w-8 text-green-600" />
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600">Avg Users/Tenant</p>
-                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Target className="h-8 w-8 text-green-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Avg Users/Tenant</p>
+ <p className="text-2xl font-bold text-foreground">
                       {analytics.tenantMetrics.averageUsersPerTenant}
                     </p>
                   </div>
@@ -235,12 +235,12 @@ export function SuperAdminAnalyticsPage() {
             </Card>
 
             <Card>
-              <CardContent className="p-6">
-                <div className="flex items-center">
-                  <BarChart3 className="h-8 w-8 text-blue-600" />
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600">Avg Jobs/Tenant</p>
-                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <BarChart3 className="h-8 w-8 text-blue-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Avg Jobs/Tenant</p>
+ <p className="text-2xl font-bold text-foreground">
                       {analytics.tenantMetrics.averageJobsPerTenant}
                     </p>
                   </div>
@@ -249,12 +249,12 @@ export function SuperAdminAnalyticsPage() {
             </Card>
 
             <Card>
-              <CardContent className="p-6">
-                <div className="flex items-center">
-                  <TrendingUp className="h-8 w-8 text-green-600" />
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600">Retention Rate</p>
-                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <TrendingUp className="h-8 w-8 text-green-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Retention Rate</p>
+ <p className="text-2xl font-bold text-foreground">
                       {analytics.tenantMetrics.tenantRetentionRate}%
                     </p>
                   </div>
@@ -263,12 +263,12 @@ export function SuperAdminAnalyticsPage() {
             </Card>
 
             <Card>
-              <CardContent className="p-6">
-                <div className="flex items-center">
-                  <Globe className="h-8 w-8 text-red-600" />
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600">Churn Rate</p>
-                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
+ <CardContent className="p-6">
+ <div className="flex items-center">
+ <Globe className="h-8 w-8 text-red-600" />
+ <div className="ml-4">
+ <p className="text-sm font-medium text-muted-foreground">Churn Rate</p>
+ <p className="text-2xl font-bold text-foreground">
                       {analytics.tenantMetrics.churnRate}%
                     </p>
                   </div>
@@ -278,117 +278,117 @@ export function SuperAdminAnalyticsPage() {
           </div>
         </TabsContent>
 
-        <TabsContent value="usage" className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+ <TabsContent value="usage" className="space-y-6">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center">
-                  <BarChart3 className="h-5 w-5 mr-2" />
+ <CardTitle className="flex items-center">
+ <BarChart3 className="h-5 w-5 mr-2" />
                   Jobs Posted
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl sm:text-3xl font-bold">{analytics.usage?.jobsPosted?.toLocaleString()}</p>
-                <p className="text-sm text-gray-600">Total jobs posted across all tenants</p>
+ <p className="text-2xl sm:text-3xl font-bold">{analytics.usage?.jobsPosted?.toLocaleString()}</p>
+ <p className="text-sm text-muted-foreground">Total jobs posted across all tenants</p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center">
-                  <Target className="h-5 w-5 mr-2" />
+ <CardTitle className="flex items-center">
+ <Target className="h-5 w-5 mr-2" />
                   Tests Assigned
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl sm:text-3xl font-bold">{analytics.usage?.testsAssigned?.toLocaleString()}</p>
-                <p className="text-sm text-gray-600">Total tests assigned to candidates</p>
+ <p className="text-2xl sm:text-3xl font-bold">{analytics.usage?.testsAssigned?.toLocaleString()}</p>
+ <p className="text-sm text-muted-foreground">Total tests assigned to candidates</p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center">
-                  <Users className="h-5 w-5 mr-2" />
+ <CardTitle className="flex items-center">
+ <Users className="h-5 w-5 mr-2" />
                   Applications
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl sm:text-3xl font-bold">{analytics.usage?.applicationsReceived?.toLocaleString()}</p>
-                <p className="text-sm text-gray-600">Total applications received</p>
+ <p className="text-2xl sm:text-3xl font-bold">{analytics.usage?.applicationsReceived?.toLocaleString()}</p>
+ <p className="text-sm text-muted-foreground">Total applications received</p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center">
-                  <Calendar className="h-5 w-5 mr-2" />
+ <CardTitle className="flex items-center">
+ <Calendar className="h-5 w-5 mr-2" />
                   Interviews
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl sm:text-3xl font-bold">{analytics.usage?.interviewsScheduled?.toLocaleString()}</p>
-                <p className="text-sm text-gray-600">Total interviews scheduled</p>
+ <p className="text-2xl sm:text-3xl font-bold">{analytics.usage?.interviewsScheduled?.toLocaleString()}</p>
+ <p className="text-sm text-muted-foreground">Total interviews scheduled</p>
               </CardContent>
             </Card>
           </div>
         </TabsContent>
 
-        <TabsContent value="features" className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+ <TabsContent value="features" className="space-y-6">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card>
               <CardHeader>
                 <CardTitle>Feature Adoption</CardTitle>
                 <CardDescription>Percentage of tenants using each feature</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
+ <CardContent className="space-y-4">
                 <div>
-                  <div className="flex justify-between text-sm">
+ <div className="flex justify-between text-sm">
                     <span>AI Resume Matching</span>
                     <span>{analytics?.featureUsage?.aiMatching}%</span>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
+ <div className="w-full bg-muted rounded-full h-2 mt-1">
                     <div
-                      className="bg-blue-600 h-2 rounded-full"
+ className="bg-blue-600 h-2 rounded-full"
                       style={{ width: `${analytics.featureUsage.aiMatching}%` }}
                     ></div>
                   </div>
                 </div>
 
                 <div>
-                  <div className="flex justify-between text-sm">
+ <div className="flex justify-between text-sm">
                     <span>Video Interviews</span>
                     <span>{analytics.featureUsage?.videoInterviews}%</span>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
+ <div className="w-full bg-muted rounded-full h-2 mt-1">
                     <div
-                      className="bg-green-600 h-2 rounded-full"
+ className="bg-green-600 h-2 rounded-full"
                       style={{ width: `${analytics.featureUsage?.videoInterviews}%` }}
                     ></div>
                   </div>
                 </div>
 
                 <div>
-                  <div className="flex justify-between text-sm">
+ <div className="flex justify-between text-sm">
                     <span>Advanced Analytics</span>
                     <span>{analytics.featureUsage?.advancedAnalytics}%</span>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
+ <div className="w-full bg-muted rounded-full h-2 mt-1">
                     <div
-                      className="bg-purple-600 h-2 rounded-full"
+ className="bg-purple-600 h-2 rounded-full"
                       style={{ width: `${analytics.featureUsage?.advancedAnalytics}%` }}
                     ></div>
                   </div>
                 </div>
 
                 <div>
-                  <div className="flex justify-between text-sm">
+ <div className="flex justify-between text-sm">
                     <span>Custom Branding</span>
                     <span>{analytics.featureUsage?.customBranding}%</span>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
+ <div className="w-full bg-muted rounded-full h-2 mt-1">
                     <div
-                      className="bg-orange-600 h-2 rounded-full"
+ className="bg-orange-600 h-2 rounded-full"
                       style={{ width: `${analytics.featureUsage?.customBranding}%` }}
                     ></div>
                   </div>
@@ -401,22 +401,22 @@ export function SuperAdminAnalyticsPage() {
                 <CardTitle>Platform Health</CardTitle>
                 <CardDescription>Key performance indicators</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">System Uptime</span>
-                  <span className="text-sm text-green-600 font-medium">99.9%</span>
+ <CardContent className="space-y-4">
+ <div className="flex items-center justify-between">
+ <span className="text-sm font-medium">System Uptime</span>
+ <span className="text-sm text-green-600 font-medium">99.9%</span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">Average Response Time</span>
-                  <span className="text-sm text-blue-600 font-medium">245ms</span>
+ <div className="flex items-center justify-between">
+ <span className="text-sm font-medium">Average Response Time</span>
+ <span className="text-sm text-blue-600 font-medium">245ms</span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">Error Rate</span>
-                  <span className="text-sm text-green-600 font-medium">0.02%</span>
+ <div className="flex items-center justify-between">
+ <span className="text-sm font-medium">Error Rate</span>
+ <span className="text-sm text-green-600 font-medium">0.02%</span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">Data Storage Used</span>
-                  <span className="text-sm text-orange-600 font-medium">2.4TB</span>
+ <div className="flex items-center justify-between">
+ <span className="text-sm font-medium">Data Storage Used</span>
+ <span className="text-sm text-orange-600 font-medium">2.4TB</span>
                 </div>
               </CardContent>
             </Card>

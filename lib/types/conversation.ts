@@ -45,5 +45,5 @@ export interface GetMessagesOptions {
 export const MODEL_TOKEN_LIMITS: Record<string, number> = {
   'llama-3.1-8b-instant': 8192,
   'llama-3.3-70b-versatile': 131072,
-  'gemini-2.5-flash': 1048576
+  'gemini-2.0-flash': 1048576
 };

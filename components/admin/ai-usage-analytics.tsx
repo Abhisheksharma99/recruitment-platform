@@ -11,7 +11,7 @@ import { useToast } from '@/components/ui/use-toast'
 import { ResponsiveTable, createColumns } from '@/components/ui/responsive-table'
 
 interface AIUsageAnalyticsProps {
-  className?: string
+ className?: string
 }
 
 interface AIUsageStats {
@@ -182,40 +182,40 @@ export default function AIUsageAnalytics({ className = '' }: AIUsageAnalyticsPro
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="flex items-center justify-center h-64">
+ <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     )
   }
 
   if (!data) {
     return (
-      <div className="text-center py-8 text-muted-foreground">
-        <AlertTriangle className="h-12 w-12 mx-auto mb-4" />
-        <h3 className="text-lg font-medium mb-2">No Data Available</h3>
+ <div className="text-center py-8 text-muted-foreground">
+ <AlertTriangle className="h-12 w-12 mx-auto mb-4" />
+ <h3 className="text-lg font-medium mb-2">No Data Available</h3>
         <p>Failed to load AI usage analytics.</p>
       </div>
     )
   }
 
   return (
-    <div className={`space-y-6 ${className}`}>
+ <div className={`space-y-6 ${className}`}>
       {/* Header */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+ <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold">AI Usage Analytics</h1>
-          <p className="text-muted-foreground">
+ <h1 className="text-2xl font-bold">AI Usage Analytics</h1>
+ <p className="text-muted-foreground">
             Monitor AI token usage, costs, and performance metrics
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+ <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={() => fetchAnalytics(true)}
             disabled={refreshing}
           >
-            <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+ <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
           <Button
@@ -223,7 +223,7 @@ export default function AIUsageAnalytics({ className = '' }: AIUsageAnalyticsPro
             size="sm"
             onClick={exportAnalytics}
           >
-            <Download className="h-4 w-4 mr-2" />
+ <Download className="h-4 w-4 mr-2" />
             Export
           </Button>
           <Button
@@ -231,7 +231,7 @@ export default function AIUsageAnalytics({ className = '' }: AIUsageAnalyticsPro
             size="sm"
             onClick={() => runMaintenance('full_maintenance')}
           >
-            <Activity className="h-4 w-4 mr-2" />
+ <Activity className="h-4 w-4 mr-2" />
             Run Maintenance
           </Button>
         </div>
@@ -239,10 +239,10 @@ export default function AIUsageAnalytics({ className = '' }: AIUsageAnalyticsPro
 
       {/* Date Range Filter */}
       <Card>
-        <CardContent className="pt-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+ <CardContent className="pt-6">
+ <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
             <div>
-              <label className="text-sm font-medium mb-2 block">Start Date</label>
+ <label className="text-sm font-medium mb-2 block">Start Date</label>
               <Input
                 type="date"
                 value={dateRange.startDate}
@@ -250,15 +250,15 @@ export default function AIUsageAnalytics({ className = '' }: AIUsageAnalyticsPro
               />
             </div>
             <div>
-              <label className="text-sm font-medium mb-2 block">End Date</label>
+ <label className="text-sm font-medium mb-2 block">End Date</label>
               <Input
                 type="date"
                 value={dateRange.endDate}
                 onChange={(e) => setDateRange(prev => ({ ...prev, endDate: e.target.value }))}
               />
             </div>
-            <div className="text-sm text-muted-foreground flex items-center">
-              <Calendar className="h-4 w-4 mr-2" />
+ <div className="text-sm text-muted-foreground flex items-center">
+ <Calendar className="h-4 w-4 mr-2" />
               {Math.ceil((new Date(dateRange.endDate).getTime() - new Date(dateRange.startDate).getTime()) / (24 * 60 * 60 * 1000))} days
             </div>
           </div>
@@ -266,50 +266,50 @@ export default function AIUsageAnalytics({ className = '' }: AIUsageAnalyticsPro
       </Card>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center space-x-2">
-              <Brain className="h-8 w-8 text-blue-600" />
+ <CardContent className="pt-6">
+ <div className="flex items-center space-x-2">
+ <Brain className="h-8 w-8 text-blue-600" />
               <div>
-                <p className="text-2xl font-bold">{formatNumber(data.summary.totalTokens)}</p>
-                <p className="text-xs text-muted-foreground">Total Tokens</p>
+ <p className="text-2xl font-bold">{formatNumber(data.summary.totalTokens)}</p>
+ <p className="text-xs text-muted-foreground">Total Tokens</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center space-x-2">
-              <DollarSign className="h-8 w-8 text-green-600" />
+ <CardContent className="pt-6">
+ <div className="flex items-center space-x-2">
+ <DollarSign className="h-8 w-8 text-green-600" />
               <div>
-                <p className="text-2xl font-bold">{formatCurrency(data.summary.totalCost)}</p>
-                <p className="text-xs text-muted-foreground">Total Cost</p>
+ <p className="text-2xl font-bold">{formatCurrency(data.summary.totalCost)}</p>
+ <p className="text-xs text-muted-foreground">Total Cost</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center space-x-2">
-              <TrendingUp className="h-8 w-8 text-orange-600" />
+ <CardContent className="pt-6">
+ <div className="flex items-center space-x-2">
+ <TrendingUp className="h-8 w-8 text-orange-600" />
               <div>
-                <p className="text-2xl font-bold">{formatNumber(data.summary.totalRequests)}</p>
-                <p className="text-xs text-muted-foreground">Total Requests</p>
+ <p className="text-2xl font-bold">{formatNumber(data.summary.totalRequests)}</p>
+ <p className="text-xs text-muted-foreground">Total Requests</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center space-x-2">
-              <Clock className="h-8 w-8 text-purple-600" />
+ <CardContent className="pt-6">
+ <div className="flex items-center space-x-2">
+ <Clock className="h-8 w-8 text-purple-600" />
               <div>
-                <p className="text-2xl font-bold">{data.summary.successRate.toFixed(1)}%</p>
-                <p className="text-xs text-muted-foreground">Success Rate</p>
+ <p className="text-2xl font-bold">{data.summary.successRate.toFixed(1)}%</p>
+ <p className="text-xs text-muted-foreground">Success Rate</p>
               </div>
             </div>
           </CardContent>
@@ -317,7 +317,7 @@ export default function AIUsageAnalytics({ className = '' }: AIUsageAnalyticsPro
       </div>
 
       {/* Detailed Analytics */}
-      <Tabs defaultValue="overview" className="space-y-4">
+ <Tabs defaultValue="overview" className="space-y-4">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="operations">Operations</TabsTrigger>
@@ -326,47 +326,47 @@ export default function AIUsageAnalytics({ className = '' }: AIUsageAnalyticsPro
           <TabsTrigger value="logs">Recent Logs</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview" className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+ <TabsContent value="overview" className="space-y-4">
+ <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Performance</CardTitle>
+ <CardTitle className="text-base">Performance</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-2">
-                <div className="flex justify-between">
-                  <span className="text-sm">Avg Processing Time</span>
-                  <span className="font-medium">{data.summary.avgProcessingTime}ms</span>
+ <CardContent className="space-y-2">
+ <div className="flex justify-between">
+ <span className="text-sm">Avg Processing Time</span>
+ <span className="font-medium">{data.summary.avgProcessingTime}ms</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-sm">Requests/Day</span>
-                  <span className="font-medium">{data.summary.requestsPerDay.toFixed(1)}</span>
+ <div className="flex justify-between">
+ <span className="text-sm">Requests/Day</span>
+ <span className="font-medium">{data.summary.requestsPerDay.toFixed(1)}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-sm">Cost/Token</span>
-                  <span className="font-medium">{formatCurrency(data.summary.costPerToken)}</span>
+ <div className="flex justify-between">
+ <span className="text-sm">Cost/Token</span>
+ <span className="font-medium">{formatCurrency(data.summary.costPerToken)}</span>
                 </div>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Efficiency</CardTitle>
+ <CardTitle className="text-base">Efficiency</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-2">
-                <div className="flex justify-between">
-                  <span className="text-sm">Tokens/Request</span>
-                  <span className="font-medium">
+ <CardContent className="space-y-2">
+ <div className="flex justify-between">
+ <span className="text-sm">Tokens/Request</span>
+ <span className="font-medium">
                     {(data.summary.totalTokens / Math.max(1, data.summary.totalRequests)).toFixed(0)}
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-sm">Cost/Request</span>
-                  <span className="font-medium">
+ <div className="flex justify-between">
+ <span className="text-sm">Cost/Request</span>
+ <span className="font-medium">
                     {formatCurrency(data.summary.totalCost / Math.max(1, data.summary.totalRequests))}
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-sm">Success Rate</span>
+ <div className="flex justify-between">
+ <span className="text-sm">Success Rate</span>
                   <Badge variant={data.summary.successRate >= 95 ? "default" : "destructive"}>
                     {data.summary.successRate.toFixed(1)}%
                   </Badge>
@@ -376,13 +376,13 @@ export default function AIUsageAnalytics({ className = '' }: AIUsageAnalyticsPro
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Quick Actions</CardTitle>
+ <CardTitle className="text-base">Quick Actions</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-2">
+ <CardContent className="space-y-2">
                 <Button
                   size="sm"
                   variant="outline"
-                  className="w-full"
+ className="w-full"
                   onClick={() => runMaintenance('update_summaries')}
                 >
                   Update Summaries
@@ -390,7 +390,7 @@ export default function AIUsageAnalytics({ className = '' }: AIUsageAnalyticsPro
                 <Button
                   size="sm"
                   variant="outline"
-                  className="w-full"
+ className="w-full"
                   onClick={() => runMaintenance('cleanup_logs')}
                 >
                   Cleanup Old Logs
@@ -398,10 +398,10 @@ export default function AIUsageAnalytics({ className = '' }: AIUsageAnalyticsPro
                 <Button
                   size="sm"
                   variant="outline"
-                  className="w-full"
+ className="w-full"
                   onClick={exportAnalytics}
                 >
-                  <Download className="h-4 w-4 mr-2" />
+ <Download className="h-4 w-4 mr-2" />
                   Export Data
                 </Button>
               </CardContent>
@@ -416,20 +416,20 @@ export default function AIUsageAnalytics({ className = '' }: AIUsageAnalyticsPro
               <CardDescription>AI usage by operation type</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-2">
+ <div className="space-y-2">
                 {Object.entries(data.tenantStats.operationsBreakdown).map(([operation, count]) => (
-                  <div key={operation} className="flex justify-between items-center">
-                    <span className="text-sm">{operation}</span>
-                    <div className="flex items-center space-x-2">
-                      <div className="w-32 bg-secondary rounded-full h-2">
+ <div key={operation} className="flex justify-between items-center">
+ <span className="text-sm">{operation}</span>
+ <div className="flex items-center space-x-2">
+ <div className="w-32 bg-secondary rounded-full h-2">
                         <div
-                          className="bg-primary h-2 rounded-full"
+ className="bg-primary h-2 rounded-full"
                           style={{
                             width: `${(count / Math.max(...Object.values(data.tenantStats.operationsBreakdown))) * 100}%`
                           }}
                         ></div>
                       </div>
-                      <span className="font-medium w-12 text-right">{count}</span>
+ <span className="font-medium w-12 text-right">{count}</span>
                     </div>
                   </div>
                 ))}
@@ -445,20 +445,20 @@ export default function AIUsageAnalytics({ className = '' }: AIUsageAnalyticsPro
               <CardDescription>AI usage by agent type</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-2">
+ <div className="space-y-2">
                 {Object.entries(data.tenantStats.agentsBreakdown).map(([agent, count]) => (
-                  <div key={agent} className="flex justify-between items-center">
-                    <span className="text-sm">{agent}</span>
-                    <div className="flex items-center space-x-2">
-                      <div className="w-32 bg-secondary rounded-full h-2">
+ <div key={agent} className="flex justify-between items-center">
+ <span className="text-sm">{agent}</span>
+ <div className="flex items-center space-x-2">
+ <div className="w-32 bg-secondary rounded-full h-2">
                         <div
-                          className="bg-orange-500 h-2 rounded-full"
+ className="bg-orange-500 h-2 rounded-full"
                           style={{
                             width: `${(count / Math.max(...Object.values(data.tenantStats.agentsBreakdown))) * 100}%`
                           }}
                         ></div>
                       </div>
-                      <span className="font-medium w-12 text-right">{count}</span>
+ <span className="font-medium w-12 text-right">{count}</span>
                     </div>
                   </div>
                 ))}
@@ -480,7 +480,7 @@ export default function AIUsageAnalytics({ className = '' }: AIUsageAnalyticsPro
                     key: 'userId',
                     label: 'User ID',
                     mobileOrder: 1,
-                    render: (user) => <span className="font-medium">{user.userId}</span>
+ render: (user) => <span className="font-medium">{user.userId}</span>
                   },
                   {
                     key: 'tokens',
@@ -525,7 +525,7 @@ export default function AIUsageAnalytics({ className = '' }: AIUsageAnalyticsPro
                     label: 'Time',
                     mobileOrder: 1,
                     render: (log) => (
-                      <span className="text-xs">
+ <span className="text-xs">
                         {new Date(log.timestamp).toLocaleString()}
                       </span>
                     )
@@ -534,19 +534,19 @@ export default function AIUsageAnalytics({ className = '' }: AIUsageAnalyticsPro
                     key: 'user',
                     label: 'User',
                     mobileOrder: 2,
-                    render: (log) => <span className="text-xs">{log.userId}</span>
+ render: (log) => <span className="text-xs">{log.userId}</span>
                   },
                   {
                     key: 'operation',
                     label: 'Operation',
                     mobileOrder: 3,
-                    render: (log) => <span className="text-xs">{log.operationType}</span>
+ render: (log) => <span className="text-xs">{log.operationType}</span>
                   },
                   {
                     key: 'agent',
                     label: 'Agent',
                     mobileOrder: 4,
-                    render: (log) => <span className="text-xs">{log.agentType || 'N/A'}</span>
+ render: (log) => <span className="text-xs">{log.agentType || 'N/A'}</span>
                   },
                   {
                     key: 'tokens',

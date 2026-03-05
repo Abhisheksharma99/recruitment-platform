@@ -14,14 +14,14 @@ export default function SuperAdminLayout({ children }: SuperAdminLayoutProps) {
     
     if (isLoginPage) {
         return (
-            <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+ <div className="min-h-screen bg-muted">
                 {children}
             </div>
         )
     }
     
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+ <div className="min-h-screen bg-muted">
             <SuperAdminNavbar userName="Super Admin" />
             {children}
         </div>

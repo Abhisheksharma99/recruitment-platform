@@ -12,8 +12,8 @@ export class EmailNotificationService {
 
   constructor() {
     this.config = {
-      apiKey: process.env.ZEPTOMAIL_API_KEY || '',
-      fromEmail: process.env.ZEPTOMAIL_FROM_EMAIL || 'noreply@neocodehub.com',
+      apiKey: process.env.BREVO_API_KEY || '',
+      fromEmail: process.env.BREVO_FROM_EMAIL || 'noreply@neocodehub.com',
       ownerEmail: process.env.OWNER_EMAIL || 'abhisheksharma999r@gmail.com'
     }
   }
@@ -28,29 +28,27 @@ export class EmailNotificationService {
     try {
       const emailBody = this.generateUpgradeRequestEmail(request, plan)
 
-      const response = await fetch('https://api.zeptomail.in/v1.1/email', {
+      const response = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
         headers: {
           'Accept': 'application/json',
           'Content-Type': 'application/json',
-          'Authorization': `Zoho-enczapikey ${this.config.apiKey}`
+          'api-key': this.config.apiKey
         },
         body: JSON.stringify({
-          from: {
-            address: this.config.fromEmail,
-            name: 'NeoCodeHub - Token Management'
+          sender: {
+            email: this.config.fromEmail,
+            name: 'NCHRecruitPro - Token Management'
           },
           to: [
             {
-              email_address: {
-                address: this.config.ownerEmail,
-                name: 'Abhishek Sharma'
-              }
+              email: this.config.ownerEmail,
+              name: 'Abhishek Sharma'
             }
           ],
-          subject: `🚀 Plan Upgrade Request - ${plan.name}`,
-          htmlbody: emailBody.html,
-          textbody: emailBody.text
+          subject: `Plan Upgrade Request - ${plan.name}`,
+          htmlContent: emailBody.html,
+          textContent: emailBody.text
         })
       })
 
@@ -77,29 +75,27 @@ export class EmailNotificationService {
     try {
       const emailBody = this.generateTokenPurchaseEmail(request)
 
-      const response = await fetch('https://api.zeptomail.in/v1.1/email', {
+      const response = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
         headers: {
           'Accept': 'application/json',
           'Content-Type': 'application/json',
-          'Authorization': `Zoho-enczapikey ${this.config.apiKey}`
+          'api-key': this.config.apiKey
         },
         body: JSON.stringify({
-          from: {
-            address: this.config.fromEmail,
-            name: 'NeoCodeHub - Token Management'
+          sender: {
+            email: this.config.fromEmail,
+            name: 'NCHRecruitPro - Token Management'
           },
           to: [
             {
-              email_address: {
-                address: this.config.ownerEmail,
-                name: 'Abhishek Sharma'
-              }
+              email: this.config.ownerEmail,
+              name: 'Abhishek Sharma'
             }
           ],
-          subject: `💰 Custom Token Purchase Request - ₹${request.totalCost}`,
-          htmlbody: emailBody.html,
-          textbody: emailBody.text
+          subject: `Custom Token Purchase Request - ₹${request.totalCost}`,
+          htmlContent: emailBody.html,
+          textContent: emailBody.text
         })
       })
 
@@ -129,31 +125,29 @@ export class EmailNotificationService {
     try {
       const emailBody = this.generateUserConfirmationEmail(userName, type, details)
 
-      const response = await fetch('https://api.zeptomail.in/v1.1/email', {
+      const response = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
         headers: {
           'Accept': 'application/json',
           'Content-Type': 'application/json',
-          'Authorization': `Zoho-enczapikey ${this.config.apiKey}`
+          'api-key': this.config.apiKey
         },
         body: JSON.stringify({
-          from: {
-            address: this.config.fromEmail,
-            name: 'NeoCodeHub Support'
+          sender: {
+            email: this.config.fromEmail,
+            name: 'NCHRecruitPro Support'
           },
           to: [
             {
-              email_address: {
-                address: userEmail,
-                name: userName
-              }
+              email: userEmail,
+              name: userName
             }
           ],
           subject: type === 'upgrade'
-            ? '✅ Upgrade Request Received'
-            : '✅ Token Purchase Request Received',
-          htmlbody: emailBody.html,
-          textbody: emailBody.text
+            ? 'Upgrade Request Received'
+            : 'Token Purchase Request Received',
+          htmlContent: emailBody.html,
+          textContent: emailBody.text
         })
       })
 

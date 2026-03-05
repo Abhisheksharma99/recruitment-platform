@@ -11,7 +11,7 @@ interface FileUploadProps {
   maxSize?: number
   disabled?: boolean
   children: React.ReactNode
-  className?: string
+ className?: string
 }
 
 export function FileUpload({ 
@@ -20,7 +20,7 @@ export function FileUpload({
   maxSize = 5 * 1024 * 1024, 
   disabled = false,
   children,
-  className = ""
+ className = ""
 }: FileUploadProps) {
   
   // Convert accept string to proper format for react-dropzone
@@ -149,7 +149,7 @@ export function FileUpload({
   })
 
   const getDropzoneClassName = () => {
-    let classes = className
+ let classes = className
     
     if (disabled) {
       classes += " opacity-50 cursor-not-allowed"
@@ -165,7 +165,7 @@ export function FileUpload({
   return (
     <div 
       {...getRootProps()} 
-      className={getDropzoneClassName()}
+ className={getDropzoneClassName()}
       style={{ outline: 'none' }}
     >
       <input {...getInputProps()} />

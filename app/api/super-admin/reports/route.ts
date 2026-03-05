@@ -274,7 +274,7 @@ async function generateUserActivityReport(dateFrom?: string, dateTo?: string, fi
       u.role,
       u.is_active as "isActive",
       u.created_at as "createdAt",
-      u.last_login_at as "lastLoginAt",
+      u.last_login as "lastLoginAt",
       t.company_name as "tenantName",
       (SELECT COUNT(*) FROM audit_logs WHERE user_id = u.id) as "activityCount",
       (SELECT COUNT(*) FROM login_attempts WHERE email = u.email AND success = true) as "successfulLogins",
@@ -284,7 +284,7 @@ async function generateUserActivityReport(dateFrom?: string, dateTo?: string, fi
     WHERE u.role != 'super_admin'
       ${dateFrom ? `AND u.created_at >= '${dateFrom}'` : ''}
       ${dateTo ? `AND u.created_at <= '${dateTo}'` : ''}
-    ORDER BY u.last_login_at DESC NULLS LAST
+    ORDER BY u.last_login DESC NULLS LAST
   `)
 
   return {

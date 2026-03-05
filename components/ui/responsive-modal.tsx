@@ -50,7 +50,7 @@ export function ResponsiveModal({ children, open, onOpenChange }: ResponsiveModa
 
 interface ResponsiveModalContentProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode
-  className?: string
+ className?: string
 }
 
 export function ResponsiveModalContent({ children, className, ...props }: ResponsiveModalContentProps) {
@@ -58,14 +58,14 @@ export function ResponsiveModalContent({ children, className, ...props }: Respon
 
   if (isMobile) {
     return (
-      <DrawerContent className={cn("max-h-[90vh]", className)} {...props}>
+ <DrawerContent className={cn("max-h-[90vh]", className)} {...props}>
         {children}
       </DrawerContent>
     )
   }
 
   return (
-    <DialogContent className={className} {...props}>
+ <DialogContent className={className} {...props}>
       {children}
     </DialogContent>
   )
@@ -75,68 +75,68 @@ export function ResponsiveModalHeader({ className, ...props }: React.HTMLAttribu
   const isMobile = useIsMobile()
 
   if (isMobile) {
-    return <DrawerHeader className={className} {...props} />
+ return <DrawerHeader className={className} {...props} />
   }
 
-  return <DialogHeader className={className} {...props} />
+ return <DialogHeader className={className} {...props} />
 }
 
 export function ResponsiveModalFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   const isMobile = useIsMobile()
 
   if (isMobile) {
-    return <DrawerFooter className={className} {...props} />
+ return <DrawerFooter className={className} {...props} />
   }
 
-  return <DialogFooter className={className} {...props} />
+ return <DialogFooter className={className} {...props} />
 }
 
 interface ResponsiveModalTitleProps extends React.HTMLAttributes<HTMLHeadingElement> {
   children: React.ReactNode
-  className?: string
+ className?: string
 }
 
 export function ResponsiveModalTitle({ className, ...props }: ResponsiveModalTitleProps) {
   const isMobile = useIsMobile()
 
   if (isMobile) {
-    return <DrawerTitle className={className} {...props} />
+ return <DrawerTitle className={className} {...props} />
   }
 
-  return <DialogTitle className={className} {...props} />
+ return <DialogTitle className={className} {...props} />
 }
 
 interface ResponsiveModalDescriptionProps extends React.HTMLAttributes<HTMLParagraphElement> {
   children: React.ReactNode
-  className?: string
+ className?: string
 }
 
 export function ResponsiveModalDescription({ className, ...props }: ResponsiveModalDescriptionProps) {
   const isMobile = useIsMobile()
 
   if (isMobile) {
-    return <DrawerDescription className={className} {...props} />
+ return <DrawerDescription className={className} {...props} />
   }
 
-  return <DialogDescription className={className} {...props} />
+ return <DialogDescription className={className} {...props} />
 }
 
 export function ResponsiveModalTrigger({ className, ...props }: React.ComponentPropsWithoutRef<typeof DialogTrigger>) {
   const isMobile = useIsMobile()
 
   if (isMobile) {
-    return <DrawerTrigger className={className} {...props} />
+ return <DrawerTrigger className={className} {...props} />
   }
 
-  return <DialogTrigger className={className} {...props} />
+ return <DialogTrigger className={className} {...props} />
 }
 
 export function ResponsiveModalClose({ className, ...props }: React.ComponentPropsWithoutRef<typeof DialogClose>) {
   const isMobile = useIsMobile()
 
   if (isMobile) {
-    return <DrawerClose className={className} {...props} />
+ return <DrawerClose className={className} {...props} />
   }
 
-  return <DialogClose className={className} {...props} />
+ return <DialogClose className={className} {...props} />
 }

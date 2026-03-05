@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
         id, email, name, role, is_active,
         created_at as "createdAt",
         updated_at as "updatedAt",
-        last_login_at as "lastLoginAt"
+        last_login as "lastLoginAt"
       FROM users
       WHERE role = 'super_admin'
       ORDER BY created_at DESC

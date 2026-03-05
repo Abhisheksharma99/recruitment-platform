@@ -55,7 +55,7 @@ const statusOptions = [
   { value: "offer", label: "Offer", color: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200" },
   { value: "rejected", label: "Rejected", color: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200" },
   { value: "hired", label: "Hired", color: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200" },
-  { value: "archived", label: "Archived", color: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200" }
+  { value: "archived", label: "Archived", color: "bg-muted text-foreground dark:bg-card " }
 ]
 
 export function ApplicationDetailsModal({
@@ -125,7 +125,7 @@ export function ApplicationDetailsModal({
 
   const getStatusBadgeColor = (status: string) => {
     const statusOption = statusOptions.find(opt => opt.value === status)
-    return statusOption?.color || "bg-gray-100 text-gray-800"
+    return statusOption?.color || "bg-muted text-foreground"
   }
 
   const formatDate = (dateString: string) => {
@@ -138,78 +138,78 @@ export function ApplicationDetailsModal({
 
   return (
     <ResponsiveModal open={isOpen} onOpenChange={onClose}>
-      <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+ <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <ResponsiveModalHeader>
-          <ResponsiveModalTitle className="flex items-center gap-2">
-            <Briefcase className="h-5 w-5" />
+ <ResponsiveModalTitle className="flex items-center gap-2">
+ <Briefcase className="h-5 w-5" />
             Application Details
           </ResponsiveModalTitle>
         </ResponsiveModalHeader>
 
-        <div className="space-y-6">
+ <div className="space-y-6">
           {/* Application Header */}
-          <div className="border-b pb-4">
-            <div className="flex items-start justify-between">
+ <div className="border-b pb-4">
+ <div className="flex items-start justify-between">
               <div>
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+ <h3 className="text-xl font-semibold text-foreground">
                   {application.jobTitle}
                 </h3>
-                <p className="text-gray-600 dark:text-gray-400 mt-1">
+ <p className="text-muted-foreground mt-1">
                   Application by {candidateName || 'Unknown Candidate'}
                 </p>
               </div>
-              <Badge className={getStatusBadgeColor(application.status)}>
+ <Badge className={getStatusBadgeColor(application.status)}>
                 {application.status}
               </Badge>
             </div>
           </div>
 
           {/* Application Details */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-gray-500" />
-                <span className="text-sm font-medium">Applied Date:</span>
-                <span className="text-sm text-gray-600 dark:text-gray-400">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="space-y-3">
+ <div className="flex items-center gap-2">
+ <Calendar className="h-4 w-4 text-muted-foreground" />
+ <span className="text-sm font-medium">Applied Date:</span>
+ <span className="text-sm text-muted-foreground">
                   {formatDate(application.appliedDate)}
                 </span>
               </div>
 
               {(detailedApplication?.job_location || application.location) && (
-                <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-gray-500" />
-                  <span className="text-sm font-medium">Location:</span>
-                  <span className="text-sm text-gray-600 dark:text-gray-400">
+ <div className="flex items-center gap-2">
+ <MapPin className="h-4 w-4 text-muted-foreground" />
+ <span className="text-sm font-medium">Location:</span>
+ <span className="text-sm text-muted-foreground">
                     {detailedApplication?.job_location || application.location}
                   </span>
                 </div>
               )}
 
               {(detailedApplication?.job_department || application.department) && (
-                <div className="flex items-center gap-2">
-                  <User className="h-4 w-4 text-gray-500" />
-                  <span className="text-sm font-medium">Department:</span>
-                  <span className="text-sm text-gray-600 dark:text-gray-400">
+ <div className="flex items-center gap-2">
+ <User className="h-4 w-4 text-muted-foreground" />
+ <span className="text-sm font-medium">Department:</span>
+ <span className="text-sm text-muted-foreground">
                     {detailedApplication?.job_department || application.department}
                   </span>
                 </div>
               )}
             </div>
 
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-gray-500" />
-                <span className="text-sm font-medium">Current Stage:</span>
-                <Badge variant="outline" className="text-xs">
+ <div className="space-y-3">
+ <div className="flex items-center gap-2">
+ <Clock className="h-4 w-4 text-muted-foreground" />
+ <span className="text-sm font-medium">Current Stage:</span>
+ <Badge variant="outline" className="text-xs">
                   {application.stage}
                 </Badge>
               </div>
 
               {(detailedApplication?.job_salary || application.salary) && (
-                <div className="flex items-center gap-2">
-                  <FileText className="h-4 w-4 text-gray-500" />
-                  <span className="text-sm font-medium">Salary:</span>
-                  <span className="text-sm text-gray-600 dark:text-gray-400">
+ <div className="flex items-center gap-2">
+ <FileText className="h-4 w-4 text-muted-foreground" />
+ <span className="text-sm font-medium">Salary:</span>
+ <span className="text-sm text-muted-foreground">
                     {detailedApplication?.job_salary || application.salary}
                   </span>
                 </div>
@@ -219,13 +219,13 @@ export function ApplicationDetailsModal({
 
           {/* Job Description */}
           {(detailedApplication?.job_description || application.jobDescription) && (
-            <div className="space-y-2">
-              <Label className="text-sm font-medium flex items-center gap-2">
-                <FileText className="h-4 w-4" />
+ <div className="space-y-2">
+ <Label className="text-sm font-medium flex items-center gap-2">
+ <FileText className="h-4 w-4" />
                 Job Description
               </Label>
-              <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg max-h-40 overflow-y-auto">
-                <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
+ <div className="p-3 bg-muted rounded-lg max-h-40 overflow-y-auto">
+ <p className="text-sm text-muted-foreground whitespace-pre-wrap">
                   {detailedApplication?.job_description || application.jobDescription}
                 </p>
               </div>
@@ -234,18 +234,18 @@ export function ApplicationDetailsModal({
 
           {/* Loading State */}
           {isLoadingDetails && (
-            <div className="flex items-center justify-center py-4">
-              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
-              <span className="ml-2 text-sm text-gray-600">Loading details...</span>
+ <div className="flex items-center justify-center py-4">
+ <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+ <span className="ml-2 text-sm text-muted-foreground">Loading details...</span>
             </div>
           )}
 
           {/* Status Management */}
-          <div className="space-y-4">
-            <h4 className="font-medium text-gray-900 dark:text-white">Update Application Status</h4>
+ <div className="space-y-4">
+ <h4 className="font-medium text-foreground">Update Application Status</h4>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="space-y-2">
                 <Label htmlFor="status">Status</Label>
                 <Select value={editedStatus} onValueChange={setEditedStatus}>
                   <SelectTrigger>
@@ -254,11 +254,11 @@ export function ApplicationDetailsModal({
                   <SelectContent>
                     {statusOptions.map((option) => (
                       <SelectItem key={option.value} value={option.value}>
-                        <div className="flex items-center gap-2">
-                          {option.value === 'hired' && <CheckCircle className="h-4 w-4 text-green-500" />}
-                          {option.value === 'rejected' && <X className="h-4 w-4 text-red-500" />}
-                          {option.value === 'archived' && <Archive className="h-4 w-4 text-gray-500" />}
-                          {!['hired', 'rejected', 'archived'].includes(option.value) && <Clock className="h-4 w-4 text-blue-500" />}
+ <div className="flex items-center gap-2">
+ {option.value === 'hired' && <CheckCircle className="h-4 w-4 text-green-500" />}
+ {option.value === 'rejected' && <X className="h-4 w-4 text-red-500" />}
+ {option.value === 'archived' && <Archive className="h-4 w-4 text-muted-foreground" />}
+ {!['hired', 'rejected', 'archived'].includes(option.value) && <Clock className="h-4 w-4 text-blue-500" />}
                           {option.label}
                         </div>
                       </SelectItem>
@@ -267,7 +267,7 @@ export function ApplicationDetailsModal({
                 </Select>
               </div>
 
-              <div className="space-y-2">
+ <div className="space-y-2">
                 <Label htmlFor="stage">Pipeline Stage</Label>
                 <Select value={editedStage} onValueChange={setEditedStage}>
                   <SelectTrigger>
@@ -284,9 +284,9 @@ export function ApplicationDetailsModal({
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="notes" className="flex items-center gap-2">
-                <MessageSquare className="h-4 w-4" />
+ <div className="space-y-2">
+ <Label htmlFor="notes" className="flex items-center gap-2">
+ <MessageSquare className="h-4 w-4" />
                 Notes & Comments
               </Label>
               <Textarea
@@ -294,13 +294,13 @@ export function ApplicationDetailsModal({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Add notes about this application, interview feedback, or next steps..."
-                className="min-h-[100px]"
+ className="min-h-[100px]"
               />
             </div>
           </div>
 
           {/* Quick Actions */}
-          <div className="flex gap-2 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+ <div className="flex gap-2 p-3 bg-muted rounded-lg">
             <Button
               variant="outline"
               size="sm"
@@ -308,9 +308,9 @@ export function ApplicationDetailsModal({
                 setEditedStatus('rejected')
                 setEditedStage('rejected')
               }}
-              className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+ className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
             >
-              <X className="h-4 w-4 mr-1" />
+ <X className="h-4 w-4 mr-1" />
               Reject
             </Button>
             <Button
@@ -320,9 +320,9 @@ export function ApplicationDetailsModal({
                 setEditedStatus('interview')
                 setEditedStage('interview')
               }}
-              className="text-purple-600 hover:text-purple-700 hover:bg-purple-50 dark:hover:bg-purple-900/20"
+ className="text-purple-600 hover:text-purple-700 hover:bg-purple-50 dark:hover:bg-purple-900/20"
             >
-              <User className="h-4 w-4 mr-1" />
+ <User className="h-4 w-4 mr-1" />
               Schedule Interview
             </Button>
             <Button
@@ -332,9 +332,9 @@ export function ApplicationDetailsModal({
                 setEditedStatus('offer')
                 setEditedStage('offer')
               }}
-              className="text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-900/20"
+ className="text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-900/20"
             >
-              <CheckCircle className="h-4 w-4 mr-1" />
+ <CheckCircle className="h-4 w-4 mr-1" />
               Make Offer
             </Button>
           </div>
@@ -347,16 +347,16 @@ export function ApplicationDetailsModal({
           <Button
             onClick={handleUpdate}
             disabled={isUpdating}
-            className="bg-blue-600 hover:bg-blue-700"
+ className="bg-primary hover:bg-primary/90"
           >
             {isUpdating ? (
               <>
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+ <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
                 Updating...
               </>
             ) : (
               <>
-                <Save className="h-4 w-4 mr-2" />
+ <Save className="h-4 w-4 mr-2" />
                 Update Application
               </>
             )}

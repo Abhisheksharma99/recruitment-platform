@@ -4,15 +4,15 @@ import { getCurrentUser } from "@/lib/auth"
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { actionId: string } }
+  { params }: { params: Promise<{ actionId: string }> }
 ) {
   try {
     const user = await getCurrentUser()
-    if (!user && !user.tenantId) {
+    if (!user || !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const { actionId } = params
+    const { actionId } = await params
 
     // Validate that the action belongs to the user
     const checkQuery = `

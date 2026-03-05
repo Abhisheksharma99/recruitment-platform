@@ -21,7 +21,7 @@ export interface ResponsiveTableProps<T = any> {
   getRowKey: (item: T) => string
   onRowClick?: (item: T) => void
   emptyMessage?: string
-  className?: string
+ className?: string
   mobileCardTitle?: (item: T) => React.ReactNode  // Custom title for mobile cards
   mobileCardSubtitle?: (item: T) => React.ReactNode  // Custom subtitle for mobile cards
 }
@@ -32,7 +32,7 @@ export function ResponsiveTable<T = any>({
   getRowKey,
   onRowClick,
   emptyMessage = "No data available",
-  className,
+ className,
   mobileCardTitle,
   mobileCardSubtitle
 }: ResponsiveTableProps<T>) {
@@ -40,7 +40,7 @@ export function ResponsiveTable<T = any>({
 
   if (data.length === 0) {
     return (
-      <div className="text-center py-8 text-muted-foreground">
+ <div className="text-center py-8 text-muted-foreground">
         {emptyMessage}
       </div>
     )
@@ -55,7 +55,7 @@ export function ResponsiveTable<T = any>({
         onRowClick={onRowClick}
         mobileCardTitle={mobileCardTitle}
         mobileCardSubtitle={mobileCardSubtitle}
-        className={className}
+ className={className}
       />
     )
   }
@@ -66,7 +66,7 @@ export function ResponsiveTable<T = any>({
       data={data}
       getRowKey={getRowKey}
       onRowClick={onRowClick}
-      className={className}
+ className={className}
     />
   )
 }
@@ -76,10 +76,10 @@ function DesktopTableView<T>({
   data,
   getRowKey,
   onRowClick,
-  className
+ className
 }: ResponsiveTableProps<T>) {
   return (
-    <div className={cn("overflow-x-auto rounded-lg border", className)}>
+ <div className={cn("overflow-x-auto rounded-lg border", className)}>
       <Table>
         <TableHeader>
           <TableRow>
@@ -93,7 +93,7 @@ function DesktopTableView<T>({
             <TableRow
               key={getRowKey(item)}
               onClick={() => onRowClick?.(item)}
-              className={cn(onRowClick && "cursor-pointer hover:bg-muted/50")}
+ className={cn(onRowClick && "cursor-pointer hover:bg-muted/50")}
             >
               {columns.map((column) => (
                 <TableCell key={column.key}>
@@ -115,7 +115,7 @@ function MobileCardView<T>({
   onRowClick,
   mobileCardTitle,
   mobileCardSubtitle,
-  className
+ className
 }: ResponsiveTableProps<T>) {
   // Filter and sort columns for mobile
   const mobileColumns = columns
@@ -123,42 +123,42 @@ function MobileCardView<T>({
     .sort((a, b) => (a.mobileOrder || 999) - (b.mobileOrder || 999))
 
   return (
-    <div className={cn("space-y-3", className)}>
+ <div className={cn("space-y-3", className)}>
       {data.map((item) => (
         <Card
           key={getRowKey(item)}
           onClick={() => onRowClick?.(item)}
-          className={cn(
+ className={cn(
             "transition-all",
             onRowClick && "cursor-pointer hover:shadow-md active:scale-[0.98]"
           )}
         >
           {(mobileCardTitle || mobileCardSubtitle) && (
-            <CardHeader className="pb-3">
+ <CardHeader className="pb-3">
               {mobileCardTitle && (
-                <CardTitle className="text-base">
+ <CardTitle className="text-base">
                   {mobileCardTitle(item)}
                 </CardTitle>
               )}
               {mobileCardSubtitle && (
-                <div className="text-sm text-muted-foreground">
+ <div className="text-sm text-muted-foreground">
                   {mobileCardSubtitle(item)}
                 </div>
               )}
             </CardHeader>
           )}
-          <CardContent className={cn(!mobileCardTitle && !mobileCardSubtitle && "pt-6")}>
-            <div className="space-y-2">
+ <CardContent className={cn(!mobileCardTitle && !mobileCardSubtitle && "pt-6")}>
+ <div className="space-y-2">
               {mobileColumns.map((column) => {
                 const value = column.render ? column.render(item) : (item as any)[column.key]
                 if (!value) return null
 
                 return (
-                  <div key={column.key} className="flex justify-between items-start gap-4">
-                    <span className="text-sm font-medium text-muted-foreground min-w-[100px]">
+ <div key={column.key} className="flex justify-between items-start gap-4">
+ <span className="text-sm font-medium text-muted-foreground min-w-[100px]">
                       {column.mobileLabel || column.label}:
                     </span>
-                    <span className="text-sm text-right flex-1">
+ <span className="text-sm text-right flex-1">
                       {value}
                     </span>
                   </div>

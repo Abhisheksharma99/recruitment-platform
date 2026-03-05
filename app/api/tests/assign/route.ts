@@ -4,11 +4,12 @@ import { getCurrentUser } from "@/lib/auth"
 import { SMTPEmailService } from "@/lib/smtp-email"
 import { randomUUID } from "crypto"
 import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
+import { requireFeature } from "@/lib/subscription-guard"
 
 export async function GET(request: NextRequest) {
   try {
     const user = await getCurrentUser()
-    if (!user && !user.tenantId) {
+    if (!user || !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -23,9 +24,6 @@ export async function GET(request: NextRequest) {
       paramIndex++
     } else if (user.role === "admin" || user.role === "recruiter") {
       // For admin/recruiter, only show assignments for candidates in their tenant
-      if (!user && !user.tenantId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
       whereClause += ` AND EXISTS (
         SELECT 1 FROM candidates c 
         WHERE c.id = ta.candidate_id AND c.tenant_id = $${paramIndex}
@@ -71,6 +69,10 @@ export async function POST(request: NextRequest) {
   }
 
   const { user, tokenUsage, consumeTokens } = securityResult
+
+  // Check feature access for advanced testing
+  const featureDenied = await requireFeature(user.tenantId, "advanced_testing")
+  if (featureDenied) return featureDenied
 
   try {
     const assignmentData = await request.json()

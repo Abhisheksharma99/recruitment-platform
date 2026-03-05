@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth"
 import { executeQuery } from "@/lib/db"
 import OpenAI from "openai"
 import pdfParse from "pdf-parse"
+import mammoth from "mammoth"
 import cloudinaryUploader from "@/lib/cloudinary-upload"
 import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
 import {
@@ -16,8 +17,8 @@ const AI_MODELS = {
   // TIER 1: Groq (Free/cheap, fast, best option)
   GROQ_PRIMARY: 'meta-llama/llama-4-maverick-17b-128e-instruct',
   // TIER 2: Google Gemini (Free tier available, good quality)
-  GEMINI_FLASH: 'gemini-2.5-flash',
-  GEMINI_PRO: 'gemini-2.5-pro',
+  GEMINI_FLASH: 'gemini-2.0-flash',
+  GEMINI_PRO: 'gemini-2.0-flash',
   // TIER 3: OpenAI GPT-4o-mini (Paid, use only as last resort)
   OPENAI_FALLBACK: 'gpt-4o-mini'
 } as const
@@ -143,9 +144,12 @@ async function extractTextFromFile(file: File): Promise<string> {
     const buffer = await file.arrayBuffer()
     return Buffer.from(buffer).toString('utf-8')
   } else if (fileName.endsWith('.docx') || fileName.endsWith('.doc')) {
-    // For DOCX, just extract as text (you can add mammoth.js for better parsing)
     const buffer = await file.arrayBuffer()
-    return Buffer.from(buffer).toString('utf-8')
+    const result = await mammoth.extractRawText({ buffer: Buffer.from(buffer) })
+    if (!result.value || result.value.trim().length === 0) {
+      throw new Error('Could not extract text from DOCX file. The file may be corrupted or empty.')
+    }
+    return result.value
   } else {
     throw new Error('Unsupported file format')
   }

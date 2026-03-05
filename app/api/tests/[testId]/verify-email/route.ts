@@ -68,16 +68,16 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     // Send OTP email
     const nodemailer = require('nodemailer')
     const transport = nodemailer.createTransport({
-      host: "smtp.zeptomail.in",
+      host: "smtp-relay.brevo.com",
       port: 587,
       auth: {
-        user: "emailapikey",
-        pass: process.env.ZEPTOMAIL_API_KEY
+        user: process.env.BREVO_FROM_EMAIL || 'noreply@neocodehub.com',
+        pass: process.env.BREVO_API_KEY
       }
     })
 
     const mailOptions = {
-      from: `"${test.companyName || 'Recruitment'} - ${test.assignedByName || 'Hiring Team'}" <${process.env.ZEPTOMAIL_FROM_EMAIL}>`,
+      from: `"${test.companyName || 'Recruitment'} - ${test.assignedByName || 'Hiring Team'}" <${process.env.BREVO_FROM_EMAIL || 'noreply@neocodehub.com'}>`,
       to: email,
       subject: `🔐 Test Access Code - ${test.role} at ${test.companyName || 'Our Company'}`,
       html: `

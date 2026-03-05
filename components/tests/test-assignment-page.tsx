@@ -248,24 +248,24 @@ export function TestAssignmentPage() {
   }
 
   return (
-    <div className="container mx-auto py-6 space-y-6">
-      <div className="flex items-center justify-between">
+ <div className="container mx-auto py-6 space-y-6">
+ <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold">Assign Test</h1>
-          <p className="text-muted-foreground">Create and assign assessments to candidates with AI-powered generation and automatic email notifications</p>
+ <h1 className="text-2xl sm:text-3xl font-bold">Assign Test</h1>
+ <p className="text-muted-foreground">Create and assign assessments to candidates with AI-powered generation and automatic email notifications</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+ <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Test Configuration */}
-        <div className="lg:col-span-1">
+ <div className="lg:col-span-1">
           <Card>
             <CardHeader>
               <CardTitle>Test Configuration</CardTitle>
               <CardDescription>Configure test settings and parameters</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
+ <CardContent className="space-y-4">
+ <div className="space-y-2">
                 <Label htmlFor="candidate">Select Candidate</Label>
                 <Select value={selectedCandidate} onValueChange={setSelectedCandidate} disabled={loadingCandidates}>
                   <SelectTrigger>
@@ -275,15 +275,15 @@ export function TestAssignmentPage() {
                   </SelectTrigger>
                   <SelectContent>
                     {candidates.length === 0 && !loadingCandidates ? (
-                      <div className="px-2 py-4 text-sm text-muted-foreground text-center">
+ <div className="px-2 py-4 text-sm text-muted-foreground text-center">
                         No candidates found. Add candidates to assign tests.
                       </div>
                     ) : (
                       candidates.map((candidate) => (
                         <SelectItem key={candidate.id} value={candidate.id}>
-                          <div className="flex flex-col">
-                            <span className="font-medium">{candidate.name}</span>
-                            <span className="text-sm text-muted-foreground">{candidate.email}</span>
+ <div className="flex flex-col">
+ <span className="font-medium">{candidate.name}</span>
+ <span className="text-sm text-muted-foreground">{candidate.email}</span>
                           </div>
                         </SelectItem>
                       ))
@@ -291,13 +291,13 @@ export function TestAssignmentPage() {
                   </SelectContent>
                 </Select>
                 {!loadingCandidates && candidates.length === 0 && (
-                  <p className="text-sm text-muted-foreground">
+ <p className="text-sm text-muted-foreground">
                     No candidates found in your organization. Please add candidates first.
                   </p>
                 )}
               </div>
 
-              <div className="space-y-2">
+ <div className="space-y-2">
                 <Label htmlFor="job">Select Job (Optional)</Label>
                 <Select value={selectedJob} onValueChange={setSelectedJob} disabled={loadingJobs}>
                   <SelectTrigger>
@@ -308,28 +308,28 @@ export function TestAssignmentPage() {
                   <SelectContent>
                     <SelectItem value="none">No specific job</SelectItem>
                     {jobs.length === 0 && !loadingJobs ? (
-                      <div className="px-2 py-4 text-sm text-muted-foreground text-center">
+ <div className="px-2 py-4 text-sm text-muted-foreground text-center">
                         No jobs found. Tests can be assigned without selecting a job.
                       </div>
                     ) : (
                       jobs.map((job) => (
                         <SelectItem key={job.id} value={job.id}>
-                          <div className="flex flex-col">
-                            <span className="font-medium">{job.title}</span>
-                            <span className="text-sm text-muted-foreground">{job.department} • {job.companyName}</span>
-                            {job.location && <span className="text-xs text-muted-foreground">{job.location}</span>}
+ <div className="flex flex-col">
+ <span className="font-medium">{job.title}</span>
+ <span className="text-sm text-muted-foreground">{job.department} • {job.companyName}</span>
+ {job.location && <span className="text-xs text-muted-foreground">{job.location}</span>}
                           </div>
                         </SelectItem>
                       ))
                     )}
                   </SelectContent>
                 </Select>
-                <p className="text-xs text-muted-foreground">
+ <p className="text-xs text-muted-foreground">
                   Selecting a job will include job details in the test assignment email.
                 </p>
               </div>
 
-              <div className="space-y-2">
+ <div className="space-y-2">
                 <Label htmlFor="role">Role</Label>
                 <Input
                   id="role"
@@ -339,7 +339,7 @@ export function TestAssignmentPage() {
                 />
               </div>
 
-              <div className="space-y-2">
+ <div className="space-y-2">
                 <Label htmlFor="testType">Test Type</Label>
                 <Select value={testType} onValueChange={(value: "mcq" | "coding" | "both") => setTestType(value)}>
                   <SelectTrigger>
@@ -353,7 +353,7 @@ export function TestAssignmentPage() {
                 </Select>
               </div>
 
-              <div className="space-y-2">
+ <div className="space-y-2">
                 <Label htmlFor="difficulty">Difficulty Level</Label>
                 <Select value={difficulty} onValueChange={setDifficulty}>
                   <SelectTrigger>
@@ -367,27 +367,27 @@ export function TestAssignmentPage() {
                 </Select>
               </div>
 
-              <div className="space-y-2">
+ <div className="space-y-2">
                 <Label htmlFor="duration">Duration (minutes)</Label>
                 <Input id="duration" type="number" value={duration} onChange={(e) => setDuration(e.target.value)} />
               </div>
 
-              <div className="space-y-4 pt-4 border-t">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="useAI" className="text-sm font-medium">AI-Powered Generation</Label>
-                  <div className="flex items-center space-x-2">
+ <div className="space-y-4 pt-4 border-t">
+ <div className="flex items-center justify-between">
+ <Label htmlFor="useAI" className="text-sm font-medium">AI-Powered Generation</Label>
+ <div className="flex items-center space-x-2">
                     <Switch
                       id="useAI"
                       checked={useAI}
                       onCheckedChange={setUseAI}
                     />
-                    <Sparkles className="w-4 h-4 text-primary" />
+ <Sparkles className="w-4 h-4 text-primary" />
                   </div>
                 </div>
                 
                 {useAI && (
                   <>
-                    <div className="space-y-2">
+ <div className="space-y-2">
                       <Label htmlFor="candidateLevel">Experience Level (Optional)</Label>
                       <Select value={candidateLevel} onValueChange={setCandidateLevel}>
                         <SelectTrigger>
@@ -404,9 +404,9 @@ export function TestAssignmentPage() {
                       </Select>
                     </div>
 
-                    <div className="space-y-2">
+ <div className="space-y-2">
                       <Label htmlFor="skills">Specific Skills (Optional)</Label>
-                      <div className="flex gap-2">
+ <div className="flex gap-2">
                         <Input
                           id="skills"
                           placeholder="e.g., React, Node.js, TypeScript"
@@ -415,19 +415,19 @@ export function TestAssignmentPage() {
                           onKeyPress={handleKeyPress}
                         />
                         <Button onClick={addSkill} size="sm" variant="outline" type="button">
-                          <Plus className="w-4 h-4" />
+ <Plus className="w-4 h-4" />
                         </Button>
                       </div>
                       {specificSkills.length > 0 && (
-                        <div className="flex flex-wrap gap-1 mt-2">
+ <div className="flex flex-wrap gap-1 mt-2">
                           {specificSkills.map((skill) => (
-                            <Badge key={skill} variant="secondary" className="text-xs">
+ <Badge key={skill} variant="secondary" className="text-xs">
                               {skill}
                               <button
                                 onClick={() => removeSkill(skill)}
-                                className="ml-1 hover:bg-secondary-foreground/20 rounded-full p-0.5"
+ className="ml-1 hover:bg-secondary-foreground/20 rounded-full p-0.5"
                               >
-                                <X className="w-3 h-3" />
+ <X className="w-3 h-3" />
                               </button>
                             </Badge>
                           ))}
@@ -438,8 +438,8 @@ export function TestAssignmentPage() {
                 )}
               </div>
 
-              <Button onClick={generateAIQuestions} disabled={isGenerating || !role || !difficulty} className="w-full">
-                {useAI ? <Sparkles className="w-4 h-4 mr-2" /> : <Wand2 className="w-4 h-4 mr-2" />}
+ <Button onClick={generateAIQuestions} disabled={isGenerating || !role || !difficulty} className="w-full">
+ {useAI ? <Sparkles className="w-4 h-4 mr-2" /> : <Wand2 className="w-4 h-4 mr-2" />}
                 {isGenerating ? "Generating..." : useAI ? "Generate AI Questions" : "Generate Template Questions"}
               </Button>
             </CardContent>
@@ -447,18 +447,18 @@ export function TestAssignmentPage() {
         </div>
 
         {/* Questions Management */}
-        <div className="lg:col-span-2">
+ <div className="lg:col-span-2">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center justify-between">
+ <CardTitle className="flex items-center justify-between">
                 Questions ({questions.length})
-                <div className="flex gap-2">
+ <div className="flex gap-2">
                   <Button onClick={addMCQQuestion} size="sm" variant="outline">
-                    <Plus className="w-4 h-4 mr-2" />
+ <Plus className="w-4 h-4 mr-2" />
                     Add MCQ
                   </Button>
                   <Button onClick={addCodingQuestion} size="sm" variant="outline">
-                    <Plus className="w-4 h-4 mr-2" />
+ <Plus className="w-4 h-4 mr-2" />
                     Add Coding
                   </Button>
                 </div>
@@ -466,27 +466,27 @@ export function TestAssignmentPage() {
             </CardHeader>
             <CardContent>
               {questions.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
+ <div className="text-center py-8 text-muted-foreground">
                   No questions added yet. Add questions manually or generate with AI.
                 </div>
               ) : (
-                <div className="space-y-4">
+ <div className="space-y-4">
                   {questions.map((question, index) => (
                     <Card key={question.id}>
-                      <CardHeader className="pb-3">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
+ <CardHeader className="pb-3">
+ <div className="flex items-center justify-between">
+ <div className="flex items-center gap-2">
                             <Badge variant={question.type === "mcq" ? "default" : "secondary"}>
                               {question.type.toUpperCase()}
                             </Badge>
-                            <span className="text-sm text-muted-foreground">Question {index + 1}</span>
+ <span className="text-sm text-muted-foreground">Question {index + 1}</span>
                           </div>
                           <Button onClick={() => removeQuestion(question.id)} size="sm" variant="ghost">
-                            <Trash2 className="w-4 h-4" />
+ <Trash2 className="w-4 h-4" />
                           </Button>
                         </div>
                       </CardHeader>
-                      <CardContent className="space-y-3">
+ <CardContent className="space-y-3">
                         <div>
                           <Label>Question</Label>
                           <Textarea
@@ -497,10 +497,10 @@ export function TestAssignmentPage() {
                         </div>
 
                         {question.type === "mcq" && (
-                          <div className="space-y-2">
+ <div className="space-y-2">
                             <Label>Options</Label>
                             {question.options?.map((option, optionIndex) => (
-                              <div key={optionIndex} className="flex items-center gap-2">
+ <div key={optionIndex} className="flex items-center gap-2">
                                 <Input
                                   value={option}
                                   onChange={(e) => {
@@ -523,12 +523,12 @@ export function TestAssignmentPage() {
                         )}
 
                         {question.type === "coding" && (
-                          <div className="space-y-2">
+ <div className="space-y-2">
                             <Label>Test Cases</Label>
                             {question.testCases?.map((testCase, testIndex) => (
-                              <div key={testIndex} className="grid grid-cols-2 gap-2">
+ <div key={testIndex} className="grid grid-cols-2 gap-2">
                                 <div>
-                                  <Label className="text-xs">Input</Label>
+ <Label className="text-xs">Input</Label>
                                   <Textarea
                                     value={testCase.input}
                                     onChange={(e) => {
@@ -541,7 +541,7 @@ export function TestAssignmentPage() {
                                   />
                                 </div>
                                 <div>
-                                  <Label className="text-xs">Expected Output</Label>
+ <Label className="text-xs">Expected Output</Label>
                                   <Textarea
                                     value={testCase.output}
                                     onChange={(e) => {
@@ -566,14 +566,14 @@ export function TestAssignmentPage() {
           </Card>
 
           {questions.length > 0 && (
-            <div className="mt-6">
+ <div className="mt-6">
               <Button 
                 onClick={assignTest} 
                 disabled={isAssigning || !selectedCandidate || candidates.length === 0} 
-                className="w-full" 
+ className="w-full" 
                 size="lg"
               >
-                <Send className="w-4 h-4 mr-2" />
+ <Send className="w-4 h-4 mr-2" />
                 {isAssigning 
                   ? "Assigning Test..." 
                   : candidates.length === 0 

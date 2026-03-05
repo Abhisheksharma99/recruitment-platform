@@ -5,7 +5,7 @@ import { Users, Brain, Shield, CheckCircle } from "lucide-react"
 
 export function AboutSection() {
   const stats = [
-    { value: "500+", label: "Companies Trust Us", color: "text-blue-600" },
+    { value: "500+", label: "Companies Trust Us", color: "text-primary" },
     { value: "50K+", label: "Successful Hires", color: "text-green-600" },
     { value: "24/7", label: "AI-Powered Support", color: "text-purple-600" },
     { value: "99.9%", label: "Platform Uptime", color: "text-orange-600" },
@@ -35,8 +35,8 @@ export function AboutSection() {
       icon: Users,
       title: "HR Technology Experts",
       description: "15+ years of experience in building recruitment and HR management solutions for enterprise clients",
-      color: "from-blue-500 to-blue-600",
-      shadow: "shadow-blue-500/30",
+      color: "from-primary to-primary/80",
+      shadow: "shadow-primary/20",
     },
     {
       icon: Brain,
@@ -49,56 +49,56 @@ export function AboutSection() {
       icon: Shield,
       title: "Security & Compliance",
       description: "Former cybersecurity professionals ensuring enterprise-grade security and global compliance standards",
-      color: "from-purple-500 to-purple-600",
+      color: "from-chart-4 to-chart-4/80",
       shadow: "shadow-purple-500/30",
     },
   ]
 
   return (
-    <section id="about" className="py-20 bg-gradient-to-b from-white to-gray-50 dark:from-gray-900 dark:to-gray-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-2xl sm:text-3xl md:text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+ <section id="about" className="py-20 bg-gradient-to-b from-white to-gray-50 dark:from-gray-900 dark:to-gray-800">
+ <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+ <div className="text-center mb-16">
+ <h2 className="text-2xl sm:text-3xl md:text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground mb-4">
             About NCHRecruitPro
           </h2>
-          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+ <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
             Leading the future of recruitment technology with AI-powered solutions that transform how organizations hire and manage talent
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-16 items-center mb-20">
+ <div className="grid lg:grid-cols-2 gap-16 items-center mb-20">
           <div>
-            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
+ <h3 className="text-2xl font-bold text-foreground mb-6">
               Our Mission
             </h3>
-            <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">
+ <p className="text-lg text-muted-foreground mb-6">
               To revolutionize recruitment and human resource management through cutting-edge AI technology,
               making talent acquisition more efficient, fair, and data-driven for organizations worldwide.
             </p>
-            <p className="text-lg text-gray-600 dark:text-gray-300 mb-8">
+ <p className="text-lg text-muted-foreground mb-8">
               We believe that the right technology can eliminate bias, reduce time-to-hire, and help companies
               build diverse, high-performing teams that drive business success.
             </p>
 
-            <div className="grid grid-cols-2 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
               {stats.map((stat, index) => (
-                <div key={index} className="text-center">
-                  <div className={`text-3xl font-bold ${stat.color} mb-2`}>{stat.value}</div>
-                  <div className="text-gray-600 dark:text-gray-300">{stat.label}</div>
+ <div key={index} className="text-center">
+ <div className={`text-3xl font-bold ${stat.color} mb-2`}>{stat.value}</div>
+ <div className="text-muted-foreground">{stat.label}</div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/30 dark:to-blue-800/30 rounded-2xl p-8 backdrop-blur-sm border border-blue-100 dark:border-blue-700/50">
-            <h4 className="text-xl font-bold text-gray-900 dark:text-white mb-6">Why Choose Us?</h4>
-            <div className="space-y-4">
+ <div className="bg-gradient-to-br from-primary/5 to-primary/10 rounded-2xl p-8 backdrop-blur-sm border border-primary/15">
+ <h4 className="text-xl font-bold text-foreground mb-6">Why Choose Us?</h4>
+ <div className="space-y-4">
               {reasons.map((reason, index) => (
-                <div key={index} className="flex items-start">
-                  <CheckCircle className="w-6 h-6 text-green-500 mr-3 mt-1 flex-shrink-0" />
+ <div key={index} className="flex items-start">
+ <CheckCircle className="w-6 h-6 text-green-500 mr-3 mt-1 flex-shrink-0" />
                   <div>
-                    <h5 className="font-semibold text-gray-900 dark:text-white">{reason.title}</h5>
-                    <p className="text-gray-600 dark:text-gray-300">{reason.description}</p>
+ <h5 className="font-semibold text-foreground">{reason.title}</h5>
+ <p className="text-muted-foreground">{reason.description}</p>
                   </div>
                 </div>
               ))}
@@ -107,24 +107,24 @@ export function AboutSection() {
         </div>
 
         {/* Team Section */}
-        <div className="text-center mb-12">
-          <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+ <div className="text-center mb-12">
+ <h3 className="text-2xl font-bold text-foreground mb-4">
             Built by Experts
           </h3>
-          <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+ <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             Our team combines decades of experience in HR technology, artificial intelligence, and enterprise software development
           </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-8">
+ <div className="grid md:grid-cols-3 gap-8">
           {team.map((member, index) => (
-            <Card key={index} className="border border-blue-100 dark:border-blue-700/50 shadow-xl hover:shadow-2xl bg-white dark:bg-gray-800 backdrop-blur-sm hover:border-blue-300 dark:hover:border-blue-700 transition-all duration-300 text-center group">
+ <Card key={index} className="border border-primary/15 shadow-xl hover:shadow-2xl bg-card backdrop-blur-sm hover:border-primary/40 transition-all duration-300 text-center group">
               <CardHeader>
-                <div className={`w-20 h-20 bg-gradient-to-br ${member.color} rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg ${member.shadow} group-hover:scale-110 transition-transform`}>
-                  <member.icon className="w-10 h-10 text-white" />
+ <div className={`w-20 h-20 bg-gradient-to-br ${member.color} rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg ${member.shadow} group-hover:scale-110 transition-transform`}>
+ <member.icon className="w-10 h-10 text-white" />
                 </div>
-                <CardTitle className="text-xl font-bold">{member.title}</CardTitle>
-                <CardDescription className="text-base">{member.description}</CardDescription>
+ <CardTitle className="text-xl font-bold">{member.title}</CardTitle>
+ <CardDescription className="text-base">{member.description}</CardDescription>
               </CardHeader>
             </Card>
           ))}

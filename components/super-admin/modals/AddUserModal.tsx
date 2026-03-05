@@ -323,17 +323,17 @@ export function UserModal({
 
   return (
     <ResponsiveModal open={isOpen} onOpenChange={onClose}>
-      <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+ <ResponsiveModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <ResponsiveModalHeader>
-          <ResponsiveModalTitle className="flex items-center gap-2">
+ <ResponsiveModalTitle className="flex items-center gap-2">
             {isSuperAdmin ? (
-              <Crown className="h-5 w-5 text-yellow-500" />
+ <Crown className="h-5 w-5 text-yellow-500" />
             ) : (
-              <Settings className="h-5 w-5 text-blue-500" />
+ <Settings className="h-5 w-5 text-blue-500" />
             )}
             {isEdit ? 'Edit User' : 'Add New User'}
             {!isEdit && (
-              <span className="text-sm font-normal text-gray-500">
+ <span className="text-sm font-normal text-muted-foreground">
                 ({isSuperAdmin ? 'Super Admin' : 'Admin'})
               </span>
             )}
@@ -351,71 +351,71 @@ export function UserModal({
         </ResponsiveModalHeader>
 
         {success && createdUser && !isEdit ? (
-          <div className="space-y-6">
-            <Alert className="border-green-200 bg-green-50 dark:bg-green-950 dark:border-green-800">
-              <CheckCircle className="h-4 w-4" />
-              <AlertDescription className="text-green-800 dark:text-green-200">
+ <div className="space-y-6">
+ <Alert className="border-green-200 bg-green-50 dark:bg-green-950 dark:border-green-800">
+ <CheckCircle className="h-4 w-4" />
+ <AlertDescription className="text-green-800 dark:text-green-200">
                 User {isEdit ? 'updated' : 'created'} successfully! 
                 {!isEdit && ' Default password: Welcome2025!'}
               </AlertDescription>
             </Alert>
             
-            <div className="bg-white dark:bg-gray-900 rounded-lg p-4 border">
-              <h3 className="font-medium mb-2">User Details</h3>
-              <div className="grid grid-cols-2 gap-4 text-sm">
+ <div className="bg-white dark:bg-card rounded-lg p-4 border">
+ <h3 className="font-medium mb-2">User Details</h3>
+ <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <Label>Name</Label>
-                  <p className="font-medium">{createdUser.name}</p>
+ <p className="font-medium">{createdUser.name}</p>
                 </div>
                 <div>
                   <Label>Email</Label>
-                  <p className="font-medium">{createdUser.email}</p>
+ <p className="font-medium">{createdUser.email}</p>
                 </div>
                 <div>
                   <Label>Role</Label>
-                  <p className="font-medium">{createdUser.role}</p>
+ <p className="font-medium">{createdUser.role}</p>
                 </div>
                 <div>
                   <Label>Status</Label>
-                  <p className="font-medium">{createdUser.status || 'Active'}</p>
+ <p className="font-medium">{createdUser.status || 'Active'}</p>
                 </div>
                 {(selectedTenant || getCurrentTenantDisplay()) && (
-                  <div className="col-span-2">
+ <div className="col-span-2">
                     <Label>Tenant</Label>
-                    <p className="font-medium">{selectedTenant?.companyName || getCurrentTenantDisplay()}</p>
+ <p className="font-medium">{selectedTenant?.companyName || getCurrentTenantDisplay()}</p>
                   </div>
                 )}
-                <div className="col-span-2">
+ <div className="col-span-2">
                   <Label>Subscription Tier</Label>
-                  <p className="font-medium">{createdUser.subscription?.tier || 'N/A'}</p>
+ <p className="font-medium">{createdUser.subscription?.tier || 'N/A'}</p>
                 </div>
               </div>
             </div>
             
-            <div className="flex space-x-2">
+ <div className="flex space-x-2">
               {mode !== 'tenant-creation' && (
                 <Button onClick={handleCreateAnother} variant="outline">
                   Create Another User
                 </Button>
               )}
-              <Button onClick={onClose} className="flex-1">
+ <Button onClick={onClose} className="flex-1">
                 {mode === 'tenant-creation' ? 'Continue' : 'Done'}
               </Button>
             </div>
           </div>
         ) : (
-          <div className="space-y-6">
+ <div className="space-y-6">
             {error && (
               <Alert variant="destructive">
-                <AlertCircle className="h-4 w-4" />
+ <AlertCircle className="h-4 w-4" />
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
+ <div className="grid grid-cols-2 gap-4">
+ <div className="space-y-2">
                 <Label htmlFor="name">
-                  <User className="h-4 w-4 inline mr-1" />
+ <User className="h-4 w-4 inline mr-1" />
                   Full Name *
                 </Label>
                 <Input
@@ -428,9 +428,9 @@ export function UserModal({
                   disabled={loading}
                 />
               </div>
-              <div className="space-y-2">
+ <div className="space-y-2">
                 <Label htmlFor="email">
-                  <Mail className="h-4 w-4 inline mr-1" />
+ <Mail className="h-4 w-4 inline mr-1" />
                   Email Address *
                 </Label>
                 <Input
@@ -446,9 +446,9 @@ export function UserModal({
               </div>
             </div>
 
-            <div className="space-y-2">
+ <div className="space-y-2">
               <Label htmlFor="role">
-                <Shield className="h-4 w-4 inline mr-1" />
+ <Shield className="h-4 w-4 inline mr-1" />
                 Role *
               </Label>
               <Select 
@@ -469,15 +469,15 @@ export function UserModal({
 
             {/* Tenant Selection - Only for super admin in standalone mode */}
             {shouldShowTenantSelection && (
-              <div className="space-y-2">
+ <div className="space-y-2">
                 <Label htmlFor="tenant">
-                  <Building className="h-4 w-4 inline mr-1" />
+ <Building className="h-4 w-4 inline mr-1" />
                   Tenant *
                 </Label>
                 {loadingTenants ? (
-                  <div className="flex items-center space-x-2 p-3 border rounded-md">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span className="text-sm">Loading tenants...</span>
+ <div className="flex items-center space-x-2 p-3 border rounded-md">
+ <Loader2 className="h-4 w-4 animate-spin" />
+ <span className="text-sm">Loading tenants...</span>
                   </div>
                 ) : (
                   <Select 
@@ -491,9 +491,9 @@ export function UserModal({
                     <SelectContent>
                       {tenants.map((tenant) => (
                         <SelectItem key={tenant.id} value={tenant.id}>
-                          <div className="flex flex-col">
-                            <span className="font-medium">{tenant.companyName}</span>
-                            <span className="text-xs text-gray-500">
+ <div className="flex flex-col">
+ <span className="font-medium">{tenant.companyName}</span>
+ <span className="text-xs text-muted-foreground">
                               {tenant.plan.toUpperCase()} • {tenant.subscriptionStatus}
                             </span>
                           </div>
@@ -505,10 +505,10 @@ export function UserModal({
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
+ <div className="grid grid-cols-2 gap-4">
+ <div className="space-y-2">
                 <Label htmlFor="phone">
-                  <Phone className="h-4 w-4 inline mr-1" />
+ <Phone className="h-4 w-4 inline mr-1" />
                   Phone Number
                 </Label>
                 <Input
@@ -520,9 +520,9 @@ export function UserModal({
                   disabled={loading}
                 />
               </div>
-              <div className="space-y-2">
+ <div className="space-y-2">
                 <Label htmlFor="location">
-                  <MapPin className="h-4 w-4 inline mr-1" />
+ <MapPin className="h-4 w-4 inline mr-1" />
                   Location
                 </Label>
                 <Input
@@ -535,10 +535,10 @@ export function UserModal({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
+ <div className="grid grid-cols-2 gap-4">
+ <div className="space-y-2">
                 <Label htmlFor="department">
-                  <Building className="h-4 w-4 inline mr-1" />
+ <Building className="h-4 w-4 inline mr-1" />
                   Department
                 </Label>
                 <Input
@@ -550,9 +550,9 @@ export function UserModal({
                 />
               </div>
               {shouldShowJobTitle && (
-                <div className="space-y-2">
+ <div className="space-y-2">
                   <Label htmlFor="title">
-                    <Briefcase className="h-4 w-4 inline mr-1" />
+ <Briefcase className="h-4 w-4 inline mr-1" />
                     Job Title *
                   </Label>
                   <Input
@@ -569,12 +569,12 @@ export function UserModal({
 
             {/* Info box about tenant assignment */}
             {mode === 'tenant-creation' && (
-              <div className="p-4 bg-blue-50 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800">
-                <h3 className="font-medium text-blue-800 dark:text-blue-200 mb-2">
-                  <Building className="h-4 w-4 inline mr-1" />
+ <div className="p-4 bg-blue-50 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800">
+ <h3 className="font-medium text-blue-800 dark:text-blue-200 mb-2">
+ <Building className="h-4 w-4 inline mr-1" />
                   Automatic Assignment
                 </h3>
-                <p className="text-sm text-blue-700 dark:text-blue-300">
+ <p className="text-sm text-blue-700 dark:text-blue-300">
                   This user will be automatically assigned to the tenant being created. Tenant and company IDs will be set automatically.
                 </p>
               </div>
@@ -582,12 +582,12 @@ export function UserModal({
 
             {/* Admin restriction notice */}
             {isAdmin && mode === 'standalone' && (
-              <div className="p-4 bg-amber-50 dark:bg-amber-950 rounded-lg border border-amber-200 dark:border-amber-800">
-                <h3 className="font-medium text-amber-800 dark:text-amber-200 mb-2">
-                  <Settings className="h-4 w-4 inline mr-1" />
+ <div className="p-4 bg-amber-50 dark:bg-amber-950 rounded-lg border border-amber-200 dark:border-amber-800">
+ <h3 className="font-medium text-amber-800 dark:text-amber-200 mb-2">
+ <Settings className="h-4 w-4 inline mr-1" />
                   Admin Restriction
                 </h3>
-                <p className="text-sm text-amber-700 dark:text-amber-300">
+ <p className="text-sm text-amber-700 dark:text-amber-300">
                   As an admin, you can only create users within your own tenant. The user will be automatically assigned to your tenant.
                 </p>
               </div>
@@ -595,12 +595,12 @@ export function UserModal({
 
             {/* Selected tenant info for super admin */}
             {shouldShowTenantSelection && selectedTenant && (
-              <div className="p-4 bg-green-50 dark:bg-green-950 rounded-lg border border-green-200 dark:border-green-800">
-                <h3 className="font-medium text-green-800 dark:text-green-200 mb-2">
-                  <Building className="h-4 w-4 inline mr-1" />
+ <div className="p-4 bg-green-50 dark:bg-green-950 rounded-lg border border-green-200 dark:border-green-800">
+ <h3 className="font-medium text-green-800 dark:text-green-200 mb-2">
+ <Building className="h-4 w-4 inline mr-1" />
                   Selected Tenant
                 </h3>
-                <div className="text-sm text-green-700 dark:text-green-300">
+ <div className="text-sm text-green-700 dark:text-green-300">
                   <p><strong>Company:</strong> {selectedTenant.companyName}</p>
                   <p><strong>Plan:</strong> {selectedTenant.plan.toUpperCase()}</p>
                   <p><strong>Status:</strong> {selectedTenant.subscriptionStatus}</p>
@@ -609,26 +609,26 @@ export function UserModal({
             )}
 
             {/* Default password info */}
-            <div className="p-4 bg-yellow-50 dark:bg-yellow-950 rounded-lg border border-yellow-200 dark:border-yellow-800">
-              <h3 className="font-medium text-yellow-800 dark:text-yellow-200 mb-2">
-                <Shield className="h-4 w-4 inline mr-1" />
+ <div className="p-4 bg-yellow-50 dark:bg-yellow-950 rounded-lg border border-yellow-200 dark:border-yellow-800">
+ <h3 className="font-medium text-yellow-800 dark:text-yellow-200 mb-2">
+ <Shield className="h-4 w-4 inline mr-1" />
                 Default Password
               </h3>
-              <p className="text-sm text-yellow-700 dark:text-yellow-300">
+ <p className="text-sm text-yellow-700 dark:text-yellow-300">
                 {isEdit 
                   ? 'User password will remain unchanged unless reset separately.'
-                  : <>The user will be created with password: <code className="bg-yellow-100 dark:bg-yellow-900 px-2 py-1 rounded">Welcome2025!</code> and will be required to change it on first login.</>
+ : <>The user will be created with password: <code className="bg-yellow-100 dark:bg-yellow-900 px-2 py-1 rounded">Welcome2025!</code> and will be required to change it on first login.</>
                 }
               </p>
             </div>
 
-            <div className="flex space-x-2">
+ <div className="flex space-x-2">
               <Button 
                 onClick={handleSubmit}
-                className="flex-1" 
+ className="flex-1" 
                 disabled={loading}
               >
-                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+ {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {loading 
                   ? (isEdit ? "Updating..." : "Creating...") 
                   : (isEdit ? "Update User" : "Create User Account")

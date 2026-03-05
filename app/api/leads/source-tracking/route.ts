@@ -372,19 +372,25 @@ async function getAttributionAnalysis(tenantId: string, timeRange: any, model: s
 }
 
 async function getTrendAnalysis(tenantId: string, timeRange: any, granularity: string) {
-  const interval = granularity === 'daily' ? '1 day' : granularity === 'weekly' ? '1 week' : '1 month'
+  // Whitelist granularity to prevent SQL injection
+  const granularityMap: Record<string, { truncUnit: string, interval: string }> = {
+    'daily': { truncUnit: 'day', interval: '1 day' },
+    'weekly': { truncUnit: 'week', interval: '1 week' },
+    'monthly': { truncUnit: 'month', interval: '1 month' },
+  }
+  const safeGranularity = granularityMap[granularity] || granularityMap['daily']
 
   const trendsQuery = `
     WITH date_series AS (
       SELECT generate_series(
-        DATE_TRUNC('${granularity}', $2::timestamp),
-        DATE_TRUNC('${granularity}', $3::timestamp),
-        INTERVAL '${interval}'
+        DATE_TRUNC('${safeGranularity.truncUnit}', $2::timestamp),
+        DATE_TRUNC('${safeGranularity.truncUnit}', $3::timestamp),
+        INTERVAL '${safeGranularity.interval}'
       ) as period_date
     ),
     lead_stats AS (
       SELECT
-        DATE_TRUNC('${granularity}', l.created_at) as period_date,
+        DATE_TRUNC('${safeGranularity.truncUnit}', l.created_at) as period_date,
         COALESCE(ls.name, 'Unknown') as source_name,
         COUNT(*) as lead_count,
         AVG(l.quality_score) as avg_quality,
@@ -393,7 +399,7 @@ async function getTrendAnalysis(tenantId: string, timeRange: any, granularity: s
       LEFT JOIN lead_sources ls ON l.source_id = ls.id
       WHERE l.tenant_id = $1
         AND l.created_at BETWEEN $2 AND $3
-      GROUP BY DATE_TRUNC('${granularity}', l.created_at), ls.name
+      GROUP BY DATE_TRUNC('${safeGranularity.truncUnit}', l.created_at), ls.name
     )
     SELECT
       ds.period_date as date,

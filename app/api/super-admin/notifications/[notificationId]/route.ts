@@ -5,7 +5,7 @@ import { verifySuperAdminAuth } from '@/lib/auth/super-admin-auth'
 // GET /api/super-admin/notifications/[notificationId] - Get single notification
 export async function GET(
   req: NextRequest,
-  { params }: { params: { notificationId: string } }
+  { params }: { params: Promise<{ notificationId: string }> }
 ) {
   try {
     const authResult = await verifySuperAdminAuth(req)
@@ -13,7 +13,7 @@ export async function GET(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { notificationId } = params
+    const { notificationId } = await params
 
     const result = await executeQuery(`
       SELECT
@@ -58,7 +58,7 @@ export async function GET(
 // PATCH /api/super-admin/notifications/[notificationId] - Update notification
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { notificationId: string } }
+  { params }: { params: Promise<{ notificationId: string }> }
 ) {
   try {
     const authResult = await verifySuperAdminAuth(req)
@@ -66,7 +66,7 @@ export async function PATCH(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { notificationId } = params
+    const { notificationId } = await params
     const body = await req.json()
     const { isRead, isArchived } = body
 
@@ -129,7 +129,7 @@ export async function PATCH(
 // DELETE /api/super-admin/notifications/[notificationId] - Delete notification
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { notificationId: string } }
+  { params }: { params: Promise<{ notificationId: string }> }
 ) {
   try {
     const authResult = await verifySuperAdminAuth(req)
@@ -137,7 +137,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { notificationId } = params
+    const { notificationId } = await params
 
     const result = await executeQuery(`
       DELETE FROM super_admin_notifications
