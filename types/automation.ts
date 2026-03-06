@@ -1,5 +1,21 @@
 // Automation Engine Type Definitions
 
+export interface Product {
+  id: string
+  name: string
+  tagline: string
+  description: string
+  url: string
+  category: string
+  features: string[]
+  targetAudience: string
+  keywords: string[]
+  tone: 'professional' | 'casual' | 'friendly' | 'technical' | 'humorous'
+  isDefault: boolean
+  createdAt: string
+  updatedAt: string
+}
+
 export interface SubredditRule {
   subreddit: string
   tone: 'professional' | 'casual' | 'friendly' | 'technical' | 'humorous'
@@ -36,6 +52,9 @@ export interface AutomationConfig {
   maxRepliesPerSubredditPerDay: number
   minTimeBetweenSameSubredditMinutes: number
   maxActionsPerHour: number
+
+  // Product selection
+  activeProductId?: string
 
   // Metadata
   updatedAt: string
@@ -78,6 +97,7 @@ export interface ScheduledPost {
   status: 'pending' | 'posted' | 'failed' | 'cancelled'
   postedAt?: string
   error?: string
+  productId?: string
   isRecurring: boolean
   recurringSchedule?: {
     dayOfWeek: number // 0=Sunday, 6=Saturday

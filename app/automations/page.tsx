@@ -12,6 +12,14 @@ import { Slider } from '@/components/ui/slider'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { DashboardLayout } from '@/components/layouts/dashboard-layout'
 import { ActivityLog } from '@/components/automations/activity-log'
 import {
@@ -23,6 +31,11 @@ import {
   useAddScheduledPost,
   useDeleteScheduledPost,
   useRunAutoPost,
+  useProducts,
+  useAddProduct,
+  useUpdateProduct,
+  useDeleteProduct,
+  useGeneratePost,
 } from '@/hooks/use-automations'
 import {
   Bot,
@@ -40,9 +53,13 @@ import {
   RefreshCw,
   Calendar,
   X,
+  Package,
+  Pencil,
+  ExternalLink,
+  Sparkles,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import type { AutomationConfig, AutomationLogEntry } from '@/types/automation'
+import type { AutomationConfig, Product } from '@/types/automation'
 
 // Chip Input component for subreddits/keywords
 function ChipInput({
@@ -100,15 +117,35 @@ const RUN_INTERVALS = [
   { value: 360, label: 'Every 6hr' },
 ]
 
+const CATEGORIES = ['SaaS', 'Mobile App', 'Browser Extension', 'Desktop App', 'API / Developer Tool', 'Marketplace', 'Other']
+
+const emptyProductForm: Omit<Product, 'id' | 'createdAt' | 'updatedAt'> = {
+  name: '',
+  tagline: '',
+  description: '',
+  url: '',
+  category: '',
+  features: [],
+  targetAudience: '',
+  keywords: [],
+  tone: 'professional',
+  isDefault: false,
+}
+
 export default function AutomationsPage() {
   const { data: config, isLoading: configLoading } = useAutomationConfig()
   const { data: status, isLoading: statusLoading } = useAutomationStatus()
   const { data: scheduledPosts } = useScheduledPosts()
+  const { data: products } = useProducts()
   const updateConfig = useUpdateAutomationConfig()
   const runAutomation = useRunAutomation()
   const addPost = useAddScheduledPost()
   const deletePost = useDeleteScheduledPost()
   const runAutoPost = useRunAutoPost()
+  const addProduct = useAddProduct()
+  const updateProduct = useUpdateProduct()
+  const deleteProduct = useDeleteProduct()
+  const generatePostMutation = useGeneratePost()
 
   const [activeTab, setActiveTab] = useState('auto-reply')
   const [localConfig, setLocalConfig] = useState<Partial<AutomationConfig>>({})
@@ -118,6 +155,12 @@ export default function AutomationsPage() {
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
+  // Product dialog state
+  const [productDialogOpen, setProductDialogOpen] = useState(false)
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null)
+  const [productForm, setProductForm] = useState(emptyProductForm)
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null)
+
   // New post form
   const [newPost, setNewPost] = useState({
     subreddit: '',
@@ -125,6 +168,7 @@ export default function AutomationsPage() {
     body: '',
     scheduledAt: '',
     isRecurring: false,
+    productId: '',
   })
 
   // Merge fetched config into local state
@@ -143,6 +187,9 @@ export default function AutomationsPage() {
 
   const effectiveConfig = { ...config, ...localConfig } as AutomationConfig
 
+  // Derived: selected product for auto-reply
+  const selectedProduct = products?.find((p) => p.id === localConfig.activeProductId)
+
   // Automation loop
   const runCycle = useCallback(async () => {
     try {
@@ -158,7 +205,6 @@ export default function AutomationsPage() {
     if (isRunning && effectiveConfig.runIntervalMinutes) {
       const ms = effectiveConfig.runIntervalMinutes * 60 * 1000
       intervalRef.current = setInterval(runCycle, ms)
-      // Also set up the countdown
       setNextRunIn(effectiveConfig.runIntervalMinutes)
       countdownRef.current = setInterval(() => {
         setNextRunIn((prev) => (prev !== null && prev > 0 ? prev - 1 : effectiveConfig.runIntervalMinutes))
@@ -203,12 +249,12 @@ export default function AutomationsPage() {
       body: newPost.body,
       scheduledAt: newPost.scheduledAt || new Date().toISOString(),
       isRecurring: newPost.isRecurring,
+      productId: newPost.productId || undefined,
     })
-    setNewPost({ subreddit: '', title: '', body: '', scheduledAt: '', isRecurring: false })
+    setNewPost({ subreddit: '', title: '', body: '', scheduledAt: '', isRecurring: false, productId: '' })
   }
 
   const handleClearLogs = async () => {
-    // Clear logs by saving empty array via config update
     try {
       await fetch('/api/automations/config', {
         method: 'PUT',
@@ -219,6 +265,66 @@ export default function AutomationsPage() {
     } catch {
       toast.error('Failed to clear logs')
     }
+  }
+
+  // Product CRUD handlers
+  const openAddProduct = () => {
+    setEditingProduct(null)
+    setProductForm({ ...emptyProductForm })
+    setProductDialogOpen(true)
+  }
+
+  const openEditProduct = (product: Product) => {
+    setEditingProduct(product)
+    setProductForm({
+      name: product.name,
+      tagline: product.tagline,
+      description: product.description,
+      url: product.url,
+      category: product.category,
+      features: product.features,
+      targetAudience: product.targetAudience,
+      keywords: product.keywords,
+      tone: product.tone,
+      isDefault: product.isDefault,
+    })
+    setProductDialogOpen(true)
+  }
+
+  const handleSaveProduct = async () => {
+    if (!productForm.name) {
+      toast.error('Product name is required')
+      return
+    }
+    if (editingProduct) {
+      await updateProduct.mutateAsync({ ...productForm, id: editingProduct.id })
+    } else {
+      await addProduct.mutateAsync(productForm)
+    }
+    setProductDialogOpen(false)
+  }
+
+  const handleDeleteProduct = async (id: string) => {
+    await deleteProduct.mutateAsync(id)
+    setDeleteConfirmId(null)
+    // If deleted product was the active one, clear it
+    if (localConfig.activeProductId === id) {
+      setLocalConfig((p) => ({ ...p, activeProductId: undefined }))
+      await updateConfig.mutateAsync({ activeProductId: undefined })
+    }
+  }
+
+  const handleGeneratePost = async () => {
+    if (!newPost.productId || !newPost.subreddit) {
+      toast.error('Select a product and enter a subreddit first')
+      return
+    }
+    const result = await generatePostMutation.mutateAsync({
+      productId: newPost.productId,
+      subreddit: newPost.subreddit,
+    })
+    setNewPost((p) => ({ ...p, title: result.title, body: result.body }))
+    toast.success('Post content generated')
   }
 
   if (configLoading || statusLoading) {
@@ -345,10 +451,11 @@ export default function AutomationsPage() {
 
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-          <TabsList className="grid grid-cols-4 w-full max-w-[600px]">
+          <TabsList className="grid grid-cols-5 w-full max-w-[700px]">
             <TabsTrigger value="auto-reply">Auto-Reply</TabsTrigger>
             <TabsTrigger value="auto-post">Auto-Post</TabsTrigger>
             <TabsTrigger value="activity">Activity</TabsTrigger>
+            <TabsTrigger value="products">Products</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
           </TabsList>
 
@@ -364,43 +471,49 @@ export default function AutomationsPage() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <Label>Product Name</Label>
-                      <Input
-                        value={localConfig.productName ?? ''}
-                        onChange={(e) =>
-                          setLocalConfig((p) => ({ ...p, productName: e.target.value }))
-                        }
-                        placeholder="My Product"
-                      />
-                    </div>
-                    <div>
-                      <Label>Product URL</Label>
-                      <Input
-                        value={localConfig.productUrl ?? ''}
-                        onChange={(e) =>
-                          setLocalConfig((p) => ({ ...p, productUrl: e.target.value }))
-                        }
-                        placeholder="https://myproduct.com"
-                      />
-                    </div>
-                  </div>
-
+                  {/* Product Selector */}
                   <div>
-                    <Label>Product Description</Label>
-                    <Textarea
-                      value={localConfig.productDescription ?? ''}
-                      onChange={(e) =>
-                        setLocalConfig((p) => ({ ...p, productDescription: e.target.value }))
+                    <Label>Product</Label>
+                    <Select
+                      value={localConfig.activeProductId ?? 'none'}
+                      onValueChange={(v) =>
+                        setLocalConfig((p) => ({
+                          ...p,
+                          activeProductId: v === 'none' ? undefined : v,
+                        }))
                       }
-                      placeholder="Brief description of your product..."
-                      rows={2}
-                    />
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a product..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">No product selected</SelectItem>
+                        {products?.map((p) => (
+                          <SelectItem key={p.id} value={p.id}>
+                            {p.name} {p.isDefault ? '(Default)' : ''}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
 
+                  {/* Selected Product Summary */}
+                  {selectedProduct && (
+                    <div className="p-3 rounded-lg border bg-muted/30 space-y-1">
+                      <div className="flex items-center justify-between">
+                        <p className="font-medium text-sm">{selectedProduct.name}</p>
+                        <Badge variant="outline" className="text-xs">{selectedProduct.category}</Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground">{selectedProduct.tagline}</p>
+                      <p className="text-xs text-muted-foreground truncate">{selectedProduct.url}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {selectedProduct.features.length} features | Tone: {selectedProduct.tone}
+                      </p>
+                    </div>
+                  )}
+
                   <div>
-                    <Label>Tone</Label>
+                    <Label>Tone Override</Label>
                     <Select
                       value={localConfig.tone ?? 'professional'}
                       onValueChange={(v) =>
@@ -633,6 +746,27 @@ export default function AutomationsPage() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
+                    <Label>Product (optional)</Label>
+                    <Select
+                      value={newPost.productId || 'none'}
+                      onValueChange={(v) =>
+                        setNewPost((p) => ({ ...p, productId: v === 'none' ? '' : v }))
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a product..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">None</SelectItem>
+                        {products?.map((p) => (
+                          <SelectItem key={p.id} value={p.id}>
+                            {p.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
                     <Label>Subreddit</Label>
                     <Input
                       value={newPost.subreddit}
@@ -642,6 +776,24 @@ export default function AutomationsPage() {
                       placeholder="SaaS"
                     />
                   </div>
+
+                  {/* Generate Post Button */}
+                  {newPost.productId && newPost.subreddit && (
+                    <Button
+                      variant="outline"
+                      className="w-full"
+                      onClick={handleGeneratePost}
+                      disabled={generatePostMutation.isPending}
+                    >
+                      {generatePostMutation.isPending ? (
+                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                      ) : (
+                        <Sparkles className="h-4 w-4 mr-2" />
+                      )}
+                      Generate Post with AI
+                    </Button>
+                  )}
+
                   <div>
                     <Label>Title</Label>
                     <Input
@@ -764,6 +916,12 @@ export default function AutomationsPage() {
                                   Weekly
                                 </Badge>
                               )}
+                              {post.productId && (
+                                <Badge variant="secondary" className="text-xs">
+                                  <Package className="h-3 w-3 mr-1" />
+                                  {products?.find((pr) => pr.id === post.productId)?.name || 'Product'}
+                                </Badge>
+                              )}
                             </div>
                             <p className="font-medium text-sm truncate">{post.title}</p>
                             <p className="text-xs text-muted-foreground mt-0.5">
@@ -847,48 +1005,152 @@ export default function AutomationsPage() {
             />
           </TabsContent>
 
-          {/* Tab 4: Settings & Rules */}
+          {/* Tab 4: Products */}
+          <TabsContent value="products" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      <Package className="h-5 w-5" />
+                      Product Catalog
+                    </CardTitle>
+                    <CardDescription>
+                      Manage products used across auto-reply and auto-post features
+                    </CardDescription>
+                  </div>
+                  <Button onClick={openAddProduct}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Product
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {!products || products.length === 0 ? (
+                  <div className="text-center py-12 text-muted-foreground">
+                    <Package className="h-10 w-10 mx-auto mb-3 opacity-40" />
+                    <p className="text-sm">No products yet</p>
+                    <p className="text-xs mt-1">Add your first product to get started</p>
+                  </div>
+                ) : (
+                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {products.map((product) => (
+                      <div
+                        key={product.id}
+                        className="border rounded-lg p-4 space-y-3 relative"
+                      >
+                        {product.isDefault && (
+                          <Badge className="absolute top-2 right-2 text-xs bg-green-100 text-green-800">
+                            Default
+                          </Badge>
+                        )}
+                        <div>
+                          <h3 className="font-semibold text-sm">{product.name}</h3>
+                          <p className="text-xs text-muted-foreground mt-0.5">{product.tagline}</p>
+                        </div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <Badge variant="outline" className="text-xs">{product.category}</Badge>
+                          <Badge variant="secondary" className="text-xs">
+                            {product.features.length} features
+                          </Badge>
+                          <Badge variant="secondary" className="text-xs">
+                            {product.tone}
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground line-clamp-2">
+                          {product.description}
+                        </p>
+                        <a
+                          href={product.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs text-blue-600 hover:underline flex items-center gap-1"
+                        >
+                          <ExternalLink className="h-3 w-3" />
+                          {product.url}
+                        </a>
+                        {product.keywords.length > 0 && (
+                          <div className="flex flex-wrap gap-1">
+                            {product.keywords.slice(0, 5).map((kw) => (
+                              <Badge key={kw} variant="secondary" className="text-[10px]">
+                                {kw}
+                              </Badge>
+                            ))}
+                            {product.keywords.length > 5 && (
+                              <Badge variant="secondary" className="text-[10px]">
+                                +{product.keywords.length - 5}
+                              </Badge>
+                            )}
+                          </div>
+                        )}
+                        <div className="flex gap-2 pt-1">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => openEditProduct(product)}
+                          >
+                            <Pencil className="h-3 w-3 mr-1" />
+                            Edit
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="text-destructive hover:text-destructive"
+                            onClick={() => setDeleteConfirmId(product.id)}
+                          >
+                            <Trash2 className="h-3 w-3 mr-1" />
+                            Delete
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Tab 5: Settings & Rules */}
           <TabsContent value="settings" className="space-y-4">
             <div className="grid gap-4 lg:grid-cols-2">
-              {/* Product Configuration */}
+              {/* Default Product Selector */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Default Product Configuration</CardTitle>
+                  <CardTitle>Default Product for Auto-Reply</CardTitle>
                   <CardDescription>
-                    Product info used for all auto-generated replies
+                    Select which product is used when auto-reply runs
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div>
-                    <Label>Product Name</Label>
-                    <Input
-                      value={localConfig.productName ?? ''}
-                      onChange={(e) =>
-                        setLocalConfig((p) => ({ ...p, productName: e.target.value }))
-                      }
-                    />
-                  </div>
-                  <div>
-                    <Label>Product Description</Label>
-                    <Textarea
-                      value={localConfig.productDescription ?? ''}
-                      onChange={(e) =>
-                        setLocalConfig((p) => ({ ...p, productDescription: e.target.value }))
-                      }
-                      rows={3}
-                    />
-                  </div>
-                  <div>
-                    <Label>Product URL</Label>
-                    <Input
-                      value={localConfig.productUrl ?? ''}
-                      onChange={(e) =>
-                        setLocalConfig((p) => ({ ...p, productUrl: e.target.value }))
-                      }
-                    />
-                  </div>
+                  <Select
+                    value={localConfig.activeProductId ?? 'none'}
+                    onValueChange={(v) =>
+                      setLocalConfig((p) => ({
+                        ...p,
+                        activeProductId: v === 'none' ? undefined : v,
+                      }))
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a product..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">No product selected</SelectItem>
+                      {products?.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.name} {p.isDefault ? '(Default)' : ''}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {selectedProduct && (
+                    <div className="p-3 rounded-lg border bg-muted/30">
+                      <p className="font-medium text-sm">{selectedProduct.name}</p>
+                      <p className="text-xs text-muted-foreground">{selectedProduct.tagline}</p>
+                    </div>
+                  )}
                   <Button onClick={handleSaveConfig} disabled={updateConfig.isPending}>
-                    Save Product Info
+                    Save Default Product
                   </Button>
                 </CardContent>
               </Card>
@@ -1027,6 +1289,168 @@ export default function AutomationsPage() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Product Add/Edit Dialog */}
+      <Dialog open={productDialogOpen} onOpenChange={setProductDialogOpen}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{editingProduct ? 'Edit Product' : 'Add Product'}</DialogTitle>
+            <DialogDescription>
+              {editingProduct
+                ? 'Update product details below.'
+                : 'Fill in the product details below.'}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <Label>Name *</Label>
+                <Input
+                  value={productForm.name}
+                  onChange={(e) => setProductForm((p) => ({ ...p, name: e.target.value }))}
+                  placeholder="Product name"
+                />
+              </div>
+              <div>
+                <Label>Category</Label>
+                <Select
+                  value={productForm.category || 'Other'}
+                  onValueChange={(v) => setProductForm((p) => ({ ...p, category: v }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CATEGORIES.map((cat) => (
+                      <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div>
+              <Label>Tagline</Label>
+              <Input
+                value={productForm.tagline}
+                onChange={(e) => setProductForm((p) => ({ ...p, tagline: e.target.value }))}
+                placeholder="Short one-liner"
+              />
+            </div>
+            <div>
+              <Label>Description</Label>
+              <Textarea
+                value={productForm.description}
+                onChange={(e) => setProductForm((p) => ({ ...p, description: e.target.value }))}
+                placeholder="Full product description..."
+                rows={3}
+              />
+            </div>
+            <div>
+              <Label>URL</Label>
+              <Input
+                value={productForm.url}
+                onChange={(e) => setProductForm((p) => ({ ...p, url: e.target.value }))}
+                placeholder="https://myproduct.com"
+              />
+            </div>
+            <div>
+              <Label>Features</Label>
+              <ChipInput
+                value={productForm.features}
+                onChange={(v) => setProductForm((p) => ({ ...p, features: v }))}
+                placeholder="Type feature and press Enter"
+              />
+            </div>
+            <div>
+              <Label>Target Audience</Label>
+              <Input
+                value={productForm.targetAudience}
+                onChange={(e) => setProductForm((p) => ({ ...p, targetAudience: e.target.value }))}
+                placeholder="Who is this for?"
+              />
+            </div>
+            <div>
+              <Label>Keywords</Label>
+              <ChipInput
+                value={productForm.keywords}
+                onChange={(v) => setProductForm((p) => ({ ...p, keywords: v }))}
+                placeholder="Type keyword and press Enter"
+              />
+            </div>
+            <div>
+              <Label>Tone</Label>
+              <Select
+                value={productForm.tone}
+                onValueChange={(v) =>
+                  setProductForm((p) => ({ ...p, tone: v as Product['tone'] }))
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="professional">Professional</SelectItem>
+                  <SelectItem value="casual">Casual</SelectItem>
+                  <SelectItem value="friendly">Friendly</SelectItem>
+                  <SelectItem value="technical">Technical</SelectItem>
+                  <SelectItem value="humorous">Humorous</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center justify-between">
+              <div>
+                <Label>Set as Default</Label>
+                <p className="text-xs text-muted-foreground">
+                  Used by default for auto-reply
+                </p>
+              </div>
+              <Switch
+                checked={productForm.isDefault}
+                onCheckedChange={(v) => setProductForm((p) => ({ ...p, isDefault: v }))}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setProductDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSaveProduct}
+              disabled={addProduct.isPending || updateProduct.isPending}
+            >
+              {(addProduct.isPending || updateProduct.isPending) && (
+                <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+              )}
+              {editingProduct ? 'Update' : 'Add'} Product
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={!!deleteConfirmId} onOpenChange={() => setDeleteConfirmId(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Product</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete this product? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteConfirmId(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => deleteConfirmId && handleDeleteProduct(deleteConfirmId)}
+              disabled={deleteProduct.isPending}
+            >
+              {deleteProduct.isPending && <RefreshCw className="h-4 w-4 mr-2 animate-spin" />}
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   )
 }

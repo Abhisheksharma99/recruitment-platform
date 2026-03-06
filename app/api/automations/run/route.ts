@@ -5,6 +5,7 @@ import type {
   AutomationConfig,
   AutomationLogEntry,
   AutomationRunResult,
+  Product,
 } from '@/types/automation'
 
 const DATA_DIR = path.join(process.cwd(), 'data', 'automations')
@@ -138,8 +139,19 @@ function getActionsInLastHour(logs: AutomationLogEntry[]): number {
 
 async function generateReply(
   post: RedditPost,
-  config: AutomationConfig
+  config: AutomationConfig,
+  product?: Product
 ): Promise<string> {
+  const productName = product?.name || config.productName
+  const productUrl = product?.url || config.productUrl
+  const productDescription = product?.description || config.productDescription
+  const tone = config.tone || product?.tone || 'professional'
+
+  // Build richer context if we have a Product
+  const productContext = product
+    ? `Product: ${product.name} — ${product.tagline}. ${product.description}. Key features: ${product.features.join(', ')}. Target audience: ${product.targetAudience}.`
+    : `The product: ${productDescription}`
+
   // Try OpenAI if available
   const apiKey = process.env.OPENAI_API_KEY
   if (apiKey) {
@@ -155,7 +167,7 @@ async function generateReply(
           messages: [
             {
               role: 'system',
-              content: `You are a helpful Reddit commenter. Write a ${config.tone} reply to a Reddit post. The reply should be genuinely helpful and naturally mention ${config.productName} (${config.productUrl}) as a relevant solution where appropriate. Keep it under 150 words. Do not be overly promotional. The product: ${config.productDescription}`,
+              content: `You are a helpful Reddit commenter. Write a ${tone} reply to a Reddit post. The reply should be genuinely helpful and naturally mention ${productName} (${productUrl}) as a relevant solution where appropriate. Keep it under 150 words. Do not be overly promotional. ${productContext}`,
             },
             {
               role: 'user',
@@ -176,7 +188,7 @@ async function generateReply(
   }
 
   // Template fallback
-  return `Great question! Based on what you're describing, you might want to check out ${config.productName} (${config.productUrl}). ${config.productDescription}. It could be a good fit for what you're looking for. Happy to share more details if you're interested!`
+  return `Great question! Based on what you're describing, you might want to check out ${productName} (${productUrl}). ${productDescription}. It could be a good fit for what you're looking for. Happy to share more details if you're interested!`
 }
 
 // POST - Run a single auto-reply cycle
@@ -220,8 +232,16 @@ export async function POST(request: NextRequest) {
       logEntries: [],
     }
 
-    // Validate config
-    if (!effectiveConfig.subreddits.length || !effectiveConfig.productName) {
+    // Resolve active product if set
+    let activeProduct: Product | undefined
+    if (effectiveConfig.activeProductId) {
+      const products = await readJsonFile<Product[]>('products.json', [])
+      activeProduct = products.find((p) => p.id === effectiveConfig.activeProductId)
+    }
+
+    // Validate config - allow product name from either config or active product
+    const hasProductName = activeProduct?.name || effectiveConfig.productName
+    if (!effectiveConfig.subreddits.length || !hasProductName) {
       const entry = createLogEntry('error', 'Missing subreddits or product name in config', 'error')
       logEntries.push(entry)
       await appendLogs(logEntries)
@@ -339,7 +359,7 @@ export async function POST(request: NextRequest) {
 
       // Generate reply
       try {
-        const reply = await generateReply(post, effectiveConfig)
+        const reply = await generateReply(post, effectiveConfig, activeProduct)
         result.generated++
         logEntries.push(
           createLogEntry(

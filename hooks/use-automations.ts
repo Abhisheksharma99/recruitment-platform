@@ -6,6 +6,7 @@ import type {
   AutomationRunResult,
   ScheduledPost,
   AutomationLogEntry,
+  Product,
 } from '@/types/automation'
 
 // Query Keys
@@ -15,6 +16,7 @@ export const automationKeys = {
   status: () => [...automationKeys.all, 'status'] as const,
   logs: () => [...automationKeys.all, 'logs'] as const,
   scheduledPosts: () => [...automationKeys.all, 'scheduled-posts'] as const,
+  products: () => [...automationKeys.all, 'products'] as const,
 }
 
 // API Functions
@@ -194,6 +196,119 @@ export function useRunAutoPost() {
     },
     onError: (error: Error) => {
       toast.error(`Auto-post failed: ${error.message}`)
+    },
+  })
+}
+
+// ---- Product Hooks ----
+
+async function fetchProducts(): Promise<Product[]> {
+  const res = await fetch('/api/automations/products')
+  if (!res.ok) throw new Error('Failed to fetch products')
+  const data = await res.json()
+  return data.products
+}
+
+async function addProduct(product: Partial<Product>): Promise<Product[]> {
+  const res = await fetch('/api/automations/products', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(product),
+  })
+  if (!res.ok) throw new Error('Failed to add product')
+  const data = await res.json()
+  return data.products
+}
+
+async function updateProduct(product: Partial<Product>): Promise<Product[]> {
+  const res = await fetch('/api/automations/products', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(product),
+  })
+  if (!res.ok) throw new Error('Failed to update product')
+  const data = await res.json()
+  return data.products
+}
+
+async function deleteProduct(productId: string): Promise<Product[]> {
+  const res = await fetch(`/api/automations/products?id=${productId}`, {
+    method: 'DELETE',
+  })
+  if (!res.ok) throw new Error('Failed to delete product')
+  const data = await res.json()
+  return data.products
+}
+
+async function generatePost(params: { productId: string; subreddit: string }): Promise<{ title: string; body: string }> {
+  const res = await fetch('/api/automations/products/generate-post', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  })
+  if (!res.ok) throw new Error('Failed to generate post')
+  const data = await res.json()
+  return { title: data.title, body: data.body }
+}
+
+export function useProducts() {
+  return useQuery({
+    queryKey: automationKeys.products(),
+    queryFn: fetchProducts,
+    staleTime: 5 * 60 * 1000,
+  })
+}
+
+export function useAddProduct() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: addProduct,
+    onSuccess: (products) => {
+      toast.success('Product added')
+      queryClient.setQueryData(automationKeys.products(), products)
+    },
+    onError: (error: Error) => {
+      toast.error(`Failed to add product: ${error.message}`)
+    },
+  })
+}
+
+export function useUpdateProduct() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: updateProduct,
+    onSuccess: (products) => {
+      toast.success('Product updated')
+      queryClient.setQueryData(automationKeys.products(), products)
+    },
+    onError: (error: Error) => {
+      toast.error(`Failed to update product: ${error.message}`)
+    },
+  })
+}
+
+export function useDeleteProduct() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: deleteProduct,
+    onSuccess: (products) => {
+      toast.success('Product deleted')
+      queryClient.setQueryData(automationKeys.products(), products)
+    },
+    onError: (error: Error) => {
+      toast.error(`Failed to delete product: ${error.message}`)
+    },
+  })
+}
+
+export function useGeneratePost() {
+  return useMutation({
+    mutationFn: generatePost,
+    onError: (error: Error) => {
+      toast.error(`Failed to generate post: ${error.message}`)
     },
   })
 }

@@ -188,6 +188,7 @@ export async function PUT(request: NextRequest) {
         body: postData.body || '',
         scheduledAt: postData.scheduledAt || now,
         status: 'pending',
+        productId: postData.productId,
         isRecurring: postData.isRecurring || false,
         recurringSchedule: postData.recurringSchedule,
         createdAt: now,
