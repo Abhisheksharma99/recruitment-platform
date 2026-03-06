@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
 
     // Handle SSE streaming for real-time messages
     if (stream) {
-      const headers = new Headers({
+      const sseHeaders = new Headers({
         'Content-Type': 'text/event-stream',
         'Cache-Control': 'no-cache',
         'Connection': 'keep-alive',
@@ -23,39 +23,76 @@ export async function GET(request: NextRequest) {
         'Access-Control-Allow-Headers': 'Cache-Control'
       });
 
+      const userId = user.id;
+      const tenantId = user.tenantId;
+      let lastChecked = new Date().toISOString();
+
       const encoder = new TextEncoder();
-      const stream = new ReadableStream({
+      const sseStream = new ReadableStream({
         start(controller) {
           // Send initial connection message
           const data = `data: ${JSON.stringify({ type: 'connected', timestamp: new Date().toISOString() })}\n\n`;
           controller.enqueue(encoder.encode(data));
 
-          // Set up interval to check for new messages (in real implementation, use WebSocket or database triggers)
+          // Poll for new messages every 5 seconds
           const interval = setInterval(async () => {
             try {
-              // Check for new messages (simplified)
-              const newMessageData = `data: ${JSON.stringify({
-                type: 'heartbeat',
-                timestamp: new Date().toISOString()
-              })}\n\n`;
-              controller.enqueue(encoder.encode(newMessageData));
+              // Check for new messages since last check
+              const newMessages = await executeQuery(`
+                SELECT
+                  m.id,
+                  m.conversation_id as "conversationId",
+                  m.sender_id as "senderId",
+                  m.content,
+                  m.created_at as "timestamp",
+                  m.read_at IS NOT NULL as "read",
+                  u.name as "senderName",
+                  u.role as "senderRole"
+                FROM messages m
+                LEFT JOIN users u ON m.sender_id = u.id
+                JOIN conversations c ON m.conversation_id = c.id
+                WHERE (c.candidate_id = $1 OR c.recruiter_id = $1)
+                AND c.tenant_id = $2
+                AND m.sender_id != $1
+                AND m.created_at > $3
+                ORDER BY m.created_at ASC
+                LIMIT 10
+              `, [userId, tenantId, lastChecked]);
+
+              if (newMessages.rows.length > 0) {
+                lastChecked = newMessages.rows[newMessages.rows.length - 1].timestamp;
+
+                for (const msg of newMessages.rows) {
+                  const msgData = `data: ${JSON.stringify({
+                    type: 'new_message',
+                    data: msg
+                  })}\n\n`;
+                  controller.enqueue(encoder.encode(msgData));
+                }
+              } else {
+                // Send heartbeat
+                const heartbeat = `data: ${JSON.stringify({
+                  type: 'heartbeat',
+                  timestamp: new Date().toISOString()
+                })}\n\n`;
+                controller.enqueue(encoder.encode(heartbeat));
+              }
             } catch (error) {
-              console.error('SSE error:', error);
+              console.error('SSE poll error:', error);
             }
-          }, 30000);
+          }, 5000);
 
           // Cleanup on close
           const cleanup = () => {
             clearInterval(interval);
-            controller.close();
+            try { controller.close(); } catch {}
           };
 
-          // Handle client disconnect
           request.signal?.addEventListener('abort', cleanup);
         }
       });
 
-      return new Response(stream, { headers });
+      return new Response(sseStream, { headers: sseHeaders });
     }
 
     if (conversationId) {

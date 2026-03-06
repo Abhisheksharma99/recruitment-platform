@@ -504,15 +504,7 @@ class EnhancedJobSpyService:
         contacts['emails'] = list(set(contacts['emails']))[:5]
         contacts['phones'] = list(set(contacts['phones']))[:3]
         
-        # Predict common email patterns
-        if website and not contacts['emails']:
-            domain = self._extract_domain(website)
-            if domain:
-                contacts['emails'] = [
-                    f"careers@{domain}",
-                    f"hr@{domain}",
-                    f"jobs@{domain}"
-                ]
+        # Note: We no longer guess email patterns - only use verified emails from job postings
         
         return contacts
 
@@ -915,27 +907,14 @@ class EnhancedJobSpyService:
         return metrics
 
     def _find_social_profiles(self, company_name: str) -> Dict:
-        """Find social media profiles"""
-        clean_name = self._clean_company_name(company_name)
-        
-        return {
-            'linkedin': f"https://linkedin.com/company/{clean_name}",
-            'twitter': f"https://twitter.com/{clean_name}",
-            'facebook': f"https://facebook.com/{clean_name}",
-            'crunchbase': f"https://crunchbase.com/organization/{clean_name}"
-        }
+        """Find social media profiles - returns empty until verified"""
+        # TODO: Use actual API lookups to verify social profiles exist
+        return {}
 
     def _fetch_recent_news(self, company_name: str) -> List[Dict]:
-        """Fetch recent news about company (simulated)"""
-        # In production, use news API
-        return [
-            {
-                'title': f"{company_name} announces expansion",
-                'date': datetime.now().isoformat(),
-                'source': 'Industry News',
-                'relevance': 'high'
-            }
-        ]
+        """Fetch recent news about company"""
+        # TODO: Integrate a real news API (e.g., NewsAPI, Google News RSS)
+        return []
 
     def _generate_description(self, company: Dict) -> str:
         """Generate company description based on available data"""
@@ -988,31 +967,12 @@ class EnhancedJobSpyService:
 
     @classmethod
     def _mock_scrape_results(cls, criteria: Dict, max_results: int) -> Dict:
-        """Return mock results when JobSpy is not available"""
-        mock_companies = [
-            {
-                'id': 'mock_001',
-                'companyName': 'TechCorp Solutions',
-                'companyWebsite': 'https://www.techcorp.example.com',
-                'companyDomain': 'techcorp.example.com',
-                'locations': ['San Francisco, CA'],
-                'companySize': '201-500',
-                'hiringSignals': {
-                    'total_openings': 15,
-                    'departments_hiring': ['Engineering', 'Product'],
-                    'urgent_hiring': True,
-                    'high_growth': True
-                },
-                'leadScore': 85,
-                'confidenceScore': 75,
-                'reasonForMatch': 'Rapidly expanding tech company with urgent engineering needs'
-            }
-        ]
-        
+        """Return empty results when JobSpy is not available"""
         return {
-            'success': True,
-            'companies': mock_companies[:max_results],
-            'message': 'Using mock data - JobSpy not installed'
+            'success': False,
+            'companies': [],
+            'total_companies': 0,
+            'message': 'JobSpy is not installed. Install with: pip install -U python-jobspy'
         }
 
 # Initialize service
@@ -1114,9 +1074,15 @@ def validate_leads():
         # Score and validate
         validated = []
         for company in companies:
-            # Add scoring logic
-            score = random.randint(60, 95)  # Placeholder
-            company['leadScore'] = score
+            # Calculate score based on available data
+            score = 0
+            if company.get('companyWebsite'): score += 20
+            if company.get('contactInfo', {}).get('emails'): score += 15
+            if company.get('hiringSignals', {}).get('total_openings', 0) > 5: score += 20
+            if company.get('techStack'): score += 10
+            if company.get('locations'): score += 10
+            score = max(score, 25)  # Minimum baseline
+            company['leadScore'] = min(score, 100)
             company['validated'] = True
             validated.append(company)
         

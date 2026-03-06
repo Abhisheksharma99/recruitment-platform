@@ -156,4 +156,4 @@ if __name__ == '__main__':
     logger.info(f"📍 Get Companies: http://localhost:{port}/get-companies")
     logger.info("✅ Returns real job data without complex processing")
 
-    app.run(host='0.0.0.0', port=port, debug=True)
+    app.run(host='0.0.0.0', port=port, debug=os.environ.get('FLASK_DEBUG', 'false').lower() == 'true')

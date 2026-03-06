@@ -1212,49 +1212,60 @@ export default function LeadDiscoveryEnhanced() {
  <div className="min-h-screen bg-background">
  <div className="container mx-auto p-6 space-y-6">
         {/* Header */}
- <div className="flex justify-between items-center">
-          <div>
- <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Enhanced Lead Discovery</h1>
- <p className="text-muted-foreground mt-2">
-              Multi-source lead generation with AI-powered insights and real-time tracking
-            </p>
-          </div>
- <div className="flex gap-3">
-            <Button
-              onClick={() => quickTrendingSearch()}
-              variant="secondary"
-              disabled={isDiscovering}
+ <div className="relative overflow-hidden rounded-xl border border-border bg-card p-6">
+ <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/3" />
+ <div className="relative flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+ <div className="flex items-center gap-3 mb-2">
+ <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+ <Search className="h-5 w-5 text-primary" />
+                </div>
+ <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Lead Discovery</h1>
+              </div>
+ <p className="text-muted-foreground ml-[52px]">
+                Multi-source lead generation with AI-powered insights
+              </p>
+            </div>
+ <div className="flex flex-wrap gap-2 sm:gap-3">
+              <Button
+                onClick={() => quickTrendingSearch()}
+                variant="secondary"
+                disabled={isDiscovering}
+                size="sm"
  className="flex items-center gap-2"
-            >
+              >
  <TrendingUp className="h-4 w-4" />
-              Trending Companies
-            </Button>
-            <Button
-              onClick={exportLeads}
-              variant="outline"
-              disabled={discoveredLeads.length === 0}
+                Trending
+              </Button>
+              <Button
+                onClick={exportLeads}
+                variant="outline"
+                disabled={discoveredLeads.length === 0}
+                size="sm"
  className="flex items-center gap-2"
-            >
+              >
  <Download className="h-4 w-4" />
-              Export CSV ({discoveredLeads.length})
-            </Button>
-            <Button
-              onClick={startDiscovery}
-              disabled={isDiscovering || hasActiveTasks}
+                Export ({discoveredLeads.length})
+              </Button>
+              <Button
+                onClick={startDiscovery}
+                disabled={isDiscovering || hasActiveTasks}
+                size="sm"
  className="flex items-center gap-2"
-            >
-              {isDiscovering ? (
-                <>
+              >
+                {isDiscovering ? (
+                  <>
  <Loader2 className="h-4 w-4 animate-spin" />
-                  Discovering...
-                </>
-              ) : (
-                <>
+                    Discovering...
+                  </>
+                ) : (
+                  <>
  <Play className="h-4 w-4" />
-                  Start Discovery
-                </>
-              )}
-            </Button>
+                    Start Discovery
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
         </div>
 
@@ -1930,10 +1941,22 @@ export default function LeadDiscoveryEnhanced() {
               </CardHeader>
               <CardContent>
                 {discoveredLeads.length === 0 ? (
- <div className="text-center py-8">
- <Search className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
- <p className="text-muted-foreground">No leads discovered yet</p>
- <p className="text-sm text-muted-foreground">Configure your search and start discovery</p>
+ <div className="text-center py-12">
+ <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
+ <Search className="h-8 w-8 text-primary/60" />
+                    </div>
+ <p className="font-medium text-foreground mb-1">No leads discovered yet</p>
+ <p className="text-sm text-muted-foreground mb-4 max-w-[240px] mx-auto">Select a template or configure your search criteria, then click Start Discovery</p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={startDiscovery}
+                      disabled={isDiscovering || hasActiveTasks}
+ className="gap-2"
+                    >
+ <Play className="h-3.5 w-3.5" />
+                      Start Discovery
+                    </Button>
                   </div>
                 ) : (
  <div className="space-y-3 max-h-96 overflow-y-auto">

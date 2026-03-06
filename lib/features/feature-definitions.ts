@@ -275,6 +275,14 @@ export const ALL_FEATURES: Feature[] = [
 
   // LEADS & SOURCING FEATURES
   {
+    id: 'lead_generation',
+    name: 'Lead Generation',
+    description: 'Complete lead generation and management system',
+    category: FeatureCategory.LEADS,
+    availableIn: [SubscriptionPlan.PROFESSIONAL, SubscriptionPlan.ENTERPRISE],
+    defaultEnabled: false
+  },
+  {
     id: 'lead_discovery',
     name: 'Lead Discovery',
     description: 'Discover potential candidates from various sources',
@@ -310,6 +318,22 @@ export const ALL_FEATURES: Feature[] = [
     id: 'lead_ai_scoring',
     name: 'AI Lead Scoring',
     description: 'AI-powered lead quality scoring',
+    category: FeatureCategory.LEADS,
+    availableIn: [SubscriptionPlan.PROFESSIONAL, SubscriptionPlan.ENTERPRISE],
+    defaultEnabled: false
+  },
+  {
+    id: 'lead_sources',
+    name: 'Lead Source Tracking',
+    description: 'Track and analyze lead sources',
+    category: FeatureCategory.LEADS,
+    availableIn: [SubscriptionPlan.PROFESSIONAL, SubscriptionPlan.ENTERPRISE],
+    defaultEnabled: false
+  },
+  {
+    id: 'lead_outreach',
+    name: 'Lead Outreach',
+    description: 'Cold outreach campaigns and email sequences',
     category: FeatureCategory.LEADS,
     availableIn: [SubscriptionPlan.PROFESSIONAL, SubscriptionPlan.ENTERPRISE],
     defaultEnabled: false

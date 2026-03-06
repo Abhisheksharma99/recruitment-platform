@@ -224,7 +224,8 @@ export function MessagingComponent({ candidate, isOpen, onClose }: MessagingComp
         throw new Error(errorData.error || 'Failed to send message')
       }
 
-      const sentMessage: Message = await response.json()
+      const responseData = await response.json()
+      const sentMessage: Message = responseData.message || responseData
 
       // Update conversation with new message (optimistic update)
       setConversation(prev => prev ? {

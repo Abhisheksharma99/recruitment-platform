@@ -9,8 +9,6 @@ export async function GET(
   { params }: { params: Promise<{ recruiterId: string }> }
 ) {
   try {
-    console.log('=== Get/Create Conversation API Started ===')
-
     const user = await getCurrentUser()
     if (!user || !user.tenantId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
@@ -18,48 +16,58 @@ export async function GET(
 
     const { recruiterId } = await params
 
-    console.log(`Finding or creating conversation between ${user.id} and ${recruiterId}`)
-
-    // Check if there's an existing application between this candidate and recruiter
+    // Check for existing conversation in conversations table
     const existingConversation = await executeQuery(`
       SELECT
-        a.id as application_id,
-        a.pipeline,
-        j.title as job_title,
-        u.name as recruiter_name,
-        c.name as company_name
-      FROM applications a
-      INNER JOIN jobs j ON a.job_id = j.id
-      LEFT JOIN users u ON j.posted_by = u.id
-      LEFT JOIN companies c ON j.company_id = c.id
-      WHERE a.candidate_id = $1
-      AND (j.posted_by = $2 OR j.recruiter_id = $2)
-      AND a.tenant_id = $3
-      ORDER BY a.updated_at DESC
+        c.id,
+        c.candidate_id,
+        c.recruiter_id,
+        c.status,
+        c.created_at,
+        c.updated_at
+      FROM conversations c
+      WHERE c.candidate_id = $1 AND c.recruiter_id = $2 AND c.tenant_id = $3
+      ORDER BY c.updated_at DESC
       LIMIT 1
     `, [user.id, recruiterId, user.tenantId])
 
     if (existingConversation.rows.length > 0) {
-      // Return existing conversation
       const conv = existingConversation.rows[0]
-      let messages: any[] = []
 
-      try {
-        if (conv.pipeline) {
-          const pipelineData = typeof conv.pipeline === 'string' ? JSON.parse(conv.pipeline) : conv.pipeline
-          messages = pipelineData.messages || []
-        }
-      } catch (e) {
-        console.error('Error parsing pipeline:', e)
-      }
+      // Get messages for this conversation
+      const messagesResult = await executeQuery(`
+        SELECT
+          m.id,
+          m.sender_id as "senderId",
+          m.content,
+          m.created_at as "timestamp",
+          m.read_at IS NOT NULL as "read",
+          u.name as "senderName",
+          CASE WHEN m.sender_id = $2 THEN 'candidate' ELSE 'recruiter' END as "senderRole"
+        FROM messages m
+        LEFT JOIN users u ON m.sender_id = u.id
+        WHERE m.conversation_id = $1
+        ORDER BY m.created_at ASC
+      `, [conv.id, user.id])
+
+      // Get recruiter info
+      const recruiterInfo = await executeQuery(`
+        SELECT u.name, u.email, c.name as company_name
+        FROM users u
+        LEFT JOIN companies c ON u.company_id = c.id
+        WHERE u.id = $1
+      `, [recruiterId])
+
+      const recruiter = recruiterInfo.rows[0] || {}
+      const messages = messagesResult.rows
 
       return NextResponse.json({
-        id: conv.application_id,
+        id: conv.id,
         participantId: recruiterId,
-        participantName: conv.recruiter_name || 'Unknown Recruiter',
+        participantName: recruiter.name || 'Unknown Recruiter',
         participantRole: 'Recruiter',
-        participantCompany: conv.company_name || 'Unknown Company',
-        jobTitle: conv.job_title || 'General Inquiry',
+        participantCompany: recruiter.company_name || 'Unknown Company',
+        jobTitle: 'General Inquiry',
         messages: messages,
         lastMessage: messages.length > 0 ? messages[messages.length - 1].content : '',
         lastMessageTime: messages.length > 0 ? messages[messages.length - 1].timestamp : new Date().toISOString(),
@@ -69,7 +77,7 @@ export async function GET(
       })
     }
 
-    // No existing application, get recruiter info for new conversation placeholder
+    // No existing conversation - get recruiter info for new conversation placeholder
     const recruiterInfo = await executeQuery(`
       SELECT
         u.id,
@@ -88,9 +96,9 @@ export async function GET(
 
     const recruiter = recruiterInfo.rows[0]
 
-    // Return a placeholder conversation (no application yet - messages will create one)
+    // Return a placeholder conversation - actual conversation will be created on first message
     return NextResponse.json({
-      id: `new_${recruiterId}`, // Placeholder ID
+      id: `new_${recruiterId}`,
       participantId: recruiterId,
       participantName: recruiter.name || 'Unknown Recruiter',
       participantRole: 'Recruiter',
@@ -105,11 +113,7 @@ export async function GET(
     })
 
   } catch (error) {
-    console.error('=== Get/Create Conversation API Error ===')
-    const dbError = error as Error
-    console.error('Error message:', dbError.message)
-    console.error('Stack trace:', dbError.stack)
-
+    console.error('Get/Create Conversation Error:', error)
     return NextResponse.json({
       error: 'Failed to get conversation'
     }, { status: 500 })

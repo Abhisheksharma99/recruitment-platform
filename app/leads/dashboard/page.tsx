@@ -578,7 +578,7 @@ export default function LeadDashboard() {
 
  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Company Information */}
- <div className="bg-white rounded-2xl p-6 shadow-lg border border-border">
+ <div className="bg-card rounded-2xl p-6 shadow-lg border border-border">
  <h4 className="text-lg font-semibold flex items-center gap-2 text-foreground mb-4">
  <div className="h-8 w-8 bg-blue-100 rounded-lg flex items-center justify-center">
  <Building className="h-4 w-4 text-blue-600" />
@@ -609,7 +609,7 @@ export default function LeadDashboard() {
                       </div>
  <div className="flex items-center justify-between py-2 border-b border-border">
  <span className="text-muted-foreground font-medium">Industry:</span>
- <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+ <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
                           {selectedLead.industry || 'Unknown'}
                         </Badge>
                       </div>
@@ -641,7 +641,7 @@ export default function LeadDashboard() {
                 </div>
 
                 {/* Contact Information */}
- <div className="bg-white rounded-2xl p-6 shadow-lg border border-border">
+ <div className="bg-card rounded-2xl p-6 shadow-lg border border-border">
  <h4 className="text-lg font-semibold flex items-center gap-2 text-foreground mb-4">
  <div className="h-8 w-8 bg-green-100 rounded-lg flex items-center justify-center">
  <Users className="h-4 w-4 text-green-600" />
@@ -702,24 +702,24 @@ export default function LeadDashboard() {
                     </div>
 
                     {/* Lead Intelligence */}
- <div className="mt-6 p-4 bg-blue-50 rounded-lg">
- <h5 className="font-medium text-blue-900 mb-3">Lead Intelligence</h5>
+ <div className="mt-6 p-4 bg-primary/5 rounded-lg border border-primary/10">
+ <h5 className="font-medium text-foreground mb-3">Lead Intelligence</h5>
  <div className="grid grid-cols-2 gap-4 text-sm">
                         <div>
- <span className="text-blue-700 font-medium">Quality Score:</span>
- <span className="block text-blue-900 font-semibold">{selectedLead.qualityScore || 0}/100</span>
+ <span className="text-muted-foreground font-medium">Quality Score:</span>
+ <span className="block text-foreground font-semibold">{selectedLead.qualityScore || 0}/100</span>
                         </div>
                         <div>
- <span className="text-blue-700 font-medium">Match Score:</span>
- <span className="block text-blue-900 font-semibold">{selectedLead.matchScore || 0}%</span>
+ <span className="text-muted-foreground font-medium">Match Score:</span>
+ <span className="block text-foreground font-semibold">{selectedLead.matchScore || 0}%</span>
                         </div>
                         <div>
- <span className="text-blue-700 font-medium">Activities:</span>
- <span className="block text-blue-900 font-semibold">{selectedLead.totalActivities || 0}</span>
+ <span className="text-muted-foreground font-medium">Activities:</span>
+ <span className="block text-foreground font-semibold">{selectedLead.totalActivities || 0}</span>
                         </div>
                         <div>
- <span className="text-blue-700 font-medium">Last Activity:</span>
- <span className="block text-blue-900 font-semibold">{formatTimeAgo(selectedLead.lastActivityDate)}</span>
+ <span className="text-muted-foreground font-medium">Last Activity:</span>
+ <span className="block text-foreground font-semibold">{formatTimeAgo(selectedLead.lastActivityDate)}</span>
                         </div>
                       </div>
                     </div>

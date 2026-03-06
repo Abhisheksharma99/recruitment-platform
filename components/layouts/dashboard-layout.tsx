@@ -64,6 +64,7 @@ import {
   Send,
   Globe,
   TrendingUp,
+  Bot,
 } from "lucide-react"
 
 interface NavItem {
@@ -133,6 +134,14 @@ const navigationGroups: NavGroup[] = [
       { title: "Lead Sources", href: "/leads/sources", icon: Globe, roles: ["admin", "recruiter"] },
       { title: "Lead Analytics", href: "/leads/analytics", icon: TrendingUp, roles: ["admin", "recruiter"] },
       { title: "Automation", href: "/leads/automation", icon: Zap, roles: ["admin", "recruiter"] },
+    ]
+  },
+  {
+    title: "Automations",
+    icon: Bot,
+    roles: ["admin", "recruiter"],
+    items: [
+      { title: "Automation Engine", href: "/automations", icon: Bot, roles: ["admin", "recruiter"] },
     ]
   },
   {
@@ -265,10 +274,16 @@ function AppSidebar() {
                                 hasFeature('lead_ai_scoring') ||
                                 hasFeature('lead_outreach') ||
                                 hasFeature('lead_analytics') ||
-                                hasFeature('lead_sources')
+                                hasFeature('lead_sources') ||
+                                hasFeature('lead_automation') ||
+                                hasFeature('lead_campaigns')
 
-      if (item.href.includes('/automation') || item.href.includes('/campaigns')) {
-        return hasFeature('lead_automation') || hasFeature('lead_campaigns')
+      // For automation/campaigns, check specific features OR the general lead feature
+      if (item.href.includes('/automation')) {
+        return hasAnyLeadFeature && (hasFeature('lead_automation') || hasFeature('lead_generation'))
+      }
+      if (item.href.includes('/campaigns')) {
+        return hasAnyLeadFeature && (hasFeature('lead_campaigns') || hasFeature('lead_generation'))
       }
 
       return hasAnyLeadFeature

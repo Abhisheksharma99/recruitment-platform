@@ -418,4 +418,4 @@ if __name__ == '__main__':
     logger.info("📍 Crawl Hiring Posts: http://localhost:5004/crawl-hiring-posts (POST)")
     logger.info("📍 Search Companies Hiring: http://localhost:5004/search-companies-hiring (POST)")
     
-    app.run(host='0.0.0.0', port=5004, debug=True)
+    app.run(host='0.0.0.0', port=5004, debug=os.environ.get('FLASK_DEBUG', 'false').lower() == 'true')

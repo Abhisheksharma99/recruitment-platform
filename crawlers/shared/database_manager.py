@@ -18,12 +18,11 @@ logger = logging.getLogger(__name__)
 class DatabaseManager:
     """Manages database operations for the lead generation system"""
 
-    def __init__(self, connection_string: str = None):
-        self.connection_string = connection_string or os.getenv(
-            'DATABASE_URL',
-            "postgresql://neocodehub:neocodehubDB%401973@34.170.242.126:5432/neocodehub"
-        )
-        self.tenant_id = "tenant_1755800890439_nv43i9"  # Default tenant
+    def __init__(self, connection_string: str = None, tenant_id: str = None):
+        self.connection_string = connection_string or os.getenv('DATABASE_URL')
+        if not self.connection_string:
+            raise ValueError("DATABASE_URL environment variable is required")
+        self.tenant_id = tenant_id or os.getenv('TENANT_ID', '')
 
     def get_connection(self):
         """Get database connection"""

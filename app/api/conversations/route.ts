@@ -135,137 +135,90 @@ export async function GET(request: NextRequest) {
 
     let conversations: any[] = []
 
-    if (user.role === 'candidate') {
-      // Fetch conversations between candidate and recruiters
-      const result = await executeQuery(`
-        SELECT DISTINCT ON (u.id)
-          u.id as recruiter_id,
-          u.name as recruiter_name,
-          u.email as recruiter_email,
-          c.name as company_name,
-          j.title as job_title,
-          a.id as application_id,
-          a.pipeline,
-          a.updated_at
-        FROM applications a
-        INNER JOIN jobs j ON a.job_id = j.id
-        LEFT JOIN users u ON j.posted_by = u.id
-        LEFT JOIN companies c ON j.company_id = c.id
-        WHERE a.candidate_id = $1
-        AND a.tenant_id = $2
-        ORDER BY u.id, a.updated_at DESC
-      `, [user.id, user.tenantId])
+    // Unified conversation fetching using conversations + messages tables
+    const conversationsResult = await executeQuery(`
+      SELECT
+        c.id,
+        c.candidate_id,
+        c.recruiter_id,
+        c.job_id,
+        c.status,
+        c.created_at,
+        c.updated_at,
 
-      const recruiterMap = new Map()
+        -- Candidate info
+        cand.name as candidate_name,
+        cand.email as candidate_email,
 
-      for (const row of result.rows) {
-        if (!recruiterMap.has(row.recruiter_id)) {
-          let messages: any[] = []
-          let lastMessage = ''
-          let lastMessageTime = new Date().toISOString()
-          let unreadCount = 0
+        -- Recruiter info
+        rec.name as recruiter_name,
+        rec.email as recruiter_email,
 
-          try {
-            if (row.pipeline) {
-              const pipelineData = typeof row.pipeline === 'string' ? JSON.parse(row.pipeline) : row.pipeline
-              if (pipelineData.messages && Array.isArray(pipelineData.messages)) {
-                messages = pipelineData.messages
-                if (messages.length > 0) {
-                  const lastMsg = messages[messages.length - 1]
-                  lastMessage = lastMsg.content || ''
-                  lastMessageTime = lastMsg.timestamp || new Date().toISOString()
-                  unreadCount = messages.filter((msg: any) =>
-                    msg.senderRole === 'recruiter' && !msg.read
-                  ).length
-                }
-              }
-            }
-          } catch (e) {
-            console.error('Error parsing pipeline messages:', e)
-          }
+        -- Job info
+        j.title as job_title,
 
-          recruiterMap.set(row.recruiter_id, {
-            id: row.application_id,
-            participantId: row.recruiter_id,
-            participantName: row.recruiter_name || 'Unknown Recruiter',
-            participantRole: 'Recruiter',
-            participantCompany: row.company_name || 'Unknown Company',
-            lastMessage: lastMessage || 'No messages yet',
-            lastMessageTime: lastMessageTime,
-            unreadCount: unreadCount,
-            jobTitle: row.job_title || 'Job Position',
-            messages: messages,
-            starred: false,
-            archived: false,
-          })
-        }
-      }
+        -- Latest message
+        latest_msg.content as last_message,
+        latest_msg.created_at as last_message_time,
 
-      conversations = Array.from(recruiterMap.values())
-    } else if (user.role === 'recruiter') {
-      const result = await executeQuery(`
-        SELECT DISTINCT ON (u.id)
-          u.id as candidate_id,
-          u.name as candidate_name,
-          u.email as candidate_email,
-          j.title as job_title,
-          a.id as application_id,
-          a.pipeline,
-          a.updated_at
-        FROM applications a
-        INNER JOIN jobs j ON a.job_id = j.id
-        LEFT JOIN users u ON a.candidate_id = u.id
-        WHERE (j.posted_by = $1 OR j.recruiter_id = $1)
-        AND a.tenant_id = $2
-        ORDER BY u.id, a.updated_at DESC
-      `, [user.id, user.tenantId])
+        -- Unread count (messages not from current user that are unread)
+        (SELECT COUNT(*) FROM messages msg
+         WHERE msg.conversation_id = c.id
+         AND msg.sender_id != $1
+         AND msg.read_at IS NULL
+         AND msg.tenant_id = $2) as unread_count
 
-      const candidateMap = new Map()
+      FROM conversations c
+      LEFT JOIN users cand ON c.candidate_id = cand.id
+      LEFT JOIN users rec ON c.recruiter_id = rec.id
+      LEFT JOIN jobs j ON c.job_id = j.id
+      LEFT JOIN LATERAL (
+        SELECT content, created_at
+        FROM messages m
+        WHERE m.conversation_id = c.id
+        ORDER BY m.created_at DESC
+        LIMIT 1
+      ) latest_msg ON true
+      WHERE (c.candidate_id = $1 OR c.recruiter_id = $1)
+      AND c.tenant_id = $2
+      ORDER BY COALESCE(latest_msg.created_at, c.updated_at) DESC NULLS LAST
+    `, [user.id, user.tenantId])
 
-      for (const row of result.rows) {
-        if (!candidateMap.has(row.candidate_id)) {
-          let messages: any[] = []
-          let lastMessage = ''
-          let lastMessageTime = new Date().toISOString()
-          let unreadCount = 0
+    for (const row of conversationsResult.rows) {
+      const isCandidate = user.id === row.candidate_id
 
-          try {
-            if (row.pipeline) {
-              const pipelineData = typeof row.pipeline === 'string' ? JSON.parse(row.pipeline) : row.pipeline
-              if (pipelineData.messages && Array.isArray(pipelineData.messages)) {
-                messages = pipelineData.messages
-                if (messages.length > 0) {
-                  const lastMsg = messages[messages.length - 1]
-                  lastMessage = lastMsg.content || ''
-                  lastMessageTime = lastMsg.timestamp || new Date().toISOString()
-                  unreadCount = messages.filter((msg: any) =>
-                    msg.senderRole === 'candidate' && !msg.read
-                  ).length
-                }
-              }
-            }
-          } catch (e) {
-            console.error('Error parsing pipeline messages:', e)
-          }
+      // Get messages for this conversation
+      const messagesResult = await executeQuery(`
+        SELECT
+          m.id,
+          m.sender_id as "senderId",
+          m.content,
+          m.created_at as "timestamp",
+          m.read_at IS NOT NULL as "read",
+          u.name as "senderName",
+          CASE WHEN m.sender_id = $2 THEN 'candidate' ELSE 'recruiter' END as "senderRole"
+        FROM messages m
+        LEFT JOIN users u ON m.sender_id = u.id
+        WHERE m.conversation_id = $1
+        ORDER BY m.created_at ASC
+      `, [row.id, row.candidate_id])
 
-          candidateMap.set(row.candidate_id, {
-            id: row.application_id,
-            participantId: row.candidate_id,
-            participantName: row.candidate_name || 'Unknown Candidate',
-            participantRole: 'Candidate',
-            participantCompany: 'Candidate',
-            lastMessage: lastMessage || 'No messages yet',
-            lastMessageTime: lastMessageTime,
-            unreadCount: unreadCount,
-            jobTitle: row.job_title || 'Job Position',
-            messages: messages,
-            starred: false,
-            archived: false,
-          })
-        }
-      }
-
-      conversations = Array.from(candidateMap.values())
+      conversations.push({
+        id: row.id,
+        participantId: isCandidate ? row.recruiter_id : row.candidate_id,
+        participantName: isCandidate
+          ? (row.recruiter_name || 'Unknown Recruiter')
+          : (row.candidate_name || 'Unknown Candidate'),
+        participantRole: isCandidate ? 'Recruiter' : 'Candidate',
+        participantCompany: isCandidate ? 'Company' : 'Candidate',
+        lastMessage: row.last_message || 'No messages yet',
+        lastMessageTime: row.last_message_time || row.updated_at || new Date().toISOString(),
+        unreadCount: parseInt(row.unread_count) || 0,
+        jobTitle: row.job_title || 'General Inquiry',
+        messages: messagesResult.rows,
+        starred: false,
+        archived: false,
+      })
     }
 
     console.log(`Found ${conversations.length} conversations`)

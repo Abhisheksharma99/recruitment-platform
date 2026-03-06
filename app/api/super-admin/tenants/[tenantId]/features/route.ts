@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { executeQuery, getClient } from "@/lib/db"
 import { getCurrentUser } from "@/lib/auth"
+import { FEATURES, TIER_FEATURES, getAllCategories, getFeaturesByCategory } from "@/lib/features"
 
 // GET - Get tenant features
 export async function GET(
@@ -27,7 +28,7 @@ export async function GET(
     // Get tenant with current settings
     const result = await executeQuery(`
       SELECT id, company_name, plan, settings
-      FROM tenants 
+      FROM tenants
       WHERE id = $1
     `, [tenantId])
 
@@ -36,47 +37,52 @@ export async function GET(
     }
 
     const tenant = result.rows[0]
-    
+
     // Parse settings JSON
-    let settings = {}
+    let settings: Record<string, any> = {}
     try {
-      settings = tenant.settings ? 
-        (typeof tenant.settings === 'string' ? JSON.parse(tenant.settings) : tenant.settings) 
+      settings = tenant.settings ?
+        (typeof tenant.settings === 'string' ? JSON.parse(tenant.settings) : tenant.settings)
         : {}
     } catch {
       settings = {}
     }
 
-    // Available features by plan
-    const availableFeatures = {
-      free: ['basic-matching'],
-      pro: ['basic-matching', 'ai-matching', 'video-interviews', 'advanced-analytics'],
-      enterprise: ['basic-matching', 'ai-matching', 'video-interviews', 'advanced-analytics', 'custom-integrations', 'priority-support']
+    // Map plan names to tier keys used in TIER_FEATURES
+    const planToTier = (plan: string): "free" | "pro" | "enterprise" => {
+      if (plan === 'enterprise') return 'enterprise'
+      if (plan === 'pro' || plan === 'professional') return 'pro'
+      return 'free'
     }
 
     const tenantPlan = tenant.plan || 'free'
-    const enabledFeatures = (settings as any).featuresEnabled || availableFeatures[tenantPlan as keyof typeof availableFeatures] || []
+    const tier = planToTier(tenantPlan)
+    const availableFeaturesForPlan = TIER_FEATURES[tier] || TIER_FEATURES.free
+    const enabledFeatures = settings.featuresEnabled || availableFeaturesForPlan
+
+    // Build categorized feature list from the unified FEATURES definitions
+    const allFeatures = FEATURES.map(f => ({
+      id: f.id,
+      name: f.name,
+      description: f.description,
+      category: f.category,
+      requiredTier: f.requiredTier
+    }))
 
     return NextResponse.json({
       tenantId: tenant.id,
       companyName: tenant.company_name,
       plan: tenantPlan,
-      availableFeatures: availableFeatures[tenantPlan as keyof typeof availableFeatures] || [],
+      availableFeatures: availableFeaturesForPlan,
       enabledFeatures,
-      allFeatures: [
-        { id: 'basic-matching', name: 'Basic Matching', description: 'Basic candidate matching functionality' },
-        { id: 'ai-matching', name: 'AI-Powered Matching', description: 'Advanced AI-driven candidate matching' },
-        { id: 'video-interviews', name: 'Video Interviews', description: 'Built-in video interview capabilities' },
-        { id: 'advanced-analytics', name: 'Advanced Analytics', description: 'Comprehensive reporting and analytics' },
-        { id: 'custom-integrations', name: 'Custom Integrations', description: 'Custom API integrations and webhooks' },
-        { id: 'priority-support', name: 'Priority Support', description: 'Priority customer support and onboarding' }
-      ]
+      allFeatures,
+      categories: getAllCategories()
     })
 
   } catch (error) {
     console.error("Failed to fetch tenant features:", error)
     const dbError = error as Error
-    return NextResponse.json({ 
+    return NextResponse.json({
       error: "Internal server error",
       details: process.env.NODE_ENV === 'development' ? dbError.message : undefined
     }, { status: 500 })
@@ -133,31 +139,34 @@ export async function PUT(
       const tenant = tenantResult.rows[0]
       
       // Parse current settings
-      let currentSettings = {}
+      let currentSettings: Record<string, any> = {}
       try {
-        currentSettings = tenant.settings ? 
-          (typeof tenant.settings === 'string' ? JSON.parse(tenant.settings) : tenant.settings) 
+        currentSettings = tenant.settings ?
+          (typeof tenant.settings === 'string' ? JSON.parse(tenant.settings) : tenant.settings)
           : {}
       } catch {
         currentSettings = {}
       }
 
-      // Validate features against plan
-      const availableFeatures = {
-        free: ['basic-matching'],
-        pro: ['basic-matching', 'ai-matching', 'video-interviews', 'advanced-analytics'],
-        enterprise: ['basic-matching', 'ai-matching', 'video-interviews', 'advanced-analytics', 'custom-integrations', 'priority-support']
+      // Map plan names to tier keys
+      const planToTier = (plan: string): "free" | "pro" | "enterprise" => {
+        if (plan === 'enterprise') return 'enterprise'
+        if (plan === 'pro' || plan === 'professional') return 'pro'
+        return 'free'
       }
 
       const tenantPlan = tenant.plan || 'free'
-      const allowedFeatures = availableFeatures[tenantPlan as keyof typeof availableFeatures] || []
-      
-      // Filter out features not available in current plan
-      const validFeatures = features.filter((feature: string) => allowedFeatures.includes(feature))
-      
+      const tier = planToTier(tenantPlan)
+      const allowedFeatures = TIER_FEATURES[tier] || TIER_FEATURES.free
+
+      // Validate features - allow any feature that exists in FEATURES definitions
+      // Super admin can override plan restrictions when explicitly assigning features
+      const allKnownFeatureIds = FEATURES.map(f => f.id)
+      const validFeatures = features.filter((feature: string) => allKnownFeatureIds.includes(feature))
+
       if (validFeatures.length !== features.length) {
-        const invalidFeatures = features.filter((feature: string) => !allowedFeatures.includes(feature))
-        console.warn(`Some features not available in ${tenantPlan} plan:`, invalidFeatures)
+        const invalidFeatures = features.filter((feature: string) => !allKnownFeatureIds.includes(feature))
+        console.warn(`Some features are not recognized:`, invalidFeatures)
       }
 
       // Update settings with new features
