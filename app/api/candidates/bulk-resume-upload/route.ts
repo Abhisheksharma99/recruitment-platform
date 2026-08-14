@@ -11,6 +11,8 @@ import {
   createComprehensiveResumeParsingPrompt,
   sanitizeCandidateData
 } from "@/lib/resume-parsing-utils"
+import { GROQ_MODELS, GEMINI_MODEL } from '@/lib/ai-models'
+import { groqChat } from '@/lib/ai-fallback'
 
 interface TokenUsage {
   operation: string
@@ -213,10 +215,10 @@ async function retryWithBackoff<T>(
 // AI Model Configuration - Priority order for cost optimization
 const AI_MODELS = {
   // TIER 1: Groq (Free/cheap, fast, best option)
-  GROQ_PRIMARY: 'meta-llama/llama-4-maverick-17b-128e-instruct',
+  GROQ_PRIMARY: GROQ_MODELS.balanced,
   // TIER 2: Google Gemini (Free tier available, good quality)
-  GEMINI_FLASH: 'gemini-2.0-flash',
-  GEMINI_PRO: 'gemini-2.0-flash',
+  GEMINI_FLASH: GEMINI_MODEL,
+  GEMINI_PRO: GEMINI_MODEL,
   // TIER 3: OpenAI GPT-4o-mini (Paid, use only as last resort)
   OPENAI_FALLBACK: 'gpt-4o-mini'
 } as const
@@ -270,13 +272,7 @@ async function parseResumeWithGroq(file: File, fileName: string, retryCount: num
     const extractedText = await extractTextFromFile(file, fileName)
     const prompt = createComprehensiveResumeParsingPrompt(fileName)
 
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
+    const response = await groqChat({
         model: AI_MODELS.GROQ_PRIMARY,
         messages: [
           {
@@ -290,8 +286,7 @@ async function parseResumeWithGroq(file: File, fileName: string, retryCount: num
         ],
         temperature: 0,
         max_tokens: 2000
-      })
-    })
+      }, { tier: 'pdf' })
 
     // Handle rate limiting with exponential backoff
     if (response.status === 429) {
@@ -329,7 +324,7 @@ async function parseResumeWithGemini(file: File, fileName: string, apiKey: strin
     const extractedText = await extractTextFromFile(file, fileName)
     const prompt = createComprehensiveResumeParsingPrompt(fileName)
 
-    // Use gemini-2.0-flash first (faster)
+    // Use GEMINI_MODEL first (faster)
     const model = AI_MODELS.GEMINI_FLASH
 
     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {

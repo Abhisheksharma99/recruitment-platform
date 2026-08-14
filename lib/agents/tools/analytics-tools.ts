@@ -2,6 +2,8 @@ import { Tool } from "@langchain/core/tools";
 import { z } from "zod";
 import { executeQuery } from "@/lib/db";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GROQ_MODELS, GEMINI_MODEL } from '@/lib/ai-models'
+import { groqChat, servedBy } from '@/lib/ai-fallback'
 
 export class RecruitmentAnalyticsTool extends Tool {
   name = "recruitment_analytics";
@@ -250,18 +252,12 @@ Focus on practical, implementable recommendations that can improve recruitment o
       let text = ''
       let modelUsed = 'unknown'
 
-      // TIER 1: Try Groq (Free/cheap, fast) - llama-3.3-70b-versatile for analytics insights
+      // TIER 1: Try Groq (Free/cheap, fast) - GROQ_MODELS.balanced for analytics insights
       if (process.env.GROQ_API_KEY) {
         try {
-          console.log('🚀 TIER 1: Trying Groq (llama-3.3-70b-versatile) for recruitment insights...')
-          const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              model: 'llama-3.3-70b-versatile',
+          console.log(`🚀 TIER 1: Trying Groq (${GROQ_MODELS.balanced}) for recruitment insights...`)
+          const response = await groqChat({
+              model: GROQ_MODELS.balanced,
               messages: [
                 {
                   role: 'system',
@@ -275,12 +271,11 @@ Focus on practical, implementable recommendations that can improve recruitment o
               temperature: 0.7,
               max_tokens: 1024
             })
-          })
 
           if (response.ok) {
             const data = await response.json()
             text = data.choices?.[0]?.message?.content || ''
-            modelUsed = 'groq/llama-3.3-70b-versatile'
+            modelUsed = servedBy(response, GROQ_MODELS.balanced)
             console.log('✅ Groq succeeded for recruitment insights')
           } else {
             throw new Error(`Groq API error: ${response.statusText}`)
@@ -293,9 +288,9 @@ Focus on practical, implementable recommendations that can improve recruitment o
       // TIER 2: Fallback to Gemini if Groq failed
       if (!text) {
         try {
-          console.log('🚀 TIER 2: Trying Gemini (gemini-2.0-flash) as fallback...')
+          console.log(`🚀 TIER 2: Trying Gemini (${GEMINI_MODEL}) as fallback...`)
           const model = this.genAI.getGenerativeModel({
-            model: "gemini-2.0-flash",
+            model: GEMINI_MODEL,
             generationConfig: {
               temperature: 0.7,
               topP: 0.95,
@@ -307,7 +302,7 @@ Focus on practical, implementable recommendations that can improve recruitment o
           const result = await model.generateContent(prompt)
           const response = await result.response
           text = response.text()
-          modelUsed = 'gemini/gemini-2.0-flash'
+          modelUsed = `gemini/${GEMINI_MODEL}`
           console.log('✅ Gemini succeeded for recruitment insights')
         } catch (geminiError) {
           console.error('❌ Gemini TIER 2 also failed:', geminiError)

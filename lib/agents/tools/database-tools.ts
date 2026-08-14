@@ -1,6 +1,7 @@
 import { Tool } from "@langchain/core/tools";
 import { z } from "zod";
 import { executeQuery } from "@/lib/db";
+import { GEMINI_MODEL } from '@/lib/ai-models'
 
 export class CandidateSearchTool extends Tool {
   name = "candidate_search";
@@ -835,7 +836,7 @@ Return JSON only:
 
       // Generate content using Gemini
       const model = this.genAI.getGenerativeModel({
-        model: "gemini-2.0-flash",
+        model: GEMINI_MODEL,
         generationConfig: {
           temperature: 0.7,
           topP: 0.95,

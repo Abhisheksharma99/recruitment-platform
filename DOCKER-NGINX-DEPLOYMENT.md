@@ -543,15 +543,25 @@ git push origin main
 ssh ubuntu@148.113.196.149
 cd ~/recruitment-platform
 
-# Pull latest changes
-git pull origin main
+# FAST redeploy (app-only — the usual case; pulls, rebuilds and restarts
+# ONLY the Next.js app; crawlers/crawl4ai keep running untouched):
+./deploy.sh
 
-# Rebuild and restart container
-docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+# If crawler code changed:
+./deploy.sh crawlers
+
+# Full stack rebuild (rare — compose/env/infra changes):
+./deploy.sh full
 
 # Follow logs to ensure successful restart
-docker logs -f recruitment-platform
+docker logs -f recruitment-platform-app
 ```
+
+> **Why redeploys used to be slow:** `up -d --build` rebuilt all five images on
+> every deploy — including four separate builds of the identical crawlers
+> Dockerfile — and restarted every container. The crawler services now share one
+> image (`recruitment-crawlers:latest`, built once), npm/pip use BuildKit cache
+> mounts, and `deploy.sh` defaults to the app-only path.
 
 ### Quick Restart (No Code Changes)
 

@@ -1,6 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getCurrentUser } from "@/lib/auth"
 import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
+import { GROQ_MODELS, GEMINI_MODEL } from '@/lib/ai-models'
+import { groqChat } from '@/lib/ai-fallback'
 
 const PLATFORM_CONTEXT = `You are the AI Help Assistant for NCHRecruitPro, a comprehensive recruitment and HR management platform. You help users understand and navigate platform features.
 
@@ -29,7 +31,7 @@ async function callGeminiAI(message: string, context: string): Promise<{ content
 
   const contextPrompt = context ? `The user is currently on the "${context}" page of the platform.` : ''
 
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -67,14 +69,8 @@ async function callGroqAI(message: string, context: string): Promise<{ content: 
 
   const contextPrompt = context ? `The user is currently on the "${context}" page of the platform.` : ''
 
-  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      model: 'meta-llama/llama-4-maverick-17b-128e-instruct',
+  const response = await groqChat({
+      model: GROQ_MODELS.balanced,
       messages: [
         { role: 'system', content: PLATFORM_CONTEXT },
         { role: 'user', content: `${contextPrompt}\n\nUser question: ${message}` }
@@ -82,7 +78,6 @@ async function callGroqAI(message: string, context: string): Promise<{ content: 
       temperature: 0.7,
       max_tokens: 1024
     })
-  })
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}))

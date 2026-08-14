@@ -3,6 +3,8 @@ import { getCurrentUser } from "@/lib/auth"
 import { executeQuery } from "@/lib/db"
 import { GoogleGenerativeAI } from "@google/generative-ai"
 import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
+import { GROQ_MODELS, GEMINI_MODEL } from '@/lib/ai-models'
+import { groqChat, servedBy } from '@/lib/ai-fallback'
 
 interface TokenUsage {
   operation: string
@@ -203,7 +205,7 @@ export async function POST(request: NextRequest) {
       questions,
       tokensUsed: totalTokensUsed,
       aiGenerated: useAI,
-      modelUsed: useAI ? 'groq/llama-3.3-70b-versatile or gemini/gemini-2.0-flash' : 'template'
+      modelUsed: useAI ? `groq/${GROQ_MODELS.balanced} or gemini/${GEMINI_MODEL}` : 'template'
     })
 
   } catch (error) {
@@ -316,18 +318,12 @@ Return JSON array with mixed question types:
 
     let text = ''
 
-    // TIER 1: Try Groq (Free/cheap, fast) - llama-3.3-70b-versatile for question generation
+    // TIER 1: Try Groq (Free/cheap, fast) - GROQ_MODELS.balanced for question generation
     if (process.env.GROQ_API_KEY) {
       try {
-        console.log('🚀 TIER 1: Trying Groq (llama-3.3-70b-versatile) for test generation...')
-        const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            model: 'llama-3.3-70b-versatile',
+        console.log(`🚀 TIER 1: Trying Groq (${GROQ_MODELS.balanced}) for test generation...`)
+        const response = await groqChat({
+            model: GROQ_MODELS.balanced,
             messages: [
               {
                 role: 'system',
@@ -341,12 +337,11 @@ Return JSON array with mixed question types:
             temperature: 0.7,
             max_tokens: 2048
           })
-        })
 
         if (response.ok) {
           const data = await response.json()
           text = data.choices?.[0]?.message?.content || ''
-          modelUsed = 'groq/llama-3.3-70b-versatile'
+          modelUsed = servedBy(response, GROQ_MODELS.balanced)
           console.log('✅ Groq succeeded for test generation')
         } else {
           throw new Error(`Groq API error: ${response.statusText}`)
@@ -359,10 +354,10 @@ Return JSON array with mixed question types:
     // TIER 2: Fallback to Gemini if Groq failed
     if (!text) {
       try {
-        console.log('🚀 TIER 2: Trying Gemini (gemini-2.0-flash) as fallback...')
+        console.log(`🚀 TIER 2: Trying Gemini (${GEMINI_MODEL}) as fallback...`)
         const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
         const model = genAI.getGenerativeModel({
-          model: "gemini-2.0-flash",
+          model: GEMINI_MODEL,
           generationConfig: {
             temperature: 0.7,
             topP: 0.9,
@@ -374,7 +369,7 @@ Return JSON array with mixed question types:
         const result = await model.generateContent(prompt)
         const response = await result.response
         text = response.text()
-        modelUsed = 'gemini/gemini-2.0-flash'
+        modelUsed = `gemini/${GEMINI_MODEL}`
         console.log('✅ Gemini succeeded for test generation')
       } catch (geminiError) {
         console.error('❌ Gemini TIER 2 also failed:', geminiError)

@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # Multi-stage build for smaller image size
 FROM node:20-alpine AS base
 
@@ -9,8 +10,10 @@ WORKDIR /app
 # Copy package files
 COPY package.json package-lock.json* ./
 
-# Install dependencies with proper error handling
-RUN npm ci --legacy-peer-deps || npm install --legacy-peer-deps
+# Install dependencies with a persistent npm cache across builds (BuildKit).
+# This layer is only re-run when package.json/package-lock.json change.
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --legacy-peer-deps || npm install --legacy-peer-deps
 
 # Rebuild the source code only when needed
 FROM base AS builder

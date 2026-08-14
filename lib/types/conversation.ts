@@ -41,9 +41,5 @@ export interface GetMessagesOptions {
   summarizeWhenFull: boolean;
 }
 
-// Model token limits
-export const MODEL_TOKEN_LIMITS: Record<string, number> = {
-  'llama-3.1-8b-instant': 8192,
-  'llama-3.3-70b-versatile': 131072,
-  'gemini-2.0-flash': 1048576
-};
+// Model token limits — re-exported from the central model config
+export { MODEL_TOKEN_LIMITS } from '@/lib/ai-models';

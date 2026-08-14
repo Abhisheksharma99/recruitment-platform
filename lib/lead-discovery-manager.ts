@@ -3,6 +3,7 @@ import { Crawl4AIService } from './crawl4ai-integration'
 import { AgentCoordinator } from './agents/agent-coordinator'
 import { executeQuery } from './db'
 import { AIUsageLogger } from './ai-usage-logger'
+import { GEMINI_MODEL } from '@/lib/ai-models'
 // Note: Task management uses in-memory tracking on server side
 // The client-side Zustand store is updated via API responses
 
@@ -170,7 +171,7 @@ export class LeadDiscoveryManager {
         enabled: true,
         priority: 4,
         config: {
-          model: 'gemini-2.0-flash',
+          model: GEMINI_MODEL,
           maxTokens: 2000,
           temperature: 0.3
         }

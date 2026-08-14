@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { getCurrentUser } from "@/lib/auth"
 import { executeQuery } from "@/lib/db"
 import { GoogleGenerativeAI } from "@google/generative-ai"
+import { GROQ_MODELS, GEMINI_MODEL } from '@/lib/ai-models'
 
 interface TokenUsage {
   operation: string
@@ -185,10 +186,10 @@ Return JSON:
 
 // Analyze resume with Groq (TIER 1) and Gemini (TIER 2) fallback
 async function analyzeResumeWithAI(prompt: string, filePart: any, fileName: string): Promise<{ success: boolean; text?: string; modelUsed?: string; error?: string }> {
-  // TIER 1: Try Groq (Free/cheap, fast) - llama-3.3-70b-versatile for resume analysis
+  // TIER 1: Try Groq (Free/cheap, fast) - GROQ_MODELS.balanced for resume analysis
   if (process.env.GROQ_API_KEY) {
     try {
-      console.log(`🚀 TIER 1: Trying Groq (llama-3.3-70b-versatile) for ${fileName}...`)
+      console.log(`🚀 TIER 1: Trying Groq (${GROQ_MODELS.balanced}) for ${fileName}...`)
 
       // For Groq, we can't send file parts, so this will only work for text-based analysis
       // We'll skip Groq for file-based analysis and go straight to Gemini
@@ -200,10 +201,10 @@ async function analyzeResumeWithAI(prompt: string, filePart: any, fileName: stri
 
   // TIER 2: Try Gemini (supports file analysis)
   try {
-    console.log(`🚀 TIER 2: Trying Gemini (gemini-2.0-flash) for ${fileName}...`)
+    console.log(`🚀 TIER 2: Trying Gemini (${GEMINI_MODEL}) for ${fileName}...`)
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
     const model = genAI.getGenerativeModel({
-      model: "gemini-2.0-flash",
+      model: GEMINI_MODEL,
       generationConfig: {
         temperature: 0,
         topP: 0.95,
@@ -224,7 +225,7 @@ async function analyzeResumeWithAI(prompt: string, filePart: any, fileName: stri
     return {
       success: true,
       text,
-      modelUsed: 'gemini/gemini-2.0-flash'
+      modelUsed: `gemini/${GEMINI_MODEL}`
     }
   } catch (geminiError) {
     console.error(`❌ Gemini TIER 2 failed for ${fileName}:`, geminiError)
@@ -494,7 +495,7 @@ export async function POST(request: NextRequest) {
                 // Create a Gemini model for retry
                 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
                 const retryModel = genAI.getGenerativeModel({
-                  model: "gemini-2.0-flash",
+                  model: GEMINI_MODEL,
                   generationConfig: {
                     temperature: 0,
                     maxOutputTokens: 512,
@@ -561,7 +562,7 @@ export async function POST(request: NextRequest) {
               // Use Gemini for overall summary (simple text analysis)
               const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
               const summaryModel = genAI.getGenerativeModel({
-                model: "gemini-2.0-flash",
+                model: GEMINI_MODEL,
                 generationConfig: {
                   temperature: 0,
                   maxOutputTokens: 512,

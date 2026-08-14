@@ -7,6 +7,8 @@
 
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai"
 import { BaseChatModel } from "@langchain/core/language_models/chat_models"
+import { GROQ_MODELS, GEMINI_MODEL } from '@/lib/ai-models'
+import { groqChat, servedBy } from '@/lib/ai-fallback'
 
 interface AIModelConfig {
   temperature?: number
@@ -28,7 +30,7 @@ export function createAIModel(config: AIModelConfig = {}): BaseChatModel {
   // Use Gemini as the LangChain-compatible model for agents
   // Direct API routes use Groq with Gemini fallback via callGroqWithFallback
   const model = new ChatGoogleGenerativeAI({
-    model: "gemini-2.0-flash",
+    model: GEMINI_MODEL,
     temperature,
     maxTokens,
     apiKey: process.env.GEMINI_API_KEY,
@@ -56,9 +58,9 @@ export async function callGroqWithFallback(params: {
 
   // Map model types to Groq models
   const groqModels = {
-    fast: 'llama-3.1-8b-instant',           // 30 RPM, 14,400 RPD - for quick responses
-    balanced: 'llama-3.3-70b-versatile',    // 30 RPM, 1,000 RPD - for most use cases
-    advanced: 'llama-3.3-70b-versatile'     // Same as balanced for now
+    fast: GROQ_MODELS.fast,           // 30 RPM, 14,400 RPD - for quick responses
+    balanced: GROQ_MODELS.balanced,    // 30 RPM, 1,000 RPD - for most use cases
+    advanced: GROQ_MODELS.balanced     // Same as balanced for now
   }
 
   const groqModel = groqModels[modelType]
@@ -67,19 +69,12 @@ export async function callGroqWithFallback(params: {
   if (process.env.GROQ_API_KEY) {
     try {
       console.log(`🚀 TIER 1: Trying Groq (${groqModel})...`)
-      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
+      const response = await groqChat({
           model: groqModel,
           messages,
           temperature,
           max_tokens: maxTokens
         })
-      })
 
       if (response.ok) {
         const data = await response.json()
@@ -87,7 +82,7 @@ export async function callGroqWithFallback(params: {
         console.log(`✅ Groq succeeded`)
         return {
           text,
-          modelUsed: `groq/${groqModel}`
+          modelUsed: servedBy(response, groqModel)
         }
       } else {
         const error = await response.text()
@@ -100,11 +95,11 @@ export async function callGroqWithFallback(params: {
 
   // TIER 2: Fallback to Gemini
   try {
-    console.log('🚀 TIER 2: Trying Gemini (gemini-2.0-flash) as fallback...')
+    console.log(`🚀 TIER 2: Trying Gemini (${GEMINI_MODEL}) as fallback...`)
     const { GoogleGenerativeAI } = await import("@google/generative-ai")
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
     const model = genAI.getGenerativeModel({
-      model: "gemini-2.0-flash",
+      model: GEMINI_MODEL,
       generationConfig: {
         temperature,
         maxOutputTokens: maxTokens,
@@ -127,7 +122,7 @@ export async function callGroqWithFallback(params: {
     console.log('✅ Gemini succeeded')
     return {
       text,
-      modelUsed: 'gemini/gemini-2.0-flash'
+      modelUsed: `gemini/${GEMINI_MODEL}`
     }
   } catch (geminiError) {
     console.error('❌ Gemini TIER 2 also failed:', geminiError)
@@ -146,11 +141,11 @@ export function getRecommendedModel(useCase:
   | 'evaluation'              // Test scoring, evaluation
 ): 'fast' | 'balanced' | 'advanced' {
   const modelMap = {
-    chat: 'fast' as const,           // llama-3.1-8b-instant
-    reasoning: 'balanced' as const,   // llama-3.3-70b-versatile
-    parsing: 'fast' as const,         // llama-3.1-8b-instant
-    generation: 'balanced' as const,  // llama-3.3-70b-versatile
-    evaluation: 'balanced' as const   // llama-3.3-70b-versatile
+    chat: 'fast' as const,           // GROQ_MODELS.fast
+    reasoning: 'balanced' as const,   // GROQ_MODELS.balanced
+    parsing: 'fast' as const,         // GROQ_MODELS.fast
+    generation: 'balanced' as const,  // GROQ_MODELS.balanced
+    evaluation: 'balanced' as const   // GROQ_MODELS.balanced
   }
 
   return modelMap[useCase]

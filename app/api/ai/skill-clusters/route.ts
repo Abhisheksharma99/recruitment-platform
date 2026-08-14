@@ -3,6 +3,8 @@ import { getCurrentUser } from "@/lib/auth"
 import { executeQuery } from "@/lib/db"
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai"
 import { TokenSecurityMiddleware } from "@/lib/token-security-middleware"
+import { GROQ_MODELS, GEMINI_MODEL } from '@/lib/ai-models'
+import { groqChat, servedBy } from '@/lib/ai-fallback'
 
 export async function GET(request: NextRequest) {
   try {
@@ -171,18 +173,12 @@ Provide a comprehensive analysis in JSON format:
         // Generate analysis with Groq+Gemini fallback
         let analysis = ''
 
-        // TIER 1: Try Groq (Free/cheap, fast) - llama-3.3-70b-versatile for analysis
+        // TIER 1: Try Groq (Free/cheap, fast) - GROQ_MODELS.balanced for analysis
         if (process.env.GROQ_API_KEY) {
           try {
-            console.log('🚀 TIER 1: Trying Groq (llama-3.3-70b-versatile) for skill clusters...')
-            const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-              method: 'POST',
-              headers: {
-                'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify({
-                model: 'llama-3.3-70b-versatile',
+            console.log(`🚀 TIER 1: Trying Groq (${GROQ_MODELS.balanced}) for skill clusters...`)
+            const response = await groqChat({
+                model: GROQ_MODELS.balanced,
                 messages: [
                   {
                     role: 'system',
@@ -196,12 +192,11 @@ Provide a comprehensive analysis in JSON format:
                 temperature: 0.3,
                 max_tokens: 2048
               })
-            })
 
             if (response.ok) {
               const data = await response.json()
               analysis = data.choices?.[0]?.message?.content || ''
-              modelUsed = 'groq/llama-3.3-70b-versatile'
+              modelUsed = servedBy(response, GROQ_MODELS.balanced)
               console.log('✅ Groq succeeded for skill clusters')
             } else {
               throw new Error(`Groq API error: ${response.statusText}`)
@@ -214,16 +209,16 @@ Provide a comprehensive analysis in JSON format:
         // TIER 2: Fallback to Gemini if Groq failed
         if (!analysis) {
           try {
-            console.log('🚀 TIER 2: Trying Gemini (gemini-2.0-flash) as fallback...')
+            console.log(`🚀 TIER 2: Trying Gemini (${GEMINI_MODEL}) as fallback...`)
             const model = new ChatGoogleGenerativeAI({
-              model: "gemini-2.0-flash",
+              model: GEMINI_MODEL,
               temperature: 0.3,
               apiKey: process.env.GEMINI_API_KEY,
             })
 
             const response = await model.invoke(analysisPrompt)
             analysis = response.content.toString()
-            modelUsed = 'gemini/gemini-2.0-flash'
+            modelUsed = `gemini/${GEMINI_MODEL}`
             console.log('✅ Gemini succeeded for skill clusters')
           } catch (geminiError) {
             console.error('❌ Gemini TIER 2 also failed:', geminiError)

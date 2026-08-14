@@ -2,6 +2,8 @@
  * AI Provider Wrapper
  * Provides unified interface for calling AI models with Groq+Gemini fallback
  */
+import { GROQ_MODELS, GEMINI_MODEL } from '@/lib/ai-models'
+import { groqChat, servedBy } from '@/lib/ai-fallback'
 
 export type UseCase =
   | 'chat'
@@ -61,9 +63,9 @@ export async function callAI(options: CallAIOptions): Promise<CallAIResponse> {
 
   // Map model types to Groq models
   const groqModels = {
-    fast: 'llama-3.1-8b-instant',
-    balanced: 'llama-3.3-70b-versatile',
-    advanced: 'llama-3.3-70b-versatile'
+    fast: GROQ_MODELS.fast,
+    balanced: GROQ_MODELS.balanced,
+    advanced: GROQ_MODELS.balanced
   };
 
   const groqModel = groqModels[modelType];
@@ -90,19 +92,12 @@ export async function callAI(options: CallAIOptions): Promise<CallAIResponse> {
   if (process.env.GROQ_API_KEY) {
     try {
       console.log(`🚀 TIER 1: Trying Groq (${groqModel}) for ${useCase}...`);
-      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
+      const response = await groqChat({
           model: groqModel,
           messages,
           temperature,
           max_tokens: maxTokens
-        })
-      });
+        });
 
       if (response.ok) {
         const data = await response.json();
@@ -112,7 +107,7 @@ export async function callAI(options: CallAIOptions): Promise<CallAIResponse> {
         console.log(`✅ Groq succeeded for ${useCase}`);
         return {
           content,
-          modelUsed: `groq/${groqModel}`,
+          modelUsed: servedBy(response, groqModel),
           tokensUsed
         };
       } else {
@@ -126,7 +121,7 @@ export async function callAI(options: CallAIOptions): Promise<CallAIResponse> {
 
   // TIER 2: Fallback to Gemini
   try {
-    console.log(`🚀 TIER 2: Trying Gemini (gemini-2.0-flash) as fallback for ${useCase}...`);
+    console.log(`🚀 TIER 2: Trying Gemini (${GEMINI_MODEL}) as fallback for ${useCase}...`);
     const { GoogleGenerativeAI } = await import("@google/generative-ai");
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
@@ -140,7 +135,7 @@ export async function callAI(options: CallAIOptions): Promise<CallAIResponse> {
       const conversationMessages = messages.filter(m => m.role !== 'system');
 
       const model = genAI.getGenerativeModel({
-        model: "gemini-2.0-flash",
+        model: GEMINI_MODEL,
         generationConfig: {
           temperature,
           maxOutputTokens: maxTokens,
@@ -168,7 +163,7 @@ export async function callAI(options: CallAIOptions): Promise<CallAIResponse> {
     } else {
       // Single-turn - use simple generation
       const model = genAI.getGenerativeModel({
-        model: "gemini-2.0-flash",
+        model: GEMINI_MODEL,
         generationConfig: {
           temperature,
           maxOutputTokens: maxTokens,
@@ -193,7 +188,7 @@ export async function callAI(options: CallAIOptions): Promise<CallAIResponse> {
     console.log(`✅ Gemini succeeded for ${useCase}`);
     return {
       content,
-      modelUsed: 'gemini/gemini-2.0-flash',
+      modelUsed: `gemini/${GEMINI_MODEL}`,
       tokensUsed
     };
   } catch (geminiError) {
@@ -230,9 +225,9 @@ export async function* callAIStream(options: CallAIOptions): AsyncGenerator<stri
   }
 
   const groqModels = {
-    fast: 'llama-3.1-8b-instant',
-    balanced: 'llama-3.3-70b-versatile',
-    advanced: 'llama-3.3-70b-versatile'
+    fast: GROQ_MODELS.fast,
+    balanced: GROQ_MODELS.balanced,
+    advanced: GROQ_MODELS.balanced
   };
 
   const modelTypeMap: Record<UseCase, 'fast' | 'balanced' | 'advanced'> = {
@@ -244,20 +239,13 @@ export async function* callAIStream(options: CallAIOptions): AsyncGenerator<stri
   // TIER 1: Try Groq streaming
   if (process.env.GROQ_API_KEY) {
     try {
-      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
+      const response = await groqChat({
           model: groqModel,
           messages,
           temperature,
           max_tokens: maxTokens,
           stream: true
-        })
-      });
+        });
 
       if (response.ok && response.body) {
         const reader = response.body.getReader();
@@ -299,7 +287,7 @@ export async function* callAIStream(options: CallAIOptions): AsyncGenerator<stri
     const { GoogleGenerativeAI } = await import("@google/generative-ai");
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
     const model = genAI.getGenerativeModel({
-      model: "gemini-2.0-flash",
+      model: GEMINI_MODEL,
       generationConfig: { temperature, maxOutputTokens: maxTokens }
     });
 

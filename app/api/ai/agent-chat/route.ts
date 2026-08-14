@@ -12,6 +12,7 @@ import formidable from "formidable";
 import { promises as fs } from "fs";
 import path from "path";
 import os from "os";
+import { GROQ_MODELS } from '@/lib/ai-models'
 
 interface TokenUsage {
   operation: string;
@@ -275,7 +276,7 @@ Provide clear, actionable, and professional responses. When analyzing candidates
         : 'chat';
 
       // 3. Retrieve conversation history within token limits
-      const modelName = useCase === 'chat' ? 'llama-3.1-8b-instant' : 'llama-3.3-70b-versatile';
+      const modelName = useCase === 'chat' ? GROQ_MODELS.fast : GROQ_MODELS.balanced;
       const maxTokens = MODEL_TOKEN_LIMITS[modelName] || 8192;
 
       const contextWindow = await ConversationMemoryService.getMessagesWithinTokenLimit(
@@ -331,7 +332,7 @@ Provide clear, actionable, and professional responses. When analyzing candidates
         output: aiResponse.content,
         tokensUsed: aiResponse.tokensUsed || 0,
         model: aiResponse.modelUsed,
-        provider: aiResponse.modelUsed.startsWith('groq/') ? 'groq' : 'gemini',
+        provider: aiResponse.modelUsed.split('/')[0],
         cost: 0, // Cost tracking can be added later
         sessionId: sessionId,  // Include sessionId in response
         messageCount: session.messageCount + 2,

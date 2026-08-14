@@ -2,6 +2,7 @@ import { Tool } from "@langchain/core/tools";
 import { z } from "zod";
 import fs from "fs";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GEMINI_MODEL } from '@/lib/ai-models'
 
 export class ResumeParserTool extends Tool {
   name = "parse_resume";
@@ -54,7 +55,7 @@ export class ResumeParserTool extends Tool {
 
       // Use Gemini to parse the resume directly
       const model = this.genAI.getGenerativeModel({
-        model: "gemini-2.0-flash",
+        model: GEMINI_MODEL,
         generationConfig: {
           temperature: 0,
           topP: 0.95,
@@ -144,7 +145,7 @@ export class ResumeParserTool extends Tool {
       const filePart = await this.fileToGenerativePart(fileBuffer, args.fileName);
 
       const model = this.genAI.getGenerativeModel({
-        model: "gemini-2.0-flash",
+        model: GEMINI_MODEL,
         generationConfig: {
           temperature: 0.1,
           topP: 0.8,
@@ -209,7 +210,7 @@ export class ResumeParserTool extends Tool {
       const filePart = await this.fileToGenerativePart(fileBuffer, args.fileName);
 
       const model = this.genAI.getGenerativeModel({
-        model: "gemini-2.0-flash",
+        model: GEMINI_MODEL,
         generationConfig: {
           temperature: 0,
           topP: 0.9,
@@ -271,7 +272,7 @@ Format as JSON only.`;
       const filePart = await this.fileToGenerativePart(fileBuffer, args.fileName);
 
       const model = this.genAI.getGenerativeModel({
-        model: "gemini-2.0-flash",
+        model: GEMINI_MODEL,
         generationConfig: {
           temperature: 0.2,
           topP: 0.7,

@@ -25,7 +25,10 @@ services:
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
 
-      # AI Services
+      # AI Services (fallback chain: Groq → OpenRouter free → Gemini → Hugging Face)
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      HF_TOKEN: ${HF_TOKEN:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY}
       GOOGLE_API_KEY: ${GOOGLE_API_KEY}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
@@ -89,6 +92,7 @@ services:
     build:
       context: ./crawlers
       dockerfile: Dockerfile
+    image: recruitment-crawlers:latest
     container_name: linkedin-crawler
     restart: unless-stopped
     ports:
@@ -123,6 +127,7 @@ services:
     build:
       context: ./crawlers
       dockerfile: Dockerfile
+    image: recruitment-crawlers:latest
     container_name: jobspy-service
     restart: unless-stopped
     ports:
@@ -157,6 +162,7 @@ services:
     build:
       context: ./crawlers
       dockerfile: Dockerfile
+    image: recruitment-crawlers:latest
     container_name: api-lead-generator
     restart: unless-stopped
     ports:
@@ -191,6 +197,7 @@ services:
     build:
       context: ./crawlers
       dockerfile: Dockerfile
+    image: recruitment-crawlers:latest
     container_name: simple-jobspy-service
     restart: unless-stopped
     ports:
@@ -224,6 +231,7 @@ services:
   # ===========================================================================
   crawl4ai:
     image: unclecode/crawl4ai:latest
+    pull_policy: missing
     container_name: crawl4ai
     restart: unless-stopped
     ports:

@@ -3,6 +3,8 @@ import { z } from "zod";
 // import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs";
 // import { cookies } from "next/headers";
 import { createAIModel } from "@/lib/ai-model-factory";
+import { GROQ_MODELS, GEMINI_MODEL } from '@/lib/ai-models'
+import { groqChat, servedBy } from '@/lib/ai-fallback'
 
 export class TestGeneratorTool extends Tool {
   name = "test_generator";
@@ -79,18 +81,12 @@ Return the test in a structured JSON format with questions, options (for multipl
       let responseText = ''
       let modelUsed = 'unknown'
 
-      // TIER 1: Try Groq (Free/cheap, fast) - llama-3.3-70b-versatile for test generation
+      // TIER 1: Try Groq (Free/cheap, fast) - GROQ_MODELS.balanced for test generation
       if (process.env.GROQ_API_KEY) {
         try {
-          console.log('🚀 TIER 1: Trying Groq (llama-3.3-70b-versatile) for test generation...')
-          const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              model: 'llama-3.3-70b-versatile',
+          console.log(`🚀 TIER 1: Trying Groq (${GROQ_MODELS.balanced}) for test generation...`)
+          const response = await groqChat({
+              model: GROQ_MODELS.balanced,
               messages: [
                 {
                   role: 'system',
@@ -104,12 +100,11 @@ Return the test in a structured JSON format with questions, options (for multipl
               temperature: 0.4,
               max_tokens: 2048
             })
-          })
 
           if (response.ok) {
             const data = await response.json()
             responseText = data.choices?.[0]?.message?.content || ''
-            modelUsed = 'groq/llama-3.3-70b-versatile'
+            modelUsed = servedBy(response, GROQ_MODELS.balanced)
             console.log('✅ Groq succeeded for test generation')
           } else {
             throw new Error(`Groq API error: ${response.statusText}`)
@@ -122,12 +117,12 @@ Return the test in a structured JSON format with questions, options (for multipl
       // TIER 2: Fallback to Gemini if Groq failed
       if (!responseText) {
         try {
-          console.log('🚀 TIER 2: Trying Gemini (gemini-2.0-flash) as fallback...')
+          console.log(`🚀 TIER 2: Trying Gemini (${GEMINI_MODEL}) as fallback...`)
           const model = createAIModel({ temperature: 0.4, modelType: "balanced" });
 
           const response = await model.invoke(prompt)
           responseText = response.content.toString()
-          modelUsed = 'gemini/gemini-2.0-flash'
+          modelUsed = `gemini/${GEMINI_MODEL}`
           console.log('✅ Gemini succeeded for test generation')
         } catch (geminiError) {
           console.error('❌ Gemini TIER 2 also failed:', geminiError)
@@ -499,18 +494,12 @@ Return as JSON with score, correctAnswers, totalQuestions, detailedFeedback, ove
         let evaluationText = ''
         let modelUsed = 'unknown'
 
-        // TIER 1: Try Groq (Free/cheap, fast) - llama-3.3-70b-versatile for test evaluation
+        // TIER 1: Try Groq (Free/cheap, fast) - GROQ_MODELS.balanced for test evaluation
         if (process.env.GROQ_API_KEY) {
           try {
-            console.log('🚀 TIER 1: Trying Groq (llama-3.3-70b-versatile) for test evaluation...')
-            const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-              method: 'POST',
-              headers: {
-                'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify({
-                model: 'llama-3.3-70b-versatile',
+            console.log(`🚀 TIER 1: Trying Groq (${GROQ_MODELS.balanced}) for test evaluation...`)
+            const response = await groqChat({
+                model: GROQ_MODELS.balanced,
                 messages: [
                   {
                     role: 'system',
@@ -524,12 +513,11 @@ Return as JSON with score, correctAnswers, totalQuestions, detailedFeedback, ove
                 temperature: 0.2,
                 max_tokens: 1024
               })
-            })
 
             if (response.ok) {
               const data = await response.json()
               evaluationText = data.choices?.[0]?.message?.content || ''
-              modelUsed = 'groq/llama-3.3-70b-versatile'
+              modelUsed = servedBy(response, GROQ_MODELS.balanced)
               console.log('✅ Groq succeeded for test evaluation')
             } else {
               throw new Error(`Groq API error: ${response.statusText}`)
@@ -542,12 +530,12 @@ Return as JSON with score, correctAnswers, totalQuestions, detailedFeedback, ove
         // TIER 2: Fallback to Gemini if Groq failed
         if (!evaluationText) {
           try {
-            console.log('🚀 TIER 2: Trying Gemini (gemini-2.0-flash) as fallback...')
+            console.log(`🚀 TIER 2: Trying Gemini (${GEMINI_MODEL}) as fallback...`)
             const model = createAIModel({ temperature: 0.2, modelType: "balanced" });
 
             const response = await model.invoke(prompt)
             evaluationText = response.content.toString()
-            modelUsed = 'gemini/gemini-2.0-flash'
+            modelUsed = `gemini/${GEMINI_MODEL}`
             console.log('✅ Gemini succeeded for test evaluation')
           } catch (geminiError) {
             console.error('❌ Gemini TIER 2 also failed:', geminiError)

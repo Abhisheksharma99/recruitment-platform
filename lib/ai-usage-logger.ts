@@ -101,8 +101,9 @@ export class AIUsageLogger {
    * Using approximate pricing for Gemini API
    */
   static calculateCost(tokensUsed: number): number {
-    // Approximate cost: $0.075 per 1000 tokens for Gemini 2.0 Flash
-    const costPer1000Tokens = 0.075
+    // Blended estimate across current models (Groq gpt-oss + Gemini Flash):
+    // ~$0.40 per 1M tokens ⇒ $0.0004 per 1K
+    const costPer1000Tokens = 0.0004
     return (tokensUsed / 1000) * costPer1000Tokens
   }
 

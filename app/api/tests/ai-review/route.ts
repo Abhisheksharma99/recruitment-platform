@@ -2,6 +2,8 @@ import { type NextRequest, NextResponse } from "next/server"
 import { getCurrentUser } from "@/lib/auth"
 import { executeQuery } from "@/lib/db"
 import { GoogleGenerativeAI } from "@google/generative-ai"
+import { GROQ_MODELS, GEMINI_MODEL } from '@/lib/ai-models'
+import { groqChat, servedBy } from '@/lib/ai-fallback'
 
 interface TokenUsage {
   operation: string
@@ -256,18 +258,12 @@ Return JSON format:
 
     let text = ''
 
-    // TIER 1: Try Groq (Free/cheap, fast) - llama-3.3-70b-versatile for test review
+    // TIER 1: Try Groq (Free/cheap, fast) - GROQ_MODELS.balanced for test review
     if (process.env.GROQ_API_KEY) {
       try {
-        console.log('🚀 TIER 1: Trying Groq (llama-3.3-70b-versatile) for test review...')
-        const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            model: 'llama-3.3-70b-versatile',
+        console.log(`🚀 TIER 1: Trying Groq (${GROQ_MODELS.balanced}) for test review...`)
+        const response = await groqChat({
+            model: GROQ_MODELS.balanced,
             messages: [
               {
                 role: 'system',
@@ -281,12 +277,11 @@ Return JSON format:
             temperature: 0.3,
             max_tokens: 1024
           })
-        })
 
         if (response.ok) {
           const data = await response.json()
           text = data.choices?.[0]?.message?.content || ''
-          modelUsed = 'groq/llama-3.3-70b-versatile'
+          modelUsed = servedBy(response, GROQ_MODELS.balanced)
           console.log('✅ Groq succeeded for test review')
         } else {
           throw new Error(`Groq API error: ${response.statusText}`)
@@ -299,10 +294,10 @@ Return JSON format:
     // TIER 2: Fallback to Gemini if Groq failed
     if (!text) {
       try {
-        console.log('🚀 TIER 2: Trying Gemini (gemini-2.0-flash) as fallback...')
+        console.log(`🚀 TIER 2: Trying Gemini (${GEMINI_MODEL}) as fallback...`)
         const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
         const model = genAI.getGenerativeModel({
-          model: "gemini-2.0-flash",
+          model: GEMINI_MODEL,
           generationConfig: {
             temperature: 0.3,
             topP: 0.9,
@@ -314,7 +309,7 @@ Return JSON format:
         const result = await model.generateContent(prompt)
         const response = await result.response
         text = response.text()
-        modelUsed = 'gemini/gemini-2.0-flash'
+        modelUsed = `gemini/${GEMINI_MODEL}`
         console.log('✅ Gemini succeeded for test review')
       } catch (geminiError) {
         console.error('❌ Gemini TIER 2 also failed:', geminiError)
