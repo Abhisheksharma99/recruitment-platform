@@ -1,13 +1,12 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Skeleton } from "@/components/ui/skeleton"
+import { StatusBadge, type StatusTone } from "@/components/ui/status-badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { FileText, Search, Calendar, Mail, Phone, Download, MessageSquare, CheckCircle, XCircle } from "lucide-react"
+import { FileText, Search, Download, MessageSquare } from "lucide-react"
 
 interface Application {
   id: string
@@ -22,6 +21,32 @@ interface Application {
   resume?: string
   coverLetter?: string
 }
+
+const AVATAR_TINTS = [
+  "bg-primary-soft text-primary",
+  "bg-violet-soft text-violet",
+  "bg-success-soft text-success",
+  "bg-warning-soft text-warning",
+]
+
+const statusToneFor = (status: string): StatusTone => {
+  switch (status) {
+    case "screening":
+      return "warning"
+    case "interview":
+      return "violet"
+    case "offer":
+      return "accent"
+    case "hired":
+      return "success"
+    case "rejected":
+      return "danger"
+    default:
+      return "neutral"
+  }
+}
+
+const statusLabel = (status: string) => (status ? status.charAt(0).toUpperCase() + status.slice(1) : "Unknown")
 
 export function RecruiterApplicationsPage() {
   const [applications, setApplications] = useState<Application[]>([])
@@ -63,23 +88,6 @@ export function RecruiterApplicationsPage() {
     return matchesSearch && matchesStatus
   })
 
-  const getStatusBadgeColor = (status: string) => {
-    switch (status) {
-      case "screening":
-        return "bg-yellow-100 text-yellow-800"
-      case "interview":
-        return "bg-blue-100 text-blue-800"
-      case "offer":
-        return "bg-green-100 text-green-800"
-      case "rejected":
-        return "bg-red-100 text-red-800"
-      case "hired":
-        return "bg-purple-100 text-purple-800"
-      default:
-        return "bg-muted text-foreground"
-    }
-  }
-
   const handleStatusChange = async (applicationId: string, newStatus: string) => {
     try {
       const response = await fetch(`/api/applications/${applicationId}/status`, {
@@ -104,172 +112,166 @@ export function RecruiterApplicationsPage() {
 
   if (loading) {
     return (
- <div className="flex items-center justify-center h-64">
- <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      <div className="space-y-4">
+        <Skeleton className="h-6 w-56" />
+        <Skeleton className="h-20 w-full rounded-lg" />
+        <Skeleton className="h-72 w-full rounded-lg" />
       </div>
     )
   }
 
   return (
- <div className="space-y-6">
+    <div className="space-y-4">
       <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Applications</h1>
- <p className="text-muted-foreground">Review and manage candidate applications</p>
+        <h1 className="page-title">Applications</h1>
+        <p className="text-meta text-muted-foreground">Review and manage candidate applications</p>
       </div>
 
- <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <FileText className="h-8 w-8 text-blue-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Total Applications</p>
- <p className="text-2xl font-bold text-foreground">{applications.length}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Search className="h-8 w-8 text-yellow-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">In Review</p>
- <p className="text-2xl font-bold text-foreground">
-                  {applications.filter((a) => a.status === "screening" || a.status === "interview").length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <CheckCircle className="h-8 w-8 text-green-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Offers Extended</p>
- <p className="text-2xl font-bold text-foreground">
-                  {applications.filter((a) => a.status === "offer").length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <XCircle className="h-8 w-8 text-red-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Rejected</p>
- <p className="text-2xl font-bold text-foreground">
-                  {applications.filter((a) => a.status === "rejected").length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Application Pipeline</CardTitle>
-          <CardDescription>Manage candidate applications through your hiring process</CardDescription>
-        </CardHeader>
-        <CardContent>
- <div className="flex items-center space-x-4 mb-6">
- <div className="relative flex-1">
- <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-              <Input
-                placeholder="Search applications..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
- className="pl-10"
-              />
-            </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
- <SelectTrigger className="w-40">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="screening">Screening</SelectItem>
-                <SelectItem value="interview">Interview</SelectItem>
-                <SelectItem value="offer">Offer</SelectItem>
-                <SelectItem value="rejected">Rejected</SelectItem>
-                <SelectItem value="hired">Hired</SelectItem>
-              </SelectContent>
-            </Select>
+      <div className="rounded-lg border bg-card">
+        <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-border-subtle">
+          <div className="px-4 py-3">
+            <p className="table-header-micro text-faint">Total</p>
+            <p className="text-xl font-semibold">{applications.length}</p>
+            <p className="text-meta text-faint">All applications</p>
           </div>
+          <div className="px-4 py-3">
+            <p className="table-header-micro text-faint">In review</p>
+            <p className="text-xl font-semibold">
+              {applications.filter((a) => a.status === "screening" || a.status === "interview").length}
+            </p>
+            <p className="text-meta text-faint">Screening + interview</p>
+          </div>
+          <div className="px-4 py-3">
+            <p className="table-header-micro text-faint">Offers</p>
+            <p className="text-xl font-semibold">{applications.filter((a) => a.status === "offer").length}</p>
+            <p className="text-meta text-faint">Extended</p>
+          </div>
+          <div className="px-4 py-3">
+            <p className="table-header-micro text-faint">Rejected</p>
+            <p className="text-xl font-semibold">{applications.filter((a) => a.status === "rejected").length}</p>
+            <p className="text-meta text-faint">Closed out</p>
+          </div>
+        </div>
+      </div>
 
- <div className="space-y-4">
-            {filteredApplications.map((application) => (
- <div key={application.id} className="p-4 border rounded-lg hover:bg-muted dark:hover:bg-card">
- <div className="flex items-center justify-between">
- <div className="flex items-center space-x-4">
- <Avatar className="h-12 w-12">
-                      <AvatarFallback>{application.candidateName.charAt(0)}</AvatarFallback>
-                    </Avatar>
-                    <div>
- <h3 className="font-medium text-lg">{application.candidateName}</h3>
- <p className="text-sm text-blue-600 font-medium">{application.jobTitle}</p>
- <div className="flex items-center space-x-4 text-sm text-muted-foreground mt-1">
- <span className="flex items-center">
- <Mail className="h-3 w-3 mr-1" />
-                          {application.candidateEmail}
-                        </span>
- <span className="flex items-center">
- <Phone className="h-3 w-3 mr-1" />
-                          {application.candidatePhone}
-                        </span>
- <span className="flex items-center">
- <Calendar className="h-3 w-3 mr-1" />
-                          Applied {new Date(application.appliedDate).toLocaleDateString()}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
- <div className="flex items-center space-x-4">
-                    {application.score && (
- <div className="text-center">
- <p className="text-sm font-medium">Match Score</p>
- <p className="text-lg font-bold text-blue-600">{application.score}%</p>
-                      </div>
-                    )}
- <div className="flex flex-col space-y-2">
- <Badge className={getStatusBadgeColor(application.status)}>{application.status}</Badge>
-                      <Select
-                        value={application.status}
-                        onValueChange={(value) => handleStatusChange(application.id, value)}
+      <div className="rounded-lg border bg-card">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle px-4 py-2.5">
+          <h2 className="section-header flex-1">Application pipeline</h2>
+          <div className="relative w-56">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-faint h-3.5 w-3.5" />
+            <Input
+              placeholder="Search applications..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="h-8 pl-8 text-[12.5px]"
+            />
+          </div>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="h-8 w-36 text-[12.5px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="screening">Screening</SelectItem>
+              <SelectItem value="interview">Interview</SelectItem>
+              <SelectItem value="offer">Offer</SelectItem>
+              <SelectItem value="rejected">Rejected</SelectItem>
+              <SelectItem value="hired">Hired</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="bg-surface-subtle">
+                <th className="table-header-micro text-faint text-left px-4 py-2">Candidate</th>
+                <th className="table-header-micro text-faint text-left px-4 py-2">Position</th>
+                <th className="table-header-micro text-faint text-left px-4 py-2">Applied</th>
+                <th className="table-header-micro text-faint text-left px-4 py-2">Match</th>
+                <th className="table-header-micro text-faint text-left px-4 py-2">Status</th>
+                <th className="table-header-micro text-faint text-left px-4 py-2">Move to</th>
+                <th className="table-header-micro text-faint text-right px-4 py-2">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border-subtle">
+              {filteredApplications.map((application, index) => (
+                <tr key={application.id} className="hover:bg-surface-subtle transition-colors duration-150">
+                  <td className="px-4 py-2.5">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-medium ${AVATAR_TINTS[index % AVATAR_TINTS.length]}`}
                       >
- <SelectTrigger className="w-32">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="screening">Screening</SelectItem>
-                          <SelectItem value="interview">Interview</SelectItem>
-                          <SelectItem value="offer">Offer</SelectItem>
-                          <SelectItem value="rejected">Rejected</SelectItem>
-                          <SelectItem value="hired">Hired</SelectItem>
-                        </SelectContent>
-                      </Select>
+                        {application.candidateName.charAt(0)}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[13px] font-medium truncate">{application.candidateName}</p>
+                        <p className="text-meta text-muted-foreground truncate">
+                          {application.candidateEmail} · {application.candidatePhone}
+                        </p>
+                      </div>
                     </div>
- <div className="flex flex-col space-y-2">
-                      <Button variant="outline" size="sm">
- <Download className="h-4 w-4 mr-2" />
+                  </td>
+                  <td className="px-4 py-2.5 text-[13px]">{application.jobTitle}</td>
+                  <td className="px-4 py-2.5 text-meta text-muted-foreground whitespace-nowrap">
+                    {new Date(application.appliedDate).toLocaleDateString()}
+                  </td>
+                  <td className="px-4 py-2.5 text-[13px] whitespace-nowrap">
+                    {application.score ? (
+                      <span className="font-medium text-primary">{application.score}%</span>
+                    ) : (
+                      <span className="text-faint">—</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <StatusBadge tone={statusToneFor(application.status)} label={statusLabel(application.status)} />
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <Select
+                      value={application.status}
+                      onValueChange={(value) => handleStatusChange(application.id, value)}
+                    >
+                      <SelectTrigger className="h-8 w-28 text-[12.5px]">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="screening">Screening</SelectItem>
+                        <SelectItem value="interview">Interview</SelectItem>
+                        <SelectItem value="offer">Offer</SelectItem>
+                        <SelectItem value="rejected">Rejected</SelectItem>
+                        <SelectItem value="hired">Hired</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <Button variant="outline" size="sm" className="h-8 text-[12.5px]">
+                        <Download className="h-3.5 w-3.5 mr-1.5" />
                         Resume
                       </Button>
-                      <Button variant="outline" size="sm">
- <MessageSquare className="h-4 w-4 mr-2" />
+                      <Button variant="outline" size="sm" className="h-8 text-[12.5px]">
+                        <MessageSquare className="h-3.5 w-3.5 mr-1.5" />
                         Message
                       </Button>
                     </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {filteredApplications.length === 0 && (
+            <div className="flex flex-col items-center py-12 text-center">
+              <FileText className="h-8 w-8 text-faint mb-3" />
+              <p className="text-[13px] font-medium">No applications found</p>
+              <p className="text-meta text-muted-foreground mt-1">
+                {searchTerm || statusFilter !== "all"
+                  ? "Nothing matches the current search and status filters."
+                  : "Applications will appear here as candidates apply to your jobs."}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   )
 }

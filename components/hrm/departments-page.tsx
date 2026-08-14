@@ -1,11 +1,12 @@
 "use client"
 
 import React, { useState, useEffect } from 'react'
-import { Plus, Search, Building2, Users, DollarSign, Trash2, Edit, MoreHorizontal, Eye } from 'lucide-react'
+import Link from 'next/link'
+import { Plus, Search, Building2, Users, DollarSign, Trash2, Edit, MoreHorizontal, Eye, Network } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
+import { Card, CardContent } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
@@ -238,33 +239,33 @@ export default function DepartmentsPage() {
     const canManageDepartments = currentUser?.role === 'admin' || currentUser?.role === 'super_admin'
 
     return (
- <div className={`border-l-2 border-border ${level > 0 ? 'ml-4' : ''}`}>
- <div className="flex items-center justify-between p-4 hover:bg-muted rounded-lg">
+ <div className={`border-l-2 border-border-subtle ${level > 0 ? 'ml-4' : ''}`}>
+ <div className="flex items-center justify-between px-3 py-2.5 hover:bg-surface-subtle rounded-md transition-colors duration-150">
  <div className="flex-1">
  <div className="flex items-center space-x-3">
- <Building2 className="h-5 w-5 text-blue-600" />
+ <Building2 className="h-4 w-4 text-primary shrink-0" />
               <div>
- <h3 className="font-medium">{dept.name}</h3>
+ <h3 className="text-[13.5px] font-medium">{dept.name}</h3>
                 {dept.description && (
- <p className="text-sm text-muted-foreground">{dept.description}</p>
+ <p className="text-meta text-muted-foreground">{dept.description}</p>
                 )}
- <div className="flex items-center space-x-4 mt-1">
+ <div className="flex items-center flex-wrap gap-x-4 gap-y-0.5 mt-0.5">
  <div className="flex items-center space-x-1">
- <Users className="h-4 w-4 text-muted-foreground" />
- <span className="text-sm text-muted-foreground">
+ <Users className="h-3.5 w-3.5 text-faint" />
+ <span className="text-meta text-muted-foreground">
                       {dept.employeeCount || 0} employees
                     </span>
                   </div>
                   {dept.budget && (
  <div className="flex items-center space-x-1">
- <DollarSign className="h-4 w-4 text-muted-foreground" />
- <span className="text-sm text-muted-foreground">
+ <DollarSign className="h-3.5 w-3.5 text-faint" />
+ <span className="text-meta text-muted-foreground">
                         ${dept.budget.toLocaleString()}
                       </span>
                     </div>
                   )}
                   {dept.headOfDepartmentName && (
- <div className="text-sm text-muted-foreground">
+ <div className="text-meta text-muted-foreground">
                       Head: {dept.headOfDepartmentName}
                     </div>
                   )}
@@ -329,12 +330,30 @@ export default function DepartmentsPage() {
 
   const canManageDepartments = currentUser?.role === 'admin' || currentUser?.role === 'super_admin'
 
+  // Avatar initials on rotating soft tints (no image assets)
+  const avatarTints = [
+    'bg-primary-soft text-primary',
+    'bg-violet-soft text-violet',
+    'bg-success-soft text-success',
+    'bg-warning-soft text-warning',
+  ]
+  const getInitials = (name: string) =>
+    name
+      .split(' ')
+      .map(part => part[0])
+      .filter(Boolean)
+      .slice(0, 2)
+      .join('')
+      .toUpperCase()
+
+  const maxHeadcount = Math.max(1, ...departments.map(d => d.employeeCount || 0))
+
   if (loading) {
     return (
- <div className="container mx-auto p-6">
- <div className="flex items-center justify-center h-64">
- <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-        </div>
+ <div className="container mx-auto p-6 space-y-6">
+ <Skeleton className="h-8 w-56" />
+ <Skeleton className="h-24 w-full rounded-lg" />
+ <Skeleton className="h-64 w-full rounded-lg" />
       </div>
     )
   }
@@ -342,16 +361,16 @@ export default function DepartmentsPage() {
   return (
  <div className="container mx-auto p-6 space-y-6">
       {/* Header */}
- <div className="flex items-center justify-between">
+ <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Department Management</h1>
- <p className="text-muted-foreground">
+ <h1 className="page-title">Departments</h1>
+ <p className="text-meta text-muted-foreground mt-0.5">
             Manage organizational departments and hierarchy
           </p>
         </div>
- <div className="flex items-center space-x-2">
+ <div className="flex flex-wrap items-center gap-2">
           <Select value={viewMode} onValueChange={(value: 'list' | 'hierarchy') => setViewMode(value)}>
- <SelectTrigger className="w-[140px]">
+ <SelectTrigger className="w-[140px] h-8 text-[12.5px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -359,11 +378,17 @@ export default function DepartmentsPage() {
               <SelectItem value="hierarchy">Hierarchy View</SelectItem>
             </SelectContent>
           </Select>
+ <Button variant="outline" size="sm" className="h-8 text-[12.5px]" asChild>
+ <Link href="/ai/org-chart-builder">
+ <Network className="mr-1.5 h-3.5 w-3.5" />
+              Org chart
+            </Link>
+          </Button>
           {canManageDepartments && (
             <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
               <DialogTrigger asChild>
-                <Button>
- <Plus className="mr-2 h-4 w-4" />
+ <Button size="sm" className="h-8 text-[12.5px]">
+ <Plus className="mr-1.5 h-3.5 w-3.5" />
                   Create Department
                 </Button>
               </DialogTrigger>
@@ -486,205 +511,208 @@ export default function DepartmentsPage() {
         </div>
       </div>
 
-      {/* Stats Cards */}
+      {/* KPI strip */}
       {stats && (
- <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">Total Departments</CardTitle>
- <Building2 className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
- <div className="text-2xl font-bold">{stats.totalDepartments}</div>
-            </CardContent>
-          </Card>
-          <Card>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">Active Departments</CardTitle>
- <Building2 className="h-4 w-4 text-green-600" />
-            </CardHeader>
-            <CardContent>
- <div className="text-2xl font-bold text-green-600">{stats.activeDepartments}</div>
-            </CardContent>
-          </Card>
-          <Card>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">Avg. Employees</CardTitle>
- <Users className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
- <div className="text-2xl font-bold">{stats.averageEmployeesPerDepartment.toFixed(1)}</div>
-            </CardContent>
-          </Card>
-          <Card>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">Total Budget</CardTitle>
- <DollarSign className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
- <div className="text-2xl font-bold">${stats.totalBudget.toLocaleString()}</div>
-            </CardContent>
-          </Card>
+ <div className="rounded-lg border bg-card grid grid-cols-2 md:grid-cols-4 divide-x divide-border-subtle">
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Total departments</p>
+ <p className="text-xl font-semibold mt-1">{stats.totalDepartments}</p>
+ <p className="text-meta text-muted-foreground">across the organization</p>
+          </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Active</p>
+ <p className="text-xl font-semibold mt-1">{stats.activeDepartments}</p>
+ <p className="text-meta text-muted-foreground">currently operating</p>
+          </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Avg employees</p>
+ <p className="text-xl font-semibold mt-1">{stats.averageEmployeesPerDepartment.toFixed(1)}</p>
+ <p className="text-meta text-muted-foreground">per department</p>
+          </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Total budget</p>
+ <p className="text-xl font-semibold mt-1">${stats.totalBudget.toLocaleString()}</p>
+ <p className="text-meta text-muted-foreground">allocated annually</p>
+          </div>
         </div>
       )}
 
       {/* Filters */}
-      <Card>
- <CardContent className="pt-6">
- <div className="flex flex-col space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4">
+ <div className="flex flex-col gap-2 sm:flex-row">
  <div className="flex-1">
  <div className="relative">
- <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search departments..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
- className="pl-8"
-                />
-              </div>
-            </div>
-            {viewMode === 'list' && (
-              <Select value={selectedParent} onValueChange={setSelectedParent}>
- <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder="Parent Department" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Departments</SelectItem>
-                  <SelectItem value="root">Root Departments</SelectItem>
-                  {departments.map((dept) => (
-                    <SelectItem key={dept.id} value={dept.id}>
-                      {dept.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
+ <Search className="absolute left-2.5 top-2 h-4 w-4 text-faint" />
+            <Input
+              placeholder="Search departments..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+ className="pl-8 h-8 text-[12.5px] rounded-md"
+            />
           </div>
-        </CardContent>
-      </Card>
+        </div>
+        {viewMode === 'list' && (
+          <Select value={selectedParent} onValueChange={setSelectedParent}>
+ <SelectTrigger className="w-[180px] h-8 text-[12.5px]">
+              <SelectValue placeholder="Parent Department" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Departments</SelectItem>
+              <SelectItem value="root">Root Departments</SelectItem>
+              {departments.map((dept) => (
+                <SelectItem key={dept.id} value={dept.id}>
+                  {dept.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+      </div>
 
       {/* Departments Display */}
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            {viewMode === 'hierarchy' ? 'Department Hierarchy' : `Departments (${departments.length})`}
-          </CardTitle>
-          <CardDescription>
-            {viewMode === 'hierarchy' 
-              ? 'Organizational structure and reporting lines'
-              : 'Manage departments and their information'
+      {/* TODO(design): growth bar, open roles and attrition % columns — no growth,
+          requisition or attrition data is returned by /api/hrm/departments */}
+ <Card className="rounded-lg overflow-hidden">
+ <div className="section-header border-b px-4 py-2.5">
+          {viewMode === 'hierarchy' ? 'Department hierarchy' : `Departments (${departments.length})`}
+ <span className="text-meta text-muted-foreground font-normal ml-2">
+            {viewMode === 'hierarchy'
+              ? 'organizational structure and reporting lines'
+              : 'manage departments and their information'
             }
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+          </span>
+        </div>
+ <CardContent className={viewMode === 'hierarchy' ? 'pt-4' : 'p-0'}>
           {viewMode === 'hierarchy' ? (
- <div className="space-y-2">
+ <div className="space-y-1">
               {departmentHierarchy.length > 0 ? (
                 departmentHierarchy.map((dept) => (
                   <DepartmentTreeItem key={dept.id} dept={dept} />
                 ))
               ) : (
- <div className="text-center py-8 text-muted-foreground">
-                  No department hierarchy found
+ <div className="text-center py-8">
+ <Network className="h-8 w-8 mx-auto mb-3 text-faint" />
+ <p className="text-sm font-medium">No department hierarchy found</p>
+ <p className="text-meta text-muted-foreground mt-1">
+                    Assign parent departments to build the reporting structure.
+                  </p>
                 </div>
               )}
             </div>
           ) : (
- <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {departments.map((dept) => (
- <Card key={dept.id} className="relative">
- <CardHeader className="pb-3">
- <div className="flex items-start justify-between">
- <div className="flex items-center space-x-2">
- <Building2 className="h-5 w-5 text-blue-600" />
- <CardTitle className="text-lg">{dept.name}</CardTitle>
-                      </div>
+ <div className="overflow-x-auto">
+ <table className="w-full text-sm">
+ <thead className="bg-surface-subtle">
+                  <tr>
+ <th className="table-header-micro text-faint text-left px-4 py-2">Department</th>
+ <th className="table-header-micro text-faint text-left px-4 py-2">Head</th>
+ <th className="table-header-micro text-faint text-left px-4 py-2">Headcount</th>
+ <th className="table-header-micro text-faint text-right px-4 py-2">Budget</th>
+ <th className="table-header-micro text-faint text-left px-4 py-2">Location</th>
+ <th className="table-header-micro text-faint text-left px-4 py-2">Parent</th>
+                    {canManageDepartments && (
+ <th className="table-header-micro text-faint text-right px-4 py-2"><span className="sr-only">Actions</span></th>
+                    )}
+                  </tr>
+                </thead>
+ <tbody className="divide-y divide-border-subtle">
+                  {departments.map((dept, index) => (
+ <tr key={dept.id} className="hover:bg-surface-subtle transition-colors duration-150">
+ <td className="px-4 py-2.5">
+ <div className="flex items-center gap-2.5">
+ <Building2 className="h-4 w-4 text-primary shrink-0" />
+                          <div>
+ <p className="font-medium leading-tight">{dept.name}</p>
+                            {dept.description && (
+ <p className="text-meta text-muted-foreground truncate max-w-[260px]">{dept.description}</p>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+ <td className="px-4 py-2.5">
+                        {dept.headOfDepartmentName ? (
+ <div className="flex items-center gap-2">
+ <span className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-semibold shrink-0 ${avatarTints[index % avatarTints.length]}`}>
+                              {getInitials(dept.headOfDepartmentName)}
+                            </span>
+ <span className="whitespace-nowrap">{dept.headOfDepartmentName}</span>
+                          </div>
+                        ) : (
+ <span className="text-faint">—</span>
+                        )}
+                      </td>
+ <td className="px-4 py-2.5">
+ <div className="flex items-center gap-2">
+ <span className="font-medium tabular-nums w-6 text-right">{dept.employeeCount || 0}</span>
+ <div className="h-1.5 w-20 rounded-full bg-surface-subtle overflow-hidden shrink-0">
+                            <div
+ className="h-full rounded-full bg-primary"
+                              style={{ width: `${((dept.employeeCount || 0) / maxHeadcount) * 100}%` }}
+                            />
+                          </div>
+                        </div>
+                      </td>
+ <td className="px-4 py-2.5 text-right font-mono tabular-nums whitespace-nowrap">
+                        {dept.budget ? `$${dept.budget.toLocaleString()}` : <span className="text-faint font-sans">—</span>}
+                      </td>
+ <td className="px-4 py-2.5 text-muted-foreground">{dept.location || <span className="text-faint">—</span>}</td>
+ <td className="px-4 py-2.5 text-muted-foreground">{dept.parentDepartmentName || <span className="text-faint">—</span>}</td>
                       {canManageDepartments && (
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
+ <td className="px-4 py-2.5 text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
  <Button variant="ghost" className="h-8 w-8 p-0">
  <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem>
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem>
  <Eye className="mr-2 h-4 w-4" />
-                              View Details
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => {
-                                setSelectedDepartment(dept)
-                                setFormData({
-                                  name: dept.name,
-                                  description: dept.description || '',
-                                  headOfDepartment: dept.headOfDepartment || '',
-                                  parentDepartment: dept.parentDepartment || '',
-                                  budget: dept.budget,
-                                  costCenter: dept.costCenter || '',
-                                  location: dept.location || ''
-                                })
-                                setShowEditDialog(true)
-                              }}
-                            >
+                                View Details
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => {
+                                  setSelectedDepartment(dept)
+                                  setFormData({
+                                    name: dept.name,
+                                    description: dept.description || '',
+                                    headOfDepartment: dept.headOfDepartment || '',
+                                    parentDepartment: dept.parentDepartment || '',
+                                    budget: dept.budget,
+                                    costCenter: dept.costCenter || '',
+                                    location: dept.location || ''
+                                  })
+                                  setShowEditDialog(true)
+                                }}
+                              >
  <Edit className="mr-2 h-4 w-4" />
-                              Edit Department
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
- className="text-red-600"
-                              onClick={() => handleDeleteDepartment(dept)}
-                            >
+                                Edit Department
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+ className="text-destructive"
+                                onClick={() => handleDeleteDepartment(dept)}
+                              >
  <Trash2 className="mr-2 h-4 w-4" />
-                              Delete Department
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                                Delete Department
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </td>
                       )}
-                    </div>
-                    {dept.description && (
-                      <CardDescription>{dept.description}</CardDescription>
-                    )}
-                  </CardHeader>
-                  <CardContent>
- <div className="space-y-2">
- <div className="flex items-center justify-between text-sm">
- <span className="text-muted-foreground">Employees</span>
-                        <Badge variant="outline">{dept.employeeCount || 0}</Badge>
-                      </div>
-                      {dept.headOfDepartmentName && (
- <div className="flex items-center justify-between text-sm">
- <span className="text-muted-foreground">Head</span>
- <span className="font-medium">{dept.headOfDepartmentName}</span>
-                        </div>
-                      )}
-                      {dept.budget && (
- <div className="flex items-center justify-between text-sm">
- <span className="text-muted-foreground">Budget</span>
- <span className="font-medium">${dept.budget.toLocaleString()}</span>
-                        </div>
-                      )}
-                      {dept.location && (
- <div className="flex items-center justify-between text-sm">
- <span className="text-muted-foreground">Location</span>
- <span className="font-medium">{dept.location}</span>
-                        </div>
-                      )}
-                      {dept.parentDepartmentName && (
- <div className="flex items-center justify-between text-sm">
- <span className="text-muted-foreground">Parent</span>
- <span className="font-medium">{dept.parentDepartmentName}</span>
-                        </div>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
-          
-          {departments.length === 0 && (
- <div className="text-center py-8 text-muted-foreground">
-              No departments found matching your criteria
+
+          {viewMode === 'list' && departments.length === 0 && (
+ <div className="text-center py-10 px-4">
+ <Building2 className="h-8 w-8 mx-auto mb-3 text-faint" />
+ <p className="text-sm font-medium">No departments found</p>
+ <p className="text-meta text-muted-foreground mt-1">
+                Nothing matches your search or filters. Try clearing them or create a department.
+              </p>
             </div>
           )}
         </CardContent>

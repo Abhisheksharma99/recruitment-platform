@@ -1,11 +1,13 @@
 "use client"
 
 import React, { useState, useEffect } from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
+import { StatusBadge, type StatusTone } from '@/components/ui/status-badge'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { useToast } from '@/components/ui/use-toast'
 import {
@@ -16,17 +18,9 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import {
-  Zap,
-  Users,
-  CreditCard,
   Settings,
-  Crown,
-  Star,
-  Building2,
   Plus,
-  IndianRupee,
   RefreshCw,
-  AlertTriangle
 } from 'lucide-react'
 import { ResponsiveTable, createColumns } from '@/components/ui/responsive-table'
 
@@ -221,23 +215,17 @@ export default function SuperAdminTokenManagementPage() {
     }
   }
 
+  const PLAN_TONES: Record<string, StatusTone> = {
+    free: 'neutral',
+    starter: 'accent',
+    professional: 'violet',
+    enterprise: 'warning',
+  }
+
   const getPlanBadge = (planId: string) => {
     const plan = TOKEN_PLANS.find(p => p.id === planId)
-    if (!plan) return <Badge variant="secondary">{planId}</Badge>
-
-    const icons = {
- free: <Zap className="h-3 w-3 mr-1" />,
- starter: <Star className="h-3 w-3 mr-1" />,
- professional: <Crown className="h-3 w-3 mr-1" />,
- enterprise: <Building2 className="h-3 w-3 mr-1" />
-    }
-
-    return (
- <Badge variant="outline" className={`text-${plan.color}-600`}>
-        {icons[planId as keyof typeof icons]}
-        {plan.name}
-      </Badge>
-    )
+    if (!plan) return <StatusBadge tone="neutral" label={planId} />
+    return <StatusBadge tone={PLAN_TONES[plan.id] ?? 'neutral'} label={plan.name} />
   }
 
   const getTenantName = (tenantId: string) => {
@@ -247,86 +235,74 @@ export default function SuperAdminTokenManagementPage() {
 
   if (loading) {
     return (
- <div className="flex items-center justify-center min-h-[400px]">
- <RefreshCw className="h-8 w-8 animate-spin" />
+      <div className="space-y-6 p-6">
+        <div className="space-y-2">
+          <Skeleton className="h-6 w-52" />
+          <Skeleton className="h-4 w-72" />
+        </div>
+        <Skeleton className="h-24 w-full rounded-lg" />
+        <div className="grid gap-6 md:grid-cols-2">
+          <Skeleton className="h-72 rounded-lg" />
+          <Skeleton className="h-72 rounded-lg" />
+        </div>
+        <Skeleton className="h-64 w-full rounded-lg" />
       </div>
     )
   }
 
   return (
  <div className="space-y-6 p-6">
- <div className="flex items-center justify-between">
+ <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold">Token Management</h1>
- <p className="text-muted-foreground">Manage AI token usage and plans for all tenants</p>
+ <h1 className="page-title">Token management</h1>
+ <p className="text-meta text-muted-foreground mt-0.5">AI token usage and plan allocation across all tenants</p>
         </div>
 
-        <Button onClick={loadData} variant="outline">
- <RefreshCw className="h-4 w-4 mr-2" />
+        <Button onClick={loadData} variant="outline" className="h-8 text-[12.5px]">
+ <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
           Refresh
         </Button>
       </div>
 
-      {/* Stats Overview */}
- <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">Total Tenants</CardTitle>
- <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
- <div className="text-2xl font-bold">{tenants.length}</div>
-          </CardContent>
-        </Card>
-
-        <Card>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">Total Monthly Tokens</CardTitle>
- <Zap className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
- <div className="text-2xl font-bold">
-              {tenants.reduce((sum, t) => sum + t.monthlyLimit, 0).toLocaleString()}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">Tokens Used</CardTitle>
- <AlertTriangle className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
- <div className="text-2xl font-bold">
-              {tenants.reduce((sum, t) => sum + t.usedThisMonth, 0).toLocaleString()}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">Custom Tokens</CardTitle>
- <CreditCard className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
- <div className="text-2xl font-bold">
-              {tenants.reduce((sum, t) => sum + t.customTokens, 0).toLocaleString()}
-            </div>
-          </CardContent>
-        </Card>
+      {/* Platform token KPI strip */}
+ <div className="grid grid-cols-1 sm:grid-cols-4 rounded-lg border bg-card divide-y divide-border sm:divide-y-0 sm:divide-x">
+ <div className="px-4 py-3">
+ <div className="table-header-micro text-faint">Tenants</div>
+ <div className="text-xl font-semibold tabular-nums mt-1">{tenants.length}</div>
+ <div className="text-meta text-muted-foreground">on the platform</div>
+        </div>
+ <div className="px-4 py-3">
+ <div className="table-header-micro text-faint">Monthly allowance</div>
+ <div className="text-xl font-semibold tabular-nums mt-1">
+            {tenants.reduce((sum, t) => sum + t.monthlyLimit, 0).toLocaleString()}
+          </div>
+ <div className="text-meta text-muted-foreground">tokens across plans</div>
+        </div>
+ <div className="px-4 py-3">
+ <div className="table-header-micro text-faint">Used this month</div>
+ <div className="text-xl font-semibold tabular-nums mt-1">
+            {tenants.reduce((sum, t) => sum + t.usedThisMonth, 0).toLocaleString()}
+          </div>
+ <div className="text-meta text-muted-foreground">of monthly allowance</div>
+        </div>
+ <div className="px-4 py-3">
+ <div className="table-header-micro text-faint">Custom tokens</div>
+ <div className="text-xl font-semibold tabular-nums mt-1">
+            {tenants.reduce((sum, t) => sum + t.customTokens, 0).toLocaleString()}
+          </div>
+ <div className="text-meta text-muted-foreground">granted, never expire</div>
+        </div>
       </div>
+
+      {/* TODO(design): screen 39 also specifies a token alerts queue (Upsell / Watch / Past due / Anomaly)
+          and a consumption-by-feature table — this page has no data source or actions for either. */}
 
       {/* Management Cards */}
  <div className="grid gap-6 md:grid-cols-2">
-        <Card>
-          <CardHeader>
- <CardTitle className="flex items-center gap-2">
- <Plus className="h-5 w-5" />
-              Add Custom Tokens
-            </CardTitle>
-            <CardDescription>Add custom tokens to a tenant's account (these don't expire)</CardDescription>
-          </CardHeader>
- <CardContent className="space-y-4">
+        <Card className="rounded-lg">
+ <div className="section-header border-b px-4 py-2.5">Add custom tokens</div>
+ <CardContent className="space-y-4 p-4">
+ <p className="text-meta text-muted-foreground">Add custom tokens to a tenant's account — these don't expire.</p>
  <div className="space-y-2">
               <Label htmlFor="tenant-select">Select Tenant</Label>
               <Select value={selectedTenant} onValueChange={setSelectedTenant}>
@@ -370,7 +346,7 @@ export default function SuperAdminTokenManagementPage() {
                 step="1000"
                 placeholder="Enter token amount (e.g., 10000)"
               />
- <p className="text-xs text-muted-foreground">
+ <p className="text-meta text-muted-foreground">
                 Recommended increments: 10,000 | 25,000 | 50,000 | 100,000
               </p>
             </div>
@@ -378,23 +354,18 @@ export default function SuperAdminTokenManagementPage() {
             <Button
               onClick={handleAddCustomTokens}
               disabled={!selectedTenant || tokensToAdd <= 0}
- className="w-full"
+ className="w-full h-8 text-[12.5px]"
             >
- <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-3.5 w-3.5 mr-1.5" />
               Add {tokensToAdd.toLocaleString()} Tokens
             </Button>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
- <CardTitle className="flex items-center gap-2">
- <Settings className="h-5 w-5" />
-              Change Plan
-            </CardTitle>
-            <CardDescription>Update a tenant's subscription plan and monthly limit</CardDescription>
-          </CardHeader>
- <CardContent className="space-y-4">
+        <Card className="rounded-lg">
+ <div className="section-header border-b px-4 py-2.5">Change plan</div>
+ <CardContent className="space-y-4 p-4">
+ <p className="text-meta text-muted-foreground">Update a tenant's subscription plan and monthly limit.</p>
  <div className="space-y-2">
               <Label htmlFor="tenant-select-plan">Select Tenant</Label>
               <Select value={selectedTenant} onValueChange={setSelectedTenant}>
@@ -440,9 +411,9 @@ export default function SuperAdminTokenManagementPage() {
             <Button
               onClick={handleChangePlan}
               disabled={!selectedTenant || !newPlan}
- className="w-full"
+ className="w-full h-8 text-[12.5px]"
             >
- <Settings className="h-4 w-4 mr-2" />
+ <Settings className="h-3.5 w-3.5 mr-1.5" />
               Update Plan
             </Button>
           </CardContent>
@@ -450,12 +421,9 @@ export default function SuperAdminTokenManagementPage() {
       </div>
 
       {/* Tenant Overview Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>All Tenants Token Overview</CardTitle>
-          <CardDescription>Current token usage across all tenants</CardDescription>
-        </CardHeader>
-        <CardContent>
+ <Card className="rounded-lg">
+ <div className="section-header border-b px-4 py-2.5">All tenants — token overview</div>
+ <CardContent className="p-4">
           <ResponsiveTable
             columns={createColumns<TenantTokenInfo>([
               {
@@ -476,22 +444,22 @@ export default function SuperAdminTokenManagementPage() {
                 mobileOrder: 3,
                 render: (tenant) => (
  <div className="space-y-1">
- <div className="text-sm">
+ <div className="text-[12.5px] tabular-nums">
                       {tenant.usedThisMonth.toLocaleString()} / {tenant.monthlyLimit.toLocaleString()}
                     </div>
- <div className="w-full bg-muted rounded-full h-2">
+ <div className="w-full max-w-[160px] bg-muted rounded-full h-1.5">
                       <div
- className={`h-2 rounded-full ${
+ className={`h-1.5 rounded-full transition-all duration-150 ${
                           (tenant.usedThisMonth / tenant.monthlyLimit) > 0.9
-                            ? 'bg-red-600'
-                            : (tenant.usedThisMonth / tenant.monthlyLimit) > 0.7
-                              ? 'bg-orange-600'
-                              : 'bg-green-600'
+                            ? 'bg-destructive'
+                            : (tenant.usedThisMonth / tenant.monthlyLimit) > 0.75
+                              ? 'bg-warning'
+                              : 'bg-primary'
                         }`}
                         style={{ width: `${Math.min((tenant.usedThisMonth / tenant.monthlyLimit) * 100, 100)}%` }}
                       />
                     </div>
- <div className="text-xs text-muted-foreground">
+ <div className="text-meta text-muted-foreground tabular-nums">
                       {((tenant.usedThisMonth / tenant.monthlyLimit) * 100).toFixed(1)}% used
                     </div>
                   </div>
@@ -502,7 +470,7 @@ export default function SuperAdminTokenManagementPage() {
                 label: 'Custom Tokens',
                 mobileOrder: 4,
                 render: (tenant) => (
- <div className="flex items-center gap-1">
+ <div className="flex items-center gap-1 tabular-nums">
  <Plus className="h-3 w-3 text-muted-foreground" />
                     {tenant.customTokens.toLocaleString()}
                   </div>
@@ -513,7 +481,7 @@ export default function SuperAdminTokenManagementPage() {
                 label: 'Total Available',
                 mobileOrder: 5,
                 render: (tenant) => (
- <div className="font-medium">
+ <div className="font-medium tabular-nums">
                     {(tenant.monthlyLimit + tenant.customTokens).toLocaleString()}
                   </div>
                 )

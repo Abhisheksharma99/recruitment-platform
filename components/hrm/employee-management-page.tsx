@@ -1,11 +1,14 @@
 "use client"
 
 import React, { useState, useEffect } from 'react'
-import { Plus, Search, Filter, Users, Building2, Calendar, TrendingUp, Download, MoreHorizontal, Edit, Trash2, Eye } from 'lucide-react'
+import { Plus, Search, MoreHorizontal, Edit, Trash2, Eye } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { StatusBadge } from '@/components/ui/status-badge'
+import { Skeleton } from '@/components/ui/skeleton'
+import { cn } from '@/lib/utils'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -350,32 +353,51 @@ export default function EmployeeManagementPage() {
   // Get status badge variant
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'active': return <Badge variant="default">Active</Badge>
-      case 'inactive': return <Badge variant="secondary">Inactive</Badge>
-      case 'terminated': return <Badge variant="destructive">Terminated</Badge>
-      case 'on_leave': return <Badge variant="outline">On Leave</Badge>
-      default: return <Badge variant="secondary">{status}</Badge>
+      case 'active': return <StatusBadge label="Active" />
+      case 'inactive': return <StatusBadge label="Inactive" />
+      case 'terminated': return <StatusBadge tone="danger" label="Terminated" />
+      case 'on_leave': return <StatusBadge label="On leave" />
+      default: return <StatusBadge tone="neutral" label={status} />
     }
   }
 
   // Get employment type badge
   const getEmploymentTypeBadge = (type?: string) => {
-    switch (type) {
-      case 'full_time': return <Badge variant="default">Full Time</Badge>
-      case 'part_time': return <Badge variant="secondary">Part Time</Badge>
-      case 'contract': return <Badge variant="outline">Contract</Badge>
-      case 'intern': return <Badge variant="secondary">Intern</Badge>
-      default: return <Badge variant="secondary">Not Set</Badge>
+    const labels: Record<string, string> = {
+      full_time: 'Full time',
+      part_time: 'Part time',
+      contract: 'Contract',
+      intern: 'Intern'
     }
+    return (
+ <span className="text-[12.5px] text-muted-foreground">
+        {type ? labels[type] ?? type : '—'}
+      </span>
+    )
+  }
+
+  // Avatar initials on rotating tinted circles (design system)
+  const avatarTint = (name: string) => {
+    const tints = [
+      'bg-primary-soft text-primary',
+      'bg-violet-soft text-violet',
+      'bg-success-soft text-success',
+      'bg-warning-soft text-warning'
+    ]
+    return tints[(name.charCodeAt(0) || 0) % tints.length]
   }
 
   const canManageEmployees = currentUser?.role === 'admin' || currentUser?.role === 'super_admin';
 
   if (loading) {
     return (
- <div className="container mx-auto p-6">
- <div className="flex items-center justify-center h-64">
- <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="container mx-auto p-6 space-y-4">
+ <Skeleton className="h-6 w-44" />
+ <Skeleton className="h-[76px] w-full rounded-lg" />
+ <div className="space-y-2">
+          {Array.from({ length: 6 }).map((_, i) => (
+ <Skeleton key={i} className="h-10 w-full" />
+          ))}
         </div>
       </div>
     )
@@ -384,20 +406,20 @@ export default function EmployeeManagementPage() {
   return (
  <div className="container mx-auto p-6 space-y-6">
       {/* Header */}
- <div className="flex items-center justify-between">
+ <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Employee Management</h1>
- <p className="text-muted-foreground">
-            Manage employee profiles, departments, and HR information
+ <h1 className="page-title">Employees</h1>
+ <p className="text-meta text-muted-foreground mt-0.5">
+            Directory of employee profiles, departments, and HR information
           </p>
         </div>
 
         {canManageEmployees && (
           <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
             <DialogTrigger asChild>
-              <Button>
- <Plus className="mr-2 h-4 w-4" />
-                Add New Employee
+ <Button className="h-8 text-[12.5px]">
+ <Plus className="mr-1.5 h-3.5 w-3.5" />
+                Add employee
               </Button>
             </DialogTrigger>
  <DialogContent className="max-w-2xl">
@@ -591,117 +613,116 @@ export default function EmployeeManagementPage() {
         )}
         </div>
 
-      {/* Stats Cards */}
+      {/* KPI strip */}
       {stats && (
- <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">Total Employees</CardTitle>
- <Users className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
- <div className="text-2xl font-bold">{stats.totalEmployees}</div>
-            </CardContent>
-          </Card>
-          <Card>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">Active Employees</CardTitle>
- <TrendingUp className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
- <div className="text-2xl font-bold text-green-600">{stats.activeEmployees}</div>
-            </CardContent>
-          </Card>
-          <Card>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">New Hires This Month</CardTitle>
- <Calendar className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
- <div className="text-2xl font-bold text-blue-600">{stats.newHiresThisMonth}</div>
-            </CardContent>
-          </Card>
-          <Card>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">Avg. Tenure (Years)</CardTitle>
- <Building2 className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
- <div className="text-2xl font-bold">{stats.averageTenureYears?.toFixed(1) || '0.0'}</div>
-            </CardContent>
-          </Card>
+ <div className="rounded-lg border bg-card flex flex-col sm:flex-row divide-y sm:divide-y-0 sm:divide-x divide-border-subtle">
+ <div className="flex-1 px-4 py-3">
+ <div className="table-header-micro text-faint">Total employees</div>
+ <div className="text-xl font-semibold mt-0.5">{stats.totalEmployees}</div>
+ <div className="text-meta text-faint">Across all departments</div>
+          </div>
+ <div className="flex-1 px-4 py-3">
+ <div className="table-header-micro text-faint">Active</div>
+ <div className="text-xl font-semibold mt-0.5">{stats.activeEmployees}</div>
+ <div className="text-meta text-faint">Currently employed</div>
+          </div>
+ <div className="flex-1 px-4 py-3">
+ <div className="table-header-micro text-faint">New hires</div>
+ <div className="text-xl font-semibold mt-0.5">{stats.newHiresThisMonth}</div>
+ <div className="text-meta text-faint">This month</div>
+          </div>
+ <div className="flex-1 px-4 py-3">
+ <div className="table-header-micro text-faint">Avg. tenure</div>
+ <div className="text-xl font-semibold mt-0.5">{stats.averageTenureYears?.toFixed(1) || '0.0'}</div>
+ <div className="text-meta text-faint">Years</div>
+          </div>
         </div>
       )}
 
       {/* Filters */}
-      <Card>
- <CardContent className="pt-6">
- <div className="flex flex-col space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4">
+ <div className="space-y-3">
+ <div className="flex flex-col sm:flex-row gap-2">
  <div className="flex-1">
  <div className="relative">
- <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search employees..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
- className="pl-8"
-                />
-              </div>
+ <Search className="absolute left-2 top-2 h-4 w-4 text-faint" />
+              <Input
+                placeholder="Search employees..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+ className="pl-8 h-8 text-[12.5px]"
+              />
             </div>
-            <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
- <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Department" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Departments</SelectItem>
-                {departments.map((dept) => (
-                  <SelectItem key={dept.id} value={dept.id}>
-                    {dept.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={selectedStatus} onValueChange={setSelectedStatus}>
- <SelectTrigger className="w-[140px]">
-                <SelectValue placeholder="Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="inactive">Inactive</SelectItem>
-                <SelectItem value="terminated">Terminated</SelectItem>
-                <SelectItem value="on_leave">On Leave</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={selectedJobLevel} onValueChange={setSelectedJobLevel}>
- <SelectTrigger className="w-[140px]">
-                <SelectValue placeholder="Job Level" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Levels</SelectItem>
-                <SelectItem value="intern">Intern</SelectItem>
-                <SelectItem value="junior">Junior</SelectItem>
-                <SelectItem value="senior">Senior</SelectItem>
-                <SelectItem value="lead">Lead</SelectItem>
-                <SelectItem value="manager">Manager</SelectItem>
-                <SelectItem value="director">Director</SelectItem>
-                <SelectItem value="vp">VP</SelectItem>
-                <SelectItem value="c_level">C-Level</SelectItem>
-              </SelectContent>
-            </Select>
           </div>
-        </CardContent>
-      </Card>
+          <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+ <SelectTrigger className="w-[140px] h-8 text-[12.5px]">
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="inactive">Inactive</SelectItem>
+              <SelectItem value="terminated">Terminated</SelectItem>
+              <SelectItem value="on_leave">On Leave</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={selectedJobLevel} onValueChange={setSelectedJobLevel}>
+ <SelectTrigger className="w-[140px] h-8 text-[12.5px]">
+              <SelectValue placeholder="Job Level" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Levels</SelectItem>
+              <SelectItem value="intern">Intern</SelectItem>
+              <SelectItem value="junior">Junior</SelectItem>
+              <SelectItem value="senior">Senior</SelectItem>
+              <SelectItem value="lead">Lead</SelectItem>
+              <SelectItem value="manager">Manager</SelectItem>
+              <SelectItem value="director">Director</SelectItem>
+              <SelectItem value="vp">VP</SelectItem>
+              <SelectItem value="c_level">C-Level</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        {/* Department filter pills */}
+ <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setSelectedDepartment('all')}
+            className={cn(
+              'inline-flex items-center h-7 px-3 rounded-[14px] border text-[12px] transition-colors duration-150',
+              selectedDepartment === 'all'
+                ? 'bg-accent text-accent-foreground border-transparent'
+                : 'bg-card text-muted-foreground hover:bg-surface-subtle'
+            )}
+          >
+            All departments
+          </button>
+          {departments.map((dept) => (
+            <button
+              key={dept.id}
+              type="button"
+              onClick={() => setSelectedDepartment(dept.id)}
+              className={cn(
+                'inline-flex items-center h-7 px-3 rounded-[14px] border text-[12px] transition-colors duration-150',
+                selectedDepartment === dept.id
+                  ? 'bg-accent text-accent-foreground border-transparent'
+                  : 'bg-card text-muted-foreground hover:bg-surface-subtle'
+              )}
+            >
+              {dept.name}
+              {typeof dept.employeeCount === 'number' && (
+ <span className="ml-1.5 text-faint tabular-nums">{dept.employeeCount}</span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {/* Employees Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Employees ({employees.length})</CardTitle>
-          <CardDescription>
-            Manage employee profiles and information
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+ <Card className="overflow-hidden">
+ <div className="section-header border-b px-4 py-2.5">
+          Employees ({employees.length})
+        </div>
+ <CardContent className="p-0">
           <ResponsiveTable
             columns={createColumns<Employee>([
               {
@@ -711,15 +732,15 @@ export default function EmployeeManagementPage() {
                 render: (employee) => (
  <div className="flex items-center space-x-3">
  <Avatar className="h-8 w-8">
-                      <AvatarFallback>
+ <AvatarFallback className={cn('text-[11px] font-medium', avatarTint(employee.name))}>
                         {employee.name.split(' ').map(n => n[0]).join('')}
                       </AvatarFallback>
                     </Avatar>
                     <div>
- <div className="font-medium">{employee.name}</div>
- <div className="text-sm text-muted-foreground">{employee.email}</div>
+ <div className="font-medium text-[13px]">{employee.name}</div>
+ <div className="text-meta text-muted-foreground">{employee.email}</div>
                       {employee.employeeProfile?.employeeId && (
- <div className="text-xs text-muted-foreground">ID: {employee.employeeProfile.employeeId}</div>
+ <div className="font-mono text-[12px] tabular-nums text-faint">{employee.employeeProfile.employeeId}</div>
                       )}
                     </div>
                   </div>
@@ -838,7 +859,7 @@ export default function EmployeeManagementPage() {
                           </DropdownMenuItem>
                           <Separator />
                           <DropdownMenuItem
- className="text-red-600"
+ className="text-destructive"
                             onClick={() => handleTerminateEmployee(employee)}
                           >
  <Trash2 className="mr-2 h-4 w-4" />
@@ -852,6 +873,7 @@ export default function EmployeeManagementPage() {
               }] : [])
             ])}
             data={employees}
+ className="border-0 rounded-none"
             getRowKey={(employee) => employee.id}
             mobileCardTitle={(employee) => employee.name}
             mobileCardSubtitle={(employee) => employee.displayTitle}

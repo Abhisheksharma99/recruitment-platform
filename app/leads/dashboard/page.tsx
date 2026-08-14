@@ -3,21 +3,19 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { FeatureGate } from '@/components/subscription/feature-gate'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Progress } from '@/components/ui/progress'
+import { Skeleton } from '@/components/ui/skeleton'
+import { StatusBadge, type StatusTone } from '@/components/ui/status-badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import {
   BarChart3,
-  TrendingUp,
   Users,
   Target,
   Mail,
   Phone,
   Calendar,
-  DollarSign,
   Activity,
   Search,
   Zap,
@@ -148,36 +146,38 @@ export default function LeadDashboard() {
 
   const getActivityIcon = (type: string) => {
     switch (type) {
- case 'email_sent': return <Mail className="h-4 w-4" />
- case 'linkedin_connection': return <Users className="h-4 w-4" />
- case 'phone_call': return <Phone className="h-4 w-4" />
- case 'meeting': return <Calendar className="h-4 w-4" />
- default: return <Activity className="h-4 w-4" />
+      case 'email_sent': return <Mail className="h-3.5 w-3.5" />
+      case 'linkedin_connection': return <Users className="h-3.5 w-3.5" />
+      case 'phone_call': return <Phone className="h-3.5 w-3.5" />
+      case 'meeting': return <Calendar className="h-3.5 w-3.5" />
+      default: return <Activity className="h-3.5 w-3.5" />
     }
   }
 
-  const getPriorityColor = (priority: string) => {
+  const getPriorityTone = (priority: string): StatusTone => {
     switch (priority) {
-      case 'high': return 'bg-red-100 text-red-800'
-      case 'medium': return 'bg-yellow-100 text-yellow-800'
-      case 'low': return 'bg-green-100 text-green-800'
-      case 'urgent': return 'bg-purple-100 text-purple-800'
-      default: return 'bg-muted text-foreground'
+      case 'high': return 'danger'
+      case 'medium': return 'warning'
+      case 'low': return 'success'
+      case 'urgent': return 'violet'
+      default: return 'neutral'
     }
   }
 
-  const getStatusColor = (status: string) => {
+  const getStatusTone = (status: string): StatusTone => {
     switch (status) {
-      case 'new': return 'bg-blue-100 text-blue-800'
-      case 'qualified': return 'bg-green-100 text-green-800'
-      case 'contacted': return 'bg-yellow-100 text-yellow-800'
-      case 'interested': return 'bg-purple-100 text-purple-800'
-      case 'proposal_sent': return 'bg-orange-100 text-orange-800'
-      case 'closed_won': return 'bg-emerald-100 text-emerald-800'
-      case 'closed_lost': return 'bg-red-100 text-red-800'
-      default: return 'bg-muted text-foreground'
+      case 'new': return 'accent'
+      case 'qualified': return 'success'
+      case 'contacted': return 'warning'
+      case 'interested': return 'violet'
+      case 'proposal_sent': return 'accent'
+      case 'closed_won': return 'success'
+      case 'closed_lost': return 'danger'
+      default: return 'neutral'
     }
   }
+
+  const formatStatus = (status: string) => status.replace(/_/g, ' ')
 
   const handleViewLead = async (leadId: string) => {
     try {
@@ -211,208 +211,183 @@ export default function LeadDashboard() {
 
   if (loading) {
     return (
- <div className="container mx-auto p-6">
- <div className="animate-pulse">
- <div className="h-8 bg-muted rounded w-1/4 mb-6"></div>
- <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-6">
-            {[...Array(4)].map((_, i) => (
- <div key={i} className="h-32 bg-muted rounded"></div>
-            ))}
-          </div>
- <div className="grid gap-6 md:grid-cols-2">
-            {[...Array(2)].map((_, i) => (
- <div key={i} className="h-96 bg-muted rounded"></div>
-            ))}
-          </div>
+      <div className="space-y-4">
+        <div className="space-y-1.5">
+          <Skeleton className="h-5 w-56" />
+          <Skeleton className="h-4 w-80" />
         </div>
+        <Skeleton className="h-[76px] w-full rounded-lg" />
+        <div className="grid gap-4 md:grid-cols-2">
+          <Skeleton className="h-64 rounded-lg" />
+          <Skeleton className="h-64 rounded-lg" />
+        </div>
+        <Skeleton className="h-80 w-full rounded-lg" />
       </div>
     )
   }
 
+  const pipelineRows = [
+    { label: 'New leads', value: stats?.newLeads || 0 },
+    { label: 'Qualified', value: stats?.qualifiedLeads || 0 },
+    { label: 'Contacted', value: stats?.contactedLeads || 0 },
+    { label: 'Interested', value: stats?.interestedLeads || 0 },
+  ]
+
+  const conversionRows = [
+    {
+      label: 'Qualification rate',
+      value: stats?.totalLeads ? Math.round(((stats?.qualifiedLeads || 0) / stats.totalLeads) * 100) : 0,
+      context: 'qualified of all leads',
+    },
+    {
+      label: 'Response rate',
+      value: stats?.contactedLeads ? Math.round(((stats?.interestedLeads || 0) / stats.contactedLeads) * 100) : 0,
+      context: 'interested of contacted',
+    },
+    {
+      label: 'Conversion rate',
+      value: stats?.totalLeads ? Math.round(((stats?.wonLeads || 0) / stats.totalLeads) * 100) : 0,
+      context: 'won of all leads',
+    },
+  ]
+
+  const quickActions = [
+    { icon: Search, title: 'Discover new leads', description: 'Find potential clients using AI-powered search', href: '/leads/discovery' },
+    { icon: Mail, title: 'Start email campaign', description: 'Launch targeted outreach to qualified leads', href: '/leads/automation' },
+    { icon: Zap, title: 'AI lead scoring', description: 'Analyze and score your existing leads', href: '/leads/analytics' },
+    { icon: Users, title: 'PhantomBuster automation', description: 'Set up automated lead collection', href: '/leads/automation' },
+    { icon: BarChart3, title: 'Analytics report', description: 'View detailed performance analytics', href: '/leads/analytics' },
+    { icon: Target, title: 'Lead sources', description: 'Manage your lead generation sources', href: '/leads/sources' },
+  ]
+
   return (
     <FeatureGate feature="lead_generation">
- <div className="container mx-auto p-6">
- <div className="flex justify-between items-center mb-6">
-        <div>
- <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Lead Generation Dashboard</h1>
- <p className="text-muted-foreground">Monitor and manage your lead generation performance</p>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="page-title">Lead generation</h1>
+            <p className="text-[13px] text-muted-foreground">Monitor and manage your lead generation performance</p>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" className="h-8 text-[12.5px]" onClick={() => router.push('/leads/discovery')}>
+              <Search className="h-3.5 w-3.5 mr-1.5" />
+              Discover leads
+            </Button>
+            <Button className="h-8 text-[12.5px]" onClick={() => router.push('/leads/automation')}>
+              <Target className="h-3.5 w-3.5 mr-1.5" />
+              New campaign
+            </Button>
+          </div>
         </div>
- <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => router.push('/leads/discovery')}>
- <Search className="h-4 w-4 mr-2" />
-            Discover Leads
-          </Button>
-          <Button size="sm" onClick={() => router.push('/leads/automation')}>
- <Target className="h-4 w-4 mr-2" />
-            New Campaign
-          </Button>
-        </div>
-      </div>
 
-      {/* Stats Overview */}
- <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-6">
-        <Card>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">Total Leads</CardTitle>
- <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
- <div className="text-2xl font-bold">{stats?.totalLeads || 0}</div>
- <p className="text-xs text-muted-foreground">
+        {/* KPI strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 rounded-lg border bg-card overflow-hidden">
+          <div className="px-4 py-3 border-border-subtle border-b border-r lg:border-b-0">
+            <div className="table-header-micro text-faint">Total leads</div>
+            <div className="text-xl font-semibold mt-0.5">{stats?.totalLeads || 0}</div>
+            <div className="text-meta text-muted-foreground">
               {stats?.leadsThisMonth ? `+${stats.leadsThisMonth} this month` : 'No new leads this month'}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">Quality Score</CardTitle>
- <BarChart3 className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
- <div className="text-2xl font-bold">{Math.round(stats?.avgQualityScore || 0)}</div>
- <Progress value={stats?.avgQualityScore || 0} className="h-2 mt-2" />
-          </CardContent>
-        </Card>
-
-        <Card>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">High Priority</CardTitle>
- <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
- <div className="text-2xl font-bold">{stats?.highPriorityLeads || 0}</div>
- <p className="text-xs text-muted-foreground">
-              Require immediate attention
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">Won Deals</CardTitle>
- <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
- <div className="text-2xl font-bold">{stats?.wonLeads || 0}</div>
- <p className="text-xs text-muted-foreground">
-              Successfully closed
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Pipeline Overview */}
- <div className="grid gap-6 md:grid-cols-2 mb-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Lead Pipeline</CardTitle>
-            <CardDescription>Current distribution of leads by status</CardDescription>
-          </CardHeader>
- <CardContent className="space-y-4">
- <div className="space-y-2">
- <div className="flex justify-between text-sm">
-                <span>New Leads</span>
-                <span>{stats?.newLeads || 0}</span>
-              </div>
- <Progress value={(stats?.newLeads || 0) / (stats?.totalLeads || 1) * 100} className="h-2" />
             </div>
- <div className="space-y-2">
- <div className="flex justify-between text-sm">
-                <span>Qualified</span>
-                <span>{stats?.qualifiedLeads || 0}</span>
-              </div>
- <Progress value={(stats?.qualifiedLeads || 0) / (stats?.totalLeads || 1) * 100} className="h-2" />
+          </div>
+          <div className="px-4 py-3 border-border-subtle border-b lg:border-b-0 lg:border-r">
+            <div className="table-header-micro text-faint">Avg quality score</div>
+            <div className="text-xl font-semibold mt-0.5">{Math.round(stats?.avgQualityScore || 0)}</div>
+            <div className="mt-1.5 h-1 w-full max-w-[120px] rounded-full bg-surface-subtle">
+              <div
+                className="h-1 rounded-full bg-primary"
+                style={{ width: `${Math.min(100, Math.max(0, stats?.avgQualityScore || 0))}%` }}
+              />
             </div>
- <div className="space-y-2">
- <div className="flex justify-between text-sm">
-                <span>Contacted</span>
-                <span>{stats?.contactedLeads || 0}</span>
-              </div>
- <Progress value={(stats?.contactedLeads || 0) / (stats?.totalLeads || 1) * 100} className="h-2" />
-            </div>
- <div className="space-y-2">
- <div className="flex justify-between text-sm">
-                <span>Interested</span>
-                <span>{stats?.interestedLeads || 0}</span>
-              </div>
- <Progress value={(stats?.interestedLeads || 0) / (stats?.totalLeads || 1) * 100} className="h-2" />
-            </div>
-          </CardContent>
-        </Card>
+          </div>
+          <div className="px-4 py-3 border-border-subtle border-r">
+            <div className="table-header-micro text-faint">High priority</div>
+            <div className="text-xl font-semibold mt-0.5">{stats?.highPriorityLeads || 0}</div>
+            <div className="text-meta text-muted-foreground">Require immediate attention</div>
+          </div>
+          <div className="px-4 py-3">
+            <div className="table-header-micro text-faint">Won deals</div>
+            <div className="text-xl font-semibold mt-0.5">{stats?.wonLeads || 0}</div>
+            <div className="text-meta text-muted-foreground">Successfully closed</div>
+          </div>
+        </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Conversion Metrics</CardTitle>
-            <CardDescription>Key performance indicators</CardDescription>
-          </CardHeader>
- <CardContent className="space-y-4">
- <div className="flex justify-between items-center">
- <span className="text-sm">Qualification Rate</span>
- <div className="text-right">
- <div className="text-2xl font-bold">
-                  {stats?.totalLeads ? Math.round(((stats?.qualifiedLeads || 0) / stats.totalLeads) * 100) : 0}%
+        {/* Pipeline + conversion */}
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-lg border bg-card">
+            <div className="section-header border-b border-border-subtle px-4 py-2.5">Lead pipeline</div>
+            <div className="p-4 space-y-3.5">
+              {pipelineRows.map((row) => (
+                <div key={row.label}>
+                  <div className="flex justify-between text-[13px] mb-1">
+                    <span className="text-muted-foreground">{row.label}</span>
+                    <span className="font-medium tabular-nums">{row.value}</span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-surface-subtle">
+                    <div
+                      className="h-1.5 rounded-full bg-primary"
+                      style={{ width: `${Math.min(100, (row.value / (stats?.totalLeads || 1)) * 100)}%` }}
+                    />
+                  </div>
                 </div>
-              </div>
+              ))}
             </div>
- <div className="flex justify-between items-center">
- <span className="text-sm">Response Rate</span>
- <div className="text-right">
- <div className="text-2xl font-bold">
-                  {stats?.contactedLeads ? Math.round(((stats?.interestedLeads || 0) / stats.contactedLeads) * 100) : 0}%
-                </div>
-              </div>
-            </div>
- <div className="flex justify-between items-center">
- <span className="text-sm">Conversion Rate</span>
- <div className="text-right">
- <div className="text-2xl font-bold">
-                  {stats?.totalLeads ? Math.round(((stats?.wonLeads || 0) / stats.totalLeads) * 100) : 0}%
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+          </div>
 
-      {/* Activity and Top Leads */}
- <Tabs defaultValue="activity" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="activity">Recent Activity</TabsTrigger>
-          <TabsTrigger value="top-leads">Top Leads</TabsTrigger>
-          <TabsTrigger value="quick-actions">Quick Actions</TabsTrigger>
-        </TabsList>
+          <div className="rounded-lg border bg-card">
+            <div className="section-header border-b border-border-subtle px-4 py-2.5">Conversion metrics</div>
+            <div className="divide-y divide-border-subtle">
+              {conversionRows.map((row) => (
+                <div key={row.label} className="flex items-center justify-between px-4 py-3">
+                  <div>
+                    <div className="text-[13px] font-medium">{row.label}</div>
+                    <div className="text-meta text-muted-foreground">{row.context}</div>
+                  </div>
+                  <div className="text-xl font-semibold tabular-nums">{row.value}%</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
 
-        <TabsContent value="activity">
-          <Card>
-            <CardHeader>
-              <CardTitle>Recent Activity</CardTitle>
-              <CardDescription>Latest lead interactions and updates</CardDescription>
-            </CardHeader>
-            <CardContent>
+        {/* Activity and Top Leads */}
+        <Tabs defaultValue="activity" className="space-y-3">
+          <TabsList>
+            <TabsTrigger value="activity">Recent Activity</TabsTrigger>
+            <TabsTrigger value="top-leads">Top Leads</TabsTrigger>
+            <TabsTrigger value="quick-actions">Quick Actions</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="activity">
+            <div className="rounded-lg border bg-card">
+              <div className="section-header border-b border-border-subtle px-4 py-2.5">Recent activity</div>
               {recentActivities.length === 0 ? (
- <div className="text-center py-6">
- <p className="text-sm text-muted-foreground">No recent activities</p>
- <p className="text-xs text-muted-foreground">Activity will appear here once you start engaging with leads</p>
+                <div className="px-4 py-10 text-center">
+                  <Activity className="h-8 w-8 text-faint mx-auto mb-3" />
+                  <p className="text-[13px] font-medium">No recent activity</p>
+                  <p className="text-meta text-muted-foreground mt-0.5 mb-3">
+                    Activity will appear here once you start engaging with leads
+                  </p>
+                  <Button variant="outline" className="h-8 text-[12.5px]" onClick={() => router.push('/leads/discovery')}>
+                    Discover leads
+                  </Button>
                 </div>
               ) : (
- <div className="space-y-4">
+                <div className="divide-y divide-border-subtle">
                   {recentActivities.map((activity) => (
- <div key={activity.id} className="flex items-center space-x-4 p-4 border rounded-lg">
- <div className="flex-shrink-0">
+                    <div
+                      key={activity.id}
+                      className="flex items-center gap-3 px-4 py-2.5 hover:bg-surface-subtle transition-colors duration-150"
+                    >
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
                         {getActivityIcon(activity.type)}
                       </div>
- <div className="flex-1 min-w-0">
- <p className="text-sm font-medium">{activity.description || activity.type}</p>
- <p className="text-sm text-muted-foreground">{activity.leadName || 'Unknown Lead'}</p>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[13px] font-medium truncate">{activity.description || activity.type}</p>
+                        <p className="text-meta text-muted-foreground truncate">{activity.leadName || 'Unknown Lead'}</p>
                       </div>
- <div className="flex items-center space-x-2">
-                        {activity.outcome && (
- <Badge variant="secondary" className="text-xs">
-                            {activity.outcome}
-                          </Badge>
-                        )}
- <span className="text-xs text-muted-foreground">
+                      <div className="flex items-center gap-2 shrink-0">
+                        {activity.outcome && <StatusBadge tone="neutral" label={activity.outcome} />}
+                        <span className="text-meta text-faint">
                           {new Date(activity.timestamp || activity.created_at).toLocaleTimeString()}
                         </span>
                       </div>
@@ -420,316 +395,281 @@ export default function LeadDashboard() {
                   ))}
                 </div>
               )}
-            </CardContent>
-          </Card>
-        </TabsContent>
+            </div>
+          </TabsContent>
 
-        <TabsContent value="top-leads">
-          <Card>
-            <CardHeader>
-              <CardTitle>Top Quality Leads</CardTitle>
-              <CardDescription>Highest scoring leads requiring attention</CardDescription>
-            </CardHeader>
-            <CardContent>
+          <TabsContent value="top-leads">
+            <div className="rounded-lg border bg-card overflow-hidden">
+              <div className="section-header border-b border-border-subtle px-4 py-2.5">Top quality leads</div>
               {topLeads.length === 0 ? (
- <div className="text-center py-6">
- <p className="text-sm text-muted-foreground">No leads available</p>
- <p className="text-xs text-muted-foreground">High-quality leads will appear here once you start generating leads</p>
+                <div className="px-4 py-10 text-center">
+                  <Users className="h-8 w-8 text-faint mx-auto mb-3" />
+                  <p className="text-[13px] font-medium">No leads yet</p>
+                  <p className="text-meta text-muted-foreground mt-0.5 mb-3">
+                    High-quality leads will appear here once you start generating leads
+                  </p>
+                  <Button variant="outline" className="h-8 text-[12.5px]" onClick={() => router.push('/leads/discovery')}>
+                    Discover leads
+                  </Button>
                 </div>
               ) : (
- <div className="space-y-4">
-                  {topLeads.map((lead) => (
- <div key={lead.id} className="flex items-center justify-between p-4 border rounded-lg">
- <div className="flex items-center space-x-4">
-                      <div>
- <p className="font-medium">{lead.companyName}</p>
- <div className="flex items-center space-x-2 mt-1">
- <Badge className={getStatusColor(lead.status)}>
-                            {lead.status}
-                          </Badge>
- <span className="text-sm text-muted-foreground">{lead.industry}</span>
-                        </div>
-                      </div>
-                    </div>
- <div className="text-right">
- <div className="flex items-center space-x-4">
- <div className="text-sm">
-                          <div>Quality: {lead.qualityScore || 0}%</div>
- <div className="text-xs text-muted-foreground">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-[13px]">
+                    <thead>
+                      <tr className="bg-surface-subtle">
+                        <th className="table-header-micro text-faint text-left px-4 py-2">Company</th>
+                        <th className="table-header-micro text-faint text-left px-4 py-2">Status</th>
+                        <th className="table-header-micro text-faint text-left px-4 py-2">Quality</th>
+                        <th className="table-header-micro text-faint text-left px-4 py-2">Added</th>
+                        <th className="px-4 py-2" />
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border-subtle">
+                      {topLeads.map((lead) => (
+                        <tr key={lead.id} className="hover:bg-surface-subtle transition-colors duration-150">
+                          <td className="px-4 py-2.5">
+                            <div className="text-[13px] font-medium">{lead.companyName}</div>
+                            <div className="text-meta text-muted-foreground">{lead.industry}</div>
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <StatusBadge tone={getStatusTone(lead.status)} label={formatStatus(lead.status)} />
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium tabular-nums">{lead.qualityScore || 0}</span>
+                              <div className="h-1 w-16 rounded-full bg-surface-subtle">
+                                <div
+                                  className="h-1 rounded-full bg-primary"
+                                  style={{ width: `${Math.min(100, lead.qualityScore || 0)}%` }}
+                                />
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-4 py-2.5 text-meta text-muted-foreground whitespace-nowrap">
                             {new Date(lead.createdAt).toLocaleDateString()}
-                          </div>
-                        </div>
-                        <Button variant="outline" size="sm" onClick={() => handleViewLead(lead.id)}>
- <Eye className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-                    </div>
-                  ))}
+                          </td>
+                          <td className="px-4 py-2.5 text-right">
+                            <Button variant="outline" className="h-8 w-8 p-0" onClick={() => handleViewLead(lead.id)}>
+                              <Eye className="h-3.5 w-3.5" />
+                              <span className="sr-only">View lead</span>
+                            </Button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               )}
-            </CardContent>
-          </Card>
-        </TabsContent>
+            </div>
+          </TabsContent>
 
-        <TabsContent value="quick-actions">
- <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
- <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => router.push('/leads/discovery')}>
-              <CardHeader>
- <CardTitle className="flex items-center space-x-2">
- <Search className="h-5 w-5" />
-                  <span>Discover New Leads</span>
-                </CardTitle>
-                <CardDescription>Find potential clients using AI-powered search</CardDescription>
-              </CardHeader>
-            </Card>
+          <TabsContent value="quick-actions">
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {quickActions.map((action) => (
+                <button
+                  key={action.title}
+                  type="button"
+                  onClick={() => router.push(action.href)}
+                  className="flex items-start gap-3 rounded-lg border bg-card p-4 text-left hover:bg-surface-subtle transition-colors duration-150"
+                >
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+                    <action.icon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-medium">{action.title}</div>
+                    <div className="text-meta text-muted-foreground">{action.description}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </TabsContent>
+        </Tabs>
 
- <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => router.push('/leads/automation')}>
-              <CardHeader>
- <CardTitle className="flex items-center space-x-2">
- <Mail className="h-5 w-5" />
-                  <span>Start Email Campaign</span>
-                </CardTitle>
-                <CardDescription>Launch targeted outreach to qualified leads</CardDescription>
-              </CardHeader>
-            </Card>
+        {/* Lead Details Modal */}
+        <Dialog open={isLeadModalOpen} onOpenChange={setIsLeadModalOpen}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Building className="h-4 w-4 text-muted-foreground" />
+                {selectedLead?.companyName || 'Lead Details'}
+              </DialogTitle>
+              <DialogDescription>
+                Detailed information about this lead
+              </DialogDescription>
+            </DialogHeader>
 
- <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => router.push('/leads/analytics')}>
-              <CardHeader>
- <CardTitle className="flex items-center space-x-2">
- <Zap className="h-5 w-5" />
-                  <span>AI Lead Scoring</span>
-                </CardTitle>
-                <CardDescription>Analyze and score your existing leads</CardDescription>
-              </CardHeader>
-            </Card>
-
- <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => router.push('/leads/automation')}>
-              <CardHeader>
- <CardTitle className="flex items-center space-x-2">
- <Users className="h-5 w-5" />
-                  <span>PhantomBuster Automation</span>
-                </CardTitle>
-                <CardDescription>Set up automated lead collection</CardDescription>
-              </CardHeader>
-            </Card>
-
- <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => router.push('/leads/analytics')}>
-              <CardHeader>
- <CardTitle className="flex items-center space-x-2">
- <BarChart3 className="h-5 w-5" />
-                  <span>Analytics Report</span>
-                </CardTitle>
-                <CardDescription>View detailed performance analytics</CardDescription>
-              </CardHeader>
-            </Card>
-
- <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => router.push('/leads/sources')}>
-              <CardHeader>
- <CardTitle className="flex items-center space-x-2">
- <Target className="h-5 w-5" />
-                  <span>Lead Sources</span>
-                </CardTitle>
-                <CardDescription>Manage your lead generation sources</CardDescription>
-              </CardHeader>
-            </Card>
-          </div>
-        </TabsContent>
-      </Tabs>
-
-      {/* Lead Details Modal */}
-      <Dialog open={isLeadModalOpen} onOpenChange={setIsLeadModalOpen}>
- <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
- <DialogTitle className="flex items-center gap-2">
- <Building className="h-5 w-5" />
-              {selectedLead?.companyName || 'Lead Details'}
-            </DialogTitle>
-            <DialogDescription>
-              Detailed information about this lead
-            </DialogDescription>
-          </DialogHeader>
-
-          {selectedLead && (
- <div className="space-y-6">
-              {/* Lead Score Stats */}
- <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
- <div className="bg-card border-border rounded-xl p-4 text-center border">
- <div className="text-2xl sm:text-3xl font-bold text-primary">{selectedLead.leadScore || selectedLead.qualityScore || 0}</div>
- <div className="text-sm font-medium text-foreground mt-1">Lead Score</div>
- <div className="text-xs text-muted-foreground mt-1">Quality rating</div>
-                </div>
- <div className="bg-card border-border rounded-xl p-4 text-center border">
- <div className="text-2xl sm:text-3xl font-bold text-chart-2">{selectedLead.engagementScore || 0}</div>
- <div className="text-sm font-medium text-foreground mt-1">Engagement</div>
- <div className="text-xs text-muted-foreground mt-1">Activity level</div>
-                </div>
- <div className="bg-card border-border rounded-xl p-4 text-center border">
- <div className="text-2xl sm:text-3xl font-bold text-chart-4">{selectedLead.postCount || 0}</div>
- <div className="text-sm font-medium text-foreground mt-1">Posts Found</div>
- <div className="text-xs text-muted-foreground mt-1">Hiring signals</div>
-                </div>
- <div className="bg-card border-border rounded-xl p-4 text-center border">
- <div className="text-2xl sm:text-3xl font-bold text-chart-1">{selectedLead.confidence || 0}%</div>
- <div className="text-sm font-medium text-foreground mt-1">Confidence</div>
- <div className="text-xs text-muted-foreground mt-1">AI certainty</div>
-                </div>
-              </div>
-
- <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Company Information */}
- <div className="bg-card rounded-2xl p-6 shadow-lg border border-border">
- <h4 className="text-lg font-semibold flex items-center gap-2 text-foreground mb-4">
- <div className="h-8 w-8 bg-blue-100 rounded-lg flex items-center justify-center">
- <Building className="h-4 w-4 text-blue-600" />
-                    </div>
-                    Company Information
-                  </h4>
- <div className="space-y-4">
- <div className="space-y-3">
- <div className="flex items-center justify-between py-2 border-b border-border">
- <span className="text-muted-foreground font-medium">Company:</span>
- <span className="font-semibold text-foreground">{selectedLead.companyName}</span>
-                      </div>
- <div className="flex items-center justify-between py-2 border-b border-border">
- <span className="text-muted-foreground font-medium">Website:</span>
- <div className="font-medium">
-                          {selectedLead.companyWebsite ? (
-                            <a
-                              href={selectedLead.companyWebsite}
-                              target="_blank"
-                              rel="noopener noreferrer"
- className="text-primary hover:text-primary/80 hover:underline flex items-center gap-1"
-                            >
- <Globe className="h-3 w-3" />
-                              Visit site
-                            </a>
-                          ) : 'Not available'}
-                        </div>
-                      </div>
- <div className="flex items-center justify-between py-2 border-b border-border">
- <span className="text-muted-foreground font-medium">Industry:</span>
- <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
-                          {selectedLead.industry || 'Unknown'}
-                        </Badge>
-                      </div>
- <div className="flex items-center justify-between py-2 border-b border-border">
- <span className="text-muted-foreground font-medium">Size:</span>
- <span className="font-medium text-foreground">{selectedLead.companySize || 'Unknown'}</span>
-                      </div>
- <div className="flex items-center justify-between py-2 border-b border-border">
- <span className="text-muted-foreground font-medium">Location:</span>
- <div className="flex items-center gap-1 font-medium text-foreground">
- <MapPin className="h-3 w-3 text-muted-foreground" />
-                          {selectedLead.location || 'Unknown'}
-                        </div>
-                      </div>
- <div className="flex items-center justify-between py-2">
- <span className="text-muted-foreground font-medium">Status:</span>
- <Badge className={getStatusColor(selectedLead.status)}>
-                          {selectedLead.status.replace('_', ' ').toUpperCase()}
-                        </Badge>
-                      </div>
-                    </div>
-                    {selectedLead.companyDescription && (
- <div className="mt-4 p-3 bg-muted rounded-lg">
- <span className="text-muted-foreground text-sm font-medium">Description:</span>
- <p className="text-sm mt-1 text-muted-foreground leading-relaxed">{selectedLead.companyDescription}</p>
-                      </div>
-                    )}
+            {selectedLead && (
+              <div className="space-y-4">
+                {/* Lead score strip */}
+                <div className="grid grid-cols-2 md:grid-cols-4 rounded-lg border bg-card overflow-hidden">
+                  <div className="px-4 py-3 border-border-subtle border-b border-r md:border-b-0">
+                    <div className="table-header-micro text-faint">Lead score</div>
+                    <div className="text-xl font-semibold mt-0.5">{selectedLead.leadScore || selectedLead.qualityScore || 0}</div>
+                    <div className="text-meta text-muted-foreground">Quality rating</div>
+                  </div>
+                  <div className="px-4 py-3 border-border-subtle border-b md:border-b-0 md:border-r">
+                    <div className="table-header-micro text-faint">Engagement</div>
+                    <div className="text-xl font-semibold mt-0.5">{selectedLead.engagementScore || 0}</div>
+                    <div className="text-meta text-muted-foreground">Activity level</div>
+                  </div>
+                  <div className="px-4 py-3 border-border-subtle border-r">
+                    <div className="table-header-micro text-faint">Posts found</div>
+                    <div className="text-xl font-semibold mt-0.5">{selectedLead.postCount || 0}</div>
+                    <div className="text-meta text-muted-foreground">Hiring signals</div>
+                  </div>
+                  <div className="px-4 py-3">
+                    <div className="table-header-micro text-faint">Confidence</div>
+                    <div className="text-xl font-semibold mt-0.5">{selectedLead.confidence || 0}%</div>
+                    <div className="text-meta text-muted-foreground">AI certainty</div>
                   </div>
                 </div>
 
-                {/* Contact Information */}
- <div className="bg-card rounded-2xl p-6 shadow-lg border border-border">
- <h4 className="text-lg font-semibold flex items-center gap-2 text-foreground mb-4">
- <div className="h-8 w-8 bg-green-100 rounded-lg flex items-center justify-center">
- <Users className="h-4 w-4 text-green-600" />
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {/* Company Information */}
+                  <div className="rounded-lg border bg-card">
+                    <div className="section-header border-b border-border-subtle px-4 py-2.5 flex items-center gap-2">
+                      <Building className="h-3.5 w-3.5 text-muted-foreground" />
+                      Company information
                     </div>
-                    Contact & Intelligence
-                  </h4>
- <div className="space-y-4">
- <div className="space-y-3">
- <div className="flex items-center justify-between py-2 border-b border-border">
- <span className="text-muted-foreground font-medium">Contact Name:</span>
- <span className="font-semibold text-foreground">{selectedLead.contactName || 'Not available'}</span>
-                      </div>
- <div className="flex items-center justify-between py-2 border-b border-border">
- <span className="text-muted-foreground font-medium">Title:</span>
- <span className="font-medium text-foreground">{selectedLead.contactTitle || 'Not available'}</span>
-                      </div>
- <div className="flex items-center justify-between py-2 border-b border-border">
- <span className="text-muted-foreground font-medium">Email:</span>
- <div className="font-medium">
-                          {selectedLead.contactEmail ? (
- <a href={`mailto:${selectedLead.contactEmail}`} className="text-primary hover:text-primary/80 hover:underline flex items-center gap-1">
- <Mail className="h-3 w-3" />
-                              {selectedLead.contactEmail}
-                            </a>
-                          ) : 'Not available'}
+                    <div className="p-4">
+                      <div className="divide-y divide-border-subtle text-[13px]">
+                        <div className="flex items-center justify-between py-2">
+                          <span className="text-muted-foreground">Company</span>
+                          <span className="font-medium">{selectedLead.companyName}</span>
                         </div>
-                      </div>
- <div className="flex items-center justify-between py-2 border-b border-border">
- <span className="text-muted-foreground font-medium">Phone:</span>
- <div className="font-medium">
-                          {selectedLead.contactPhone ? (
- <a href={`tel:${selectedLead.contactPhone}`} className="text-primary hover:text-primary/80 hover:underline flex items-center gap-1">
- <Phone className="h-3 w-3" />
-                              {selectedLead.contactPhone}
-                            </a>
-                          ) : 'Not available'}
+                        <div className="flex items-center justify-between py-2">
+                          <span className="text-muted-foreground">Website</span>
+                          <div className="font-medium">
+                            {selectedLead.companyWebsite ? (
+                              <a
+                                href={selectedLead.companyWebsite}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-primary hover:underline flex items-center gap-1"
+                              >
+                                <Globe className="h-3 w-3" />
+                                Visit site
+                              </a>
+                            ) : 'Not available'}
+                          </div>
                         </div>
-                      </div>
- <div className="flex items-center justify-between py-2 border-b border-border">
- <span className="text-muted-foreground font-medium">LinkedIn:</span>
- <div className="font-medium">
-                          {selectedLead.contactLinkedin ? (
- <a href={selectedLead.contactLinkedin} target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80 hover:underline flex items-center gap-1">
- <ExternalLink className="h-3 w-3" />
-                              View Profile
-                            </a>
-                          ) : 'Not available'}
-                        </div>
-                      </div>
-                      {selectedLead.priority && (
- <div className="flex items-center justify-between py-2">
- <span className="text-muted-foreground font-medium">Priority:</span>
- <Badge className={getPriorityColor(selectedLead.priority)}>
-                            {selectedLead.priority.toUpperCase()}
+                        <div className="flex items-center justify-between py-2">
+                          <span className="text-muted-foreground">Industry</span>
+                          <Badge variant="outline" className="rounded-[5px] bg-primary-soft text-primary border-primary-soft-border">
+                            {selectedLead.industry || 'Unknown'}
                           </Badge>
+                        </div>
+                        <div className="flex items-center justify-between py-2">
+                          <span className="text-muted-foreground">Size</span>
+                          <span className="font-medium">{selectedLead.companySize || 'Unknown'}</span>
+                        </div>
+                        <div className="flex items-center justify-between py-2">
+                          <span className="text-muted-foreground">Location</span>
+                          <div className="flex items-center gap-1 font-medium">
+                            <MapPin className="h-3 w-3 text-muted-foreground" />
+                            {selectedLead.location || 'Unknown'}
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between py-2">
+                          <span className="text-muted-foreground">Status</span>
+                          <StatusBadge tone={getStatusTone(selectedLead.status)} label={formatStatus(selectedLead.status)} />
+                        </div>
+                      </div>
+                      {selectedLead.companyDescription && (
+                        <div className="mt-3 rounded-md bg-surface-subtle p-3">
+                          <span className="text-meta font-medium text-muted-foreground">Description</span>
+                          <p className="text-[13px] mt-1 text-muted-foreground leading-relaxed">{selectedLead.companyDescription}</p>
                         </div>
                       )}
                     </div>
+                  </div>
 
-                    {/* Lead Intelligence */}
- <div className="mt-6 p-4 bg-primary/5 rounded-lg border border-primary/10">
- <h5 className="font-medium text-foreground mb-3">Lead Intelligence</h5>
- <div className="grid grid-cols-2 gap-4 text-sm">
-                        <div>
- <span className="text-muted-foreground font-medium">Quality Score:</span>
- <span className="block text-foreground font-semibold">{selectedLead.qualityScore || 0}/100</span>
+                  {/* Contact Information */}
+                  <div className="rounded-lg border bg-card">
+                    <div className="section-header border-b border-border-subtle px-4 py-2.5 flex items-center gap-2">
+                      <Users className="h-3.5 w-3.5 text-muted-foreground" />
+                      Contact &amp; intelligence
+                    </div>
+                    <div className="p-4">
+                      <div className="divide-y divide-border-subtle text-[13px]">
+                        <div className="flex items-center justify-between py-2">
+                          <span className="text-muted-foreground">Contact name</span>
+                          <span className="font-medium">{selectedLead.contactName || 'Not available'}</span>
                         </div>
-                        <div>
- <span className="text-muted-foreground font-medium">Match Score:</span>
- <span className="block text-foreground font-semibold">{selectedLead.matchScore || 0}%</span>
+                        <div className="flex items-center justify-between py-2">
+                          <span className="text-muted-foreground">Title</span>
+                          <span className="font-medium">{selectedLead.contactTitle || 'Not available'}</span>
                         </div>
-                        <div>
- <span className="text-muted-foreground font-medium">Activities:</span>
- <span className="block text-foreground font-semibold">{selectedLead.totalActivities || 0}</span>
+                        <div className="flex items-center justify-between py-2">
+                          <span className="text-muted-foreground">Email</span>
+                          <div className="font-medium">
+                            {selectedLead.contactEmail ? (
+                              <a href={`mailto:${selectedLead.contactEmail}`} className="text-primary hover:underline flex items-center gap-1">
+                                <Mail className="h-3 w-3" />
+                                {selectedLead.contactEmail}
+                              </a>
+                            ) : 'Not available'}
+                          </div>
                         </div>
-                        <div>
- <span className="text-muted-foreground font-medium">Last Activity:</span>
- <span className="block text-foreground font-semibold">{formatTimeAgo(selectedLead.lastActivityDate)}</span>
+                        <div className="flex items-center justify-between py-2">
+                          <span className="text-muted-foreground">Phone</span>
+                          <div className="font-medium">
+                            {selectedLead.contactPhone ? (
+                              <a href={`tel:${selectedLead.contactPhone}`} className="text-primary hover:underline flex items-center gap-1">
+                                <Phone className="h-3 w-3" />
+                                {selectedLead.contactPhone}
+                              </a>
+                            ) : 'Not available'}
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between py-2">
+                          <span className="text-muted-foreground">LinkedIn</span>
+                          <div className="font-medium">
+                            {selectedLead.contactLinkedin ? (
+                              <a href={selectedLead.contactLinkedin} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline flex items-center gap-1">
+                                <ExternalLink className="h-3 w-3" />
+                                View Profile
+                              </a>
+                            ) : 'Not available'}
+                          </div>
+                        </div>
+                        {selectedLead.priority && (
+                          <div className="flex items-center justify-between py-2">
+                            <span className="text-muted-foreground">Priority</span>
+                            <StatusBadge tone={getPriorityTone(selectedLead.priority)} label={selectedLead.priority} />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Lead Intelligence */}
+                      <div className="mt-3 rounded-md border border-primary-soft-border bg-primary-soft p-3">
+                        <h5 className="text-[13px] font-medium mb-2">Lead intelligence</h5>
+                        <div className="grid grid-cols-2 gap-3 text-[13px]">
+                          <div>
+                            <span className="text-meta text-muted-foreground">Quality score</span>
+                            <span className="block font-semibold">{selectedLead.qualityScore || 0}/100</span>
+                          </div>
+                          <div>
+                            <span className="text-meta text-muted-foreground">Match score</span>
+                            <span className="block font-semibold">{selectedLead.matchScore || 0}%</span>
+                          </div>
+                          <div>
+                            <span className="text-meta text-muted-foreground">Activities</span>
+                            <span className="block font-semibold">{selectedLead.totalActivities || 0}</span>
+                          </div>
+                          <div>
+                            <span className="text-meta text-muted-foreground">Last activity</span>
+                            <span className="block font-semibold">{formatTimeAgo(selectedLead.lastActivityDate)}</span>
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </FeatureGate>
   )

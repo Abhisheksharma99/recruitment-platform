@@ -354,11 +354,11 @@ export function VROnboardingPage() {
       {/* Header */}
  <div className="flex items-center justify-between">
  <div className="flex items-center gap-3">
- <div className="p-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg">
- <Headphones className="h-6 w-6 text-white" />
+ <div className="p-2 bg-violet-soft rounded-lg">
+ <Headphones className="h-6 w-6 text-violet" />
           </div>
           <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">VR Onboarding Experience</h1>
+ <h1 className="page-title">VR Onboarding Experience</h1>
  <p className="text-muted-foreground">Immersive virtual reality training and orientation</p>
           </div>
         </div>
@@ -367,7 +367,7 @@ export function VROnboardingPage() {
             {vrSupported ? "VR Ready" : "Desktop Mode"}
           </Badge>
           {vrSupported && (
- <Button onClick={startVRSession} className="bg-purple-600 hover:bg-purple-700">
+ <Button onClick={startVRSession} className="bg-violet text-white hover:bg-violet/90">
  <Headphones className="h-4 w-4 mr-2" />
               Start VR
             </Button>
@@ -406,14 +406,14 @@ export function VROnboardingPage() {
  <Video className="h-5 w-5" />
                   VR Training Module
                 </span>
- <Badge variant="outline" className="bg-gradient-to-r from-purple-100 to-pink-100">
+ <Badge variant="outline" className="bg-violet-soft text-violet border-violet/20">
                   {onboardingState.isVRActive ? "VR Active" : "360° View"}
                 </Badge>
               </CardTitle>
             </CardHeader>
             <CardContent>
               {/* VR Viewer */}
- <div className="relative aspect-video bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 rounded-lg overflow-hidden">
+ <div className="relative aspect-video bg-[#151a23] rounded-lg overflow-hidden">
  <div className="absolute inset-0 bg-black/20" />
 
                 {/* Current Module Content */}
@@ -449,7 +449,7 @@ export function VROnboardingPage() {
                       <Button
                         size="sm"
                         onClick={() => completeStop(currentModule.id, currentModule.stops[onboardingState.currentStop].id)}
- className="bg-green-600 hover:bg-green-700"
+ className="bg-success hover:bg-green-700"
                       >
  <CheckCircle className="h-4 w-4 mr-1" />
                         Complete
@@ -478,16 +478,13 @@ export function VROnboardingPage() {
             <CardContent>
  <div className="space-y-3">
                 {onboardingModules.map((module, index) => (
-                  <motion.div
+                  <div
                     key={module.id}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.1 }}
- className={`p-4 rounded-lg border cursor-pointer transition-colors ${
+ className={`p-4 rounded-lg border cursor-pointer transition-colors duration-150 ${
                       index === onboardingState.currentModule
-                        ? "border-purple-200 bg-purple-50"
+                        ? "border-violet/20 bg-violet-soft"
                         : onboardingState.completedModules.includes(module.id)
-                          ? "border-green-200 bg-green-50"
+                          ? "border-success/20 bg-success-soft"
                           : "border-border hover:border-border"
                     }`}
                     onClick={() => setOnboardingState(prev => ({ ...prev, currentModule: index, currentStop: 0 }))}
@@ -495,10 +492,10 @@ export function VROnboardingPage() {
  <div className="flex items-center justify-between">
  <div className="flex items-center gap-3">
  <div className={`p-2 rounded-lg ${
-                          module.category === 'orientation' ? 'bg-blue-100' :
-                          module.category === 'training' ? 'bg-green-100' :
-                          module.category === 'culture' ? 'bg-purple-100' :
-                          'bg-orange-100'
+                          module.category === 'orientation' ? 'bg-primary-soft' :
+                          module.category === 'training' ? 'bg-success-soft' :
+                          module.category === 'culture' ? 'bg-violet-soft' :
+                          'bg-warning-soft'
                         }`}>
  {module.category === 'orientation' && <Users className="h-4 w-4" />}
  {module.category === 'training' && <Book className="h-4 w-4" />}
@@ -512,13 +509,13 @@ export function VROnboardingPage() {
                       </div>
  <div className="flex items-center gap-2">
                         {onboardingState.completedModules.includes(module.id) && (
- <Badge className="bg-green-100 text-green-800">
+ <Badge className="bg-success-soft text-success">
  <CheckCircle className="h-3 w-3 mr-1" />
                             Complete
                           </Badge>
                         )}
                         {index === onboardingState.currentModule && (
- <Badge className="bg-purple-100 text-purple-800">Active</Badge>
+ <Badge className="bg-violet-soft text-violet">Active</Badge>
                         )}
                       </div>
                     </div>
@@ -528,13 +525,13 @@ export function VROnboardingPage() {
  <div className="mt-3 space-y-2">
                         {module.stops.map((stop, stopIndex) => (
  <div key={stop.id} className={`flex items-center gap-2 text-xs p-2 rounded ${
-                            stopIndex === onboardingState.currentStop ? 'bg-white border' :
-                            stopIndex < onboardingState.currentStop ? 'text-green-600' :
+                            stopIndex === onboardingState.currentStop ? 'bg-card border' :
+                            stopIndex < onboardingState.currentStop ? 'text-success' :
                             'text-muted-foreground'
                           }`}>
  <div className={`w-2 h-2 rounded-full ${
-                              stopIndex < onboardingState.currentStop ? 'bg-green-500' :
-                              stopIndex === onboardingState.currentStop ? 'bg-purple-500' :
+                              stopIndex < onboardingState.currentStop ? 'bg-success' :
+                              stopIndex === onboardingState.currentStop ? 'bg-violet' :
                               'bg-muted'
                             }`} />
                             <span>{stop.title}</span>
@@ -543,7 +540,7 @@ export function VROnboardingPage() {
                         ))}
                       </div>
                     )}
-                  </motion.div>
+                  </div>
                 ))}
               </div>
 

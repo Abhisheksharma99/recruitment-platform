@@ -33,6 +33,8 @@ import {
   FileText
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { StatusBadge } from "@/components/ui/status-badge"
+import { Skeleton } from "@/components/ui/skeleton"
 
 interface Profile {
   id: string
@@ -285,9 +287,12 @@ export function SuperAdminProfileSettings() {
 
   if (loading) {
     return (
-      <Card>
- <CardContent className="flex items-center justify-center py-12">
- <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+ <Card className="rounded-lg">
+ <CardContent className="space-y-4 px-4 py-6">
+ <Skeleton className="h-5 w-48" />
+ <Skeleton className="h-9 w-full" />
+ <Skeleton className="h-9 w-full" />
+ <Skeleton className="h-9 w-2/3" />
         </CardContent>
       </Card>
     )
@@ -308,9 +313,9 @@ export function SuperAdminProfileSettings() {
 
   const getPasswordStrengthColor = () => {
     switch (passwordStrength) {
-      case 'weak': return 'bg-red-500'
-      case 'medium': return 'bg-yellow-500'
-      case 'strong': return 'bg-green-500'
+      case 'weak': return 'bg-destructive'
+      case 'medium': return 'bg-warning'
+      case 'strong': return 'bg-success'
     }
   }
 
@@ -325,25 +330,15 @@ export function SuperAdminProfileSettings() {
   return (
  <div className="space-y-6">
       {/* Header */}
-      <Card>
-        <CardHeader>
- <div className="flex items-center justify-between">
-            <div>
- <CardTitle className="flex items-center gap-2">
- <User className="h-5 w-5" />
-                Super Admin Profile
-              </CardTitle>
-              <CardDescription>
-                Manage your super admin account settings
-              </CardDescription>
-            </div>
- <Badge className="bg-purple-100 text-purple-700">
- <Shield className="h-3 w-3 mr-1" />
-              SUPER ADMIN
-            </Badge>
-          </div>
-        </CardHeader>
-      </Card>
+ <div className="flex items-center justify-between flex-wrap gap-2">
+        <div>
+ <h1 className="page-title text-foreground">Super Admin Profile</h1>
+ <p className="text-meta text-muted-foreground">
+            Manage your super admin account settings
+          </p>
+        </div>
+        <StatusBadge tone="violet" label="Super Admin" />
+      </div>
 
       {/* Environment-based warning */}
       {profile.isEnvBased && (
@@ -361,7 +356,7 @@ export function SuperAdminProfileSettings() {
                 onClick={() => setShowCreateDbModal(true)}
                 variant="outline"
                 size="sm"
- className="mt-2"
+ className="mt-2 h-8 text-[12.5px]"
               >
  <Database className="h-4 w-4 mr-2" />
                 Create Database Account
@@ -380,12 +375,12 @@ export function SuperAdminProfileSettings() {
 
         {/* Profile Tab */}
  <TabsContent value="profile" className="space-y-4">
-          <Card>
-            <CardHeader>
- <CardTitle className="text-lg">Profile Information</CardTitle>
-              <CardDescription>Update your personal information</CardDescription>
+ <Card className="rounded-lg">
+ <CardHeader className="border-b px-4 py-2.5 space-y-0.5">
+ <CardTitle className="section-header">Profile Information</CardTitle>
+ <CardDescription className="text-meta">Update your personal information</CardDescription>
             </CardHeader>
- <CardContent className="space-y-4">
+ <CardContent className="space-y-4 px-4 py-4">
  <div className="space-y-2">
                 <Label htmlFor="email">
  <Mail className="h-4 w-4 inline mr-2" />

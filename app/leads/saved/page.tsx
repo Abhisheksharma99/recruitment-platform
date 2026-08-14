@@ -124,19 +124,19 @@ export default function SavedLeadsPage() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'new': return 'bg-blue-100 text-blue-800'
-      case 'contacted': return 'bg-yellow-100 text-yellow-800'
-      case 'qualified': return 'bg-green-100 text-green-800'
-      case 'converted': return 'bg-purple-100 text-purple-800'
+      case 'new': return 'bg-primary-soft text-primary'
+      case 'contacted': return 'bg-warning-soft text-warning'
+      case 'qualified': return 'bg-success-soft text-success'
+      case 'converted': return 'bg-violet-soft text-violet'
       default: return 'bg-muted text-foreground'
     }
   }
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
-      case 'high': return 'bg-red-100 text-red-800'
-      case 'medium': return 'bg-orange-100 text-orange-800'
-      case 'low': return 'bg-green-100 text-green-800'
+      case 'high': return 'bg-destructive-soft text-destructive'
+      case 'medium': return 'bg-warning-soft text-warning'
+      case 'low': return 'bg-success-soft text-success'
       default: return 'bg-muted text-foreground'
     }
   }
@@ -157,7 +157,7 @@ export default function SavedLeadsPage() {
       {/* Header */}
  <div className="flex items-center justify-between">
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold">Saved Leads</h1>
+ <h1 className="page-title">Saved Leads</h1>
  <p className="text-muted-foreground">
             View and manage your discovered leads
           </p>
@@ -169,10 +169,10 @@ export default function SavedLeadsPage() {
         <Card>
  <CardContent className="p-4">
  <div className="flex items-center gap-2">
- <Building2 className="h-5 w-5 text-blue-500" />
+ <Building2 className="h-5 w-5 text-primary" />
               <div>
  <p className="text-sm text-muted-foreground">Total Leads</p>
- <p className="text-2xl font-bold">{summary.totalLeads}</p>
+ <p className="text-xl font-semibold">{summary.totalLeads}</p>
               </div>
             </div>
           </CardContent>
@@ -181,10 +181,10 @@ export default function SavedLeadsPage() {
         <Card>
  <CardContent className="p-4">
  <div className="flex items-center gap-2">
- <Search className="h-5 w-5 text-green-500" />
+ <Search className="h-5 w-5 text-success" />
               <div>
  <p className="text-sm text-muted-foreground">Custom Crawler</p>
- <p className="text-2xl font-bold">{summary.bySource.custom_crawler || 0}</p>
+ <p className="text-xl font-semibold">{summary.bySource.custom_crawler || 0}</p>
               </div>
             </div>
           </CardContent>
@@ -193,10 +193,10 @@ export default function SavedLeadsPage() {
         <Card>
  <CardContent className="p-4">
  <div className="flex items-center gap-2">
- <Users className="h-5 w-5 text-purple-500" />
+ <Users className="h-5 w-5 text-violet" />
               <div>
  <p className="text-sm text-muted-foreground">AI Search</p>
- <p className="text-2xl font-bold">{summary.bySource.ai_search || 0}</p>
+ <p className="text-xl font-semibold">{summary.bySource.ai_search || 0}</p>
               </div>
             </div>
           </CardContent>
@@ -205,10 +205,10 @@ export default function SavedLeadsPage() {
         <Card>
  <CardContent className="p-4">
  <div className="flex items-center gap-2">
- <Calendar className="h-5 w-5 text-orange-500" />
+ <Calendar className="h-5 w-5 text-warning" />
               <div>
  <p className="text-sm text-muted-foreground">New Status</p>
- <p className="text-2xl font-bold">{summary.byStatus.new || 0}</p>
+ <p className="text-xl font-semibold">{summary.byStatus.new || 0}</p>
               </div>
             </div>
           </CardContent>

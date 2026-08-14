@@ -4,7 +4,8 @@ import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
+import { StatusBadge } from "@/components/ui/status-badge"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   ResponsiveModal,
   ResponsiveModalContent,
@@ -15,7 +16,7 @@ import {
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Briefcase, Plus, Search, MapPin, DollarSign, Clock, Users, Eye, Edit, Trash2 } from "lucide-react"
+import { Briefcase, Plus, Search, MapPin, Eye, Edit, Trash2, MoreHorizontal } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { toast } from "sonner"
 
@@ -128,39 +129,28 @@ export function RecruiterJobsPage() {
     return matchesSearch && matchesStatus
   })
 
-  const getStatusBadgeColor = (status: string) => {
-    switch (status) {
-      case "active":
-        return "bg-green-100 text-green-800"
-      case "paused":
-        return "bg-yellow-100 text-yellow-800"
-      case "closed":
-        return "bg-muted text-foreground"
-      default:
-        return "bg-muted text-foreground"
-    }
-  }
-
   if (loading) {
     return (
- <div className="flex items-center justify-center h-64">
- <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="space-y-4">
+ <Skeleton className="h-6 w-48" />
+ <Skeleton className="h-20 w-full rounded-lg" />
+ <Skeleton className="h-64 w-full rounded-lg" />
       </div>
     )
   }
 
   return (
  <div className="space-y-6">
- <div className="flex items-center justify-between">
+ <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Job Management</h1>
- <p className="text-muted-foreground">Create and manage job postings</p>
+ <h1 className="page-title">Job openings</h1>
+ <p className="text-[12.5px] text-muted-foreground">Create and manage job postings</p>
         </div>
         <ResponsiveModal open={isCreateJobOpen} onOpenChange={setIsCreateJobOpen}>
           <ResponsiveModalTrigger asChild>
-            <Button>
+ <Button className="h-8 text-[12.5px]">
  <Plus className="h-4 w-4 mr-2" />
-              Post New Job
+              Post new job
             </Button>
           </ResponsiveModalTrigger>
  <ResponsiveModalContent className="max-w-2xl">
@@ -250,77 +240,55 @@ export function RecruiterJobsPage() {
         </ResponsiveModal>
       </div>
 
- <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Briefcase className="h-8 w-8 text-blue-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Total Jobs</p>
- <p className="text-2xl font-bold text-foreground">{jobs.length}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Users className="h-8 w-8 text-green-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Active Jobs</p>
- <p className="text-2xl font-bold text-foreground">
-                  {jobs.filter((j) => j.status === "active").length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Clock className="h-8 w-8 text-yellow-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Paused Jobs</p>
- <p className="text-2xl font-bold text-foreground">
-                  {jobs.filter((j) => j.status === "paused").length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Users className="h-8 w-8 text-purple-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Total Applications</p>
- <p className="text-2xl font-bold text-foreground">
-                  {jobs.reduce((sum, job) => sum + job.applications, 0)}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+ <div className="rounded-lg border bg-card">
+ <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-border-subtle">
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Total jobs</p>
+ <p className="text-xl font-semibold text-foreground">{jobs.length}</p>
+ <p className="text-meta text-muted-foreground">all postings</p>
+          </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Active</p>
+ <p className="text-xl font-semibold text-foreground">
+              {jobs.filter((j) => j.status === "active").length}
+            </p>
+ <p className="text-meta text-muted-foreground">accepting applicants</p>
+          </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Paused</p>
+ <p className="text-xl font-semibold text-foreground">
+              {jobs.filter((j) => j.status === "paused").length}
+            </p>
+ <p className="text-meta text-muted-foreground">on hold</p>
+          </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Applications</p>
+ <p className="text-xl font-semibold text-foreground">
+              {jobs.reduce((sum, job) => sum + job.applications, 0)}
+            </p>
+ <p className="text-meta text-muted-foreground">across all roles</p>
+          </div>
+        </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Job Listings</CardTitle>
-          <CardDescription>Manage your job postings and track applications</CardDescription>
+ <Card className="rounded-lg">
+ <CardHeader className="border-b px-4 py-2.5 space-y-0.5">
+ <CardTitle className="section-header">Job listings</CardTitle>
+ <CardDescription className="text-meta">Manage your job postings and track applications</CardDescription>
         </CardHeader>
-        <CardContent>
- <div className="flex items-center space-x-4 mb-6">
- <div className="relative flex-1">
+ <CardContent className="p-0">
+ <div className="flex flex-col md:flex-row items-center gap-3 border-b border-border-subtle px-4 py-3">
+ <div className="relative flex-1 w-full">
  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
                 placeholder="Search jobs..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
- className="pl-10"
+ className="pl-10 h-8 text-[12.5px]"
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
- <SelectTrigger className="w-40">
+ <SelectTrigger className="w-40 h-8 text-[12.5px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -334,68 +302,83 @@ export function RecruiterJobsPage() {
             </Select>
           </div>
 
- <div className="space-y-4">
-            {filteredJobs.map((job) => (
-              <div
-                key={job.id}
- className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted dark:hover:bg-card"
-              >
- <div className="flex-1">
- <div className="flex items-center space-x-4">
-                    <div>
- <h3 className="font-medium text-lg">{job.title}</h3>
- <div className="flex items-center space-x-4 text-sm text-muted-foreground mt-1">
- <span className="flex items-center">
- <Briefcase className="h-3 w-3 mr-1" />
-                          {job.department}
-                        </span>
- <span className="flex items-center">
- <MapPin className="h-3 w-3 mr-1" />
+          {filteredJobs.length === 0 ? (
+ <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
+ <Briefcase className="h-8 w-8 text-faint" />
+ <p className="text-[13px] font-medium text-foreground">No jobs found</p>
+ <p className="text-meta text-muted-foreground">
+                {searchTerm || statusFilter !== "all"
+                  ? "No postings match your current search or filter."
+                  : "You haven't posted any jobs yet."}
+              </p>
+ <Button variant="outline" className="mt-2 h-8 text-[12.5px]" onClick={() => setIsCreateJobOpen(true)}>
+ <Plus className="h-4 w-4 mr-2" />
+                Post a job
+              </Button>
+            </div>
+          ) : (
+ <div className="overflow-x-auto">
+ <table className="w-full border-collapse text-[13px]">
+                <thead>
+ <tr className="bg-surface-subtle">
+ <th className="table-header-micro text-faint text-left py-2.5 px-4">Role</th>
+ <th className="table-header-micro text-faint text-left py-2.5 px-4">Location</th>
+ <th className="table-header-micro text-faint text-left py-2.5 px-4">Type</th>
+ <th className="table-header-micro text-faint text-left py-2.5 px-4">Salary</th>
+ <th className="table-header-micro text-faint text-right py-2.5 px-4">Applicants</th>
+ <th className="table-header-micro text-faint text-left py-2.5 px-4">Status</th>
+ <th className="table-header-micro text-faint text-right py-2.5 px-4"><span className="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+ <tbody className="divide-y divide-border-subtle">
+                  {filteredJobs.map((job) => (
+ <tr key={job.id} className="hover:bg-surface-subtle transition-colors duration-150">
+ <td className="py-2.5 px-4">
+ <div className="font-medium text-foreground">{job.title}</div>
+ <div className="text-meta text-muted-foreground">{job.department}</div>
+                      </td>
+ <td className="py-2.5 px-4 text-muted-foreground">
+ <span className="inline-flex items-center gap-1">
+ <MapPin className="h-3 w-3 text-faint" />
                           {job.location}
                         </span>
- <span className="flex items-center">
- <DollarSign className="h-3 w-3 mr-1" />
-                          {job.salary}
-                        </span>
- <span className="flex items-center">
- <Clock className="h-3 w-3 mr-1" />
-                          {job.type}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
- <div className="flex items-center space-x-4">
- <div className="text-center">
- <p className="text-sm font-medium">{job.applications}</p>
- <p className="text-xs text-muted-foreground">Applications</p>
-                  </div>
- <Badge className={getStatusBadgeColor(job.status)}>{job.status}</Badge>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="sm">
- <Eye className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent>
-                      <DropdownMenuItem>
+                      </td>
+ <td className="py-2.5 px-4 text-muted-foreground">{job.type}</td>
+ <td className="py-2.5 px-4 text-muted-foreground">{job.salary}</td>
+ <td className="py-2.5 px-4 text-right font-medium tabular-nums">{job.applications}</td>
+ <td className="py-2.5 px-4">
+                        <StatusBadge label={job.status} />
+                      </td>
+ <td className="py-2.5 px-4 text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+ <Button variant="ghost" size="icon" className="h-8 w-8">
+ <MoreHorizontal className="h-4 w-4" />
+ <span className="sr-only">Open job menu</span>
+                            </Button>
+                          </DropdownMenuTrigger>
+ <DropdownMenuContent align="end">
+                            <DropdownMenuItem>
  <Eye className="h-4 w-4 mr-2" />
-                        View Details
-                      </DropdownMenuItem>
-                      <DropdownMenuItem>
+                              View Details
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
  <Edit className="h-4 w-4 mr-2" />
-                        Edit Job
-                      </DropdownMenuItem>
- <DropdownMenuItem className="text-red-600">
+                              Edit Job
+                            </DropdownMenuItem>
+ <DropdownMenuItem className="text-destructive focus:text-destructive">
  <Trash2 className="h-4 w-4 mr-2" />
-                        Delete Job
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-              </div>
-            ))}
-          </div>
+                              Delete Job
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

@@ -1,24 +1,20 @@
 "use client"
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { StatusBadge } from "@/components/ui/status-badge"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   Users,
   Briefcase,
   FileText,
-  TrendingUp,
   DollarSign,
   Clock,
   CheckCircle,
-  Brain,
-  Building,
-  Zap,
+  ArrowRight,
 } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import { PageTransition, StaggerChild } from "@/components/ui/page-transition"
 
 interface DashboardStats {
   totalUsers: number
@@ -71,6 +67,15 @@ interface DashboardData {
   }
 }
 
+function SectionHeader({ title, action }: { title: string; action?: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between border-b px-4 py-2.5">
+      <h2 className="section-header">{title}</h2>
+      {action}
+    </div>
+  )
+}
+
 export function AdminDashboard() {
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
@@ -81,7 +86,7 @@ export function AdminDashboard() {
       try {
         setLoading(true)
         setError(null)
-        
+
         const response = await fetch('/api/dashboard/stats', {
           method: 'GET',
           headers: {
@@ -106,108 +111,70 @@ export function AdminDashboard() {
     fetchDashboardData()
   }, [])
 
-  // Calculate percentage changes (mock data for now since we don't have historical data)
-  const getStatCards = (stats: DashboardStats) => [
+  // Segmented KPI strip — 6 cells in one bordered container, each a link (design handoff §4)
+  const getKpiCells = (stats: DashboardStats) => [
     {
-      title: "Total Users",
+      title: "Total users",
       value: stats.totalUsers.toLocaleString(),
+      context: "across all roles",
       icon: Users,
-      gradient: "from-primary to-primary/80",
-      iconBg: "bg-blue-100 dark:bg-blue-900/30",
-      iconColor: "text-blue-600 dark:text-blue-400",
+      href: "/admin/users",
     },
     {
-      title: "Active Jobs",
+      title: "Active jobs",
       value: stats.activeJobs.toString(),
+      context: "open right now",
       icon: Briefcase,
-      gradient: "from-emerald-500 to-emerald-600",
-      iconBg: "bg-emerald-100 dark:bg-emerald-900/30",
-      iconColor: "text-emerald-600 dark:text-emerald-400",
+      href: "/admin/jobs",
     },
     {
       title: "Applications",
       value: stats.totalApplications.toLocaleString(),
+      context: "all time",
       icon: FileText,
-      gradient: "from-chart-4 to-chart-4/80",
-      iconBg: "bg-purple-100 dark:bg-purple-900/30",
-      iconColor: "text-purple-600 dark:text-purple-400",
+      href: "/admin/applications",
     },
     {
-      title: "Hired This Month",
+      title: "Hired this month",
       value: stats.hiredThisMonth.toString(),
+      context: "joined the team",
       icon: CheckCircle,
-      gradient: "from-green-500 to-green-600",
-      iconBg: "bg-green-100 dark:bg-green-900/30",
-      iconColor: "text-green-600 dark:text-green-400",
+      href: "/admin/candidates",
     },
     {
       title: "Revenue",
       value: stats.revenue > 0 ? `$${(stats.revenue / 1000).toFixed(0)}K` : "$0",
+      context: "this period",
       icon: DollarSign,
-      gradient: "from-amber-500 to-amber-600",
-      iconBg: "bg-amber-100 dark:bg-amber-900/30",
-      iconColor: "text-amber-600 dark:text-amber-400",
+      href: "/admin/analytics",
     },
     {
-      title: "Avg. Time to Hire",
+      title: "Avg. time to hire",
       value: stats.avgTimeToHire > 0 ? `${stats.avgTimeToHire} days` : "N/A",
+      context: "requisition to offer",
       icon: Clock,
-      gradient: "from-rose-500 to-rose-600",
-      iconBg: "bg-rose-100 dark:bg-rose-900/30",
-      iconColor: "text-rose-600 dark:text-rose-400",
-    },
-  ]
-
-  const quickActions = [
-    {
-      title: "AI Resume Matching",
-      description: "Match candidates to jobs using AI",
-      icon: Brain,
-      href: "/ai/resume-matching",
-      color: "bg-primary",
-    },
-    {
-      title: "Skill Gap Analysis",
-      description: "Analyze team skill gaps",
-      icon: TrendingUp,
-      href: "/hrm/skill-gap-analysis",
-      color: "bg-emerald-500",
-    },
-    {
-      title: "Org Chart Builder",
-      description: "Build visual organization charts",
-      icon: Building,
-      href: "/ai/org-chart-builder",
-      color: "bg-chart-4",
-    },
-    {
-      title: "Smart Scheduler",
-      description: "AI-powered interview scheduling",
-      icon: Zap,
-      href: "/scheduling/smart-scheduler",
-      color: "bg-amber-500",
+      href: "/admin/analytics",
     },
   ]
 
   if (loading) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-5">
         <div>
-          <div className="h-8 bg-muted rounded-lg w-48 animate-shimmer mb-2" />
-          <div className="h-4 bg-muted rounded w-72 animate-shimmer" />
+          <Skeleton className="h-6 w-48 mb-2" />
+          <Skeleton className="h-4 w-72" />
         </div>
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 rounded-[10px] border bg-card shadow-card overflow-hidden">
           {[...Array(6)].map((_, i) => (
-            <Card key={i} className="overflow-hidden">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <div className="h-4 bg-muted rounded-md w-24 animate-shimmer" style={{ animationDelay: `${i * 100}ms` }} />
-                <div className="h-8 w-8 bg-muted rounded-lg animate-shimmer" style={{ animationDelay: `${i * 100 + 50}ms` }} />
-              </CardHeader>
-              <CardContent>
-                <div className="h-7 bg-muted rounded-md w-20 animate-shimmer mb-2" style={{ animationDelay: `${i * 100 + 100}ms` }} />
-              </CardContent>
-            </Card>
+            <div key={i} className="p-4 border-r border-b border-border-subtle last:border-r-0">
+              <Skeleton className="h-3 w-20 mb-3" />
+              <Skeleton className="h-6 w-14" />
+            </div>
           ))}
+        </div>
+        <div className="grid gap-5 lg:grid-cols-3">
+          <Skeleton className="h-64 lg:col-span-2 rounded-[10px]" />
+          <Skeleton className="h-64 rounded-[10px]" />
         </div>
       </div>
     )
@@ -215,23 +182,20 @@ export function AdminDashboard() {
 
   if (error) {
     return (
- <div className="space-y-6">
+      <div className="space-y-5">
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Admin Dashboard</h1>
- <p className="text-muted-foreground">
+          <h1 className="page-title">Dashboard</h1>
+          <p className="text-[12.5px] text-muted-foreground mt-0.5">
             Welcome back! Here's what's happening with your recruitment platform.
           </p>
         </div>
-        <Card>
- <CardContent className="p-6">
- <div className="text-center">
- <p className="text-red-600 dark:text-red-400 mb-4">{error}</p>
-              <button
-                onClick={() => window.location.reload()}
-                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
-              >
+        <Card className="shadow-card">
+          <CardContent className="p-6">
+            <div className="text-center">
+              <p className="text-destructive mb-4">{error}</p>
+              <Button onClick={() => window.location.reload()} size="sm">
                 Retry
-              </button>
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -243,211 +207,210 @@ export function AdminDashboard() {
     return null
   }
 
-  const statCards = getStatCards(dashboardData.stats)
+  const kpiCells = getKpiCells(dashboardData.stats)
+  const { applications, activeJobs, newUsers, todaysActivity } = dashboardData.recentData
+  const maxJobApplications = Math.max(1, ...activeJobs.map((j) => j.applications))
+
+  const activityDotClass: Record<string, string> = {
+    green: 'bg-success',
+    red: 'bg-destructive',
+    yellow: 'bg-warning',
+    blue: 'bg-primary',
+    purple: 'bg-violet',
+    orange: 'bg-warning',
+  }
 
   return (
-    <PageTransition>
-      <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Admin Dashboard</h1>
-        <p className="text-muted-foreground">
-          Welcome back! Here&apos;s what&apos;s happening with your recruitment platform.
-        </p>
+    <div className="space-y-5">
+      {/* Greeting header with context line */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="page-title">Dashboard</h1>
+          <p className="text-[12.5px] text-muted-foreground mt-0.5">
+            {dashboardData.stats.activeJobs} open roles · {dashboardData.stats.totalApplications.toLocaleString()} applications · {dashboardData.stats.hiredThisMonth} hired this month
+          </p>
+        </div>
+        <Button asChild variant="outline" size="sm" className="h-8 text-[12.5px]">
+          <Link href="/admin/analytics">
+            Reports & Analytics
+            <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+          </Link>
+        </Button>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-        {statCards.map((stat, index) => (
-          <StaggerChild key={index} index={index}>
-            <Card className="group hover:shadow-lg transition-all duration-300 hover:-translate-y-1 border-border card-interactive h-full">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">{stat.title}</CardTitle>
-                <div className={`p-2.5 rounded-xl ${stat.iconBg} group-hover:scale-110 transition-transform duration-300`}>
-                  <stat.icon className={`h-4 w-4 ${stat.iconColor}`} />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-foreground">{stat.value}</div>
-              </CardContent>
-            </Card>
-          </StaggerChild>
-        ))}
+      {/* Segmented KPI strip */}
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 rounded-[10px] border bg-card shadow-card overflow-hidden">
+        {kpiCells.map((cell) => {
+          const Icon = cell.icon
+          return (
+            <Link
+              key={cell.title}
+              href={cell.href}
+              className="group p-4 border-r border-b xl:border-b-0 border-border-subtle [&:nth-child(2n)]:border-r-0 md:[&:nth-child(2n)]:border-r md:[&:nth-child(3n)]:border-r-0 xl:[&:nth-child(3n)]:border-r xl:last:border-r-0 hover:bg-surface-subtle transition-colors duration-150"
+            >
+              <div className="flex items-center gap-1.5 text-muted-foreground">
+                <Icon className="h-3.5 w-3.5 text-faint" />
+                <span className="table-header-micro">{cell.title}</span>
+              </div>
+              <div className="mt-1.5 text-xl font-semibold tracking-tight group-hover:text-primary transition-colors duration-150">
+                {cell.value}
+              </div>
+              <div className="text-meta text-faint mt-0.5">{cell.context}</div>
+            </Link>
+          )
+        })}
       </div>
 
-      {/* Quick Actions */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Quick Actions</CardTitle>
-          <CardDescription>Access your most-used AI and HRM tools</CardDescription>
-        </CardHeader>
-        <CardContent>
- <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            {quickActions.map((action, index) => (
-              <StaggerChild key={index} index={index + 6}>
-                <Link href={action.href}>
-                  <Card className="hover:shadow-md transition-all duration-300 cursor-pointer hover:-translate-y-0.5 h-full">
-                    <CardContent className="p-4">
-                      <div className="flex items-center space-x-3">
-                        <div className={`p-2.5 rounded-xl ${action.color} shadow-sm`}>
-                          <action.icon className="h-5 w-5 text-white" />
-                        </div>
-                        <div>
-                          <h3 className="font-medium text-sm">{action.title}</h3>
-                          <p className="text-xs text-muted-foreground">{action.description}</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+      <div className="grid gap-5 lg:grid-cols-3">
+        {/* Main column */}
+        <div className="lg:col-span-2 space-y-5">
+          {/* Needs attention — recent applications awaiting a decision */}
+          <Card className="shadow-card rounded-[10px] py-0 gap-0">
+            <SectionHeader
+              title="Needs attention"
+              action={
+                <Link href="/admin/applications" className="text-[12px] font-medium text-primary hover:underline">
+                  View all
                 </Link>
-              </StaggerChild>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Dashboard Grid Layout */}
- <div className="grid gap-6 md:grid-cols-3">
-        {/* Main Content - 2/3 */}
- <div className="md:col-span-2">
- <Tabs defaultValue="applications" className="space-y-4">
-            <TabsList>
-              <TabsTrigger value="applications">Recent Applications</TabsTrigger>
-              <TabsTrigger value="jobs">Active Jobs</TabsTrigger>
-              <TabsTrigger value="users">New Users</TabsTrigger>
-            </TabsList>
-
- <TabsContent value="applications" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Recent Applications</CardTitle>
-              <CardDescription>Latest job applications received</CardDescription>
-            </CardHeader>
-            <CardContent>
- <div className="space-y-4">
-                {dashboardData.recentData.applications.length > 0 ? (
-                  dashboardData.recentData.applications.map((application, index) => (
- <div key={application.id || index} className="flex items-center justify-between p-3 border rounded-lg">
-                      <div>
- <p className="font-medium">{application.name}</p>
- <p className="text-sm text-muted-foreground">{application.job}</p>
+              }
+            />
+            <CardContent className="p-0">
+              {applications.length > 0 ? (
+                <ul className="divide-y divide-border-subtle">
+                  {applications.map((application, index) => (
+                    <li key={application.id || index} className="flex items-center gap-3 px-4 py-2.5 hover:bg-surface-subtle transition-colors duration-150">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[13px] font-medium truncate">{application.name}</p>
+                        <p className="text-meta text-muted-foreground truncate">
+                          Applied for {application.job} · {application.time}
+                        </p>
                       </div>
- <div className="text-right">
-                        <Badge variant={application.status === "Interview Scheduled" ? "default" : "secondary"}>
-                          {application.status}
-                        </Badge>
- <p className="text-xs text-muted-foreground mt-1">{application.time}</p>
-                      </div>
-                    </div>
-                  ))
-                ) : (
- <p className="text-muted-foreground text-center py-4">No recent applications</p>
-                )}
-              </div>
+                      <StatusBadge label={application.status} />
+                      <Button asChild variant="outline" size="sm" className="h-7 px-2.5 text-[12px]">
+                        <Link href="/admin/applications">Review</Link>
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="px-4 py-10 text-center">
+                  <CheckCircle className="mx-auto h-5 w-5 text-success mb-2" />
+                  <p className="text-[13px] font-medium">All caught up</p>
+                  <p className="text-meta text-muted-foreground mt-0.5">
+                    New applications that need a decision will appear here.
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
-        </TabsContent>
 
- <TabsContent value="jobs" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Active Job Postings</CardTitle>
-              <CardDescription>Currently open positions</CardDescription>
-            </CardHeader>
-            <CardContent>
- <div className="space-y-4">
-                {dashboardData.recentData.activeJobs.length > 0 ? (
-                  dashboardData.recentData.activeJobs.map((job, index) => (
- <div key={job.id || index} className="p-3 border rounded-lg">
- <div className="flex justify-between items-center mb-2">
- <h3 className="font-medium">{job.title}</h3>
- <span className="text-sm text-muted-foreground">{job.applications} applications</span>
+          {/* Pipeline snapshot — proportional application volume per open role */}
+          <Card className="shadow-card rounded-[10px] py-0 gap-0">
+            <SectionHeader
+              title="Open roles"
+              action={
+                <Link href="/admin/pipeline" className="text-[12px] font-medium text-primary hover:underline">
+                  Open pipeline
+                </Link>
+              }
+            />
+            <CardContent className="p-0">
+              {activeJobs.length > 0 ? (
+                <ul className="divide-y divide-border-subtle">
+                  {activeJobs.map((job, index) => (
+                    <li key={job.id || index} className="px-4 py-2.5 hover:bg-surface-subtle transition-colors duration-150">
+                      <div className="flex items-center justify-between gap-3 mb-1.5">
+                        <p className="text-[13px] font-medium truncate">{job.title}</p>
+                        <span className="text-meta text-muted-foreground whitespace-nowrap">
+                          {job.applications} applicants · {job.progress}% of target
+                        </span>
                       </div>
- <Progress value={job.progress} className="h-2" />
- <p className="text-xs text-muted-foreground mt-1">{job.progress}% of target reached</p>
-                    </div>
-                  ))
-                ) : (
- <p className="text-muted-foreground text-center py-4">No active jobs</p>
-                )}
-              </div>
+                      <div className="h-1.5 rounded-full bg-surface-subtle overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-primary"
+                          style={{ width: `${Math.min(100, Math.round((job.applications / maxJobApplications) * 100))}%` }}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="px-4 py-10 text-center">
+                  <Briefcase className="mx-auto h-5 w-5 text-faint mb-2" />
+                  <p className="text-[13px] font-medium">No open roles</p>
+                  <p className="text-meta text-muted-foreground mt-0.5">
+                    Published job openings and their applicant volume will show here.
+                  </p>
+                  <Button asChild variant="outline" size="sm" className="mt-3 h-7 text-[12px]">
+                    <Link href="/admin/jobs">Create job opening</Link>
+                  </Button>
+                </div>
+              )}
             </CardContent>
           </Card>
-        </TabsContent>
-
- <TabsContent value="users" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>New Users</CardTitle>
-              <CardDescription>Recently registered users</CardDescription>
-            </CardHeader>
-            <CardContent>
- <div className="space-y-4">
-                {dashboardData.recentData.newUsers.length > 0 ? (
-                  dashboardData.recentData.newUsers.map((user, index) => (
- <div key={user.id || index} className="flex items-center justify-between p-3 border rounded-lg">
-                      <div>
- <p className="font-medium">{user.name}</p>
- <p className="text-sm text-muted-foreground">{user.company}</p>
-                      </div>
- <div className="text-right">
- <Badge variant="outline" className="capitalize">{user.role}</Badge>
- <p className="text-xs text-muted-foreground mt-1">{user.time}</p>
-                      </div>
-                    </div>
-                  ))
-                ) : (
- <p className="text-muted-foreground text-center py-4">No new users</p>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-          </Tabs>
         </div>
 
-        {/* Today's Activity Sidebar - 1/3 */}
- <div className="space-y-4">
-          <Card>
-            <CardHeader>
- <CardTitle className="flex items-center gap-2">
- <Clock className="h-5 w-5" />
-                Today's Activity
-              </CardTitle>
-              <CardDescription>Recent system activities</CardDescription>
-            </CardHeader>
-            <CardContent>
- <div className="space-y-3">
-                {dashboardData.recentData.todaysActivity && dashboardData.recentData.todaysActivity.length > 0 ? (
-                  dashboardData.recentData.todaysActivity.map((activity, index) => {
-                    const colorMap: Record<string, string> = {
-                      green: 'bg-green-500',
-                      red: 'bg-red-500',
-                      yellow: 'bg-yellow-500',
-                      blue: 'bg-blue-500',
-                      purple: 'bg-purple-500',
-                      orange: 'bg-orange-500',
-                    }
-                    const dotColor = colorMap[activity.color] || 'bg-blue-500'
-                    return (
- <div key={index} className="flex items-center justify-between p-2.5 rounded-lg bg-muted/50 dark:bg-muted/20 hover:bg-muted/80 transition-colors">
- <div className="flex items-center space-x-2.5">
- <div className={`h-2 w-2 ${dotColor} rounded-full flex-shrink-0`}></div>
- <span className="text-sm text-foreground">{activity.description}</span>
-                        </div>
- <span className="text-xs text-muted-foreground whitespace-nowrap ml-2">{activity.time}</span>
+        {/* Right rail — compact list rows, not cards */}
+        <div className="space-y-5">
+          <Card className="shadow-card rounded-[10px] py-0 gap-0">
+            <SectionHeader title="Today's activity" />
+            <CardContent className="p-0">
+              {todaysActivity && todaysActivity.length > 0 ? (
+                <ul className="divide-y divide-border-subtle">
+                  {todaysActivity.map((activity, index) => (
+                    <li key={index} className="flex items-start gap-2.5 px-4 py-2.5">
+                      <span
+                        className={`mt-1.5 h-1.5 w-1.5 rounded-full shrink-0 ${activityDotClass[activity.color] || 'bg-primary'}`}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[12.5px] leading-snug">{activity.description}</p>
+                        <p className="text-meta text-faint mt-0.5">{activity.time}</p>
                       </div>
-                    )
-                  })
-                ) : (
- <p className="text-muted-foreground text-center py-4">No recent activity today</p>
-                )}
-              </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-meta text-muted-foreground text-center px-4 py-8">
+                  No activity yet today — events land here as they happen.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="shadow-card rounded-[10px] py-0 gap-0">
+            <SectionHeader
+              title="New users"
+              action={
+                <Link href="/admin/users" className="text-[12px] font-medium text-primary hover:underline">
+                  View all
+                </Link>
+              }
+            />
+            <CardContent className="p-0">
+              {newUsers.length > 0 ? (
+                <ul className="divide-y divide-border-subtle">
+                  {newUsers.map((user, index) => (
+                    <li key={user.id || index} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                      <div className="min-w-0">
+                        <p className="text-[12.5px] font-medium truncate">{user.name}</p>
+                        <p className="text-meta text-muted-foreground truncate">{user.company}</p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <StatusBadge tone="neutral" label={user.role} className="capitalize" />
+                        <p className="text-meta text-faint mt-1">{user.time}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-meta text-muted-foreground text-center px-4 py-8">
+                  Recently registered users will appear here.
+                </p>
+              )}
             </CardContent>
           </Card>
         </div>
       </div>
     </div>
-    </PageTransition>
   )
 }

@@ -1,12 +1,11 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
+import { StatusBadge, type StatusTone } from "@/components/ui/status-badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Calendar, Clock, Users, Zap, RefreshCw, CheckCircle } from "lucide-react"
-import { motion } from "framer-motion"
 import { toast } from "sonner"
 
 interface InterviewSlot {
@@ -128,101 +127,71 @@ export function SmartSchedulerPage() {
     return "Low Confidence"
   }
 
-  const getConfidenceBadgeColor = (confidence: number) => {
-    if (confidence >= 80) return "bg-green-100 text-green-800"
-    if (confidence >= 60) return "bg-yellow-100 text-yellow-800"
-    return "bg-red-100 text-red-800"
+  const getConfidenceTone = (confidence: number): StatusTone => {
+    if (confidence >= 80) return "success"
+    if (confidence >= 60) return "warning"
+    return "danger"
   }
 
   if (loading) {
     return (
- <div className="space-y-6">
- <div className="animate-pulse">
- <div className="h-8 bg-muted rounded w-1/3 mb-4"></div>
- <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            {[...Array(2)].map((_, i) => (
- <div key={i} className="h-64 bg-muted rounded"></div>
-            ))}
-          </div>
+      <div className="space-y-4">
+        <Skeleton className="h-6 w-56" />
+        <Skeleton className="h-20 w-full rounded-lg" />
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <Skeleton className="h-64 rounded-lg" />
+          <Skeleton className="h-64 rounded-lg lg:col-span-2" />
         </div>
       </div>
     )
   }
 
   return (
- <div className="space-y-6">
- <div className="flex items-center gap-3">
- <Zap className="h-8 w-8 text-primary" />
-        <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Smart Scheduler</h1>
- <p className="text-muted-foreground">
-            AI-powered interview scheduling with conflict detection and auto-rescheduling
-          </p>
-        </div>
+    <div className="space-y-4">
+      <div>
+        <h1 className="page-title">Smart Scheduler</h1>
+        <p className="text-meta text-muted-foreground">
+          AI-powered interview scheduling with conflict detection and auto-rescheduling
+        </p>
       </div>
 
       {/* Stats Overview */}
- <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          {
-            title: "Pending Interviews",
-            value: suggestedSlots.length,
-            icon: Calendar,
-            color: "text-blue-600",
-          },
-          {
-            title: "High Confidence",
-            value: suggestedSlots.filter((s) => s.confidence >= 80).length,
-            icon: CheckCircle,
-            color: "text-green-600",
-          },
-          {
-            title: "Conflicts Detected",
-            value: suggestedSlots.reduce((sum, s) => sum + s.conflicts.length, 0),
-            icon: RefreshCw,
-            color: "text-orange-600",
-          },
-          {
-            title: "Auto-Scheduled",
-            value: "12 this week",
-            icon: Zap,
-            color: "text-purple-600",
-          },
-        ].map((stat, index) => (
-          <motion.div
-            key={stat.title}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
-          >
- <Card className="hover:shadow-lg transition-shadow">
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
- <stat.icon className={`h-4 w-4 ${stat.color}`} />
-              </CardHeader>
-              <CardContent>
- <div className="text-2xl font-bold">{stat.value}</div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        ))}
+      <div className="rounded-lg border bg-card">
+        <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-border-subtle">
+          <div className="px-4 py-3">
+            <p className="table-header-micro text-faint">Pending interviews</p>
+            <p className="text-xl font-semibold">{suggestedSlots.length}</p>
+            <p className="text-meta text-faint">Awaiting confirmation</p>
+          </div>
+          <div className="px-4 py-3">
+            <p className="table-header-micro text-faint">High confidence</p>
+            <p className="text-xl font-semibold">{suggestedSlots.filter((s) => s.confidence >= 80).length}</p>
+            <p className="text-meta text-faint">≥80% fit</p>
+          </div>
+          <div className="px-4 py-3">
+            <p className="table-header-micro text-faint">Conflicts detected</p>
+            <p className="text-xl font-semibold">{suggestedSlots.reduce((sum, s) => sum + s.conflicts.length, 0)}</p>
+            <p className="text-meta text-faint">Across suggestions</p>
+          </div>
+          <div className="px-4 py-3">
+            <p className="table-header-micro text-faint">Auto-scheduled</p>
+            <p className="text-xl font-semibold">12</p>
+            <p className="text-meta text-faint">This week</p>
+          </div>
+        </div>
       </div>
 
- <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Schedule Generator */}
-        <Card>
-          <CardHeader>
- <CardTitle className="flex items-center gap-2">
- <Zap className="h-5 w-5" />
-              Generate Schedule
-            </CardTitle>
-            <CardDescription>AI-powered interview scheduling</CardDescription>
-          </CardHeader>
- <CardContent className="space-y-4">
+        <div className="rounded-lg border bg-card self-start">
+          <div className="border-b border-border-subtle px-4 py-2.5">
+            <h2 className="section-header">Generate schedule</h2>
+          </div>
+          <div className="space-y-4 p-4">
             <div>
- <label className="text-sm font-medium">Candidate</label>
+              <label className="text-meta font-medium text-muted-foreground">Candidate</label>
               <Select value={selectedCandidate} onValueChange={setSelectedCandidate}>
-                <SelectTrigger>
+                <SelectTrigger className="mt-1 h-8 text-[12.5px]">
                   <SelectValue placeholder="Select candidate" />
                 </SelectTrigger>
                 <SelectContent>
@@ -234,9 +203,9 @@ export function SmartSchedulerPage() {
             </div>
 
             <div>
- <label className="text-sm font-medium">Interviewer</label>
+              <label className="text-meta font-medium text-muted-foreground">Interviewer</label>
               <Select value={selectedInterviewer} onValueChange={setSelectedInterviewer}>
-                <SelectTrigger>
+                <SelectTrigger className="mt-1 h-8 text-[12.5px]">
                   <SelectValue placeholder="Select interviewer" />
                 </SelectTrigger>
                 <SelectContent>
@@ -247,168 +216,166 @@ export function SmartSchedulerPage() {
               </Select>
             </div>
 
- <Button onClick={handleGenerateSchedule} disabled={analyzing} className="w-full">
+            <Button onClick={handleGenerateSchedule} disabled={analyzing} className="h-8 w-full text-[12.5px]">
               {analyzing ? (
                 <>
- <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                  <RefreshCw className="h-3.5 w-3.5 mr-1.5 animate-spin" />
                   Analyzing Calendars...
                 </>
               ) : (
                 <>
- <Zap className="h-4 w-4 mr-2" />
+                  <Zap className="h-3.5 w-3.5 mr-1.5" />
                   Generate Smart Schedule
                 </>
               )}
             </Button>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Suggested Slots */}
- <div className="lg:col-span-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>AI-Suggested Interview Slots</CardTitle>
-              <CardDescription>Optimized scheduling based on availability and preferences</CardDescription>
-            </CardHeader>
-            <CardContent>
- <div className="space-y-4">
-                {suggestedSlots.map((slot, index) => (
-                  <motion.div
-                    key={slot.id}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.1 }}
- className="border rounded-lg p-4 space-y-3"
-                  >
- <div className="flex items-center justify-between">
-                      <div>
- <h3 className="font-semibold">{slot.candidateName}</h3>
- <p className="text-sm text-muted-foreground">with {slot.interviewerName}</p>
-                      </div>
- <Badge className={getConfidenceBadgeColor(slot.confidence)}>
-                        {getConfidenceBadge(slot.confidence)}
-                      </Badge>
-                    </div>
-
- <div className="grid grid-cols-2 gap-4 text-sm">
- <div className="flex items-center gap-2">
- <Calendar className="h-4 w-4 text-muted-foreground" />
-                        <span>{new Date(slot.suggestedTime).toLocaleDateString()}</span>
-                      </div>
- <div className="flex items-center gap-2">
- <Clock className="h-4 w-4 text-muted-foreground" />
-                        <span>
-                          {new Date(slot.suggestedTime).toLocaleTimeString([], {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}{" "}
-                          ({slot.duration} min)
-                        </span>
+        <div className="lg:col-span-2">
+          <div className="rounded-lg border bg-card">
+            <div className="border-b border-border-subtle px-4 py-2.5">
+              <h2 className="section-header">Suggested interview slots</h2>
+              <p className="text-meta text-faint">Optimized for availability and preferences</p>
+            </div>
+            <div className="divide-y divide-border-subtle">
+              {suggestedSlots.map((slot) => (
+                <div key={slot.id} className="space-y-3 p-4 hover:bg-surface-subtle transition-colors duration-150">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-soft text-violet text-[11px] font-medium">
+                        {slot.candidateName.charAt(0)}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[13px] font-medium truncate">{slot.candidateName}</p>
+                        <p className="text-meta text-muted-foreground truncate">with {slot.interviewerName}</p>
                       </div>
                     </div>
+                    <StatusBadge tone={getConfidenceTone(slot.confidence)} label={getConfidenceBadge(slot.confidence)} />
+                  </div>
 
-                    {/* Conflicts */}
-                    {slot.conflicts.length > 0 && (
- <div className="space-y-2">
- <div className="text-sm font-medium text-orange-600">Potential Conflicts:</div>
-                        {slot.conflicts.map((conflict, conflictIndex) => (
- <div key={conflictIndex} className="text-xs text-orange-600 bg-orange-50 p-2 rounded">
-                            {conflict}
-                          </div>
+                  <div className="flex flex-wrap items-center gap-4 text-meta text-muted-foreground">
+                    <span className="flex items-center gap-1.5">
+                      <Calendar className="h-3.5 w-3.5 text-faint" />
+                      {new Date(slot.suggestedTime).toLocaleDateString()}
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <Clock className="h-3.5 w-3.5 text-faint" />
+                      {new Date(slot.suggestedTime).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}{" "}
+                      ({slot.duration} min)
+                    </span>
+                  </div>
+
+                  {/* Conflicts */}
+                  {slot.conflicts.length > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="text-meta font-medium text-warning">Potential conflicts</div>
+                      {slot.conflicts.map((conflict, conflictIndex) => (
+                        <div
+                          key={conflictIndex}
+                          className="rounded-[5px] bg-warning-soft px-2 py-1.5 text-meta text-warning"
+                        >
+                          {conflict}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Alternative Times */}
+                  {slot.alternativeTimes.length > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="text-meta font-medium text-muted-foreground">Alternative times</div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {slot.alternativeTimes.map((altTime, altIndex) => (
+                          <Button
+                            key={altIndex}
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleReschedule(slot.id, altTime)}
+                            className="h-7 rounded-[14px] px-2.5 text-[11.5px]"
+                          >
+                            {new Date(altTime).toLocaleTimeString([], {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </Button>
                         ))}
                       </div>
-                    )}
-
-                    {/* Alternative Times */}
-                    {slot.alternativeTimes.length > 0 && (
- <div className="space-y-2">
- <div className="text-sm font-medium">Alternative Times:</div>
- <div className="flex flex-wrap gap-2">
-                          {slot.alternativeTimes.map((altTime, altIndex) => (
-                            <Button
-                              key={altIndex}
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleReschedule(slot.id, altTime)}
- className="text-xs"
-                            >
-                              {new Date(altTime).toLocaleTimeString([], {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              })}
-                            </Button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
- <div className="flex gap-2">
- <Button onClick={() => handleScheduleInterview(slot.id)} className="flex-1">
- <CheckCircle className="h-4 w-4 mr-2" />
-                        Schedule Interview
-                      </Button>
- <Button variant="outline" className="flex-1">
- <RefreshCw className="h-4 w-4 mr-2" />
-                        Find Alternatives
-                      </Button>
                     </div>
-                  </motion.div>
-                ))}
+                  )}
 
-                {suggestedSlots.length === 0 && (
- <div className="text-center py-8">
- <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
- <h3 className="text-lg font-medium text-foreground mb-2">No suggestions yet</h3>
- <p className="text-muted-foreground">
-                      Generate a smart schedule to see AI-optimized interview slots
-                    </p>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => handleScheduleInterview(slot.id)}
+                      className="h-8 flex-1 text-[12.5px]"
+                    >
+                      <CheckCircle className="h-3.5 w-3.5 mr-1.5" />
+                      Schedule Interview
+                    </Button>
+                    <Button variant="outline" className="h-8 flex-1 text-[12.5px]">
+                      <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
+                      Find Alternatives
+                    </Button>
                   </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+                </div>
+              ))}
+
+              {suggestedSlots.length === 0 && (
+                <div className="flex flex-col items-center py-12 text-center">
+                  <Calendar className="h-8 w-8 text-faint mb-3" />
+                  <p className="text-[13px] font-medium">No suggestions yet</p>
+                  <p className="text-meta text-muted-foreground mt-1">
+                    Generate a smart schedule to see AI-optimized interview slots
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
       {/* AI Features */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Smart Scheduling Features</CardTitle>
-          <CardDescription>How AI optimizes your interview scheduling</CardDescription>
-        </CardHeader>
-        <CardContent>
- <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
- <div className="text-center p-4">
- <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
- <Calendar className="h-6 w-6 text-blue-600" />
-              </div>
- <h3 className="font-medium mb-2">Calendar Analysis</h3>
- <p className="text-sm text-muted-foreground">AI analyzes all calendars to find optimal meeting times</p>
+      <div className="rounded-lg border bg-card">
+        <div className="border-b border-border-subtle px-4 py-2.5">
+          <h2 className="section-header">Smart scheduling features</h2>
+          <p className="text-meta text-faint">How AI optimizes your interview scheduling</p>
+        </div>
+        <div className="grid grid-cols-1 gap-4 p-4 md:grid-cols-2 lg:grid-cols-4">
+          <div className="text-center p-4">
+            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-primary-soft">
+              <Calendar className="h-5 w-5 text-primary" />
             </div>
- <div className="text-center p-4">
- <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
- <Users className="h-6 w-6 text-green-600" />
-              </div>
- <h3 className="font-medium mb-2">Preference Learning</h3>
- <p className="text-sm text-muted-foreground">Learns from past scheduling patterns and preferences</p>
-            </div>
- <div className="text-center p-4">
- <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
- <RefreshCw className="h-6 w-6 text-purple-600" />
-              </div>
- <h3 className="font-medium mb-2">Auto-Rescheduling</h3>
- <p className="text-sm text-muted-foreground">Automatically suggests alternatives when conflicts arise</p>
-            </div>
- <div className="text-center p-4">
- <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3">
- <Zap className="h-6 w-6 text-orange-600" />
-              </div>
- <h3 className="font-medium mb-2">Instant Optimization</h3>
- <p className="text-sm text-muted-foreground">Real-time scheduling optimization with conflict detection</p>
-            </div>
+            <h3 className="text-[13px] font-medium mb-1">Calendar Analysis</h3>
+            <p className="text-meta text-muted-foreground">AI analyzes all calendars to find optimal meeting times</p>
           </div>
-        </CardContent>
-      </Card>
+          <div className="text-center p-4">
+            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-success-soft">
+              <Users className="h-5 w-5 text-success" />
+            </div>
+            <h3 className="text-[13px] font-medium mb-1">Preference Learning</h3>
+            <p className="text-meta text-muted-foreground">Learns from past scheduling patterns and preferences</p>
+          </div>
+          <div className="text-center p-4">
+            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-violet-soft">
+              <RefreshCw className="h-5 w-5 text-violet" />
+            </div>
+            <h3 className="text-[13px] font-medium mb-1">Auto-Rescheduling</h3>
+            <p className="text-meta text-muted-foreground">Automatically suggests alternatives when conflicts arise</p>
+          </div>
+          <div className="text-center p-4">
+            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-warning-soft">
+              <Zap className="h-5 w-5 text-warning" />
+            </div>
+            <h3 className="text-[13px] font-medium mb-1">Instant Optimization</h3>
+            <p className="text-meta text-muted-foreground">Real-time scheduling optimization with conflict detection</p>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

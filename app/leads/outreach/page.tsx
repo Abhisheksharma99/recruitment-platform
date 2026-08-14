@@ -456,10 +456,10 @@ export default function ColdOutreach() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'active': return 'bg-green-100 text-green-800'
-      case 'paused': return 'bg-yellow-100 text-yellow-800'
+      case 'active': return 'bg-success-soft text-success'
+      case 'paused': return 'bg-warning-soft text-warning'
       case 'draft': return 'bg-muted text-foreground'
-      case 'completed': return 'bg-blue-100 text-blue-800'
+      case 'completed': return 'bg-primary-soft text-primary'
       default: return 'bg-muted text-foreground'
     }
   }
@@ -494,7 +494,7 @@ export default function ColdOutreach() {
  <div className="container mx-auto p-6">
  <div className="flex justify-between items-center mb-6">
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Cold Outreach</h1>
+ <h1 className="page-title">Cold Outreach</h1>
  <p className="text-muted-foreground">Manage and automate your lead outreach campaigns</p>
         </div>
  <div className="flex gap-2">
@@ -636,7 +636,7 @@ export default function ColdOutreach() {
  <Target className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
- <div className="text-2xl font-bold">{campaigns.filter(c => c.status === 'active').length}</div>
+ <div className="text-xl font-semibold">{campaigns.filter(c => c.status === 'active').length}</div>
  <p className="text-xs text-muted-foreground">Running campaigns</p>
           </CardContent>
         </Card>
@@ -647,7 +647,7 @@ export default function ColdOutreach() {
  <Send className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
- <div className="text-2xl font-bold">{campaigns.reduce((sum, c) => sum + c.sentMessages, 0)}</div>
+ <div className="text-xl font-semibold">{campaigns.reduce((sum, c) => sum + c.sentMessages, 0)}</div>
  <p className="text-xs text-muted-foreground">Total outreach messages</p>
           </CardContent>
         </Card>
@@ -658,7 +658,7 @@ export default function ColdOutreach() {
  <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
- <div className="text-2xl font-bold">
+ <div className="text-xl font-semibold">
               {campaigns.length > 0
                 ? (campaigns.reduce((sum, c) => sum + c.responseRate, 0) / campaigns.length).toFixed(1)
                 : 0}%
@@ -673,7 +673,7 @@ export default function ColdOutreach() {
  <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
- <div className="text-2xl font-bold">{campaigns.reduce((sum, c) => sum + c.meetings, 0)}</div>
+ <div className="text-xl font-semibold">{campaigns.reduce((sum, c) => sum + c.meetings, 0)}</div>
  <p className="text-xs text-muted-foreground">Total meetings scheduled</p>
           </CardContent>
         </Card>
@@ -748,7 +748,7 @@ export default function ColdOutreach() {
  <div className="text-sm">{campaign.sentMessages}/{campaign.targetLeads} sent</div>
  <div className="w-full bg-muted rounded-full h-2">
                             <div
- className="bg-blue-600 h-2 rounded-full"
+ className="bg-primary h-2 rounded-full"
                               style={{width: `${(campaign.sentMessages / campaign.targetLeads) * 100}%`}}
                             ></div>
                           </div>

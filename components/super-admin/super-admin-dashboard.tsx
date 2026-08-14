@@ -1,8 +1,10 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { StatusBadge } from "@/components/ui/status-badge"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -21,11 +23,7 @@ import {
   Building2,
   Users,
   DollarSign,
-  TrendingUp,
-  AlertTriangle,
   CheckCircle,
-  Clock,
-  XCircle,
   BarChart3,
   Activity,
   UserPlus,
@@ -482,109 +480,103 @@ export function SuperAdminDashboard() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "active":
-        return (
- <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
- <CheckCircle className="w-3 h-3 mr-1" />
-            Active
-          </Badge>
-        )
+        return <StatusBadge tone="success" label="Active" />
       case "trial":
-        return (
- <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
- <Clock className="w-3 h-3 mr-1" />
-            Trial
-          </Badge>
-        )
+        return <StatusBadge tone="accent" label="Trial" />
       case "suspended":
-        return (
- <Badge className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
- <XCircle className="w-3 h-3 mr-1" />
-            Suspended
-          </Badge>
-        )
+        return <StatusBadge tone="danger" label="Suspended" />
       default:
- return <Badge className="bg-muted text-foreground ">{status}</Badge>
+        return <StatusBadge tone="neutral" label={status} />
     }
   }
 
   const getPlanBadge = (plan: string) => {
-    const colors = {
-      free: "bg-muted text-foreground  ",
-      pro: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
-      enterprise: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
-    }
- return <Badge className={colors[plan as keyof typeof colors] || colors.free}>{plan.toUpperCase()}</Badge>
+    const tones = {
+      free: "neutral",
+      pro: "accent",
+      enterprise: "violet",
+    } as const
+    const label = plan.charAt(0).toUpperCase() + plan.slice(1)
+    return <StatusBadge tone={tones[plan as keyof typeof tones] || "neutral"} label={label} />
   }
 
   const getRoleBadge = (role: string) => {
-    const colors = {
-      admin: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
-      recruiter: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
-      candidate: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-      super_admin: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
-    }
+    const tones = {
+      admin: "danger",
+      recruiter: "accent",
+      candidate: "success",
+      super_admin: "violet",
+    } as const
     return (
- <Badge className={colors[role as keyof typeof colors] || colors.candidate}>
-        {role === 'super_admin' ? 'Super Admin' : role.charAt(0).toUpperCase() + role.slice(1)}
-      </Badge>
+      <StatusBadge
+        tone={tones[role as keyof typeof tones] || "neutral"}
+        label={role === 'super_admin' ? 'Super Admin' : role.charAt(0).toUpperCase() + role.slice(1)}
+      />
     )
   }
 
   const getStatusBadgeForUser = (status: string, isActive: boolean) => {
     if (!isActive) {
-      return <Badge variant="destructive">Inactive</Badge>
+      return <StatusBadge tone="neutral" label="Inactive" />
     }
-    
+
     switch (status.toLowerCase()) {
       case "active":
- return <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">Active</Badge>
+        return <StatusBadge tone="success" label="Active" />
       case "suspended":
- return <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">Suspended</Badge>
+        return <StatusBadge tone="warning" label="Suspended" />
       case "applied":
- return <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">Applied</Badge>
+        return <StatusBadge tone="accent" label="Applied" />
       case "interviewed":
- return <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">Interviewed</Badge>
+        return <StatusBadge tone="violet" label="Interviewed" />
       case "hired":
- return <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">Hired</Badge>
+        return <StatusBadge tone="success" label="Hired" />
       default:
-        return <Badge variant="secondary">{status}</Badge>
+        return <StatusBadge tone="neutral" label={status} />
     }
   }
 
   const getCompanyBadge = (companyName: string | null) => {
     if (!companyName) {
- return <Badge variant="outline" className="text-muted-foreground">No Company</Badge>
+ return <span className="text-meta text-faint">No company</span>
     }
     return (
- <Badge className="bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
- <Building className="h-3 w-3 mr-1" />
+ <span className="inline-flex items-center gap-1 text-meta text-muted-foreground">
+ <Building className="h-3 w-3" />
         {companyName}
-      </Badge>
+      </span>
     )
   }
 
   if (loading) {
     return (
- <div className="flex items-center justify-center h-64">
- <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-600"></div>
+ <div className="min-h-screen bg-background">
+ <main className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 space-y-6">
+ <div className="space-y-2">
+ <Skeleton className="h-6 w-64" />
+ <Skeleton className="h-4 w-96" />
+          </div>
+ <Skeleton className="h-24 w-full rounded-lg" />
+ <Skeleton className="h-64 w-full rounded-lg" />
+        </main>
       </div>
     )
   }
 
   return (
- <div className="min-h-screen bg-muted">
+ <div className="min-h-screen bg-background">
  <main className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
  <div className="space-y-6">
- <div className="flex items-center justify-between">
+ <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Super Admin Dashboard</h1>
- <p className="text-muted-foreground">Monitor and manage your multi-tenant recruitment platform</p>
+ <h1 className="page-title text-foreground">Super Admin Dashboard</h1>
+ <p className="text-meta text-muted-foreground mt-0.5">Monitor and manage your multi-tenant recruitment platform</p>
             </div>
- <div className="flex space-x-2">
+ <div className="flex flex-wrap items-center gap-2">
               <ResponsiveModal open={showAddUserModal} onOpenChange={setShowAddUserModal}>
                 <ResponsiveModalTrigger asChild>
-                  <Button>
- <UserPlus className="h-4 w-4 mr-2" />
+ <Button className="h-8 text-[12.5px]">
+ <UserPlus className="h-3.5 w-3.5 mr-1.5" />
                     Add New User
                   </Button>
                 </ResponsiveModalTrigger>
@@ -597,13 +589,13 @@ export function SuperAdminDashboard() {
                   </ResponsiveModalHeader>
                   {addUserSuccess && createdUser ? (
  <div className="space-y-6">
- <Alert className="border-green-200 bg-green-50 dark:bg-green-950 dark:border-green-800">
- <CheckCircle className="h-4 w-4" />
- <AlertDescription className="text-green-800 dark:text-green-200">
+ <Alert className="border-success/20 bg-success-soft">
+ <CheckCircle className="h-4 w-4 text-success" />
+ <AlertDescription className="text-success">
                           User created successfully! Default password: Welcome2025!
                         </AlertDescription>
                       </Alert>
- <div className="bg-white dark:bg-card rounded-lg p-4 border">
+ <div className="bg-card rounded-lg p-4 border">
  <h3 className="font-medium mb-2">User Details</h3>
  <div className="grid grid-cols-2 gap-4 text-sm">
                           <div>
@@ -737,13 +729,13 @@ export function SuperAdminDashboard() {
                         </div>
                       </div>
 
- <div className="p-4 bg-blue-50 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800">
- <h3 className="font-medium text-blue-800 dark:text-blue-200 mb-2">
+ <div className="p-4 bg-primary-soft rounded-lg border border-primary-soft-border">
+ <h3 className="font-medium text-primary mb-2 text-[13px]">
  <Shield className="h-4 w-4 inline mr-1" />
                           Default Password
                         </h3>
- <p className="text-sm text-blue-700 dark:text-blue-300">
- The user will be created with password: <code className="bg-blue-100 dark:bg-blue-900 px-2 py-1 rounded">Welcome2025!</code>
+ <p className="text-sm text-primary/90">
+ The user will be created with password: <code className="bg-primary/10 px-2 py-1 rounded-[5px]">Welcome2025!</code>
                         </p>
                       </div>
 
@@ -759,10 +751,10 @@ export function SuperAdminDashboard() {
                   )}
                 </ResponsiveModalContent>
               </ResponsiveModal>
-              <Button variant="outline" asChild>
+              <Button variant="outline" asChild className="h-8 text-[12.5px]">
                 <Link href="/super-admin/tenants">Manage Tenants</Link>
               </Button>
-              <Button variant="outline" asChild>
+              <Button variant="outline" asChild className="h-8 text-[12.5px]">
                 <Link href="/super-admin/audit-logs">View Audit Logs</Link>
               </Button>
             </div>
@@ -776,121 +768,66 @@ export function SuperAdminDashboard() {
             </TabsList>
 
  <TabsContent value="overview" className="space-y-6">
-              {/* Platform Statistics */}
- <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Building2 className="h-8 w-8 text-blue-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Total Tenants</p>
- <p className="text-2xl font-bold text-foreground">{stats?.totalTenants}</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Users className="h-8 w-8 text-green-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Total Users</p>
- <p className="text-2xl font-bold text-foreground">{stats?.totalUsers}</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <DollarSign className="h-8 w-8 text-green-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Monthly Revenue</p>
- <p className="text-2xl font-bold text-foreground">${stats?.monthlyRevenue}</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <TrendingUp className="h-8 w-8 text-blue-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Revenue Growth</p>
- <p className="text-2xl font-bold text-foreground">+{stats?.revenueGrowth}%</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Status Overview */}
- <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <CheckCircle className="h-8 w-8 text-green-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Active Tenants</p>
- <p className="text-2xl font-bold text-green-600">{stats?.activeTenants || 0}</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <AlertTriangle className="h-8 w-8 text-yellow-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Trial Tenants</p>
- <p className="text-2xl font-bold text-yellow-600">
-                          {recentTenants.filter((t) => t.subscriptionStatus === "trial").length}
-                        </p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <XCircle className="h-8 w-8 text-red-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Suspended</p>
- <p className="text-2xl font-bold text-red-600">{stats?.suspendedTenants || 0}</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+              {/* Platform KPI strip */}
+              {/* TODO(design): churn % cell — no churn metric in SuperAdminStats yet */}
+ <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-px rounded-lg border bg-border-subtle overflow-hidden">
+ <div className="bg-card px-4 py-3">
+ <p className="table-header-micro text-faint">Tenants</p>
+ <p className="text-xl font-semibold text-foreground mt-1">{stats?.totalTenants}</p>
+ <p className="text-meta text-muted-foreground">platform-wide</p>
+                </div>
+ <div className="bg-card px-4 py-3">
+ <p className="table-header-micro text-faint">Active</p>
+ <p className="text-xl font-semibold text-foreground mt-1">{stats?.activeTenants || 0}</p>
+ <p className="text-meta text-muted-foreground">tenants in good standing</p>
+                </div>
+ <div className="bg-card px-4 py-3">
+ <p className="table-header-micro text-faint">Users</p>
+ <p className="text-xl font-semibold text-foreground mt-1">{stats?.totalUsers}</p>
+ <p className="text-meta text-muted-foreground">across all tenants</p>
+                </div>
+ <div className="bg-card px-4 py-3">
+ <p className="table-header-micro text-faint">MRR</p>
+ <p className="text-xl font-semibold text-foreground mt-1">${stats?.monthlyRevenue}</p>
+ <p className="text-meta text-success">+{stats?.revenueGrowth}% vs last month</p>
+                </div>
+ <div className="bg-card px-4 py-3">
+ <p className="table-header-micro text-faint">Trials</p>
+ <p className="text-xl font-semibold text-foreground mt-1">
+                    {recentTenants.filter((t) => t.subscriptionStatus === "trial").length}
+                  </p>
+ <p className="text-meta text-muted-foreground">in trial period</p>
+                </div>
+ <div className="bg-card px-4 py-3">
+ <p className="table-header-micro text-faint">Suspended</p>
+ <p className="text-xl font-semibold text-foreground mt-1">{stats?.suspendedTenants || 0}</p>
+ <p className="text-meta text-muted-foreground">need attention</p>
+                </div>
               </div>
 
               {/* Quick Actions */}
- <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
- <Button asChild className="h-20">
- <Link href="/super-admin/tenants/new" className="flex flex-col items-center justify-center">
- <Building2 className="h-6 w-6 mb-2" />
+ <div className="flex flex-wrap gap-2">
+ <Button variant="outline" asChild className="h-8 text-[12.5px]">
+ <Link href="/super-admin/tenants/new">
+ <Building2 className="h-3.5 w-3.5 mr-1.5" />
                     Add New Tenant
                   </Link>
                 </Button>
- <Button variant="outline" asChild className="h-20">
- <Link href="/super-admin/subscriptions" className="flex flex-col items-center justify-center">
- <DollarSign className="h-6 w-6 mb-2" />
+ <Button variant="outline" asChild className="h-8 text-[12.5px]">
+ <Link href="/super-admin/subscriptions">
+ <DollarSign className="h-3.5 w-3.5 mr-1.5" />
                     Manage Subscriptions
                   </Link>
                 </Button>
- <Button variant="outline" asChild className="h-20">
- <Link href="/super-admin/analytics" className="flex flex-col items-center justify-center">
- <BarChart3 className="h-6 w-6 mb-2" />
+ <Button variant="outline" asChild className="h-8 text-[12.5px]">
+ <Link href="/super-admin/analytics">
+ <BarChart3 className="h-3.5 w-3.5 mr-1.5" />
                     View Analytics
                   </Link>
                 </Button>
- <Button variant="outline" asChild className="h-20">
- <Link href="/super-admin/audit-logs" className="flex flex-col items-center justify-center">
- <Activity className="h-6 w-6 mb-2" />
+ <Button variant="outline" asChild className="h-8 text-[12.5px]">
+ <Link href="/super-admin/audit-logs">
+ <Activity className="h-3.5 w-3.5 mr-1.5" />
                     Audit Logs
                   </Link>
                 </Button>
@@ -898,17 +835,14 @@ export function SuperAdminDashboard() {
             </TabsContent>
 
  <TabsContent value="users" className="space-y-6">
-              <Card>
-                <CardHeader>
- <CardTitle className="flex items-center">
- <Users className="h-5 w-5 mr-2" />
-                    User Management ({filteredUsers.length})
-                  </CardTitle>
-                  <CardDescription>Manage user accounts, passwords, and access permissions</CardDescription>
-                </CardHeader>
-                <CardContent>
+ <Card className="rounded-lg overflow-hidden">
+ <div className="section-header border-b px-4 py-2.5 flex items-center justify-between">
+                  <span>User Management ({filteredUsers.length})</span>
+ <span className="text-meta font-normal text-muted-foreground hidden sm:inline">Accounts, passwords, and access</span>
+                </div>
+ <CardContent className="p-0">
                   {/* User Filters */}
- <div className="flex flex-col sm:flex-row gap-4 mb-6">
+ <div className="flex flex-col sm:flex-row gap-3 px-4 py-3 border-b border-border-subtle">
  <div className="flex-1">
  <div className="relative">
  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -951,7 +885,7 @@ export function SuperAdminDashboard() {
 
                   {/* Filter Summary */}
                   {(selectedRole !== "all" || selectedCompany !== "all" || searchTerm) && (
- <div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
+ <div className="px-4 py-2 border-b border-border-subtle flex items-center gap-2 text-meta text-muted-foreground flex-wrap">
                       <span>Active filters:</span>
                       {searchTerm && (
  <Badge variant="secondary" className="text-xs">
@@ -984,48 +918,45 @@ export function SuperAdminDashboard() {
                   )}
 
                   {/* Users List */}
- <div className="space-y-4">
+ <div className="divide-y divide-border-subtle">
                     {filteredUsers.map((user) => (
- <div key={user.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted dark:hover:bg-card transition-colors">
- <div className="flex items-center space-x-4">
- <div className="w-10 h-10 bg-muted rounded-full flex items-center justify-center">
-                            {user.role === 'super_admin' ? (
- <Shield className="h-5 w-5 text-purple-600" />
-                            ) : user.role === 'admin' ? (
- <Shield className="h-5 w-5 text-red-600" />
-                            ) : user.role === 'recruiter' ? (
- <Building className="h-5 w-5 text-blue-600" />
-                            ) : (
- <User className="h-5 w-5 text-green-600" />
-                            )}
+ <div key={user.id} className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-surface-subtle transition-colors duration-150">
+ <div className="flex items-center gap-3 min-w-0">
+ <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0 ${
+                            user.role === 'super_admin' ? 'bg-violet-soft text-violet'
+                              : user.role === 'admin' ? 'bg-destructive-soft text-destructive'
+                              : user.role === 'recruiter' ? 'bg-primary-soft text-primary'
+                              : 'bg-success-soft text-success'
+                          }`}>
+                            {(user.name.charAt(0) + (user.name.split(" ")[1]?.charAt(0) ?? "")).toUpperCase()}
                           </div>
-                          <div>
- <h3 className="font-medium text-foreground">{user.name}</h3>
- <p className="text-sm text-muted-foreground">{user.email}</p>
- <div className="flex items-center space-x-2 mt-1 flex-wrap gap-1">
+ <div className="min-w-0">
+ <h3 className="text-[13px] font-medium text-foreground truncate">{user.name}</h3>
+ <p className="text-meta text-muted-foreground truncate">{user.email}</p>
+ <div className="flex items-center mt-1 flex-wrap gap-1.5">
                               {getRoleBadge(user.role)}
                               {getStatusBadgeForUser(user.status, user.isActive)}
                               {getCompanyBadge(user.companyName)}
                             </div>
                           </div>
                         </div>
-                        
- <div className="flex items-center space-x-4">
- <div className="text-right text-sm">
- <p className="font-medium">
-                              {user.lastLogin 
+
+ <div className="flex items-center gap-3 shrink-0">
+ <div className="text-right hidden md:block">
+ <p className="text-meta text-foreground">
+                              {user.lastLogin
                                 ? `Last login: ${new Date(user.lastLogin).toLocaleDateString()}`
                                 : "Never logged in"
                               }
                             </p>
- <p className="text-muted-foreground">
+ <p className="text-meta text-faint">
                               Created: {new Date(user.createdAt).toLocaleDateString()}
                             </p>
                           </div>
                           
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="outline" size="sm" disabled={statusChangeLoading}>
+ <Button variant="ghost" size="sm" disabled={statusChangeLoading} className="h-8 w-8 p-0">
  <MoreHorizontal className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>
@@ -1057,7 +988,7 @@ export function SuperAdminDashboard() {
                                 <>
                                   <DropdownMenuItem 
                                     onClick={() => handleStatusChange(user, 'suspended', false)}
- className="flex items-center space-x-2 text-orange-600"
+ className="flex items-center space-x-2 text-warning"
                                     disabled={statusChangeLoading}
                                   >
  <Ban className="h-4 w-4" />
@@ -1065,7 +996,7 @@ export function SuperAdminDashboard() {
                                   </DropdownMenuItem>
                                   <DropdownMenuItem 
                                     onClick={() => handleStatusChange(user, 'inactive', false)}
- className="flex items-center space-x-2 text-yellow-600"
+ className="flex items-center space-x-2 text-warning"
                                     disabled={statusChangeLoading}
                                   >
  <UserX className="h-4 w-4" />
@@ -1075,7 +1006,7 @@ export function SuperAdminDashboard() {
                               ) : (
                                 <DropdownMenuItem 
                                   onClick={() => handleStatusChange(user, 'active', true)}
- className="flex items-center space-x-2 text-green-600"
+ className="flex items-center space-x-2 text-success"
                                   disabled={statusChangeLoading}
                                 >
  <UserCheck className="h-4 w-4" />
@@ -1086,7 +1017,7 @@ export function SuperAdminDashboard() {
                               {/* Delete Action */}
                               <DropdownMenuItem 
                                 onClick={() => openDeleteModal(user)}
- className="flex items-center space-x-2 text-red-600 focus:text-red-600"
+ className="flex items-center space-x-2 text-destructive focus:text-destructive"
                                 disabled={statusChangeLoading}
                               >
  <Trash2 className="h-4 w-4" />
@@ -1099,12 +1030,23 @@ export function SuperAdminDashboard() {
                     ))}
                     
                     {filteredUsers.length === 0 && (
- <div className="text-center py-12">
- <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
- <h3 className="text-lg font-medium text-foreground mb-2">No users found</h3>
- <p className="text-muted-foreground">
+ <div className="text-center py-12 px-4">
+ <Users className="h-8 w-8 text-faint mx-auto mb-3" />
+ <h3 className="text-[13px] font-medium text-foreground mb-1">No users found</h3>
+ <p className="text-meta text-muted-foreground mb-3">
                           {searchTerm ? "Try adjusting your search terms" : "No users match the selected filters"}
                         </p>
+                        <Button
+                          variant="outline"
+ className="h-8 text-[12.5px]"
+                          onClick={() => {
+                            setSearchTerm("")
+                            setSelectedRole("all")
+                            setSelectedCompany("all")
+                          }}
+                        >
+                          Clear filters
+                        </Button>
                       </div>
                     )}
                   </div>
@@ -1114,47 +1056,55 @@ export function SuperAdminDashboard() {
 
  <TabsContent value="tenants" className="space-y-6">
               {/* Recent Tenants */}
-              <Card>
-                <CardHeader>
- <CardTitle className="flex items-center">
- <Activity className="h-5 w-5 mr-2" />
-                    Recent Tenant Activity
-                  </CardTitle>
-                  <CardDescription>Latest tenant registrations and status changes</CardDescription>
-                </CardHeader>
-                <CardContent>
- <div className="space-y-4">
+ <Card className="rounded-lg overflow-hidden">
+ <div className="section-header border-b px-4 py-2.5">Recent Tenant Activity</div>
+ <CardContent className="p-0">
+ <div className="divide-y divide-border-subtle">
                     {recentTenants.map((tenant) => (
- <div key={tenant.id} className="flex items-center justify-between p-4 border border-border rounded-lg">
- <div className="flex items-center space-x-4">
- <Building2 className="h-8 w-8 text-muted-foreground" />
-                          <div>
- <h3 className="font-medium text-foreground">{tenant.companyName}</h3>
- <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+ <div key={tenant.id} className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-surface-subtle transition-colors duration-150">
+ <div className="flex items-center gap-3 min-w-0">
+ <div className="w-8 h-8 rounded-full bg-primary-soft text-primary flex items-center justify-center text-[11px] font-semibold shrink-0">
+                            {tenant.companyName.charAt(0).toUpperCase()}
+                          </div>
+ <div className="min-w-0">
+ <h3 className="text-[13px] font-medium text-foreground truncate">{tenant.companyName}</h3>
+ <div className="flex items-center gap-1.5 text-meta text-muted-foreground">
                               <span>{tenant.usage.activeUsers} users</span>
-                              <span>•</span>
+                              <span>·</span>
                               <span>{tenant.usage.jobsPosted} jobs</span>
-                              <span>•</span>
+                              <span>·</span>
                               <span>{tenant.usage.testsAssigned} tests</span>
                             </div>
                           </div>
                         </div>
- <div className="flex items-center space-x-4">
+ <div className="flex items-center gap-3 shrink-0">
                           {getStatusBadge(tenant.subscriptionStatus)}
                           {getPlanBadge(tenant.plan)}
  <div className="text-right">
- <p className="font-medium text-foreground">${tenant.billing.monthlyPrice}/mo</p>
- <p className="text-sm text-muted-foreground">{tenant.billing.paymentStatus}</p>
+ <p className="text-[13px] font-medium text-foreground">${tenant.billing.monthlyPrice}/mo</p>
+ <p className="text-meta text-muted-foreground">{tenant.billing.paymentStatus}</p>
                           </div>
                         </div>
                       </div>
                     ))}
+                    {recentTenants.length === 0 && (
+ <div className="text-center py-12 px-4">
+ <Building2 className="h-8 w-8 text-faint mx-auto mb-3" />
+ <h3 className="text-[13px] font-medium text-foreground mb-1">No recent tenant activity</h3>
+ <p className="text-meta text-muted-foreground mb-3">New registrations and status changes will appear here.</p>
+ <Button variant="outline" asChild className="h-8 text-[12.5px]">
+                          <Link href="/super-admin/tenants">View All Tenants</Link>
+                        </Button>
+                      </div>
+                    )}
                   </div>
- <div className="mt-4 text-center">
-                    <Button variant="outline" asChild>
-                      <Link href="/super-admin/tenants">View All Tenants</Link>
-                    </Button>
-                  </div>
+                  {recentTenants.length > 0 && (
+ <div className="border-t border-border-subtle px-4 py-2.5 text-center">
+ <Button variant="outline" asChild className="h-8 text-[12.5px]">
+                        <Link href="/super-admin/tenants">View All Tenants</Link>
+                      </Button>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </TabsContent>
@@ -1223,13 +1173,13 @@ export function SuperAdminDashboard() {
                         ].map(({ key, text }) => (
  <div key={key} className="flex items-center space-x-2">
                             {passwordStrength[key as keyof typeof passwordStrength] ? (
- <CheckCircle2 className="h-3 w-3 text-green-500 flex-shrink-0" />
+ <CheckCircle2 className="h-3 w-3 text-success flex-shrink-0" />
                             ) : (
  <div className="h-3 w-3 border border-border rounded-full flex-shrink-0" />
                             )}
  <span className={`text-xs ${
-                              passwordStrength[key as keyof typeof passwordStrength] 
-                                ? 'text-green-600 dark:text-green-400' 
+                              passwordStrength[key as keyof typeof passwordStrength]
+                                ? 'text-success'
                                 : 'text-muted-foreground'
                             }`}>
                               {text}
@@ -1271,7 +1221,7 @@ export function SuperAdminDashboard() {
                       </button>
                     </div>
                     {newPassword && confirmPassword && newPassword !== confirmPassword && (
- <p className="text-sm text-red-600">Passwords do not match</p>
+ <p className="text-sm text-destructive">Passwords do not match</p>
                     )}
                   </div>
                 </div>
@@ -1294,8 +1244,8 @@ export function SuperAdminDashboard() {
                   </Button>
                 </div>
 
- <div className="p-3 bg-yellow-50 dark:bg-yellow-950 rounded-lg border border-yellow-200 dark:border-yellow-800">
- <p className="text-xs text-yellow-800 dark:text-yellow-200">
+ <div className="p-3 bg-warning-soft rounded-lg border border-warning/20">
+ <p className="text-xs text-warning">
                     <strong>Note:</strong> The user will be logged out of all sessions and must log in with the new password.
                   </p>
                 </div>
@@ -1428,30 +1378,30 @@ export function SuperAdminDashboard() {
               </ResponsiveModalHeader>
               
  <div className="space-y-6">
- <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
- <div className="text-center p-4 bg-blue-50 dark:bg-blue-950 rounded-lg">
- <div className="text-2xl font-bold text-blue-600">
+ <div className="grid grid-cols-2 md:grid-cols-4 gap-px rounded-lg border bg-border-subtle overflow-hidden">
+ <div className="bg-card px-4 py-3">
+ <p className="table-header-micro text-faint">Last Login</p>
+ <p className="text-xl font-semibold text-foreground mt-1">
                       {selectedUser?.lastLogin ? new Date(selectedUser.lastLogin).toLocaleDateString() : "Never"}
-                    </div>
- <div className="text-sm text-blue-800 dark:text-blue-200">Last Login</div>
+                    </p>
                   </div>
- <div className="text-center p-4 bg-green-50 dark:bg-green-950 rounded-lg">
- <div className="text-2xl font-bold text-green-600">
+ <div className="bg-card px-4 py-3">
+ <p className="table-header-micro text-faint">Account Created</p>
+ <p className="text-xl font-semibold text-foreground mt-1">
                       {selectedUser ? new Date(selectedUser.createdAt).toLocaleDateString() : ""}
-                    </div>
- <div className="text-sm text-green-800 dark:text-green-200">Account Created</div>
+                    </p>
                   </div>
- <div className="text-center p-4 bg-purple-50 dark:bg-purple-950 rounded-lg">
- <div className="text-2xl font-bold text-purple-600">
+ <div className="bg-card px-4 py-3">
+ <p className="table-header-micro text-faint">Status</p>
+ <p className="text-xl font-semibold text-foreground mt-1">
                       {selectedUser?.isActive ? "Active" : "Inactive"}
-                    </div>
- <div className="text-sm text-purple-800 dark:text-purple-200">Status</div>
+                    </p>
                   </div>
- <div className="text-center p-4 bg-orange-50 dark:bg-orange-950 rounded-lg">
- <div className="text-2xl font-bold text-orange-600">
+ <div className="bg-card px-4 py-3">
+ <p className="table-header-micro text-faint">Role</p>
+ <p className="text-xl font-semibold text-foreground mt-1">
                       {selectedUser?.role.charAt(0).toUpperCase() + selectedUser?.role.slice(1)}
-                    </div>
- <div className="text-sm text-orange-800 dark:text-orange-200">Role</div>
+                    </p>
                   </div>
                 </div>
 
@@ -1500,7 +1450,7 @@ export function SuperAdminDashboard() {
           <ResponsiveModal open={deleteModalOpen} onOpenChange={setDeleteModalOpen}>
  <ResponsiveModalContent className="sm:max-w-md">
               <ResponsiveModalHeader>
- <ResponsiveModalTitle className="flex items-center space-x-2 text-red-600">
+ <ResponsiveModalTitle className="flex items-center space-x-2 text-destructive">
  <Trash2 className="h-5 w-5" />
                   <span>Delete User</span>
                 </ResponsiveModalTitle>
@@ -1518,12 +1468,12 @@ export function SuperAdminDashboard() {
                   </Alert>
                 )}
 
- <div className="p-4 bg-red-50 dark:bg-red-950 rounded-lg border border-red-200 dark:border-red-800">
+ <div className="p-4 bg-destructive-soft rounded-lg border border-destructive/20">
  <div className="flex items-start space-x-2">
- <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" />
+ <AlertCircle className="h-5 w-5 text-destructive mt-0.5 flex-shrink-0" />
                     <div>
- <h4 className="font-medium text-red-800 dark:text-red-200">Warning</h4>
- <p className="text-sm text-red-700 dark:text-red-300 mt-1">
+ <h4 className="font-medium text-destructive">Warning</h4>
+ <p className="text-sm text-destructive/90 mt-1">
                         This will permanently delete the user account and all associated data. 
                         The user will lose access to the platform immediately.
                       </p>

@@ -1,13 +1,13 @@
 "use client"
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
+import { StatusBadge } from "@/components/ui/status-badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Briefcase, FileText, Users, Calendar, Clock, CheckCircle, Plus, Eye, MessageSquare } from "lucide-react"
+import { Briefcase, FileText, Users, Calendar, Clock, CheckCircle, Plus, MessageSquare } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import { PageTransition, StaggerChild } from "@/components/ui/page-transition"
 
 interface RecruiterStats {
   activeJobs: number
@@ -91,37 +91,37 @@ export function RecruiterDashboard() {
 
   const getStatCards = (stats: RecruiterStats) => [
     {
-      title: "Active Jobs",
+      title: "Active jobs",
       value: stats.activeJobs.toString(),
       icon: Briefcase,
       description: "Jobs you're managing"
     },
     {
-      title: "Total Applications",
+      title: "Applications",
       value: stats.totalApplications.toString(),
       icon: FileText,
       description: "Applications received"
     },
     {
-      title: "Interviews Scheduled",
+      title: "Interviews",
       value: stats.interviewsScheduled.toString(),
       icon: Calendar,
       description: "Upcoming interviews"
     },
     {
-      title: "Hired This Month",
+      title: "Hired this month",
       value: stats.candidatesHired.toString(),
       icon: CheckCircle,
       description: "Successfully hired"
     },
     {
-      title: "Avg. Time to Hire",
-      value: stats.avgTimeToHire > 0 ? `${stats.avgTimeToHire} days` : "No data",
+      title: "Avg. time to hire",
+      value: stats.avgTimeToHire > 0 ? `${stats.avgTimeToHire}d` : "No data",
       icon: Clock,
       description: "Average hiring time"
     },
     {
-      title: "Response Rate",
+      title: "Response rate",
       value: `${stats.responseRate}%`,
       icon: MessageSquare,
       description: "Candidate response rate"
@@ -130,46 +130,39 @@ export function RecruiterDashboard() {
 
   if (loading) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div>
-          <div className="h-8 bg-muted rounded-lg w-52 animate-shimmer mb-2" />
-          <div className="h-4 bg-muted rounded w-80 animate-shimmer" />
+          <Skeleton className="mb-2 h-6 w-52" />
+          <Skeleton className="h-4 w-80" />
         </div>
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 rounded-lg border bg-card sm:grid-cols-3 lg:grid-cols-6">
           {[...Array(6)].map((_, i) => (
-            <Card key={i} className="overflow-hidden">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <div className="h-4 bg-muted rounded-md w-24 animate-shimmer" style={{ animationDelay: `${i * 100}ms` }} />
-                <div className="h-4 w-4 bg-muted rounded animate-shimmer" style={{ animationDelay: `${i * 100 + 50}ms` }} />
-              </CardHeader>
-              <CardContent>
-                <div className="h-7 bg-muted rounded-md w-20 animate-shimmer mb-2" style={{ animationDelay: `${i * 100 + 100}ms` }} />
-                <div className="h-3 bg-muted rounded w-28 animate-shimmer" style={{ animationDelay: `${i * 100 + 150}ms` }} />
-              </CardContent>
-            </Card>
+            <div key={i} className="space-y-2 border-b border-r border-border-subtle p-4 lg:border-b-0">
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-6 w-14" />
+              <Skeleton className="h-3 w-24" />
+            </div>
           ))}
         </div>
+        <Skeleton className="h-64 w-full rounded-lg" />
       </div>
     )
   }
 
   if (error) {
     return (
- <div className="space-y-6">
+      <div className="space-y-4">
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Recruiter Dashboard</h1>
- <p className="text-muted-foreground">Manage your recruitment pipeline and track your progress.</p>
+          <h1 className="page-title">Recruiter dashboard</h1>
+          <p className="text-[13px] text-muted-foreground">Manage your recruitment pipeline and track your progress.</p>
         </div>
         <Card>
- <CardContent className="p-6">
- <div className="text-center">
- <p className="text-red-600 dark:text-red-400 mb-4">{error}</p>
-              <button
-                onClick={() => window.location.reload()}
-                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
-              >
+          <CardContent className="p-6">
+            <div className="text-center">
+              <p className="mb-4 text-[13px] text-destructive">{error}</p>
+              <Button variant="outline" className="h-8 text-[12.5px]" onClick={() => window.location.reload()}>
                 Retry
-              </button>
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -183,183 +176,172 @@ export function RecruiterDashboard() {
 
   const statCards = getStatCards(dashboardData.stats)
 
-  return (
-    <PageTransition>
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Recruiter Dashboard</h1>
-        <p className="text-muted-foreground">Manage your recruitment pipeline and track your progress.</p>
-      </div>
+  const quickActions = [
+    { href: "/ai/resume-matching", icon: Users, tint: "bg-primary-soft text-primary", title: "AI Resume Match", desc: "Find best candidates" },
+    { href: "/ai/culture-fit-scoring", icon: CheckCircle, tint: "bg-success-soft text-success", title: "Culture Fit", desc: "Score candidates" },
+    { href: "/scheduling/smart-scheduler", icon: Calendar, tint: "bg-violet-soft text-violet", title: "Smart Scheduler", desc: "Schedule interviews" },
+  ]
 
-      {/* Post Job Button */}
-      <div className="flex justify-between items-center">
-        <div></div>
-        <Button asChild>
+  return (
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="page-title">Recruiter dashboard</h1>
+          <p className="text-[13px] text-muted-foreground">Manage your recruitment pipeline and track your progress.</p>
+        </div>
+        <Button asChild className="h-8 text-[12.5px]">
           <Link href="/recruiter/jobs/new">
-            <Plus className="mr-2 h-4 w-4" />
-            Post New Job
+            <Plus className="mr-1.5 h-3.5 w-3.5" />
+            Post new job
           </Link>
         </Button>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+      {/* KPI strip */}
+      <div className="grid grid-cols-2 overflow-hidden rounded-lg border bg-card sm:grid-cols-3 lg:grid-cols-6">
         {statCards.map((stat, index) => (
-          <StaggerChild key={index} index={index}>
-            <Card className="group hover:shadow-lg transition-all duration-300 hover:-translate-y-1 card-interactive h-full">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">{stat.title}</CardTitle>
-                <stat.icon className="h-4 w-4 text-primary/60 group-hover:text-primary transition-colors" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-foreground">{stat.value}</div>
-                <p className="text-xs text-muted-foreground">{stat.description}</p>
-              </CardContent>
-            </Card>
-          </StaggerChild>
+          <div
+            key={index}
+            className="border-b border-r border-border-subtle p-4 last:border-r-0 sm:[&:nth-child(3n)]:border-r-0 lg:border-b-0 lg:[&:nth-child(3n)]:border-r"
+          >
+            <p className="table-header-micro text-faint">{stat.title}</p>
+            <p className="mt-1 text-xl font-semibold text-foreground">{stat.value}</p>
+            <p className="text-meta text-muted-foreground">{stat.description}</p>
+          </div>
         ))}
       </div>
 
-      {/* Quick Actions */}
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-        {[
-          { href: "/ai/resume-matching", icon: Users, color: "bg-primary", title: "AI Resume Match", desc: "Find best candidates" },
-          { href: "/ai/culture-fit-scoring", icon: CheckCircle, color: "bg-emerald-500", title: "Culture Fit", desc: "Score candidates" },
-          { href: "/scheduling/smart-scheduler", icon: Calendar, color: "bg-chart-4", title: "Smart Scheduler", desc: "Schedule interviews" },
-        ].map((action, index) => (
-          <StaggerChild key={index} index={index + 6}>
-            <Link href={action.href}>
-              <Card className="hover:shadow-md transition-all duration-300 cursor-pointer hover:-translate-y-0.5 h-full">
-                <CardContent className="p-4">
-                  <div className="flex items-center space-x-3">
-                    <div className={`p-2.5 rounded-xl ${action.color} shadow-sm`}>
-                      <action.icon className="h-5 w-5 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="font-medium text-sm">{action.title}</h3>
-                      <p className="text-xs text-muted-foreground">{action.desc}</p>
-                    </div>
+      {/* Quick actions */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {quickActions.map((action, index) => (
+          <Link key={index} href={action.href}>
+            <Card className="h-full rounded-lg transition-colors duration-150 hover:bg-surface-subtle">
+              <CardContent className="p-3.5">
+                <div className="flex items-center gap-3">
+                  <div className={`flex h-8 w-8 items-center justify-center rounded-full ${action.tint}`}>
+                    <action.icon className="h-4 w-4" />
                   </div>
-                </CardContent>
-              </Card>
-            </Link>
-          </StaggerChild>
+                  <div>
+                    <h3 className="text-[13px] font-medium text-foreground">{action.title}</h3>
+                    <p className="text-meta text-muted-foreground">{action.desc}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
         ))}
       </div>
 
       {/* Main Content Tabs */}
- <Tabs defaultValue="pipeline" className="space-y-4">
+      <Tabs defaultValue="pipeline" className="space-y-3">
         <TabsList>
           <TabsTrigger value="pipeline">Pipeline</TabsTrigger>
           <TabsTrigger value="interviews">Interviews</TabsTrigger>
           <TabsTrigger value="jobs">My Jobs</TabsTrigger>
         </TabsList>
 
- <TabsContent value="pipeline" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Recruitment Pipeline</CardTitle>
-              <CardDescription>Track candidates through your hiring process</CardDescription>
-            </CardHeader>
-            <CardContent>
- <div className="space-y-4">
-                {dashboardData.pipeline.length > 0 ? (
-                  dashboardData.pipeline.map((job, index) => (
- <div key={index} className="p-4 border rounded-lg">
- <h3 className="font-medium mb-3">{job.job}</h3>
- <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
-                      <div>
- <p className="text-2xl font-bold text-blue-600">{job.candidates.applied}</p>
- <p className="text-xs text-muted-foreground">Applied</p>
-                      </div>
-                      <div>
- <p className="text-2xl font-bold text-yellow-600">{job.candidates.screening}</p>
- <p className="text-xs text-muted-foreground">Screening</p>
-                      </div>
-                      <div>
- <p className="text-2xl font-bold text-purple-600">{job.candidates.interview}</p>
- <p className="text-xs text-muted-foreground">Interview</p>
-                      </div>
-                      <div>
- <p className="text-2xl font-bold text-green-600">{job.candidates.offer}</p>
- <p className="text-xs text-muted-foreground">Offer</p>
-                      </div>
+        <TabsContent value="pipeline">
+          <Card className="overflow-hidden rounded-lg">
+            <div className="border-b px-4 py-2.5">
+              <h2 className="section-header">Recruitment pipeline</h2>
+              <p className="text-meta text-muted-foreground">Track candidates through your hiring process</p>
+            </div>
+            <div className="divide-y divide-border-subtle">
+              {dashboardData.pipeline.length > 0 ? (
+                dashboardData.pipeline.map((job, index) => (
+                  <div key={index} className="px-4 py-3 transition-colors duration-150 hover:bg-surface-subtle">
+                    <h3 className="mb-2 text-[13px] font-medium text-foreground">{job.job}</h3>
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      {[
+                        { label: "Applied", value: job.candidates.applied },
+                        { label: "Screening", value: job.candidates.screening },
+                        { label: "Interview", value: job.candidates.interview },
+                        { label: "Offer", value: job.candidates.offer },
+                      ].map((stage) => (
+                        <div key={stage.label}>
+                          <p className="text-lg font-semibold text-foreground">{stage.value}</p>
+                          <p className="table-header-micro text-faint">{stage.label}</p>
+                        </div>
+                      ))}
                     </div>
                   </div>
-                  ))
-                ) : (
- <p className="text-muted-foreground text-center py-4">No active recruitment pipelines</p>
-                )}
-              </div>
-            </CardContent>
+                ))
+              ) : (
+                <div className="px-4 py-8 text-center">
+                  <Briefcase className="mx-auto mb-2 h-5 w-5 text-faint" />
+                  <p className="text-[13px] font-medium text-foreground">No active recruitment pipelines</p>
+                  <p className="text-meta text-muted-foreground">Candidates appear here once your jobs receive applications.</p>
+                </div>
+              )}
+            </div>
           </Card>
         </TabsContent>
 
- <TabsContent value="interviews" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Upcoming Interviews</CardTitle>
-              <CardDescription>Your scheduled interviews for this week</CardDescription>
-            </CardHeader>
-            <CardContent>
- <div className="space-y-4">
-                {dashboardData.interviews.length > 0 ? (
-                  dashboardData.interviews.map((interview, index) => (
- <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                    <div>
- <p className="font-medium">{interview.candidate}</p>
- <p className="text-sm text-muted-foreground">{interview.job}</p>
- <p className="text-xs text-muted-foreground">{interview.type}</p>
+        <TabsContent value="interviews">
+          <Card className="overflow-hidden rounded-lg">
+            <div className="border-b px-4 py-2.5">
+              <h2 className="section-header">Upcoming interviews</h2>
+              <p className="text-meta text-muted-foreground">Your scheduled interviews for this week</p>
+            </div>
+            <div className="divide-y divide-border-subtle">
+              {dashboardData.interviews.length > 0 ? (
+                dashboardData.interviews.map((interview, index) => (
+                  <div key={index} className="flex items-center justify-between px-4 py-2.5 transition-colors duration-150 hover:bg-surface-subtle">
+                    <div className="min-w-0">
+                      <p className="truncate text-[13px] font-medium text-foreground">{interview.candidate}</p>
+                      <p className="truncate text-meta text-muted-foreground">{interview.job} · {interview.type}</p>
                     </div>
- <div className="text-right">
- <p className="text-sm font-medium">{interview.time}</p>
-                      <Badge variant={interview.status === "confirmed" ? "default" : "secondary"}>
-                        {interview.status}
-                      </Badge>
+                    <div className="ml-3 flex shrink-0 items-center gap-3 text-right">
+                      <p className="text-[12.5px] font-medium text-foreground">{interview.time}</p>
+                      <StatusBadge label={interview.status} />
                     </div>
                   </div>
-                  ))
-                ) : (
- <p className="text-muted-foreground text-center py-4">No upcoming interviews</p>
-                )}
-              </div>
-            </CardContent>
+                ))
+              ) : (
+                <div className="px-4 py-8 text-center">
+                  <Calendar className="mx-auto mb-2 h-5 w-5 text-faint" />
+                  <p className="text-[13px] font-medium text-foreground">No upcoming interviews</p>
+                  <p className="text-meta text-muted-foreground">Scheduled interviews will show up here.</p>
+                </div>
+              )}
+            </div>
           </Card>
         </TabsContent>
 
- <TabsContent value="jobs" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>My Job Postings</CardTitle>
-              <CardDescription>Jobs you're currently managing</CardDescription>
-            </CardHeader>
-            <CardContent>
- <div className="space-y-4">
-                {dashboardData.jobPostings.length > 0 ? (
-                  dashboardData.jobPostings.map((job, index) => (
- <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                    <div>
- <p className="font-medium">{job.title}</p>
- <p className="text-sm text-muted-foreground">
-                        {job.applications} applications • Posted {job.posted}
+        <TabsContent value="jobs">
+          <Card className="overflow-hidden rounded-lg">
+            <div className="border-b px-4 py-2.5">
+              <h2 className="section-header">My job postings</h2>
+              <p className="text-meta text-muted-foreground">Jobs you're currently managing</p>
+            </div>
+            <div className="divide-y divide-border-subtle">
+              {dashboardData.jobPostings.length > 0 ? (
+                dashboardData.jobPostings.map((job, index) => (
+                  <div key={index} className="flex items-center justify-between px-4 py-2.5 transition-colors duration-150 hover:bg-surface-subtle">
+                    <div className="min-w-0">
+                      <p className="truncate text-[13px] font-medium text-foreground">{job.title}</p>
+                      <p className="text-meta text-muted-foreground">
+                        {job.applications} applications · Posted {job.posted}
                       </p>
                     </div>
- <div className="text-right">
-                      <Badge variant={job.status === "Active" ? "default" : "secondary"}>{job.status}</Badge>
- <p className="text-xs text-muted-foreground mt-1">Expires {job.expires}</p>
+                    <div className="ml-3 flex shrink-0 flex-col items-end gap-0.5">
+                      <StatusBadge label={job.status} />
+                      <p className="text-meta text-faint">Expires {job.expires}</p>
                     </div>
                   </div>
-                  ))
-                ) : (
- <p className="text-muted-foreground text-center py-4">No job postings</p>
-                )}
-              </div>
-            </CardContent>
+                ))
+              ) : (
+                <div className="px-4 py-8 text-center">
+                  <FileText className="mx-auto mb-2 h-5 w-5 text-faint" />
+                  <p className="text-[13px] font-medium text-foreground">No job postings</p>
+                  <p className="text-meta text-muted-foreground">Post a job to start receiving applications.</p>
+                </div>
+              )}
+            </div>
           </Card>
         </TabsContent>
       </Tabs>
     </div>
-    </PageTransition>
   )
 }

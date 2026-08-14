@@ -14,6 +14,8 @@ import { Switch } from "@/components/ui/switch"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
+import { StatusBadge, type StatusTone } from "@/components/ui/status-badge"
 import { Building2, ArrowLeft, Users, UserPlus, X, Settings, CreditCard, BarChart3, Zap, ChevronRight, ChevronLeft } from "lucide-react"
 import { toast } from "sonner"
 import Link from "next/link"
@@ -478,11 +480,16 @@ const handleSubmit = async (e: React.FormEvent) => {
     return selectedCount > 0 && selectedCount < categoryFeatures.length
   }
 
-  // Show loading spinner while fetching data in edit mode
+  // Show loading skeleton while fetching data in edit mode
   if (isEditMode && fetchingData) {
     return (
- <div className="flex items-center justify-center h-64">
- <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        <Skeleton className="h-6 w-48" />
+        <Skeleton className="h-10 w-full rounded-lg" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Skeleton className="h-64 w-full rounded-lg" />
+          <Skeleton className="h-64 w-full rounded-lg" />
+        </div>
       </div>
     )
   }
@@ -490,17 +497,17 @@ const handleSubmit = async (e: React.FormEvent) => {
   return (
  <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
  <div className="flex items-center space-x-4">
-        <Button variant="outline" size="sm" asChild>
+        <Button variant="outline" size="sm" asChild className="h-8 text-[12.5px]">
           <Link href="/super-admin/tenants">
  <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Tenants
           </Link>
         </Button>
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
+ <h1 className="page-title text-foreground">
             {isEditMode ? "Edit Tenant" : "Create New Tenant"}
           </h1>
- <p className="text-muted-foreground">
+ <p className="text-meta text-muted-foreground mt-0.5">
             {isEditMode ? "Update company information and settings" : "Add a new company to the platform"}
           </p>
         </div>
@@ -520,14 +527,14 @@ const handleSubmit = async (e: React.FormEvent) => {
           {/* Company Information Tab */}
           <TabsContent value="company">
  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Basic Information</CardTitle>
-                  <CardDescription>Core company details and contact information</CardDescription>
+              <Card className="rounded-lg">
+                <CardHeader className="border-b px-4 py-2.5 space-y-0.5">
+                  <CardTitle className="section-header">Basic Information</CardTitle>
+                  <CardDescription className="text-meta text-muted-foreground">Core company details and contact information</CardDescription>
                 </CardHeader>
- <CardContent className="space-y-4">
+ <CardContent className="p-4 space-y-4">
                   <div>
-                    <Label htmlFor="companyName">Company Name *</Label>
+                    <Label htmlFor="companyName">Company Name <span className="text-destructive">*</span></Label>
                     <Input
                       id="companyName"
                       value={formData.companyName}
@@ -583,14 +590,14 @@ const handleSubmit = async (e: React.FormEvent) => {
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Admin User</CardTitle>
-                  <CardDescription>Primary administrator for this tenant</CardDescription>
+              <Card className="rounded-lg">
+                <CardHeader className="border-b px-4 py-2.5 space-y-0.5">
+                  <CardTitle className="section-header">Admin User</CardTitle>
+                  <CardDescription className="text-meta text-muted-foreground">Primary administrator for this tenant</CardDescription>
                 </CardHeader>
- <CardContent className="space-y-4">
+ <CardContent className="p-4 space-y-4">
                   <div>
-                    <Label htmlFor="adminName">Admin Name *</Label>
+                    <Label htmlFor="adminName">Admin Name <span className="text-destructive">*</span></Label>
                     <Input
                       id="adminName"
                       value={formData.adminName}
@@ -601,7 +608,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                   </div>
 
                   <div>
-                    <Label htmlFor="adminEmail">Admin Email *</Label>
+                    <Label htmlFor="adminEmail">Admin Email <span className="text-destructive">*</span></Label>
                     <Input
                       id="adminEmail"
                       type="email"
@@ -630,27 +637,29 @@ const handleSubmit = async (e: React.FormEvent) => {
           {/* Users Tab */}
           <TabsContent value="users">
  <div className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>User Management</CardTitle>
-                  <CardDescription>
-                    {isEditMode 
-                      ? "Manage users for this tenant" 
+              <Card className="rounded-lg">
+                <CardHeader className="border-b px-4 py-2.5 space-y-0.5">
+                  <CardTitle className="section-header">User Management</CardTitle>
+                  <CardDescription className="text-meta text-muted-foreground">
+                    {isEditMode
+                      ? "Manage users for this tenant"
                       : "Add users to this tenant (optional - can be done after tenant creation)"
                     }
                   </CardDescription>
                 </CardHeader>
- <CardContent className="space-y-6">
+ <CardContent className="p-4 space-y-6">
                   {/* Add User Button */}
- <div className="flex items-center justify-between p-4 border rounded-lg bg-muted">
+ <div className="flex items-center justify-between p-4 border rounded-lg bg-surface-subtle">
                     <div>
  <h3 className="font-medium">Add Team Members</h3>
- <p className="text-sm text-muted-foreground">
+ <p className="text-meta text-muted-foreground">
                         Create user accounts for this tenant with proper permissions
                       </p>
                     </div>
-                    <Button 
-                      type="button" 
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-8 text-[12.5px]"
                       onClick={() => setShowUserModal(true)}
                       disabled={!isEditMode && !currentlyCreatedTenantId}
                     >
@@ -665,14 +674,12 @@ const handleSubmit = async (e: React.FormEvent) => {
  <h3 className="font-medium">Users Added to This Tenant</h3>
  <div className="space-y-2">
                         {createdUsers.map((user, index) => (
- <div key={index} className="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+ <div key={index} className="flex items-center justify-between p-3 bg-success-soft border border-success/20 rounded-lg">
                             <div>
- <p className="font-medium text-green-800 dark:text-green-200">{user.name}</p>
- <p className="text-sm text-green-600 dark:text-green-400">{user.email} • {user.role}</p>
+ <p className="font-medium text-success">{user.name}</p>
+ <p className="text-sm text-success">{user.email} • {user.role}</p>
                             </div>
- <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                              Added
-                            </Badge>
+                            <StatusBadge label="Added" tone="success" />
                           </div>
                         ))}
                       </div>
@@ -691,9 +698,7 @@ const handleSubmit = async (e: React.FormEvent) => {
  <p className="font-medium">{formData.adminName}</p>
  <p className="text-sm text-muted-foreground">{formData.adminEmail} • Admin</p>
                           </div>
- <Badge className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
-                            Admin
-                          </Badge>
+                          <StatusBadge label="Admin" tone="violet" />
                         </div>
                       </div>
 
@@ -702,14 +707,12 @@ const handleSubmit = async (e: React.FormEvent) => {
  <div className="space-y-2">
  <h4 className="text-sm font-medium text-muted-foreground">Recruiters</h4>
                           {formData.recruiters.map((recruiter, index) => (
- <div key={index} className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+ <div key={index} className="flex items-center justify-between p-3 bg-primary-soft border border-primary-soft-border rounded-lg">
                               <div>
  <p className="font-medium">{recruiter}</p>
- <p className="text-sm text-blue-600 dark:text-blue-400">Recruiter</p>
+ <p className="text-sm text-primary">Recruiter</p>
                               </div>
- <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                                Recruiter
-                              </Badge>
+                              <StatusBadge label="Recruiter" tone="accent" />
                             </div>
                           ))}
                         </div>
@@ -720,14 +723,12 @@ const handleSubmit = async (e: React.FormEvent) => {
  <div className="space-y-2">
  <h4 className="text-sm font-medium text-muted-foreground">Candidates</h4>
                           {formData.candidates.map((candidate, index) => (
- <div key={index} className="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+ <div key={index} className="flex items-center justify-between p-3 bg-success-soft border border-success/20 rounded-lg">
                               <div>
  <p className="font-medium">{candidate}</p>
- <p className="text-sm text-green-600 dark:text-green-400">Candidate</p>
+ <p className="text-sm text-success">Candidate</p>
                               </div>
- <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                                Candidate
-                              </Badge>
+                              <StatusBadge label="Candidate" tone="success" />
                             </div>
                           ))}
                         </div>
@@ -743,12 +744,12 @@ const handleSubmit = async (e: React.FormEvent) => {
 
                   {/* Info for create mode */}
                   {!isEditMode && (
- <div className="p-4 bg-blue-50 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800">
- <h3 className="font-medium text-blue-800 dark:text-blue-200 mb-2">
+ <div className="p-4 bg-primary-soft rounded-lg border border-primary-soft-border">
+ <h3 className="font-medium text-primary mb-2">
                         User Management Info
                       </h3>
- <p className="text-sm text-blue-700 dark:text-blue-300">
-                        You can add users during tenant creation or later from the tenant management page. 
+ <p className="text-sm text-primary">
+                        You can add users during tenant creation or later from the tenant management page.
                         An admin user will be automatically created with the details from the Company tab.
                       </p>
                     </div>
@@ -761,14 +762,14 @@ const handleSubmit = async (e: React.FormEvent) => {
           {/* Settings Tab */}
           <TabsContent value="settings">
  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Plan & Features</CardTitle>
-                  <CardDescription>Subscription plan and enabled features</CardDescription>
+              <Card className="rounded-lg">
+                <CardHeader className="border-b px-4 py-2.5 space-y-0.5">
+                  <CardTitle className="section-header">Plan & Features</CardTitle>
+                  <CardDescription className="text-meta text-muted-foreground">Subscription plan and enabled features</CardDescription>
                 </CardHeader>
- <CardContent className="space-y-4">
+ <CardContent className="p-4 space-y-4">
                   <div>
-                    <Label htmlFor="plan">Subscription Plan *</Label>
+                    <Label htmlFor="plan">Subscription Plan <span className="text-destructive">*</span></Label>
                     <Select 
                       key={`plan-${formData.plan}`} 
                       value={formData.plan} 
@@ -835,25 +836,25 @@ const handleSubmit = async (e: React.FormEvent) => {
                 </CardContent>
               </Card>
 
- <Card className="flex flex-col h-[calc(100vh-200px)]">
- <CardHeader className="flex-shrink-0">
- <CardTitle className="flex items-center gap-2">
- <Zap className="h-5 w-5" />
+ <Card className="rounded-lg flex flex-col h-[calc(100vh-200px)]">
+ <CardHeader className="flex-shrink-0 border-b px-4 py-2.5 space-y-0.5">
+ <CardTitle className="section-header flex items-center gap-2">
+ <Zap className="h-4 w-4" />
                     Features Enabled
                   </CardTitle>
-                  <CardDescription>Select which features are available for this tenant</CardDescription>
+                  <CardDescription className="text-meta text-muted-foreground">Select which features are available for this tenant</CardDescription>
                 </CardHeader>
- <CardContent className="flex-1 overflow-y-auto">
+ <CardContent className="p-4 flex-1 overflow-y-auto">
  <div className="space-y-6 pr-2">
                     {getAvailableFeatures().map((categoryGroup) => (
  <div key={categoryGroup.category} className="space-y-3">
- <div className="flex items-center justify-between border-b pb-1 sticky top-0 bg-white dark:bg-card z-10">
+ <div className="flex items-center justify-between border-b pb-1 sticky top-0 bg-card z-10">
  <div className="flex items-center space-x-2">
                             <Checkbox
                               id={`category-${categoryGroup.category}`}
                               checked={isCategoryAllSelected(categoryGroup.category)}
                               onCheckedChange={() => handleSelectAllCategory(categoryGroup.category)}
- className={isCategoryPartiallySelected(categoryGroup.category) ? "data-[state=checked]:bg-blue-500" : ""}
+ className={isCategoryPartiallySelected(categoryGroup.category) ? "data-[state=checked]:bg-primary/60" : ""}
                             />
                             <Label 
                               htmlFor={`category-${categoryGroup.category}`} 
@@ -879,20 +880,18 @@ const handleSubmit = async (e: React.FormEvent) => {
  <Label htmlFor={feature.id} className="text-sm font-medium cursor-pointer">
                                     {feature.name}
                                   </Label>
-                                  <Badge 
-                                    variant="outline" 
- className={`text-xs ${
-                                      feature.requiredTier === 'free' ? 'bg-green-50 text-green-700' :
-                                      feature.requiredTier === 'pro' ? 'bg-blue-50 text-blue-700' :
-                                      'bg-purple-50 text-purple-700'
-                                    }`}
-                                  >
-                                    {feature.requiredTier}
-                                  </Badge>
+                                  <StatusBadge
+                                    label={feature.requiredTier}
+                                    tone={
+                                      (feature.requiredTier === 'free' ? 'success' :
+                                      feature.requiredTier === 'pro' ? 'accent' :
+                                      'violet') as StatusTone
+                                    }
+                                  />
                                 </div>
  <p className="text-xs text-muted-foreground">{feature.description}</p>
                                 {feature.routePath && (
- <p className="text-xs text-blue-600 dark:text-blue-400">
+ <p className="text-xs text-primary">
                                     Route: {feature.routePath}
                                   </p>
                                 )}
@@ -911,12 +910,12 @@ const handleSubmit = async (e: React.FormEvent) => {
           {/* Billing Tab */}
           <TabsContent value="billing">
  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Subscription Status</CardTitle>
-                  <CardDescription>Current subscription and payment information</CardDescription>
+              <Card className="rounded-lg">
+                <CardHeader className="border-b px-4 py-2.5 space-y-0.5">
+                  <CardTitle className="section-header">Subscription Status</CardTitle>
+                  <CardDescription className="text-meta text-muted-foreground">Current subscription and payment information</CardDescription>
                 </CardHeader>
- <CardContent className="space-y-4">
+ <CardContent className="p-4 space-y-4">
                   <div>
                     <Label htmlFor="subscriptionStatus">Subscription Status</Label>
                     <Select 
@@ -967,12 +966,12 @@ const handleSubmit = async (e: React.FormEvent) => {
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Billing Dates</CardTitle>
-                  <CardDescription>Important billing and trial dates</CardDescription>
+              <Card className="rounded-lg">
+                <CardHeader className="border-b px-4 py-2.5 space-y-0.5">
+                  <CardTitle className="section-header">Billing Dates</CardTitle>
+                  <CardDescription className="text-meta text-muted-foreground">Important billing and trial dates</CardDescription>
                 </CardHeader>
- <CardContent className="space-y-4">
+ <CardContent className="p-4 space-y-4">
                   <div>
                     <Label htmlFor="nextBillingDate">Next Billing Date</Label>
                     <Input
@@ -995,9 +994,9 @@ const handleSubmit = async (e: React.FormEvent) => {
                     </div>
                   )}
 
- <div className="p-4 bg-blue-50 rounded-lg">
- <h4 className="font-medium text-blue-900 mb-2">Billing Summary</h4>
- <div className="space-y-1 text-sm text-blue-800">
+ <div className="p-4 bg-primary-soft border border-primary-soft-border rounded-lg">
+ <h4 className="font-medium text-primary mb-2">Billing Summary</h4>
+ <div className="space-y-1 text-sm text-primary">
                       <div>Plan: <Badge variant="outline">{formData.plan.toUpperCase()}</Badge></div>
                       <div>Monthly Price: ${formData.monthlyPrice}</div>
                       <div>Status: <Badge variant={formData.paymentStatus === 'paid' ? 'default' : 'secondary'}>{formData.paymentStatus}</Badge></div>
@@ -1011,54 +1010,54 @@ const handleSubmit = async (e: React.FormEvent) => {
           {/* Usage Tab - Only visible in edit mode */}
           {isEditMode && (
             <TabsContent value="usage">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Usage Statistics</CardTitle>
-                  <CardDescription>Current usage metrics for this tenant (read-only)</CardDescription>
+              <Card className="rounded-lg">
+                <CardHeader className="border-b px-4 py-2.5 space-y-0.5">
+                  <CardTitle className="section-header">Usage Statistics</CardTitle>
+                  <CardDescription className="text-meta text-muted-foreground">Current usage metrics for this tenant (read-only)</CardDescription>
                 </CardHeader>
-                <CardContent>
- <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
- <div className="text-center">
- <div className="text-2xl sm:text-3xl font-bold text-blue-600">{usageData.activeUsers}</div>
- <div className="text-sm text-muted-foreground">Active Users</div>
- <div className="text-xs text-muted-foreground">of {formData.maxUsers} allowed</div>
+                <CardContent className="p-4">
+ <div className="flex flex-col sm:flex-row rounded-lg border divide-y sm:divide-y-0 sm:divide-x divide-border-subtle">
+ <div className="flex-1 px-4 py-3">
+ <p className="table-header-micro text-faint">Active Users</p>
+ <p className="text-xl font-semibold">{usageData.activeUsers}</p>
+ <p className="text-meta text-muted-foreground">of {formData.maxUsers} allowed</p>
                     </div>
- <div className="text-center">
- <div className="text-2xl sm:text-3xl font-bold text-green-600">{usageData.jobsPosted}</div>
- <div className="text-sm text-muted-foreground">Jobs Posted</div>
- <div className="text-xs text-muted-foreground">of {formData.maxJobs} allowed</div>
+ <div className="flex-1 px-4 py-3">
+ <p className="table-header-micro text-faint">Jobs Posted</p>
+ <p className="text-xl font-semibold">{usageData.jobsPosted}</p>
+ <p className="text-meta text-muted-foreground">of {formData.maxJobs} allowed</p>
                     </div>
- <div className="text-center">
- <div className="text-2xl sm:text-3xl font-bold text-purple-600">{usageData.testsAssigned}</div>
- <div className="text-sm text-muted-foreground">Tests Assigned</div>
- <div className="text-xs text-muted-foreground">total assessments</div>
+ <div className="flex-1 px-4 py-3">
+ <p className="table-header-micro text-faint">Tests Assigned</p>
+ <p className="text-xl font-semibold">{usageData.testsAssigned}</p>
+ <p className="text-meta text-muted-foreground">total assessments</p>
                     </div>
- <div className="text-center">
- <div className="text-2xl sm:text-3xl font-bold text-orange-600">{usageData.storageUsed}</div>
- <div className="text-sm text-muted-foreground">Storage Used</div>
- <div className="text-xs text-muted-foreground">files and data</div>
+ <div className="flex-1 px-4 py-3">
+ <p className="table-header-micro text-faint">Storage Used</p>
+ <p className="text-xl font-semibold">{usageData.storageUsed}</p>
+ <p className="text-meta text-muted-foreground">files and data</p>
                     </div>
                   </div>
 
  <div className="mt-6 space-y-3">
  <div className="flex justify-between items-center">
  <span className="text-sm text-muted-foreground">User Capacity</span>
- <span className="text-sm font-medium">{usageData.activeUsers}/{formData.maxUsers}</span>
+ <span className="text-sm font-medium tabular-nums">{usageData.activeUsers}/{formData.maxUsers}</span>
                     </div>
- <div className="w-full bg-muted rounded-full h-2">
-                      <div 
- className="bg-blue-600 h-2 rounded-full" 
+ <div className="w-full bg-muted rounded-full h-1.5">
+                      <div
+ className="bg-primary h-1.5 rounded-full"
                         style={{ width: `${Math.min((usageData.activeUsers / formData.maxUsers) * 100, 100)}%` }}
                       ></div>
                     </div>
 
  <div className="flex justify-between items-center">
  <span className="text-sm text-muted-foreground">Job Capacity</span>
- <span className="text-sm font-medium">{usageData.jobsPosted}/{formData.maxJobs}</span>
+ <span className="text-sm font-medium tabular-nums">{usageData.jobsPosted}/{formData.maxJobs}</span>
                     </div>
- <div className="w-full bg-muted rounded-full h-2">
-                      <div 
- className="bg-green-600 h-2 rounded-full" 
+ <div className="w-full bg-muted rounded-full h-1.5">
+                      <div
+ className="bg-primary h-1.5 rounded-full"
                         style={{ width: `${Math.min((usageData.jobsPosted / formData.maxJobs) * 100, 100)}%` }}
                       ></div>
                     </div>

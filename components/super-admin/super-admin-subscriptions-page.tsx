@@ -1,9 +1,10 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { StatusBadge } from "@/components/ui/status-badge"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
@@ -18,8 +19,6 @@ import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   DollarSign,
-  TrendingUp,
-  Users,
   Calendar,
   AlertTriangle,
   CheckCircle,
@@ -50,13 +49,19 @@ interface Subscription {
   }
 }
 
+const PLAN_META = [
+  { id: "free", name: "Free", price: 0 },
+  { id: "pro", name: "Pro", price: 299 },
+  { id: "enterprise", name: "Enterprise", price: 999 },
+]
+
 export function SuperAdminSubscriptionsPage() {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
   const [planFilter, setPlanFilter] = useState("all")
-  
+
   // Modal state
   const [editingSubscription, setEditingSubscription] = useState<Subscription | null>(null)
   const [editPlan, setEditPlan] = useState("")
@@ -153,8 +158,8 @@ export function SuperAdminSubscriptionsPage() {
   }
 
   const handleFeatureToggle = (featureId: string) => {
-    setSelectedFeatures(prev => 
-      prev.includes(featureId) 
+    setSelectedFeatures(prev =>
+      prev.includes(featureId)
         ? prev.filter(f => f !== featureId)
         : [...prev, featureId]
     )
@@ -170,7 +175,7 @@ export function SuperAdminSubscriptionsPage() {
   const handleSelectAllCategory = (category: string) => {
     const categoryFeatures = getFeaturesByCategory(category).map(f => f.id)
     const allCategorySelected = categoryFeatures.every(featureId => selectedFeatures.includes(featureId))
-    
+
     if (allCategorySelected) {
       // Deselect all features in this category
       setSelectedFeatures(prev => prev.filter(featureId => !categoryFeatures.includes(featureId)))
@@ -209,373 +214,396 @@ export function SuperAdminSubscriptionsPage() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "active":
- return <Badge className="bg-green-100 text-green-800">Active</Badge>
+        return <StatusBadge tone="success" label="Active" />
       case "trial":
- return <Badge className="bg-blue-100 text-blue-800">Trial</Badge>
+        return <StatusBadge tone="accent" label="Trial" />
       case "suspended":
- return <Badge className="bg-red-100 text-red-800">Suspended</Badge>
+        return <StatusBadge tone="danger" label="Suspended" />
       case "cancelled":
- return <Badge className="bg-muted text-foreground">Cancelled</Badge>
+        return <StatusBadge tone="neutral" label="Cancelled" />
       default:
- return <Badge className="bg-muted text-foreground">{status}</Badge>
+        return <StatusBadge tone="neutral" label={status} />
     }
   }
 
   const getPlanBadge = (plan: string) => {
-    const colors = {
-      free: "bg-muted text-foreground",
-      pro: "bg-blue-100 text-blue-800",
-      enterprise: "bg-purple-100 text-purple-800",
-    }
- return <Badge className={colors[plan as keyof typeof colors] || colors.free}>{plan.toUpperCase()}</Badge>
+    const tones = {
+      free: "neutral",
+      pro: "accent",
+      enterprise: "violet",
+    } as const
+    return <StatusBadge tone={tones[plan as keyof typeof tones] || "neutral"} label={plan.charAt(0).toUpperCase() + plan.slice(1)} />
   }
 
   const getPaymentStatusIcon = (status: string) => {
     switch (status) {
       case "paid":
- return <CheckCircle className="h-4 w-4 text-green-600" />
+        return <CheckCircle className="h-3.5 w-3.5 text-success" />
       case "overdue":
- return <AlertTriangle className="h-4 w-4 text-red-600" />
+        return <AlertTriangle className="h-3.5 w-3.5 text-destructive" />
       case "trial":
- return <Calendar className="h-4 w-4 text-blue-600" />
+        return <Calendar className="h-3.5 w-3.5 text-primary" />
       default:
- return <CreditCard className="h-4 w-4 text-muted-foreground" />
+        return <CreditCard className="h-3.5 w-3.5 text-muted-foreground" />
     }
   }
 
+  const usageBarColor = (ratio: number) =>
+    ratio > 0.9 ? "bg-destructive" : ratio > 0.75 ? "bg-warning" : "bg-primary"
+
+  // Plan overview derived from the subscriptions already fetched — no extra API calls
+  const planStats = PLAN_META.map((plan) => {
+    const subs = subscriptions.filter((s) => s.plan === plan.id)
+    return {
+      ...plan,
+      tenants: subs.length,
+      mrr: subs.reduce((sum, s) => sum + s.monthlyPrice, 0),
+    }
+  })
+  const mostPopularPlanId = planStats.reduce(
+    (top, p) => (p.tenants > top.tenants ? p : top),
+    planStats[0]
+  )?.id
+
   if (loading) {
     return (
- <div className="flex items-center justify-center h-64">
- <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      <div className="space-y-5 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        <Skeleton className="h-7 w-64" />
+        <Skeleton className="h-20 w-full rounded-lg" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Skeleton className="h-32 rounded-lg" />
+          <Skeleton className="h-32 rounded-lg" />
+          <Skeleton className="h-32 rounded-lg" />
+        </div>
+        <Skeleton className="h-64 w-full rounded-lg" />
       </div>
     )
   }
 
   return (
- <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
- <div className="flex items-center justify-between">
+    <div className="space-y-5 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Subscription Management</h1>
- <p className="text-muted-foreground">Manage billing and subscription plans for all tenants</p>
+          <h1 className="page-title text-foreground">Subscription Management</h1>
+          <p className="text-meta text-muted-foreground mt-0.5">Billing and subscription plans across all tenants</p>
         </div>
-        <Button>
- <Plus className="h-4 w-4 mr-2" />
+        <Button className="h-8 text-[12.5px]">
+          <Plus className="h-3.5 w-3.5 mr-1.5" />
           Create Custom Plan
         </Button>
       </div>
 
-      {/* Revenue Overview */}
- <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <DollarSign className="h-8 w-8 text-green-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Monthly Revenue</p>
- <p className="text-2xl font-bold text-foreground">
-                  ${subscriptions.reduce((sum, sub) => sum + sub.monthlyPrice, 0).toLocaleString()}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <TrendingUp className="h-8 w-8 text-blue-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Active Subscriptions</p>
- <p className="text-2xl font-bold text-foreground">
-                  {subscriptions.filter((s) => s.status === "active").length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Users className="h-8 w-8 text-purple-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Trial Accounts</p>
- <p className="text-2xl font-bold text-foreground">
-                  {subscriptions.filter((s) => s.status === "trial").length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <AlertTriangle className="h-8 w-8 text-red-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Overdue Payments</p>
- <p className="text-2xl font-bold text-foreground">
-                  {subscriptions.filter((s) => s.paymentStatus === "overdue").length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      {/* Revenue KPI strip */}
+      <div className="rounded-lg border bg-card shadow-card grid grid-cols-2 md:grid-cols-4 divide-x divide-border-subtle max-md:divide-x-0">
+        <div className="px-4 py-3">
+          <div className="table-header-micro text-faint">Monthly revenue</div>
+          <div className="text-xl font-semibold text-foreground mt-0.5">
+            ${subscriptions.reduce((sum, sub) => sum + sub.monthlyPrice, 0).toLocaleString()}
+          </div>
+          <div className="text-meta text-muted-foreground">across {subscriptions.length} tenants</div>
+        </div>
+        <div className="px-4 py-3">
+          <div className="table-header-micro text-faint">Active subscriptions</div>
+          <div className="text-xl font-semibold text-foreground mt-0.5">
+            {subscriptions.filter((s) => s.status === "active").length}
+          </div>
+          <div className="text-meta text-muted-foreground">paying tenants</div>
+        </div>
+        <div className="px-4 py-3">
+          <div className="table-header-micro text-faint">Trial accounts</div>
+          <div className="text-xl font-semibold text-foreground mt-0.5">
+            {subscriptions.filter((s) => s.status === "trial").length}
+          </div>
+          <div className="text-meta text-muted-foreground">in evaluation</div>
+        </div>
+        <div className="px-4 py-3">
+          <div className="table-header-micro text-faint">Overdue payments</div>
+          <div className="text-xl font-semibold text-foreground mt-0.5">
+            {subscriptions.filter((s) => s.paymentStatus === "overdue").length}
+          </div>
+          <div className="text-meta text-muted-foreground">need follow-up</div>
+        </div>
       </div>
 
-      {/* Filters */}
-      <Card>
- <CardContent className="p-6">
- <div className="flex items-center space-x-4">
- <div className="relative flex-1">
-              <Input
-                placeholder="Search subscriptions..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
+      {/* Plan cards */}
+      {/* TODO(design): token allowance per plan not available on subscription data */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {planStats.map((plan) => (
+          <div key={plan.id} className="rounded-lg border bg-card shadow-card p-4">
+            <div className="flex items-center justify-between">
+              <div className="section-header text-foreground">{plan.name}</div>
+              {plan.id === mostPopularPlanId && plan.tenants > 0 && (
+                <StatusBadge tone="accent" label="Most popular" />
+              )}
             </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
- <SelectTrigger className="w-40">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="trial">Trial</SelectItem>
-                <SelectItem value="suspended">Suspended</SelectItem>
-                <SelectItem value="cancelled">Cancelled</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={planFilter} onValueChange={setPlanFilter}>
- <SelectTrigger className="w-40">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Plans</SelectItem>
-                <SelectItem value="free">Free</SelectItem>
-                <SelectItem value="pro">Pro</SelectItem>
-                <SelectItem value="enterprise">Enterprise</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="mt-2 flex items-baseline gap-1">
+              <span className="text-xl font-semibold text-foreground">${plan.price}</span>
+              <span className="text-meta text-muted-foreground">/mo</span>
+            </div>
+            <div className="mt-3 flex items-center justify-between border-t border-border-subtle pt-3">
+              <div>
+                <div className="table-header-micro text-faint">Tenants</div>
+                <div className="text-sm font-medium text-foreground">{plan.tenants}</div>
+              </div>
+              <div className="text-right">
+                <div className="table-header-micro text-faint">MRR</div>
+                <div className="text-sm font-medium text-foreground">${plan.mrr.toLocaleString()}</div>
+              </div>
+            </div>
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Subscriptions List */}
- <div className="space-y-4">
-        {filteredSubscriptions.map((subscription) => (
-          <Card key={subscription.id}>
- <CardContent className="p-6">
- <div className="flex items-center justify-between">
- <div className="flex items-center space-x-4">
- <Building2 className="h-10 w-10 text-muted-foreground" />
-                  <div>
- <h3 className="text-lg font-semibold">{subscription.companyName}</h3>
- <div className="flex items-center space-x-4 text-sm text-muted-foreground">
- <div className="flex items-center">
- <Users className="h-4 w-4 mr-1" />
-                        {subscription.usage.users}/{subscription.usage.maxUsers} users
-                      </div>
- <div className="flex items-center">
- <Calendar className="h-4 w-4 mr-1" />
-                        Next billing: {new Date(subscription.nextBillingDate).toLocaleDateString()}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
- <div className="flex items-center space-x-4">
- <div className="text-right">
- <div className="flex items-center space-x-2">
-                      {getStatusBadge(subscription.status)}
-                      {getPlanBadge(subscription.plan)}
-                    </div>
- <div className="flex items-center mt-1 text-sm text-muted-foreground">
-                      {getPaymentStatusIcon(subscription.paymentStatus)}
- <span className="ml-1">${subscription.monthlyPrice}/mo</span>
-                    </div>
-                  </div>
-
-                  <ResponsiveModal>
-                    <ResponsiveModalTrigger asChild>
-                      <Button variant="outline" size="sm" onClick={() => handleEditClick(subscription)}>
- <Edit className="h-4 w-4 mr-2" />
-                        Edit Plan
-                      </Button>
-                    </ResponsiveModalTrigger>
- <ResponsiveModalContent className="max-w-md">
-                      <ResponsiveModalHeader>
-                        <ResponsiveModalTitle>Edit Subscription Plan</ResponsiveModalTitle>
-                      </ResponsiveModalHeader>
-                      {editingSubscription && (
- <div className="space-y-4">
-                          <div>
-                            <Label>Company</Label>
-                            <Input value={editingSubscription.companyName} disabled />
-                          </div>
-                          <div>
-                            <Label>Subscription Plan</Label>
-                            <Select value={editPlan} onValueChange={(value) => { setEditPlan(value); setIsDirty(true); }}>
-                              <SelectTrigger>
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="free">Free - $0/mo</SelectItem>
-                                <SelectItem value="pro">Pro - $299/mo</SelectItem>
-                                <SelectItem value="enterprise">Enterprise - $999/mo</SelectItem>
-                              </SelectContent>
-                            </Select>
- <p className="text-sm text-muted-foreground mt-1">
-                              Current: {editingSubscription.plan.toUpperCase()} - ${editingSubscription.monthlyPrice}/mo
-                            </p>
-                          </div>
-                          
-                          <div>
- <div className="flex justify-between items-center mb-2">
-                              <Label>Features (comma-separated)</Label>
-                              <Button 
-                                type="button"
-                                variant="outline" 
-                                size="sm"
-                                onClick={() => setShowFeatureModal(true)}
-                              >
- <Plus className="h-4 w-4 mr-2" />
-                                Add Features
-                              </Button>
-                            </div>
-                            <Textarea
-                              value={editFeaturesText}
-                              onChange={(e) => setEditFeaturesText(e.target.value)}
-                              placeholder="basic-matching, ai-matching, video-interviews..."
- className="min-h-[100px]"
-                              disabled
-                            />
- <p className="text-sm text-muted-foreground mt-1">
-                              Available features vary by plan. Invalid features will be filtered out.
-                            </p>
-                          </div>
-                          
- <div className="flex justify-end space-x-2 pt-4 border-t">
-                            <Button variant="outline" onClick={handleCancelEdit} disabled={saving}>
-                              Cancel
-                            </Button>
-                            <Button onClick={handleSaveChanges} disabled={saving || !isDirty}>
-                              {saving ? "Saving..." : "Save Changes"}
-                            </Button>
-                          </div>
-                        </div>
-                      )}
-                    </ResponsiveModalContent>
-                  </ResponsiveModal>
-                </div>
-              </div>
-
-              {/* Usage Progress */}
- <div className="mt-4 grid grid-cols-2 gap-4">
-                <div>
- <div className="flex justify-between text-sm">
-                    <span>Users</span>
-                    <span>
-                      {subscription.usage.users}/{subscription.usage.maxUsers}
-                    </span>
-                  </div>
- <div className="w-full bg-muted rounded-full h-2 mt-1">
-                    <div
- className="bg-blue-600 h-2 rounded-full"
-                      style={{ width: `${(subscription.usage.users / subscription.usage.maxUsers) * 100}%` }}
-                    ></div>
-                  </div>
-                </div>
-                <div>
- <div className="flex justify-between text-sm">
-                    <span>Jobs</span>
-                    <span>
-                      {subscription.usage.jobs}/{subscription.usage.maxJobs}
-                    </span>
-                  </div>
- <div className="w-full bg-muted rounded-full h-2 mt-1">
-                    <div
- className="bg-green-600 h-2 rounded-full"
-                      style={{ width: `${(subscription.usage.jobs / subscription.usage.maxJobs) * 100}%` }}
-                    ></div>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
         ))}
       </div>
 
+      {/* Filters */}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-[200px]">
+          <Input
+            placeholder="Search subscriptions..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="h-8 rounded-md text-[12.5px]"
+          />
+        </div>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-40 h-8 rounded-md text-[12.5px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Status</SelectItem>
+            <SelectItem value="active">Active</SelectItem>
+            <SelectItem value="trial">Trial</SelectItem>
+            <SelectItem value="suspended">Suspended</SelectItem>
+            <SelectItem value="cancelled">Cancelled</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={planFilter} onValueChange={setPlanFilter}>
+          <SelectTrigger className="w-40 h-8 rounded-md text-[12.5px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Plans</SelectItem>
+            <SelectItem value="free">Free</SelectItem>
+            <SelectItem value="pro">Pro</SelectItem>
+            <SelectItem value="enterprise">Enterprise</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Subscriptions table */}
+      {filteredSubscriptions.length > 0 && (
+        <div className="rounded-lg border bg-card shadow-card overflow-x-auto">
+          <table className="w-full min-w-[880px]">
+            <thead>
+              <tr className="bg-surface-subtle">
+                <th className="table-header-micro text-faint text-left px-4 py-2.5">Tenant</th>
+                <th className="table-header-micro text-faint text-left px-4 py-2.5">Plan</th>
+                <th className="table-header-micro text-faint text-left px-4 py-2.5">Status</th>
+                <th className="table-header-micro text-faint text-left px-4 py-2.5">Users</th>
+                <th className="table-header-micro text-faint text-left px-4 py-2.5">Jobs</th>
+                <th className="table-header-micro text-faint text-right px-4 py-2.5">MRR</th>
+                <th className="table-header-micro text-faint text-right px-4 py-2.5"><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border-subtle">
+              {filteredSubscriptions.map((subscription) => (
+                <tr key={subscription.id} className="hover:bg-surface-subtle transition-colors duration-150">
+                  <td className="px-4 py-2.5">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+                        <Building2 className="h-3.5 w-3.5" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[13px] font-medium text-foreground truncate">{subscription.companyName}</div>
+                        <div className="text-meta text-muted-foreground">
+                          Next billing {new Date(subscription.nextBillingDate).toLocaleDateString()}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-4 py-2.5">{getPlanBadge(subscription.plan)}</td>
+                  <td className="px-4 py-2.5">{getStatusBadge(subscription.status)}</td>
+                  <td className="px-4 py-2.5">
+                    <div className="w-28">
+                      <div className="flex justify-between text-meta text-muted-foreground">
+                        <span>{subscription.usage.users}/{subscription.usage.maxUsers}</span>
+                      </div>
+                      <div className="w-full bg-surface-subtle rounded-full h-1.5 mt-1">
+                        <div
+                          className={`h-1.5 rounded-full ${usageBarColor(subscription.usage.users / subscription.usage.maxUsers)}`}
+                          style={{ width: `${Math.min((subscription.usage.users / subscription.usage.maxUsers) * 100, 100)}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <div className="w-28">
+                      <div className="flex justify-between text-meta text-muted-foreground">
+                        <span>{subscription.usage.jobs}/{subscription.usage.maxJobs}</span>
+                      </div>
+                      <div className="w-full bg-surface-subtle rounded-full h-1.5 mt-1">
+                        <div
+                          className={`h-1.5 rounded-full ${usageBarColor(subscription.usage.jobs / subscription.usage.maxJobs)}`}
+                          style={{ width: `${Math.min((subscription.usage.jobs / subscription.usage.maxJobs) * 100, 100)}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-4 py-2.5 text-right">
+                    <div className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground">
+                      {getPaymentStatusIcon(subscription.paymentStatus)}
+                      ${subscription.monthlyPrice}/mo
+                    </div>
+                  </td>
+                  <td className="px-4 py-2.5 text-right">
+                    <ResponsiveModal>
+                      <ResponsiveModalTrigger asChild>
+                        <Button variant="outline" size="sm" className="h-8 text-[12.5px]" onClick={() => handleEditClick(subscription)}>
+                          <Edit className="h-3.5 w-3.5 mr-1.5" />
+                          Edit Plan
+                        </Button>
+                      </ResponsiveModalTrigger>
+                      <ResponsiveModalContent className="max-w-md">
+                        <ResponsiveModalHeader>
+                          <ResponsiveModalTitle>Edit Subscription Plan</ResponsiveModalTitle>
+                        </ResponsiveModalHeader>
+                        {editingSubscription && (
+                          <div className="space-y-4">
+                            <div>
+                              <Label>Company</Label>
+                              <Input value={editingSubscription.companyName} disabled className="rounded-md" />
+                            </div>
+                            <div>
+                              <Label>Subscription Plan</Label>
+                              <Select value={editPlan} onValueChange={(value) => { setEditPlan(value); setIsDirty(true); }}>
+                                <SelectTrigger className="rounded-md">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="free">Free - $0/mo</SelectItem>
+                                  <SelectItem value="pro">Pro - $299/mo</SelectItem>
+                                  <SelectItem value="enterprise">Enterprise - $999/mo</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <p className="text-meta text-muted-foreground mt-1">
+                                Current: {editingSubscription.plan.toUpperCase()} - ${editingSubscription.monthlyPrice}/mo
+                              </p>
+                            </div>
+
+                            <div>
+                              <div className="flex justify-between items-center mb-2">
+                                <Label>Features (comma-separated)</Label>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  className="h-8 text-[12.5px]"
+                                  onClick={() => setShowFeatureModal(true)}
+                                >
+                                  <Plus className="h-3.5 w-3.5 mr-1.5" />
+                                  Add Features
+                                </Button>
+                              </div>
+                              <Textarea
+                                value={editFeaturesText}
+                                onChange={(e) => setEditFeaturesText(e.target.value)}
+                                placeholder="basic-matching, ai-matching, video-interviews..."
+                                className="min-h-[100px] rounded-md"
+                                disabled
+                              />
+                              <p className="text-meta text-muted-foreground mt-1">
+                                Available features vary by plan. Invalid features will be filtered out.
+                              </p>
+                            </div>
+
+                            <div className="flex justify-end space-x-2 pt-4 border-t">
+                              <Button variant="outline" className="h-8 text-[12.5px]" onClick={handleCancelEdit} disabled={saving}>
+                                Cancel
+                              </Button>
+                              <Button className="h-8 text-[12.5px]" onClick={handleSaveChanges} disabled={saving || !isDirty}>
+                                {saving ? "Saving..." : "Save Changes"}
+                              </Button>
+                            </div>
+                          </div>
+                        )}
+                      </ResponsiveModalContent>
+                    </ResponsiveModal>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
       {filteredSubscriptions.length === 0 && (
-        <Card>
- <CardContent className="p-12 text-center">
- <DollarSign className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
- <h3 className="text-lg font-medium text-foreground mb-2">No subscriptions found</h3>
- <p className="text-muted-foreground">No subscriptions match your current filters.</p>
-          </CardContent>
-        </Card>
+        <div className="rounded-lg border bg-card shadow-card p-12 text-center">
+          <DollarSign className="h-8 w-8 text-faint mx-auto mb-3" />
+          <h3 className="section-header text-foreground mb-1">No subscriptions found</h3>
+          <p className="text-meta text-muted-foreground mb-4">No subscriptions match your current filters — adjust the search or filters to see more.</p>
+          <Button variant="outline" className="h-8 text-[12.5px]" onClick={() => { setSearchTerm(""); setStatusFilter("all"); setPlanFilter("all"); }}>
+            Clear filters
+          </Button>
+        </div>
       )}
 
       {/* Feature Selection Modal */}
       <ResponsiveModal open={showFeatureModal} onOpenChange={setShowFeatureModal}>
- <ResponsiveModalContent className="max-w-2xl">
+        <ResponsiveModalContent className="max-w-2xl">
           <ResponsiveModalHeader>
             <ResponsiveModalTitle>Select Features</ResponsiveModalTitle>
           </ResponsiveModalHeader>
- <div className="grid gap-4 py-4">
- <div className="text-sm text-muted-foreground">
+          <div className="grid gap-4 py-4">
+            <div className="text-meta text-muted-foreground">
               Select the features to enable for this tenant. Features will be filtered based on the selected plan.
             </div>
- <div className="space-y-6 max-h-96 overflow-y-auto pr-2">
+            <div className="space-y-6 max-h-96 overflow-y-auto pr-2">
               {getAvailableFeatures().map(({ category, features }) => (
- <div key={category} className="space-y-4">
- <div className="flex items-center justify-between">
- <div className="flex items-center space-x-3">
+                <div key={category} className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
                       <Checkbox
                         id={`category-${category}`}
                         checked={isCategoryAllSelected(category)}
                         onCheckedChange={() => handleSelectAllCategory(category)}
- className={isCategoryPartiallySelected(category) ? "data-[state=checked]:bg-blue-500" : ""}
+                        className={isCategoryPartiallySelected(category) ? "data-[state=checked]:bg-primary" : ""}
                       />
-                      <Label 
-                        htmlFor={`category-${category}`} 
- className="text-lg font-semibold text-foreground cursor-pointer"
+                      <Label
+                        htmlFor={`category-${category}`}
+                        className="section-header text-foreground cursor-pointer"
                       >
                         {category}
                       </Label>
                     </div>
- <Badge variant="outline" className="text-xs">
+                    <Badge variant="outline" className="text-xs rounded-[5px]">
                       {features.length} features
                     </Badge>
                   </div>
- <div className="grid grid-cols-1 gap-3">
+                  <div className="grid grid-cols-1 gap-3">
                     {features.map((feature) => (
- <div key={feature.id} className="flex items-start space-x-3 p-3 border rounded-lg">
+                      <div key={feature.id} className="flex items-start space-x-3 p-3 border rounded-md">
                         <Checkbox
                           id={feature.id}
                           checked={selectedFeatures.includes(feature.id)}
                           onCheckedChange={() => handleFeatureToggle(feature.id)}
                         />
- <div className="flex-1 min-w-0">
- <Label htmlFor={feature.id} className="text-sm font-medium cursor-pointer">
+                        <div className="flex-1 min-w-0">
+                          <Label htmlFor={feature.id} className="text-sm font-medium cursor-pointer">
                             {feature.name}
                           </Label>
- <p className="text-sm text-muted-foreground mt-1">
+                          <p className="text-meta text-muted-foreground mt-1">
                             {feature.description}
                           </p>
- <div className="flex items-center mt-2 space-x-2">
-                            <Badge
-                              variant="outline"
- className={
+                          <div className="flex items-center mt-2 space-x-2">
+                            <StatusBadge
+                              tone={
                                 feature.requiredTier === 'free'
-                                  ? 'bg-green-50 text-green-700 border-green-200'
+                                  ? 'success'
                                   : feature.requiredTier === 'pro'
-                                  ? 'bg-blue-50 text-blue-700 border-blue-200'
-                                  : 'bg-purple-50 text-purple-700 border-purple-200'
+                                  ? 'accent'
+                                  : 'violet'
                               }
-                            >
-                              {feature.requiredTier.toUpperCase()}
-                            </Badge>
+                              label={feature.requiredTier.toUpperCase()}
+                            />
                           </div>
                         </div>
                       </div>
@@ -585,11 +613,11 @@ export function SuperAdminSubscriptionsPage() {
               ))}
             </div>
           </div>
- <div className="flex justify-end space-x-2 pt-4 border-t">
-            <Button variant="outline" onClick={() => setShowFeatureModal(false)}>
+          <div className="flex justify-end space-x-2 pt-4 border-t">
+            <Button variant="outline" className="h-8 text-[12.5px]" onClick={() => setShowFeatureModal(false)}>
               Cancel
             </Button>
-            <Button onClick={handleAddFeatures}>
+            <Button className="h-8 text-[12.5px]" onClick={handleAddFeatures}>
               Add Selected Features
             </Button>
           </div>

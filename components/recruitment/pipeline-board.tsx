@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { MoreHorizontal, User, Brain, Target, Clock, TrendingUp, AlertTriangle, CheckCircle, Zap, Users, Plus } from "lucide-react"
-import { motion } from "framer-motion"
+import { StatusBadge } from "@/components/ui/status-badge"
 import {
   ResponsiveModal,
   ResponsiveModalContent,
@@ -41,12 +41,21 @@ interface PipelineBoardProps {
 }
 
 const stages = [
-  { id: "applied", title: "Applied", color: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200" },
-  { id: "screening", title: "Screening", color: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200" },
-  { id: "interview", title: "Interview", color: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200" },
-  { id: "offer", title: "Offer", color: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200" },
-  { id: "rejected", title: "Rejected", color: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200" },
+  { id: "applied", title: "Applied" },
+  { id: "screening", title: "Screening" },
+  { id: "interview", title: "Interview" },
+  { id: "offer", title: "Offer" },
+  { id: "rejected", title: "Rejected" },
 ]
+
+const avatarTints = [
+  "bg-primary-soft text-primary",
+  "bg-violet-soft text-violet",
+  "bg-success-soft text-success",
+  "bg-warning-soft text-warning",
+]
+
+const avatarTint = (name?: string) => avatarTints[(name?.charCodeAt(0) ?? 0) % avatarTints.length]
 
 export function PipelineBoard({ applications }: PipelineBoardProps) {
   const [items, setItems] = useState(() => {
@@ -151,11 +160,11 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
     }
   }
 
-  const getMatchScoreColor = (score?: number) => {
-    if (!score) return "bg-muted text-foreground"
-    if (score >= 0.8) return "bg-green-100 text-green-800"
-    if (score >= 0.6) return "bg-yellow-100 text-yellow-800"
-    return "bg-red-100 text-red-800"
+  const getMatchScoreTone = (score?: number) => {
+    if (!score) return "neutral" as const
+    if (score >= 0.8) return "success" as const
+    if (score >= 0.6) return "warning" as const
+    return "danger" as const
   }
 
   const getMatchScoreLabel = (score?: number) => {
@@ -170,11 +179,11 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
  <div className="flex gap-6 overflow-x-auto pb-4">
         {stages.map((stage) => (
  <div key={stage.id} className="flex-shrink-0 w-80">
- <div className="flex items-center justify-between mb-4">
- <h3 className="font-semibold text-foreground">{stage.title}</h3>
- <Badge variant="secondary" className={stage.color}>
+ <div className="flex items-center justify-between mb-2 px-1">
+ <h3 className="text-[13px] font-semibold text-foreground">{stage.title}</h3>
+ <span className="text-meta rounded-full border bg-card px-2 py-0.5 text-muted-foreground">
                 {items[stage.id]?.length || 0}
-              </Badge>
+              </span>
             </div>
 
             <Droppable droppableId={stage.id}>
@@ -182,37 +191,35 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
                 <div
                   ref={provided.innerRef}
                   {...provided.droppableProps}
- className={`min-h-[200px] p-2 rounded-lg border-2 border-dashed transition-colors ${
-                    snapshot.isDraggingOver ? "border-primary bg-primary/5" : "border-border"
+ className={`min-h-[200px] p-2 rounded-lg bg-surface-subtle border transition-colors duration-150 ${
+                    snapshot.isDraggingOver ? "border-primary" : "border-border-subtle"
                   }`}
                 >
  <div className="space-y-3">
                     {items[stage.id]?.map((application, index) => (
                       <Draggable key={application.id} draggableId={application.id} index={index}>
                         {(provided, snapshot) => (
-                          <motion.div
+                          <div
                             ref={provided.innerRef}
                             {...provided.draggableProps}
                             {...provided.dragHandleProps}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
- className={`${snapshot.isDragging ? "rotate-2 shadow-lg" : ""}`}
+ className={`${snapshot.isDragging ? "opacity-90" : ""}`}
                           >
- <Card className="cursor-move hover:shadow-md transition-shadow">
+ <Card className="cursor-move rounded-lg bg-card transition-colors duration-150 hover:bg-surface-subtle">
  <CardHeader className="pb-2">
  <div className="flex items-center justify-between">
  <div className="flex items-center gap-2">
  <Avatar className="h-8 w-8">
                                       <AvatarImage src="/placeholder.svg" />
-                                      <AvatarFallback>
+ <AvatarFallback className={`text-[11px] font-medium ${avatarTint(application.candidateName)}`}>
                                         {application.candidateName?.split(' ').map(n => n[0]).join('') || 'U'}
                                       </AvatarFallback>
                                     </Avatar>
                                     <div>
- <CardTitle className="text-sm">
+ <CardTitle className="text-[13px] font-medium">
                                         {application.candidateName || 'Unknown Candidate'}
                                       </CardTitle>
- <p className="text-xs text-muted-foreground">
+ <p className="text-meta text-muted-foreground">
                                         {application.candidateTitle || 'No title'}
                                       </p>
                                     </div>
@@ -228,7 +235,7 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
                                       }}
                                       disabled={loadingInsights}
                                     >
- <Brain className="h-3 w-3 text-purple-600" />
+ <Brain className="h-3 w-3 text-violet" />
                                     </Button>
  <Button variant="ghost" size="icon" className="h-6 w-6">
  <MoreHorizontal className="h-3 w-3" />
@@ -237,30 +244,31 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
                                 </div>
                               </CardHeader>
  <CardContent className="pt-0 space-y-2">
- <div className="text-xs text-muted-foreground">
+ <div className="text-meta text-muted-foreground">
                                   Applied {new Date(application.appliedAt).toLocaleDateString()}
                                 </div>
 
                                 {/* AI Match Score */}
                                 {application.aiMatchScore && (
  <div className="flex items-center justify-between">
- <span className="text-xs text-muted-foreground">AI Match</span>
- <Badge className={`text-xs ${getMatchScoreColor(application.aiMatchScore)}`}>
-                                      {getMatchScoreLabel(application.aiMatchScore)}
-                                    </Badge>
+ <span className="text-meta text-muted-foreground">AI Match</span>
+                                    <StatusBadge
+                                      tone={getMatchScoreTone(application.aiMatchScore)}
+                                      label={getMatchScoreLabel(application.aiMatchScore)}
+                                    />
                                   </div>
                                 )}
 
                                 {/* Culture Fit Score */}
                                 {application.cultureFitScore && (
  <div className="flex items-center justify-between">
- <span className="text-xs text-muted-foreground">Culture Fit</span>
+ <span className="text-meta text-muted-foreground">Culture Fit</span>
  <div className="flex items-center gap-1">
                                       <Progress
                                         value={application.cultureFitScore * 100}
  className="w-12 h-1"
                                       />
- <span className="text-xs text-muted-foreground">
+ <span className="text-meta text-muted-foreground">
                                         {Math.round(application.cultureFitScore * 100)}%
                                       </span>
                                     </div>
@@ -268,13 +276,13 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
                                 )}
 
                                 {application.pipeline?.notes && (
- <div className="mt-2 text-xs text-muted-foreground bg-muted p-2 rounded">
+ <div className="mt-2 text-meta text-muted-foreground bg-surface-subtle border border-border-subtle p-2 rounded-md">
                                     {application.pipeline.notes}
                                   </div>
                                 )}
                               </CardContent>
                             </Card>
-                          </motion.div>
+                          </div>
                         )}
                       </Draggable>
                     ))}
@@ -292,7 +300,7 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
  <ResponsiveModalContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <ResponsiveModalHeader>
  <ResponsiveModalTitle className="flex items-center gap-2">
- <Brain className="h-5 w-5 text-purple-600" />
+ <Brain className="h-5 w-5 text-violet" />
               AI Pipeline Insights
             </ResponsiveModalTitle>
           </ResponsiveModalHeader>
@@ -351,22 +359,22 @@ export function PipelineBoard({ applications }: PipelineBoardProps) {
                       <CardContent>
  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div>
- <h4 className="text-sm font-medium text-green-700 mb-2">Strengths</h4>
+ <h4 className="text-sm font-medium text-success mb-2">Strengths</h4>
  <ul className="text-sm space-y-1">
                               {aiInsights.candidateMatch.strengths?.map((strength: string, i: number) => (
  <li key={i} className="flex items-center gap-2">
- <CheckCircle className="h-3 w-3 text-green-600" />
+ <CheckCircle className="h-3 w-3 text-success" />
                                   {strength}
                                 </li>
                               ))}
                             </ul>
                           </div>
                           <div>
- <h4 className="text-sm font-medium text-orange-700 mb-2">Concerns</h4>
+ <h4 className="text-sm font-medium text-warning mb-2">Concerns</h4>
  <ul className="text-sm space-y-1">
                               {aiInsights.candidateMatch.concerns?.map((concern: string, i: number) => (
  <li key={i} className="flex items-center gap-2">
- <AlertTriangle className="h-3 w-3 text-orange-600" />
+ <AlertTriangle className="h-3 w-3 text-warning" />
                                   {concern}
                                 </li>
                               ))}

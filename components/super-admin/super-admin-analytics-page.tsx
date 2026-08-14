@@ -1,10 +1,10 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { BarChart3, TrendingUp, Users, Building2, DollarSign, Activity, Calendar, Target, Globe } from "lucide-react"
 
 interface AnalyticsData {
   overview: {
@@ -36,6 +36,14 @@ interface AnalyticsData {
     customBranding: number
   }
 }
+
+// KPI strip cell borders: 2-col grid below lg, 4-col at lg+
+const kpiCellClass = [
+  "p-4",
+  "p-4 border-l border-border-subtle",
+  "p-4 border-t lg:border-t-0 lg:border-l border-border-subtle",
+  "p-4 border-t lg:border-t-0 border-l border-border-subtle",
+]
 
 export function SuperAdminAnalyticsPage() {
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null)
@@ -97,19 +105,33 @@ export function SuperAdminAnalyticsPage() {
 
   const formatGrowth = (growth: number) => {
     const sign = growth >= 0 ? "+" : ""
-    const color = growth >= 0 ? "text-green-600" : "text-red-600"
+    const color = growth >= 0 ? "text-success" : "text-destructive"
     return (
- <span className={color}>
+      <span className={color}>
         {sign}
         {growth}%
       </span>
     )
   }
 
+  const featureBar = (label: string, value: number) => (
+    <div>
+      <div className="flex justify-between text-[13px] text-foreground">
+        <span>{label}</span>
+        <span className="tabular-nums text-muted-foreground">{value}%</span>
+      </div>
+      <div className="w-full bg-surface-subtle rounded-full h-1.5 mt-1.5">
+        <div className="bg-primary h-1.5 rounded-full" style={{ width: `${value}%` }}></div>
+      </div>
+    </div>
+  )
+
   if (loading) {
     return (
- <div className="flex items-center justify-center h-64">
- <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-24 w-full rounded-lg" />
+        <Skeleton className="h-24 w-full rounded-lg" />
       </div>
     )
   }
@@ -119,14 +141,16 @@ export function SuperAdminAnalyticsPage() {
   }
 
   return (
- <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
- <div className="flex items-center justify-between">
+    <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Platform Analytics</h1>
- <p className="text-muted-foreground">Comprehensive insights into platform performance</p>
+          <h1 className="page-title text-foreground">Platform analytics</h1>
+          <p className="text-meta text-muted-foreground mt-0.5">
+            Revenue, adoption and usage across all tenants
+          </p>
         </div>
         <Select value={timeRange} onValueChange={setTimeRange}>
- <SelectTrigger className="w-40">
+          <SelectTrigger className="w-40 h-8 text-[12.5px] rounded-md">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -138,7 +162,7 @@ export function SuperAdminAnalyticsPage() {
         </Select>
       </div>
 
- <Tabs defaultValue="overview" className="space-y-6">
+      <Tabs defaultValue="overview" className="space-y-6">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="revenue">Revenue</TabsTrigger>
@@ -146,277 +170,147 @@ export function SuperAdminAnalyticsPage() {
           <TabsTrigger value="features">Features</TabsTrigger>
         </TabsList>
 
- <TabsContent value="overview" className="space-y-6">
-          {/* Key Metrics */}
- <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <DollarSign className="h-8 w-8 text-green-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Total Revenue</p>
- <p className="text-2xl font-bold text-foreground">
-                      ${analytics.overview.totalRevenue.toLocaleString()}
-                    </p>
- <p className="text-xs text-muted-foreground">
-                      {formatGrowth(analytics.overview.revenueGrowth)} from last period
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Building2 className="h-8 w-8 text-blue-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Total Tenants</p>
- <p className="text-2xl font-bold text-foreground">
-                      {analytics.overview.totalTenants}
-                    </p>
- <p className="text-xs text-muted-foreground">
-                      {formatGrowth(analytics.overview.tenantGrowth)} from last period
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Users className="h-8 w-8 text-purple-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Total Users</p>
- <p className="text-2xl font-bold text-foreground">
-                      {analytics.overview.totalUsers.toLocaleString()}
-                    </p>
- <p className="text-xs text-muted-foreground">
-                      {formatGrowth(analytics.overview.userGrowth)} from last period
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Activity className="h-8 w-8 text-orange-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Active Users</p>
- <p className="text-2xl font-bold text-foreground">
-                      {analytics.overview?.activeUsers?.toLocaleString()}
-                    </p>
- <p className="text-xs text-muted-foreground">
-                      {formatGrowth(analytics.overview.activeUserGrowth)} from last period
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+        <TabsContent value="overview" className="space-y-6">
+          {/* Key metrics KPI strip */}
+          <div className="rounded-lg border bg-card grid grid-cols-2 lg:grid-cols-4">
+            <div className={kpiCellClass[0]}>
+              <p className="table-header-micro text-faint">Total revenue</p>
+              <p className="text-xl font-semibold text-foreground mt-1 tabular-nums">
+                ${analytics.overview.totalRevenue.toLocaleString()}
+              </p>
+              <p className="text-meta text-muted-foreground mt-0.5">
+                {formatGrowth(analytics.overview.revenueGrowth)} vs last period
+              </p>
+            </div>
+            <div className={kpiCellClass[1]}>
+              <p className="table-header-micro text-faint">Tenants</p>
+              <p className="text-xl font-semibold text-foreground mt-1 tabular-nums">
+                {analytics.overview.totalTenants}
+              </p>
+              <p className="text-meta text-muted-foreground mt-0.5">
+                {formatGrowth(analytics.overview.tenantGrowth)} vs last period
+              </p>
+            </div>
+            <div className={kpiCellClass[2]}>
+              <p className="table-header-micro text-faint">Total users</p>
+              <p className="text-xl font-semibold text-foreground mt-1 tabular-nums">
+                {analytics.overview.totalUsers.toLocaleString()}
+              </p>
+              <p className="text-meta text-muted-foreground mt-0.5">
+                {formatGrowth(analytics.overview.userGrowth)} vs last period
+              </p>
+            </div>
+            <div className={kpiCellClass[3]}>
+              <p className="table-header-micro text-faint">Active users</p>
+              <p className="text-xl font-semibold text-foreground mt-1 tabular-nums">
+                {analytics.overview?.activeUsers?.toLocaleString()}
+              </p>
+              <p className="text-meta text-muted-foreground mt-0.5">
+                {formatGrowth(analytics.overview.activeUserGrowth)} vs last period
+              </p>
+            </div>
           </div>
 
-          {/* Tenant Metrics */}
- <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Target className="h-8 w-8 text-green-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Avg Users/Tenant</p>
- <p className="text-2xl font-bold text-foreground">
-                      {analytics.tenantMetrics.averageUsersPerTenant}
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <BarChart3 className="h-8 w-8 text-blue-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Avg Jobs/Tenant</p>
- <p className="text-2xl font-bold text-foreground">
-                      {analytics.tenantMetrics.averageJobsPerTenant}
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <TrendingUp className="h-8 w-8 text-green-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Retention Rate</p>
- <p className="text-2xl font-bold text-foreground">
-                      {analytics.tenantMetrics.tenantRetentionRate}%
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Globe className="h-8 w-8 text-red-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Churn Rate</p>
- <p className="text-2xl font-bold text-foreground">
-                      {analytics.tenantMetrics.churnRate}%
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+          {/* Tenant metrics KPI strip */}
+          <div className="rounded-lg border bg-card grid grid-cols-2 lg:grid-cols-4">
+            <div className={kpiCellClass[0]}>
+              <p className="table-header-micro text-faint">Avg users / tenant</p>
+              <p className="text-xl font-semibold text-foreground mt-1 tabular-nums">
+                {analytics.tenantMetrics.averageUsersPerTenant}
+              </p>
+              <p className="text-meta text-muted-foreground mt-0.5">Across active tenants</p>
+            </div>
+            <div className={kpiCellClass[1]}>
+              <p className="table-header-micro text-faint">Avg jobs / tenant</p>
+              <p className="text-xl font-semibold text-foreground mt-1 tabular-nums">
+                {analytics.tenantMetrics.averageJobsPerTenant}
+              </p>
+              <p className="text-meta text-muted-foreground mt-0.5">Across active tenants</p>
+            </div>
+            <div className={kpiCellClass[2]}>
+              <p className="table-header-micro text-faint">Retention rate</p>
+              <p className="text-xl font-semibold text-foreground mt-1 tabular-nums">
+                {analytics.tenantMetrics.tenantRetentionRate}%
+              </p>
+              <p className="text-meta text-success mt-0.5">Tenants retained</p>
+            </div>
+            <div className={kpiCellClass[3]}>
+              <p className="table-header-micro text-faint">Churn rate</p>
+              <p className="text-xl font-semibold text-foreground mt-1 tabular-nums">
+                {analytics.tenantMetrics.churnRate}%
+              </p>
+              <p className="text-meta text-muted-foreground mt-0.5">Tenants churned</p>
+            </div>
           </div>
         </TabsContent>
 
- <TabsContent value="usage" className="space-y-6">
- <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <Card>
-              <CardHeader>
- <CardTitle className="flex items-center">
- <BarChart3 className="h-5 w-5 mr-2" />
-                  Jobs Posted
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
- <p className="text-2xl sm:text-3xl font-bold">{analytics.usage?.jobsPosted?.toLocaleString()}</p>
- <p className="text-sm text-muted-foreground">Total jobs posted across all tenants</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
- <CardTitle className="flex items-center">
- <Target className="h-5 w-5 mr-2" />
-                  Tests Assigned
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
- <p className="text-2xl sm:text-3xl font-bold">{analytics.usage?.testsAssigned?.toLocaleString()}</p>
- <p className="text-sm text-muted-foreground">Total tests assigned to candidates</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
- <CardTitle className="flex items-center">
- <Users className="h-5 w-5 mr-2" />
-                  Applications
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
- <p className="text-2xl sm:text-3xl font-bold">{analytics.usage?.applicationsReceived?.toLocaleString()}</p>
- <p className="text-sm text-muted-foreground">Total applications received</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
- <CardTitle className="flex items-center">
- <Calendar className="h-5 w-5 mr-2" />
-                  Interviews
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
- <p className="text-2xl sm:text-3xl font-bold">{analytics.usage?.interviewsScheduled?.toLocaleString()}</p>
- <p className="text-sm text-muted-foreground">Total interviews scheduled</p>
-              </CardContent>
-            </Card>
+        <TabsContent value="usage" className="space-y-6">
+          <div className="rounded-lg border bg-card grid grid-cols-2 lg:grid-cols-4">
+            <div className={kpiCellClass[0]}>
+              <p className="table-header-micro text-faint">Jobs posted</p>
+              <p className="text-xl font-semibold text-foreground mt-1 tabular-nums">
+                {analytics.usage?.jobsPosted?.toLocaleString()}
+              </p>
+              <p className="text-meta text-muted-foreground mt-0.5">Across all tenants</p>
+            </div>
+            <div className={kpiCellClass[1]}>
+              <p className="table-header-micro text-faint">Tests assigned</p>
+              <p className="text-xl font-semibold text-foreground mt-1 tabular-nums">
+                {analytics.usage?.testsAssigned?.toLocaleString()}
+              </p>
+              <p className="text-meta text-muted-foreground mt-0.5">Assigned to candidates</p>
+            </div>
+            <div className={kpiCellClass[2]}>
+              <p className="table-header-micro text-faint">Applications</p>
+              <p className="text-xl font-semibold text-foreground mt-1 tabular-nums">
+                {analytics.usage?.applicationsReceived?.toLocaleString()}
+              </p>
+              <p className="text-meta text-muted-foreground mt-0.5">Received in period</p>
+            </div>
+            <div className={kpiCellClass[3]}>
+              <p className="table-header-micro text-faint">Interviews</p>
+              <p className="text-xl font-semibold text-foreground mt-1 tabular-nums">
+                {analytics.usage?.interviewsScheduled?.toLocaleString()}
+              </p>
+              <p className="text-meta text-muted-foreground mt-0.5">Scheduled in period</p>
+            </div>
           </div>
         </TabsContent>
 
- <TabsContent value="features" className="space-y-6">
- <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Feature Adoption</CardTitle>
-                <CardDescription>Percentage of tenants using each feature</CardDescription>
-              </CardHeader>
- <CardContent className="space-y-4">
-                <div>
- <div className="flex justify-between text-sm">
-                    <span>AI Resume Matching</span>
-                    <span>{analytics?.featureUsage?.aiMatching}%</span>
-                  </div>
- <div className="w-full bg-muted rounded-full h-2 mt-1">
-                    <div
- className="bg-blue-600 h-2 rounded-full"
-                      style={{ width: `${analytics.featureUsage.aiMatching}%` }}
-                    ></div>
-                  </div>
-                </div>
-
-                <div>
- <div className="flex justify-between text-sm">
-                    <span>Video Interviews</span>
-                    <span>{analytics.featureUsage?.videoInterviews}%</span>
-                  </div>
- <div className="w-full bg-muted rounded-full h-2 mt-1">
-                    <div
- className="bg-green-600 h-2 rounded-full"
-                      style={{ width: `${analytics.featureUsage?.videoInterviews}%` }}
-                    ></div>
-                  </div>
-                </div>
-
-                <div>
- <div className="flex justify-between text-sm">
-                    <span>Advanced Analytics</span>
-                    <span>{analytics.featureUsage?.advancedAnalytics}%</span>
-                  </div>
- <div className="w-full bg-muted rounded-full h-2 mt-1">
-                    <div
- className="bg-purple-600 h-2 rounded-full"
-                      style={{ width: `${analytics.featureUsage?.advancedAnalytics}%` }}
-                    ></div>
-                  </div>
-                </div>
-
-                <div>
- <div className="flex justify-between text-sm">
-                    <span>Custom Branding</span>
-                    <span>{analytics.featureUsage?.customBranding}%</span>
-                  </div>
- <div className="w-full bg-muted rounded-full h-2 mt-1">
-                    <div
- className="bg-orange-600 h-2 rounded-full"
-                      style={{ width: `${analytics.featureUsage?.customBranding}%` }}
-                    ></div>
-                  </div>
-                </div>
+        <TabsContent value="features" className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card className="rounded-lg bg-card">
+              <div className="section-header border-b px-4 py-2.5 text-foreground">Feature adoption</div>
+              <CardContent className="p-4 space-y-4">
+                <p className="text-meta text-muted-foreground -mt-1">Percentage of tenants using each feature</p>
+                {featureBar("AI Resume Matching", analytics?.featureUsage?.aiMatching ?? 0)}
+                {featureBar("Video Interviews", analytics.featureUsage?.videoInterviews ?? 0)}
+                {featureBar("Advanced Analytics", analytics.featureUsage?.advancedAnalytics ?? 0)}
+                {featureBar("Custom Branding", analytics.featureUsage?.customBranding ?? 0)}
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>Platform Health</CardTitle>
-                <CardDescription>Key performance indicators</CardDescription>
-              </CardHeader>
- <CardContent className="space-y-4">
- <div className="flex items-center justify-between">
- <span className="text-sm font-medium">System Uptime</span>
- <span className="text-sm text-green-600 font-medium">99.9%</span>
-                </div>
- <div className="flex items-center justify-between">
- <span className="text-sm font-medium">Average Response Time</span>
- <span className="text-sm text-blue-600 font-medium">245ms</span>
-                </div>
- <div className="flex items-center justify-between">
- <span className="text-sm font-medium">Error Rate</span>
- <span className="text-sm text-green-600 font-medium">0.02%</span>
-                </div>
- <div className="flex items-center justify-between">
- <span className="text-sm font-medium">Data Storage Used</span>
- <span className="text-sm text-orange-600 font-medium">2.4TB</span>
+            <Card className="rounded-lg bg-card">
+              <div className="section-header border-b px-4 py-2.5 text-foreground">Platform health</div>
+              <CardContent className="p-4">
+                <p className="text-meta text-muted-foreground mb-3">Key performance indicators</p>
+                <div className="divide-y divide-border-subtle">
+                  <div className="flex items-center justify-between py-2.5">
+                    <span className="text-[13px] text-foreground">System uptime</span>
+                    <span className="text-[13px] tabular-nums font-medium text-success">99.9%</span>
+                  </div>
+                  <div className="flex items-center justify-between py-2.5">
+                    <span className="text-[13px] text-foreground">Average response time</span>
+                    <span className="text-[13px] tabular-nums font-medium text-foreground">245ms</span>
+                  </div>
+                  <div className="flex items-center justify-between py-2.5">
+                    <span className="text-[13px] text-foreground">Error rate</span>
+                    <span className="text-[13px] tabular-nums font-medium text-success">0.02%</span>
+                  </div>
+                  <div className="flex items-center justify-between py-2.5">
+                    <span className="text-[13px] text-foreground">Data storage used</span>
+                    <span className="text-[13px] tabular-nums font-medium text-warning">2.4TB</span>
+                  </div>
                 </div>
               </CardContent>
             </Card>

@@ -265,10 +265,10 @@ export default function CampaignManagement() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'active': return 'bg-green-100 text-green-800'
-      case 'paused': return 'bg-yellow-100 text-yellow-800'
+      case 'active': return 'bg-success-soft text-success'
+      case 'paused': return 'bg-warning-soft text-warning'
       case 'draft': return 'bg-muted text-foreground'
-      case 'completed': return 'bg-blue-100 text-blue-800'
+      case 'completed': return 'bg-primary-soft text-primary'
       case 'archived': return 'bg-muted text-foreground'
       default: return 'bg-muted text-foreground'
     }
@@ -303,7 +303,7 @@ export default function CampaignManagement() {
  <div className="container mx-auto p-6">
  <div className="flex justify-between items-center mb-6">
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Campaign Management</h1>
+ <h1 className="page-title">Campaign Management</h1>
  <p className="text-muted-foreground">Create and manage your lead generation campaigns</p>
         </div>
         <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
@@ -512,7 +512,7 @@ export default function CampaignManagement() {
  <Target className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
- <div className="text-2xl font-bold">{campaigns.filter(c => c.status === 'active').length}</div>
+ <div className="text-xl font-semibold">{campaigns.filter(c => c.status === 'active').length}</div>
  <p className="text-xs text-muted-foreground">Currently running</p>
           </CardContent>
         </Card>
@@ -523,7 +523,7 @@ export default function CampaignManagement() {
  <Send className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
- <div className="text-2xl font-bold">{campaigns.reduce((sum, c) => sum + c.contactedLeads, 0)}</div>
+ <div className="text-xl font-semibold">{campaigns.reduce((sum, c) => sum + c.contactedLeads, 0)}</div>
  <p className="text-xs text-muted-foreground">Leads contacted</p>
           </CardContent>
         </Card>
@@ -534,7 +534,7 @@ export default function CampaignManagement() {
  <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
- <div className="text-2xl font-bold">
+ <div className="text-xl font-semibold">
               {campaigns.length > 0
                 ? (campaigns.reduce((sum, c) => sum + (c.responseRate || 0), 0) / campaigns.length).toFixed(1)
                 : 0}%
@@ -549,7 +549,7 @@ export default function CampaignManagement() {
  <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
- <div className="text-2xl font-bold">{campaigns.reduce((sum, c) => sum + c.meetingsScheduled, 0)}</div>
+ <div className="text-xl font-semibold">{campaigns.reduce((sum, c) => sum + c.meetingsScheduled, 0)}</div>
  <p className="text-xs text-muted-foreground">Total meetings</p>
           </CardContent>
         </Card>

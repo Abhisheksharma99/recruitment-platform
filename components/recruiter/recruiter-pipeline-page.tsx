@@ -17,6 +17,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Skeleton } from "@/components/ui/skeleton"
 import { CandidateDetailsModal } from "../candidate/candidate-details-modal"
 import { MessagingComponent } from "./recruiter-messages-page"
 import { toast } from "sonner"
@@ -227,6 +228,15 @@ const showToast = (message: string, type: 'success' | 'error' = 'success') => {
   toast[type](message)
 }
 
+const avatarTints = [
+  "bg-primary-soft text-primary",
+  "bg-violet-soft text-violet",
+  "bg-success-soft text-success",
+  "bg-warning-soft text-warning",
+]
+
+const avatarTint = (name?: string) => avatarTints[(name?.charCodeAt(0) ?? 0) % avatarTints.length]
+
 // Simple drag and drop implementation without external libraries
 function DraggableCandidate({ 
   candidate, 
@@ -255,7 +265,7 @@ function DraggableCandidate({
 }) {
   return (
     <Card
- className="cursor-move hover:shadow-lg dark:hover:shadow-gray-900/20 transition-all duration-200 bg-white dark:bg-card border-l-4 border-l-blue-500 dark:border-l-blue-400 border-border"
+ className="cursor-move rounded-lg border bg-card transition-colors duration-150 hover:bg-surface-subtle"
       draggable
       onDragStart={(e) => {
         e.dataTransfer.setData('candidateId', candidate.id)
@@ -264,12 +274,12 @@ function DraggableCandidate({
       }}
       onDragEnd={onDragEnd}
     >
- <CardContent className="p-4">
+ <CardContent className="p-3">
  <div className="flex items-start space-x-3">
  <div className="flex-shrink-0">
- <Avatar className="h-12 w-12 ring-2 ring-gray-100 dark:ring-gray-600">
+ <Avatar className="h-8 w-8">
               <AvatarImage src={candidate.avatar || "/placeholder.svg"} />
- <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white">
+ <AvatarFallback className={`text-[11px] font-medium ${avatarTint(candidate.name)}`}>
                 {candidate.name.split(" ").map((n) => n[0]).join("")}
               </AvatarFallback>
             </Avatar>
@@ -277,13 +287,13 @@ function DraggableCandidate({
  <div className="flex-1 min-w-0">
  <div className="flex items-start justify-between">
  <div className="min-w-0 flex-1">
- <h3 className="font-semibold text-sm truncate text-foreground">
+ <h3 className="text-[13px] font-medium truncate text-foreground">
                   {candidate.name}
                 </h3>
- <p className="text-xs text-muted-foreground truncate">
+ <p className="text-meta text-muted-foreground truncate">
                   {candidate.title}
                 </p>
- <p className="text-xs text-blue-600 dark:text-blue-400 font-medium truncate mt-1">
+ <p className="text-meta text-primary font-medium truncate mt-0.5">
                   {candidate.jobTitle}
                 </p>
               </div>
@@ -300,12 +310,12 @@ function DraggableCandidate({
               {candidate.skills && candidate.skills.length > 0 && (
  <div className="flex flex-wrap gap-1">
                   {candidate.skills.slice(0, 2).map((skill) => (
- <Badge key={skill} variant="secondary" className="text-xs px-1 py-0 bg-muted text-muted-foreground">
+ <Badge key={skill} variant="secondary" className="text-[11px] px-1.5 py-0 rounded-[5px] bg-surface-subtle text-muted-foreground border border-border-subtle">
                       {skill}
                     </Badge>
                   ))}
                   {candidate.skills.length > 2 && (
- <Badge variant="secondary" className="text-xs px-1 py-0 bg-muted text-muted-foreground">
+ <Badge variant="secondary" className="text-[11px] px-1.5 py-0 rounded-[5px] bg-surface-subtle text-muted-foreground border border-border-subtle">
                       +{candidate.skills.length - 2}
                     </Badge>
                   )}
@@ -315,11 +325,11 @@ function DraggableCandidate({
 
             {/* Location and Experience */}
  <div className="mt-2 space-y-1">
- <div className="flex items-center text-xs text-muted-foreground">
+ <div className="flex items-center text-meta text-muted-foreground">
  <MapPin className="h-3 w-3 mr-1" />
  <span className="truncate">{candidate.location}</span>
               </div>
- <div className="flex items-center text-xs text-muted-foreground">
+ <div className="flex items-center text-meta text-muted-foreground">
  <Briefcase className="h-3 w-3 mr-1" />
                 <span>{candidate.experience}</span>
               </div>
@@ -327,22 +337,22 @@ function DraggableCandidate({
 
             {/* Next Action */}
             {candidate.nextAction && (
- <div className="mt-2 p-2 bg-muted rounded text-xs border border-border ">
+ <div className="mt-2 p-2 bg-surface-subtle rounded-md text-meta border border-border-subtle">
  <p className="text-muted-foreground font-medium">
                   Next: {candidate.nextAction}
                 </p>
                 {candidate.nextActionDate && (
- <div className="flex items-center mt-1 text-orange-600 dark:text-orange-400">
+ <div className="flex items-center mt-1 text-warning">
  <Calendar className="h-3 w-3 mr-1" />
                     <span>{new Date(candidate.nextActionDate).toLocaleDateString()}</span>
                   </div>
                 )}
                 {/* Add assign job button for unassigned candidates */}
                 {candidate.stage === 'unassigned' && (
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
- className="mt-2 w-full text-xs border-border hover:bg-muted "
+                  <Button
+                    variant="outline"
+                    size="sm"
+ className="mt-2 w-full h-8 text-[12.5px]"
                     onClick={(e) => {
                       e.stopPropagation()
                       onOpenJobAssignment(candidate)
@@ -357,7 +367,7 @@ function DraggableCandidate({
 
             {/* Applied Date */}
  <div className="mt-3 flex justify-between items-center">
- <span className="text-xs text-muted-foreground">
+ <span className="text-meta text-faint">
                 Applied {new Date(candidate.appliedDate).toLocaleDateString()}
               </span>
  <div className="flex space-x-1">
@@ -460,9 +470,9 @@ function DroppableStage({
   const [isDragOver, setIsDragOver] = useState(false)
 
   return (
-    <Card 
- className={`${stage.color} dark:bg-card border-2 transition-all duration-200 ${
-        isDragOver ? 'border-blue-500 shadow-lg scale-105 dark:shadow-gray-900/30' : ''
+    <Card
+ className={`bg-surface-subtle rounded-lg border transition-colors duration-150 ${
+        isDragOver ? 'border-primary' : 'border-border-subtle'
       }`}
       onDrop={(e) => {
         e.preventDefault()
@@ -483,11 +493,11 @@ function DroppableStage({
       onDragLeave={() => setIsDragOver(false)}
     >
  <CardHeader className="pb-3">
- <CardTitle className="text-lg flex items-center justify-between">
- <span className="font-semibold text-foreground">{stage.name}</span>
- <Badge variant="secondary" className="bg-white/70 /70 text-foreground ">
+ <CardTitle className="flex items-center justify-between">
+ <span className="text-[13px] font-semibold text-foreground">{stage.name}</span>
+ <span className="text-meta rounded-full border bg-card px-2 py-0.5 text-muted-foreground">
             {stage.candidates.length}
-          </Badge>
+          </span>
         </CardTitle>
       </CardHeader>
  <CardContent className="p-0">
@@ -505,7 +515,7 @@ function DroppableStage({
               stage.candidates.map((candidate) => (
                 <div 
                   key={`${stage.id}-${candidate.id}`}
- className={`transition-opacity duration-200 ${
+ className={`transition-opacity duration-150 ${
                     draggedCandidate === candidate.id ? 'opacity-50' : ''
                   }`}
                 >
@@ -1060,7 +1070,7 @@ function PipelinePage() {
     return (
  <div className="flex items-center justify-center h-64">
  <div className="text-center space-y-4">
- <AlertCircle className="h-12 w-12 text-red-500 mx-auto" />
+ <AlertCircle className="h-12 w-12 text-destructive mx-auto" />
           <div>
  <h3 className="text-lg font-medium text-foreground">Failed to load pipeline</h3>
  <p className="text-muted-foreground mt-1">{error}</p>
@@ -1078,24 +1088,23 @@ function PipelinePage() {
  <div className="space-y-6 p-6">
  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center">
- <Users className="h-8 w-8 mr-3 text-blue-600" />
-            Recruitment Pipeline
+ <div className="flex items-center gap-3">
+ <h1 className="page-title text-foreground">Recruitment Pipeline</h1>
             <Button
               variant="outline"
               size="sm"
- className="ml-4 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 border-blue-200 dark:border-blue-800 hover:from-blue-100 hover:to-purple-100 dark:hover:from-blue-900/30 dark:hover:to-purple-900/30"
+ className="h-8 text-[12.5px]"
               onClick={() => {
                 // Generate AI insights for pipeline
                 toast.success('AI Pipeline insights coming soon!')
               }}
             >
- <Brain className="h-4 w-4 mr-2 text-blue-600" />
+ <Brain className="h-4 w-4 mr-2 text-violet" />
               AI Insights
             </Button>
-          </h1>
- <p className="text-muted-foreground">
-            Track candidates through your hiring process with AI-powered insights and drag & drop
+          </div>
+ <p className="text-meta text-muted-foreground mt-1">
+            Track candidates through your hiring process — drag cards between stages to move them
           </p>
         </div>
  <div className="flex flex-col sm:flex-row items-center gap-3">
@@ -1118,8 +1127,9 @@ function PipelinePage() {
               ))}
             </SelectContent>
           </Select>
-          <Button 
-            variant="outline" 
+          <Button
+            variant="outline"
+ className="h-8 text-[12.5px]"
             onClick={fetchPipelineData}
             disabled={loading}
           >
@@ -1129,58 +1139,42 @@ function PipelinePage() {
         </div>
       </div>
 
-      {/* Stats Cards */}
- <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
- <Card className="bg-gradient-to-r from-primary to-primary/80 text-white">
- <CardContent className="p-6">
- <div className="flex items-center">
- <Users className="h-8 w-8 text-blue-100" />
- <div className="ml-4">
- <p className="text-sm font-medium text-blue-100">Total Candidates</p>
- <p className="text-2xl font-bold">{getTotalCandidates()}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
- <Card className="bg-gradient-to-r from-green-500 to-green-600 text-white">
- <CardContent className="p-6">
- <div className="flex items-center">
- <Calendar className="h-8 w-8 text-green-100" />
- <div className="ml-4">
- <p className="text-sm font-medium text-green-100">In Process</p>
- <p className="text-2xl font-bold">{getInProcessCandidates()}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
- <Card className="bg-gradient-to-r from-orange-500 to-orange-600 text-white">
- <CardContent className="p-6">
- <div className="flex items-center">
- <ChevronRight className="h-8 w-8 text-orange-100" />
- <div className="ml-4">
- <p className="text-sm font-medium text-orange-100">Offers Extended</p>
- <p className="text-2xl font-bold">{getOffersExtended()}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
- <Card className="bg-gradient-to-r from-chart-4 to-chart-4/80 text-white">
- <CardContent className="p-6">
- <div className="flex items-center">
- <Users className="h-8 w-8 text-purple-100" />
- <div className="ml-4">
- <p className="text-sm font-medium text-purple-100">Unassigned</p>
- <p className="text-2xl font-bold">{getUnassignedCount()}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      {/* KPI strip */}
+ <div className="rounded-lg border bg-card">
+ <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-border-subtle max-lg:divide-y lg:divide-y-0">
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Total candidates</p>
+ <p className="text-xl font-semibold text-foreground">{getTotalCandidates()}</p>
+ <p className="text-meta text-muted-foreground">Across all stages</p>
+          </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">In process</p>
+ <p className="text-xl font-semibold text-foreground">{getInProcessCandidates()}</p>
+ <p className="text-meta text-muted-foreground">Applied through final round</p>
+          </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Offers extended</p>
+ <p className="text-xl font-semibold text-foreground">{getOffersExtended()}</p>
+ <p className="text-meta text-muted-foreground">Awaiting response</p>
+          </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Unassigned</p>
+ <p className="text-xl font-semibold text-foreground">{getUnassignedCount()}</p>
+ <p className="text-meta text-muted-foreground">Need a job assignment</p>
+          </div>
+        </div>
       </div>
 
       {/* Pipeline Stages */}
       {loading && pipeline.length === 0 ? (
- <div className="flex items-center justify-center h-64">
- <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="flex gap-6 overflow-x-hidden pb-4">
+          {[0, 1, 2, 3].map((i) => (
+ <div key={i} className="w-80 flex-shrink-0 space-y-3">
+ <Skeleton className="h-10 w-full rounded-lg" />
+ <Skeleton className="h-28 w-full rounded-lg" />
+ <Skeleton className="h-28 w-full rounded-lg" />
+            </div>
+          ))}
         </div>
       ) : (
  <div className="overflow-x-auto">
@@ -1264,7 +1258,7 @@ function PipelinePage() {
  <div className="flex items-center space-x-3 p-3 bg-muted rounded-lg border border-border ">
  <Avatar className="h-10 w-10">
                     <AvatarImage src={selectedCandidateForJobAssignment.avatar || "/placeholder.svg"} />
- <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white">
+ <AvatarFallback className="bg-primary-soft text-primary font-medium">
                       {selectedCandidateForJobAssignment.name.split(" ").map((n) => n[0]).join("")}
                     </AvatarFallback>
                   </Avatar>

@@ -856,7 +856,7 @@ export default function AIUsagePage() {
                         </div>
  <div className="w-full bg-muted rounded-full h-1.5">
                           <div
- className="bg-gradient-to-r from-blue-500 to-purple-500 h-1.5 rounded-full transition-all"
+ className="bg-primary h-1.5 rounded-full transition-all"
                             style={{ width: `${activityLevel}%` }}
                           />
                         </div>

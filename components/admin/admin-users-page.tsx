@@ -12,16 +12,14 @@ import {
   Phone,
   MapPin,
   Building,
-  Crown,
-  Settings,
   Loader2,
   AlertCircle,
   CheckCircle,
   Filter,
-  UserPlus,
-  Shield,
-  Eye
+  UserPlus
 } from "lucide-react"
+import { StatusBadge } from "@/components/ui/status-badge"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   ResponsiveModal,
   ResponsiveModalContent,
@@ -251,165 +249,101 @@ export default function AdminUsersPage() {
 
   const getStatusBadge = (status: string, isActive: boolean) => {
     if (!isActive) {
-      return (
- <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400">
-          Inactive
-        </span>
-      )
+      return <StatusBadge tone="neutral" label="Inactive" />
     }
-    
+
     switch (status) {
       case 'active':
-        return (
- <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
-            Active
-          </span>
-        )
+        return <StatusBadge label="Active" />
       case 'pending':
-        return (
- <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400">
-            Pending
-          </span>
-        )
+        return <StatusBadge label="Pending" />
       case 'inactive':
-        return (
- <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400">
-            Inactive
-          </span>
-        )
+        return <StatusBadge tone="neutral" label="Inactive" />
       default:
-        return (
- <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-muted text-foreground dark:bg-card dark:text-muted-foreground">
-            {status}
-          </span>
-        )
+        return <StatusBadge tone="neutral" label={status} />
     }
   }
 
   const getRoleBadge = (role: string) => {
     switch (role) {
       case 'admin':
-        return (
- <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
- <Shield className="w-3 h-3 mr-1" />
-            Admin
-          </span>
-        )
+        return <StatusBadge tone="accent" label="Admin" />
       case 'recruiter':
-        return (
- <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-400">
- <Users className="w-3 h-3 mr-1" />
-            Recruiter
-          </span>
-        )
+        return <StatusBadge tone="violet" label="Recruiter" />
       case 'candidate':
-        return (
- <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-muted text-foreground dark:bg-card dark:text-muted-foreground">
- <Eye className="w-3 h-3 mr-1" />
-            Candidate
-          </span>
-        )
+        return <StatusBadge tone="neutral" label="Candidate" />
       default:
-        return (
- <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-muted text-foreground dark:bg-card dark:text-muted-foreground">
-            {role}
-          </span>
-        )
+        return <StatusBadge tone="neutral" label={role} />
     }
   }
 
-  // Cool loading component
   const LoadingSpinner = () => (
- <div className="flex items-center justify-center py-12">
-     
- <div className="ml-4">
- <div className="flex space-x-1">
-         
- <div className="relative">
- <div className="w-12 h-12 rounded-full border-4 border-border"></div>
- <div className="absolute top-0 left-0 w-12 h-12 rounded-full border-4 border-blue-500 border-t-transparent animate-spin"></div>
-      </div>
-      <br/>
- <p className="text-sm text-muted-foreground mt-2">Loading users...</p>
-        </div>
-      </div>
+ <div className="space-y-2 px-4 py-4">
+ <Skeleton className="h-10 w-full" />
+ <Skeleton className="h-10 w-full" />
+ <Skeleton className="h-10 w-full" />
+ <Skeleton className="h-10 w-full" />
     </div>
   )
 
   return (
- <div className="min-h-screen bg-muted p-6">
- <div className="max-w-7xl mx-auto space-y-6">
+ <div className="mx-auto max-w-7xl space-y-6">
         {/* Header */}
- <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
- <div className="space-y-2">
- <div className="flex items-center gap-3">
-              {currentUser.role === 'super_admin' ? (
- <div className="p-2 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-lg">
- <Crown className="h-6 w-6 text-white" />
-                </div>
-              ) : (
- <div className="p-2 bg-gradient-to-br from-primary to-primary/80 rounded-lg">
- <Settings className="h-6 w-6 text-white" />
-                </div>
-              )}
-              <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
-                  Users Management
-                </h1>
- <p className="text-muted-foreground">
-                  {currentUser.role === 'super_admin' 
-                    ? 'Manage users across all tenants'
-                    : 'Manage users in your organization'
-                  }
-                </p>
-              </div>
-            </div>
-            
- <div className="flex flex-wrap items-center gap-2">
- <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400 border dark:border-blue-800/50">
-                {currentUser.role === 'super_admin' ? 'Super Admin' : 'Admin'}
-              </span>
-              {/* {currentUser.tenantId && (
- <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-muted text-foreground dark:bg-card dark:text-muted-foreground border ">
- <Building className="h-3 w-3 mr-1" />
-                  Tenant: {currentUser.tenantId}
-                </span>
-              )} */}
-            </div>
+ <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+ <h1 className="page-title">Users</h1>
+ <p className="text-[12.5px] text-muted-foreground">
+              {currentUser.role === 'super_admin'
+                ? 'Manage users across all tenants'
+                : 'Manage users in your organization'
+              }
+            </p>
           </div>
-          
-          <button 
-            onClick={handleCreateUser}
- className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
-          >
- <UserPlus className="h-5 w-5" />
+
+          <Button onClick={handleCreateUser} className="h-8 text-[12.5px]">
+ <UserPlus className="h-4 w-4 mr-2" />
             Add User
-          </button>
+          </Button>
         </div>
 
         {/* Success/Error Messages */}
         {successMessage && (
- <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
+ <div className="bg-success-soft border border-success/20 rounded-lg p-3">
  <div className="flex items-center">
- <CheckCircle className="h-5 w-5 text-green-500 dark:text-green-400 mr-3" />
- <span className="text-green-800 dark:text-green-300">{successMessage}</span>
+ <CheckCircle className="h-4 w-4 text-success mr-2.5 shrink-0" />
+ <span className="text-[12.5px] text-success">{successMessage}</span>
             </div>
           </div>
         )}
 
         {error && (
- <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+ <div className="bg-destructive-soft border border-destructive/20 rounded-lg p-3">
  <div className="flex items-center">
- <AlertCircle className="h-5 w-5 text-red-500 dark:text-red-400 mr-3" />
- <span className="text-red-800 dark:text-red-300">{error}</span>
+ <AlertCircle className="h-4 w-4 text-destructive mr-2.5 shrink-0" />
+ <span className="text-[12.5px] text-destructive">{error}</span>
             </div>
           </div>
         )}
 
-        {/* Filters and Search */}
- <div className="bg-white dark:bg-card border border-border rounded-xl shadow-sm p-6">
- <h3 className="text-lg font-semibold text-foreground mb-4">Search & Filter</h3>
- <div className="flex flex-col lg:flex-row gap-4">
+        {/* Users Table */}
+ <div className="bg-card border rounded-lg overflow-hidden">
+ <div className="px-4 py-2.5 border-b space-y-0.5">
+ <div className="flex items-center gap-2">
+ <h2 className="section-header">All users</h2>
+ <span className="text-meta text-faint tabular-nums">
+                {filteredUsers.length} of {users.length}
+              </span>
+            </div>
+ <p className="text-meta text-muted-foreground">
+              {searchQuery || roleFilter !== 'all' || statusFilter !== 'all'
+                ? 'Filtered results'
+                : 'Complete list of users in your organization'
+              }
+            </p>
+          </div>
+
+          {/* Filters and Search */}
+ <div className="flex flex-col lg:flex-row gap-3 border-b border-border-subtle px-4 py-3">
  <div className="flex-1">
  <div className="relative">
  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -418,15 +352,15 @@ export default function AdminUsersPage() {
                   placeholder="Search by name, email, department, or title..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
- className="w-full pl-10 pr-3 py-3 bg-muted border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-foreground placeholder:text-muted-foreground"
+ className="w-full h-8 pl-10 pr-3 text-[12.5px] bg-card border rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-foreground placeholder:text-muted-foreground"
                 />
               </div>
             </div>
-            
+
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
- className="px-4 py-3 bg-muted border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-foreground"
+ className="h-8 px-2.5 text-[12.5px] bg-card border rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
             >
               <option value="all">All Roles</option>
               <option value="admin">Admin</option>
@@ -437,7 +371,7 @@ export default function AdminUsersPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
- className="px-4 py-3 bg-muted border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-foreground"
+ className="h-8 px-2.5 text-[12.5px] bg-card border rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
             >
               <option value="all">All Status</option>
               <option value="active">Active</option>
@@ -445,153 +379,140 @@ export default function AdminUsersPage() {
               <option value="inactive">Inactive</option>
             </select>
           </div>
-        </div>
-
-        {/* Users Table */}
- <div className="bg-white dark:bg-card border border-border rounded-xl shadow-sm overflow-hidden">
- <div className="px-6 py-4 border-b border-border bg-muted/50">
- <div className="flex items-center justify-between">
- <div className="flex items-center gap-3">
- <Users className="h-5 w-5 text-muted-foreground" />
- <h2 className="text-lg font-semibold text-foreground">All Users</h2>
- <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
-                  {filteredUsers.length} of {users.length}
-                </span>
-              </div>
-            </div>
- <p className="text-sm text-muted-foreground mt-1">
-              {searchQuery || roleFilter !== 'all' || statusFilter !== 'all' 
-                ? 'Filtered results' 
-                : 'Complete list of users in your organization'
-              }
-            </p>
-          </div>
 
  <div className="overflow-x-auto">
             {loading ? (
               <LoadingSpinner />
             ) : filteredUsers.length === 0 ? (
- <div className="text-center py-12">
- <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
- <Users className="h-8 w-8 text-muted-foreground" />
-                </div>
- <h3 className="text-lg font-medium text-foreground mb-2">
+ <div className="flex flex-col items-center justify-center gap-1.5 py-12 text-center">
+ <Users className="h-8 w-8 text-faint" />
+ <h3 className="text-[13px] font-medium text-foreground">
                   {users.length === 0 ? 'No users found' : 'No users match your filters'}
                 </h3>
- <p className="text-muted-foreground mb-6">
-                  {users.length === 0 
+ <p className="text-meta text-muted-foreground">
+                  {users.length === 0
                     ? 'Get started by creating your first user.'
                     : 'Try adjusting your search or filter criteria.'
                   }
                 </p>
                 {users.length === 0 && (
-                  <button 
-                    onClick={handleCreateUser}
- className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
-                  >
- <Plus className="h-4 w-4" />
+ <Button onClick={handleCreateUser} variant="outline" className="mt-2 h-8 text-[12.5px]">
+ <Plus className="h-4 w-4 mr-2" />
                     Add User
-                  </button>
+                  </Button>
                 )}
               </div>
             ) : (
- <table className="min-w-full divide-y divide-border">
- <thead className="bg-muted/50">
-                  <tr>
- <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">User</th>
- <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Role</th>
- <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Status</th>
- <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Details</th>
- <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Created</th>
- <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Actions</th>
+ <table className="min-w-full border-collapse text-[13px]">
+                <thead>
+ <tr className="bg-surface-subtle">
+ <th className="table-header-micro text-faint text-left py-2.5 px-4">User</th>
+ <th className="table-header-micro text-faint text-left py-2.5 px-4">Role</th>
+ <th className="table-header-micro text-faint text-left py-2.5 px-4">Status</th>
+ <th className="table-header-micro text-faint text-left py-2.5 px-4">Details</th>
+ <th className="table-header-micro text-faint text-left py-2.5 px-4">Created</th>
+ <th className="table-header-micro text-faint text-right py-2.5 px-4">Actions</th>
                   </tr>
                 </thead>
- <tbody className="bg-white dark:bg-card divide-y divide-border">
-                  {filteredUsers.map((user) => {
-                    console.log('Rendering user:', user) // Debug log
+ <tbody className="divide-y divide-border-subtle">
+                  {filteredUsers.map((user, index) => {
                     return (
- <tr key={user.id} className="hover:bg-muted/50 transition-colors">
- <td className="px-6 py-4 whitespace-nowrap">
- <div className="space-y-1">
+ <tr key={user.id} className="hover:bg-surface-subtle transition-colors duration-150">
+ <td className="py-2.5 px-4 whitespace-nowrap">
+ <div className="flex items-center gap-3">
+                          <span
+                            aria-hidden
+ className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
+ ["bg-primary-soft text-primary", "bg-violet-soft text-violet", "bg-success-soft text-success", "bg-warning-soft text-warning"][index % 4]
+                            }`}
+                          >
+                            {(user.name || "?")
+                              .split(" ")
+                              .map((part) => part[0])
+                              .filter(Boolean)
+                              .slice(0, 2)
+                              .join("")
+                              .toUpperCase()}
+                          </span>
+ <div className="space-y-0.5">
  <div className="font-medium text-foreground">{user.name}</div>
- <div className="text-sm text-muted-foreground flex items-center gap-1">
- <Mail className="h-3 w-3" />
-                            {user.email}
+ <div className="text-meta text-muted-foreground flex items-center gap-1">
+ <Mail className="h-3 w-3 text-faint" />
+                              {user.email}
+                            </div>
+                            {user.mustChangePassword && (
+                              <StatusBadge tone="warning" label="Must change password" />
+                            )}
                           </div>
-                          {user.mustChangePassword && (
- <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400">
-                              Must change password
-                            </span>
-                          )}
                         </div>
                       </td>
-                      
- <td className="px-6 py-4 whitespace-nowrap">
+
+ <td className="py-2.5 px-4 whitespace-nowrap">
  <div className="space-y-1">
                           {getRoleBadge(user.role)}
                           {user.subscription && (
- <div className="text-xs text-muted-foreground">
+ <div className="text-meta text-muted-foreground">
                               {user.subscription.tier}
                             </div>
                           )}
                         </div>
                       </td>
-                      
- <td className="px-6 py-4 whitespace-nowrap">
+
+ <td className="py-2.5 px-4 whitespace-nowrap">
  <div className="space-y-1">
                           {getStatusBadge(user.status, user.isActive)}
                           {!user.emailVerified && (
- <div className="text-xs text-amber-600 dark:text-amber-400">
+ <div className="text-meta text-warning">
                               Email not verified
                             </div>
                           )}
                         </div>
                       </td>
-                      
- <td className="px-6 py-4 whitespace-nowrap">
- <div className="space-y-1 text-sm text-muted-foreground">
+
+ <td className="py-2.5 px-4 whitespace-nowrap">
+ <div className="space-y-0.5 text-meta text-muted-foreground">
                           {user.title && (
  <div className="flex items-center gap-1">
- <Building className="h-3 w-3" />
+ <Building className="h-3 w-3 text-faint" />
                               {user.title}
                             </div>
                           )}
                           {user.department && (
- <div className="text-xs text-muted-foreground">
+                            <div>
                               {user.department}
                             </div>
                           )}
                           {user.location && (
  <div className="flex items-center gap-1">
- <MapPin className="h-3 w-3" />
+ <MapPin className="h-3 w-3 text-faint" />
                               {user.location}
                             </div>
                           )}
                           {user.phone && (
  <div className="flex items-center gap-1">
- <Phone className="h-3 w-3" />
+ <Phone className="h-3 w-3 text-faint" />
                               {user.phone}
                             </div>
                           )}
                         </div>
                       </td>
-                      
- <td className="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">
+
+ <td className="py-2.5 px-4 whitespace-nowrap text-meta text-muted-foreground font-mono tabular-nums">
                         {new Date(user.createdAt).toLocaleDateString()}
                       </td>
-                      
- <td className="px-6 py-4 whitespace-nowrap">
- <div className="flex items-center gap-2">
+
+ <td className="py-2.5 px-4 whitespace-nowrap text-right">
+ <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() => handleEditUser(user)}
- className="p-2 text-primary hover:text-primary/80 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors"
+ className="p-2 text-muted-foreground hover:text-primary hover:bg-surface-subtle rounded-md transition-colors duration-150"
                             title="Edit user"
                           >
  <Edit className="h-4 w-4" />
                           </button>
                           <button
                             onClick={() => openDeleteModal(user)}
- className="p-2 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+ className="p-2 text-muted-foreground hover:text-destructive hover:bg-surface-subtle rounded-md transition-colors duration-150"
                             title="Delete user"
                           >
  <Trash2 className="h-4 w-4" />
@@ -682,6 +603,5 @@ export default function AdminUsersPage() {
           </ResponsiveModalContent>
         </ResponsiveModal>
       </div>
-    </div>
   )
 }

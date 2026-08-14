@@ -161,10 +161,10 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
   const getStatusBadge = (status: string) => {
     const statusConfig = {
       not_started: { variant: 'outline', text: 'Not Started' },
- self_assessment: { variant: 'secondary', text: 'Self Assessment', className: 'bg-yellow-600' },
- manager_review: { variant: 'secondary', text: 'Manager Review', className: 'bg-blue-600' },
- discussion_scheduled: { variant: 'secondary', text: 'Discussion Scheduled', className: 'bg-purple-600' },
- completed: { variant: 'default', text: 'Completed', className: 'bg-green-600' },
+ self_assessment: { variant: 'secondary', text: 'Self Assessment', className: 'bg-warning' },
+ manager_review: { variant: 'secondary', text: 'Manager Review', className: 'bg-primary' },
+ discussion_scheduled: { variant: 'secondary', text: 'Discussion Scheduled', className: 'bg-violet' },
+ completed: { variant: 'default', text: 'Completed', className: 'bg-success' },
  acknowledged: { variant: 'default', text: 'Acknowledged', className: 'bg-green-700' }
     }
 
@@ -177,9 +177,9 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
   }
 
   const getRatingColor = (rating: number) => {
-    if (rating >= 4.0) return 'text-green-600'
-    if (rating >= 3.0) return 'text-yellow-600'
-    return 'text-red-600'
+    if (rating >= 4.0) return 'text-success'
+    if (rating >= 3.0) return 'text-warning'
+    return 'text-destructive'
   }
 
   const getRatingStars = (rating: number) => {
@@ -188,7 +188,7 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
     const hasHalfStar = rating % 1 >= 0.5
 
     for (let i = 0; i < fullStars; i++) {
- stars.push(<Star key={i} className="h-4 w-4 fill-current text-yellow-500" />)
+ stars.push(<Star key={i} className="h-4 w-4 fill-current text-warning" />)
     }
     
     if (hasHalfStar) {
@@ -221,7 +221,7 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
       {/* Header */}
  <div className="flex justify-between items-center">
         <div>
- <h1 className="text-2xl font-bold">Performance Reviews</h1>
+ <h1 className="page-title">Performance Reviews</h1>
  <p className="text-muted-foreground">
             Conduct comprehensive performance evaluations and feedback sessions
           </p>
@@ -493,19 +493,19 @@ export default function ReviewsPage({ className = '' }: ReviewsPageProps) {
                   {selectedReview.goalAchievementScore && (
                     <div>
                       <Label>Goal Achievement</Label>
- <div className="text-2xl font-bold text-blue-600">{selectedReview.goalAchievementScore.toFixed(1)}%</div>
+ <div className="text-xl font-semibold text-primary">{selectedReview.goalAchievementScore.toFixed(1)}%</div>
                     </div>
                   )}
                   {selectedReview.competencyScore && (
                     <div>
                       <Label>Competency Score</Label>
- <div className="text-2xl font-bold text-purple-600">{selectedReview.competencyScore.toFixed(1)}</div>
+ <div className="text-xl font-semibold text-violet">{selectedReview.competencyScore.toFixed(1)}</div>
                     </div>
                   )}
                   {selectedReview.behavioralScore && (
                     <div>
                       <Label>Behavioral Score</Label>
- <div className="text-2xl font-bold text-green-600">{selectedReview.behavioralScore.toFixed(1)}</div>
+ <div className="text-xl font-semibold text-success">{selectedReview.behavioralScore.toFixed(1)}</div>
                     </div>
                   )}
                 </div>

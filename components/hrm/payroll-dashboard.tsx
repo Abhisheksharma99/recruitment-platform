@@ -1,20 +1,14 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { StatusBadge } from "@/components/ui/status-badge"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { 
-  DollarSign, 
-  Users, 
-  Calendar, 
-  TrendingUp, 
-  Play, 
-  Pause, 
-  CheckCircle,
-  AlertCircle,
-  Clock,
+import {
+  Calendar,
+  Play,
   Calculator
 } from "lucide-react"
 import { PayrollRun, PayrollRunStatus } from '@/types/payroll'
@@ -77,109 +71,76 @@ export function PayrollDashboard({ className }: PayrollDashboardProps) {
     }
   }
 
-  const getStatusIcon = (status: PayrollRunStatus) => {
+  const statusLabel = (status: PayrollRunStatus) => {
     switch (status) {
       case 'completed':
- return <CheckCircle className="h-4 w-4 text-green-500" />
+        return 'Completed'
       case 'processing':
- return <Clock className="h-4 w-4 text-blue-500" />
+        return 'Processing'
       case 'failed':
- return <AlertCircle className="h-4 w-4 text-red-500" />
+        return 'Failed'
       default:
- return <Pause className="h-4 w-4 text-muted-foreground" />
-    }
-  }
-
-  const getStatusColor = (status: PayrollRunStatus) => {
-    switch (status) {
-      case 'completed':
-        return 'bg-green-100 text-green-800'
-      case 'processing':
-        return 'bg-blue-100 text-blue-800'
-      case 'failed':
-        return 'bg-red-100 text-red-800'
-      default:
-        return 'bg-muted text-foreground'
+        return String(status).charAt(0).toUpperCase() + String(status).slice(1)
     }
   }
 
   const totalGrossPay = payrollRuns.reduce((sum, run) => sum + run.totalGrossPay, 0)
+  const totalNetPay = payrollRuns.reduce((sum, run) => sum + run.totalNetPay, 0)
   const totalEmployees = payrollRuns.reduce((sum, run) => sum + run.employeeCount, 0)
   const completedRuns = payrollRuns.filter(run => run.status === 'completed').length
+  // Deductions & taxes derived from gross − net (no separate tax total is fetched here)
+  const totalDeductions = Math.max(0, totalGrossPay - totalNetPay)
+
+  // TODO(design): blocking-issues queue and cost-by-department bars — no issue or
+  // department-cost data is fetched in this component.
+  // TODO(design): run status stepper (Attendance sync → … → Disburse) — runs only
+  // expose a single status field, not per-step progress.
 
   if (loading) {
     return (
- <div className="flex items-center justify-center p-8">
- <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+ <div className={`space-y-6 ${className ?? ''}`}>
+ <Skeleton className="h-8 w-56" />
+ <Skeleton className="h-24 w-full rounded-lg" />
+ <Skeleton className="h-64 w-full rounded-lg" />
       </div>
     )
   }
 
   return (
  <div className={className}>
- <div className="flex justify-between items-center mb-6">
+ <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
         <div>
- <h1 className="text-2xl font-bold text-foreground">Payroll Dashboard</h1>
- <p className="text-muted-foreground">Manage payroll runs and compensation</p>
+ <h1 className="page-title">Payroll</h1>
+ <p className="text-meta text-muted-foreground mt-0.5">Manage payroll runs and compensation</p>
         </div>
- <Button onClick={handleRunPayroll} className="bg-blue-600 hover:bg-blue-700">
- <Play className="h-4 w-4 mr-2" />
+ <Button onClick={handleRunPayroll} size="sm" className="h-8 text-[12.5px]">
+ <Play className="h-3.5 w-3.5 mr-1.5" />
           Run Payroll
         </Button>
       </div>
 
- <div className="grid gap-6 mb-8 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">Total Gross Pay</CardTitle>
- <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
- <div className="text-2xl font-bold">${totalGrossPay.toLocaleString()}</div>
- <p className="text-xs text-muted-foreground">
-              +12.5% from last period
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">Employees Paid</CardTitle>
- <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
- <div className="text-2xl font-bold">{totalEmployees}</div>
- <p className="text-xs text-muted-foreground">
-              Across all departments
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">Completed Runs</CardTitle>
- <CheckCircle className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
- <div className="text-2xl font-bold">{completedRuns}</div>
- <p className="text-xs text-muted-foreground">
-              This month
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">Avg Processing Time</CardTitle>
- <Clock className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
- <div className="text-2xl font-bold">2.5h</div>
- <p className="text-xs text-muted-foreground">
-              -15 minutes from last run
-            </p>
-          </CardContent>
-        </Card>
+      {/* KPI strip */}
+ <div className="rounded-lg border bg-card grid grid-cols-2 md:grid-cols-4 divide-x divide-border-subtle mb-6">
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Gross pay</p>
+ <p className="text-xl font-semibold mt-1">${totalGrossPay.toLocaleString()}</p>
+ <p className="text-meta text-muted-foreground">across {payrollRuns.length} runs</p>
+        </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Net pay</p>
+ <p className="text-xl font-semibold mt-1">${totalNetPay.toLocaleString()}</p>
+ <p className="text-meta text-muted-foreground">after deductions</p>
+        </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Deductions & taxes</p>
+ <p className="text-xl font-semibold mt-1">${totalDeductions.toLocaleString()}</p>
+ <p className="text-meta text-muted-foreground">gross − net</p>
+        </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Employees paid</p>
+ <p className="text-xl font-semibold mt-1">{totalEmployees}</p>
+ <p className="text-meta text-muted-foreground">{completedRuns} completed runs</p>
+        </div>
       </div>
 
  <Tabs defaultValue="recent" className="space-y-4">
@@ -190,77 +151,89 @@ export function PayrollDashboard({ className }: PayrollDashboardProps) {
         </TabsList>
 
  <TabsContent value="recent" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Recent Payroll Runs</CardTitle>
-              <CardDescription>
-                View and manage recent payroll processing runs
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
- <div className="space-y-4">
-                {payrollRuns.map((run) => (
- <div key={run.id} className="flex items-center justify-between p-4 border rounded-lg">
- <div className="flex items-center space-x-4">
-                      {getStatusIcon(run.status)}
-                      <div>
- <p className="font-medium">
-                          Pay Period: {new Date(run.payPeriodStart).toLocaleDateString()} - {new Date(run.payPeriodEnd).toLocaleDateString()}
-                        </p>
- <p className="text-sm text-muted-foreground">
-                          {run.employeeCount} employees • Pay Date: {new Date(run.payDate).toLocaleDateString()}
-                        </p>
-                      </div>
-                    </div>
- <div className="flex items-center space-x-4">
- <div className="text-right">
- <p className="font-semibold">${run.totalNetPay.toLocaleString()}</p>
- <p className="text-sm text-muted-foreground">Net Pay</p>
-                      </div>
- <Badge className={getStatusColor(run.status)}>
-                        {run.status}
-                      </Badge>
-                      <Button variant="outline" size="sm">
-                        View Details
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+ <Card className="rounded-lg overflow-hidden">
+ <div className="section-header border-b px-4 py-2.5">Recent payroll runs</div>
+ <CardContent className="p-0">
+              {payrollRuns.length === 0 ? (
+ <div className="text-center py-10 px-4">
+ <Calculator className="h-8 w-8 mx-auto mb-3 text-faint" />
+ <p className="text-sm font-medium">No payroll runs yet</p>
+ <p className="text-meta text-muted-foreground mt-1 mb-4">
+                    Runs appear here once payroll has been processed for a pay period.
+                  </p>
+ <Button variant="outline" size="sm" className="h-8 text-[12.5px]" onClick={handleRunPayroll}>
+ <Play className="h-3.5 w-3.5 mr-1.5" />
+                    Run Payroll
+                  </Button>
+                </div>
+              ) : (
+ <table className="w-full text-sm">
+ <thead className="bg-surface-subtle">
+                    <tr>
+ <th className="table-header-micro text-faint text-left px-4 py-2">Pay period</th>
+ <th className="table-header-micro text-faint text-left px-4 py-2">Employees</th>
+ <th className="table-header-micro text-faint text-left px-4 py-2">Pay date</th>
+ <th className="table-header-micro text-faint text-right px-4 py-2">Net pay</th>
+ <th className="table-header-micro text-faint text-left px-4 py-2">Status</th>
+ <th className="table-header-micro text-faint text-right px-4 py-2"><span className="sr-only">Actions</span></th>
+                    </tr>
+                  </thead>
+ <tbody className="divide-y divide-border-subtle">
+                    {payrollRuns.map((run) => (
+ <tr key={run.id} className="hover:bg-surface-subtle transition-colors duration-150">
+ <td className="px-4 py-2.5 font-medium whitespace-nowrap">
+                          {new Date(run.payPeriodStart).toLocaleDateString()} – {new Date(run.payPeriodEnd).toLocaleDateString()}
+                        </td>
+ <td className="px-4 py-2.5 text-muted-foreground">{run.employeeCount}</td>
+ <td className="px-4 py-2.5 text-muted-foreground whitespace-nowrap">
+                          {new Date(run.payDate).toLocaleDateString()}
+                        </td>
+ <td className="px-4 py-2.5 text-right font-semibold font-mono tabular-nums">
+                          ${run.totalNetPay.toLocaleString()}
+                        </td>
+ <td className="px-4 py-2.5">
+                          <StatusBadge label={statusLabel(run.status)} />
+                        </td>
+ <td className="px-4 py-2.5 text-right">
+ <Button variant="outline" size="sm" className="h-8 text-[12.5px]">
+                            View Details
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
 
  <TabsContent value="processing" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Processing Payroll Runs</CardTitle>
-              <CardDescription>
-                Currently processing payroll runs
-              </CardDescription>
-            </CardHeader>
+ <Card className="rounded-lg">
+ <div className="section-header border-b px-4 py-2.5">Processing payroll runs</div>
             <CardContent>
- <div className="text-center py-8 text-muted-foreground">
- <Calculator className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <p>No payroll runs currently processing</p>
+ <div className="text-center py-8">
+ <Calculator className="h-8 w-8 mx-auto mb-3 text-faint" />
+ <p className="text-sm font-medium">No payroll runs currently processing</p>
+ <p className="text-meta text-muted-foreground mt-1">
+                  When a run is being calculated it shows up here with live status.
+                </p>
               </div>
             </CardContent>
           </Card>
         </TabsContent>
 
  <TabsContent value="scheduled" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Scheduled Payroll Runs</CardTitle>
-              <CardDescription>
-                Upcoming scheduled payroll processing
-              </CardDescription>
-            </CardHeader>
+ <Card className="rounded-lg">
+ <div className="section-header border-b px-4 py-2.5">Scheduled payroll runs</div>
             <CardContent>
- <div className="text-center py-8 text-muted-foreground">
- <Calendar className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <p>No scheduled payroll runs</p>
- <Button variant="outline" className="mt-4">
+ <div className="text-center py-8">
+ <Calendar className="h-8 w-8 mx-auto mb-3 text-faint" />
+ <p className="text-sm font-medium">No scheduled payroll runs</p>
+ <p className="text-meta text-muted-foreground mt-1 mb-4">
+                  Schedule a run to process payroll automatically on pay day.
+                </p>
+ <Button variant="outline" size="sm" className="h-8 text-[12.5px]">
                   Schedule Payroll
                 </Button>
               </div>

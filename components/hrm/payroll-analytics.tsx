@@ -1,38 +1,31 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  Legend, 
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  Legend,
   ResponsiveContainer,
   LineChart,
   Line,
-  PieChart,
-  Pie,
-  Cell,
   Area,
   AreaChart
 } from 'recharts'
-import { 
-  DollarSign, 
-  TrendingUp, 
-  TrendingDown,
-  Users, 
-  Calendar,
+import {
   Download,
   FileText,
   BarChart3,
-  PieChart as PieChartIcon
+  PieChart as PieChartIcon,
+  Building2
 } from "lucide-react"
 
 interface PayrollAnalyticsProps {
@@ -132,18 +125,29 @@ export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
     fetchPayrollData()
   }, [timeRange, department])
 
-  const colors = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6']
+  const maxDeptCost = Math.max(1, ...departmentCosts.map(d => d.value))
+  const totalDeptCost = departmentCosts.reduce((sum, d) => sum + d.value, 0)
+
+  if (loading) {
+    return (
+ <div className={`space-y-6 ${className ?? ''}`}>
+ <Skeleton className="h-8 w-56" />
+ <Skeleton className="h-24 w-full rounded-lg" />
+ <Skeleton className="h-72 w-full rounded-lg" />
+      </div>
+    )
+  }
 
   return (
  <div className={className}>
- <div className="flex justify-between items-center mb-6">
+ <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
         <div>
- <h1 className="text-2xl font-bold text-foreground">Payroll Analytics</h1>
- <p className="text-muted-foreground">Analyze payroll costs and trends</p>
+ <h1 className="page-title">Payroll Analytics</h1>
+ <p className="text-meta text-muted-foreground mt-0.5">Analyze payroll costs and trends</p>
         </div>
- <div className="flex space-x-2">
+ <div className="flex flex-wrap gap-2">
           <Select value={timeRange} onValueChange={setTimeRange}>
- <SelectTrigger className="w-40">
+ <SelectTrigger className="w-40 h-8 text-[12.5px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -154,7 +158,7 @@ export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
             </SelectContent>
           </Select>
           <Select value={department} onValueChange={setDepartment}>
- <SelectTrigger className="w-40">
+ <SelectTrigger className="w-40 h-8 text-[12.5px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -164,40 +168,27 @@ export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
               <SelectItem value="marketing">Marketing</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline">
- <Download className="h-4 w-4 mr-2" />
+ <Button variant="outline" size="sm" className="h-8 text-[12.5px]">
+ <Download className="h-3.5 w-3.5 mr-1.5" />
             Export
           </Button>
         </div>
       </div>
 
-      {/* Key Metrics */}
- <div className="grid gap-6 mb-8 md:grid-cols-2 lg:grid-cols-4">
+      {/* KPI strip */}
+ <div className="rounded-lg border bg-card grid grid-cols-2 md:grid-cols-4 divide-x divide-border-subtle mb-6">
         {payrollMetrics.map((metric) => (
-          <Card key={metric.metric}>
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">{metric.metric}</CardTitle>
- <DollarSign className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
- <div className="text-2xl font-bold">
-                {metric.metric.includes('Rate') ? `${metric.value}%` : 
-                 metric.metric.includes('Count') ? metric.value.toLocaleString() :
-                 `$${metric.value.toLocaleString()}`}
-              </div>
- <div className="flex items-center text-xs text-muted-foreground">
-                {metric.trend === 'up' ? (
- <TrendingUp className="h-3 w-3 text-green-500 mr-1" />
-                ) : (
- <TrendingDown className="h-3 w-3 text-red-500 mr-1" />
-                )}
- <span className={metric.trend === 'up' ? 'text-green-500' : 'text-red-500'}>
-                  {metric.change > 0 ? '+' : ''}{metric.change}%
-                </span>
- <span className="ml-1">from last period</span>
-              </div>
-            </CardContent>
-          </Card>
+ <div key={metric.metric} className="px-4 py-3">
+ <p className="table-header-micro text-faint">{metric.metric}</p>
+ <p className="text-xl font-semibold mt-1">
+              {metric.metric.includes('Rate') ? `${metric.value}%` :
+               metric.metric.includes('Count') ? metric.value.toLocaleString() :
+               `$${metric.value.toLocaleString()}`}
+            </p>
+ <p className="text-meta text-muted-foreground">
+              {metric.change > 0 ? '+' : ''}{metric.change}% from last period
+            </p>
+          </div>
         ))}
       </div>
 
@@ -209,48 +200,48 @@ export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
         </TabsList>
 
  <TabsContent value="trends" className="space-y-4">
- <div className="grid gap-6 lg:grid-cols-2">
+ <div className="grid gap-4 lg:grid-cols-2">
             {/* Payroll Trends Chart */}
- <Card className="lg:col-span-2">
-              <CardHeader>
-                <CardTitle>Monthly Payroll Trends</CardTitle>
-                <CardDescription>
-                  Gross pay, net pay, taxes, and deductions over time
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={400}>
+ <Card className="lg:col-span-2 rounded-lg">
+ <div className="section-header border-b px-4 py-2.5">
+                Monthly payroll trends
+ <span className="text-meta text-muted-foreground font-normal ml-2">gross pay, taxes and deductions over time</span>
+              </div>
+ <CardContent className="pt-4">
+                <ResponsiveContainer width="100%" height={360}>
                   <AreaChart data={payrollTrends}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" />
-                    <YAxis tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`} />
-                    <Tooltip 
+ <XAxis dataKey="month" tickLine={false} axisLine={false} fontSize={11} />
+                    <YAxis tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`} tickLine={false} axisLine={false} fontSize={11} />
+                    <Tooltip
                       formatter={(value) => [`$${value.toLocaleString()}`, '']}
                       labelFormatter={(label) => `Month: ${label}`}
                     />
                     <Legend />
-                    <Area 
-                      type="monotone" 
-                      dataKey="grossPay" 
-                      stackId="1" 
-                      stroke="#3b82f6" 
-                      fill="#3b82f6" 
+                    <Area
+                      type="monotone"
+                      dataKey="grossPay"
+                      stackId="1"
+                      stroke="#2563eb"
+                      fill="#2563eb"
+                      fillOpacity={0.15}
                       name="Gross Pay"
                     />
-                    <Area 
-                      type="monotone" 
-                      dataKey="taxes" 
-                      stackId="2" 
-                      stroke="#ef4444" 
-                      fill="#ef4444" 
+                    <Area
+                      type="monotone"
+                      dataKey="taxes"
+                      stackId="2"
+                      stroke="#bf3229"
+                      fill="#bf3229"
+                      fillOpacity={0.15}
                       name="Taxes"
                     />
-                    <Area 
-                      type="monotone" 
-                      dataKey="deductions" 
-                      stackId="3" 
-                      stroke="#f59e0b" 
-                      fill="#f59e0b" 
+                    <Area
+                      type="monotone"
+                      dataKey="deductions"
+                      stackId="3"
+                      stroke="#9a6700"
+                      fill="#9a6700"
+                      fillOpacity={0.15}
                       name="Deductions"
                     />
                   </AreaChart>
@@ -259,26 +250,23 @@ export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
             </Card>
 
             {/* Net Pay Growth */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Net Pay Growth</CardTitle>
-                <CardDescription>
-                  Monthly net pay trends
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
+ <Card className="rounded-lg">
+ <div className="section-header border-b px-4 py-2.5">
+                Net pay growth
+ <span className="text-meta text-muted-foreground font-normal ml-2">monthly net pay</span>
+              </div>
+ <CardContent className="pt-4">
+                <ResponsiveContainer width="100%" height={280}>
                   <LineChart data={payrollTrends}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" />
-                    <YAxis tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`} />
+ <XAxis dataKey="month" tickLine={false} axisLine={false} fontSize={11} />
+                    <YAxis tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`} tickLine={false} axisLine={false} fontSize={11} />
                     <Tooltip formatter={(value) => [`$${value.toLocaleString()}`, 'Net Pay']} />
-                    <Line 
-                      type="monotone" 
-                      dataKey="netPay" 
-                      stroke="#10b981" 
-                      strokeWidth={3}
-                      dot={{ fill: '#10b981', strokeWidth: 2, r: 4 }}
+                    <Line
+                      type="monotone"
+                      dataKey="netPay"
+                      stroke="#0f7a41"
+                      strokeWidth={2}
+                      dot={false}
                     />
                   </LineChart>
                 </ResponsiveContainer>
@@ -286,28 +274,26 @@ export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
             </Card>
 
             {/* Tax Rate Analysis */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Tax Rate Analysis</CardTitle>
-                <CardDescription>
-                  Effective tax rates over time
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
+ <Card className="rounded-lg">
+ <div className="section-header border-b px-4 py-2.5">
+                Tax rate analysis
+ <span className="text-meta text-muted-foreground font-normal ml-2">effective tax rate by month</span>
+              </div>
+ <CardContent className="pt-4">
+                <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={payrollTrends}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" />
-                    <YAxis tickFormatter={(value) => `${value}%`} />
-                    <Tooltip 
+ <XAxis dataKey="month" tickLine={false} axisLine={false} fontSize={11} />
+                    <YAxis tickFormatter={(value) => `${value}%`} tickLine={false} axisLine={false} fontSize={11} />
+                    <Tooltip
                       formatter={(value, name, props) => [
-                        `${((props.payload.taxes / props.payload.grossPay) * 100).toFixed(1)}%`, 
+                        `${((props.payload.taxes / props.payload.grossPay) * 100).toFixed(1)}%`,
                         'Tax Rate'
-                      ]} 
+                      ]}
                     />
-                    <Bar 
+                    <Bar
                       dataKey={(entry) => (entry.taxes / entry.grossPay) * 100}
-                      fill="#ef4444" 
+                      fill="#bf3229"
+                      radius={[3, 3, 0, 0]}
                       name="Tax Rate"
                     />
                   </BarChart>
@@ -318,103 +304,121 @@ export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
         </TabsContent>
 
  <TabsContent value="departments" className="space-y-4">
- <div className="grid gap-6 lg:grid-cols-2">
-            {/* Department Cost Distribution */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Payroll by Department</CardTitle>
-                <CardDescription>
-                  Annual payroll costs distribution
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
-                  <PieChart>
-                    <Pie
-                      data={departmentCosts}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                      outerRadius={80}
-                      fill="#8884d8"
-                      dataKey="value"
-                    >
-                      {departmentCosts.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip formatter={(value) => [`$${value.toLocaleString()}`, 'Annual Cost']} />
-                  </PieChart>
-                </ResponsiveContainer>
+ <div className="grid gap-4 lg:grid-cols-2">
+            {/* Department Cost Distribution — CSS bars */}
+ <Card className="rounded-lg">
+ <div className="section-header border-b px-4 py-2.5">
+                Payroll by department
+ <span className="text-meta text-muted-foreground font-normal ml-2">annual cost share</span>
+              </div>
+ <CardContent className="pt-4">
+                {departmentCosts.length === 0 ? (
+ <div className="text-center py-8">
+ <Building2 className="h-8 w-8 mx-auto mb-3 text-faint" />
+ <p className="text-sm font-medium">No department cost data</p>
+ <p className="text-meta text-muted-foreground mt-1">
+                      Costs appear once employees with salaries are assigned to departments.
+                    </p>
+                  </div>
+                ) : (
+ <div className="space-y-3">
+                    {departmentCosts.map((dept) => {
+                      const share = totalDeptCost > 0 ? (dept.value / totalDeptCost) * 100 : 0
+                      return (
+ <div key={dept.name}>
+ <div className="flex items-baseline justify-between mb-1">
+ <span className="text-[12.5px] font-medium">{dept.name}</span>
+ <span className="text-meta text-muted-foreground">
+                              ${dept.value.toLocaleString()} · {share.toFixed(0)}%
+                            </span>
+                          </div>
+ <div className="h-2 rounded-full bg-surface-subtle overflow-hidden">
+                            <div
+ className="h-full rounded-full bg-primary transition-all duration-150"
+                              style={{ width: `${(dept.value / maxDeptCost) * 100}%` }}
+                            />
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
               </CardContent>
             </Card>
 
-            {/* Cost per Employee by Department */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Cost per Employee</CardTitle>
-                <CardDescription>
-                  Average annual cost per employee by department
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={departmentCosts} layout="horizontal">
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis 
-                      type="number" 
-                      tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`} 
-                    />
-                    <YAxis type="category" dataKey="name" width={80} />
-                    <Tooltip 
-                      formatter={(value, name, props) => [
-                        `$${(props.payload.value / props.payload.employees).toLocaleString()}`, 
-                        'Cost per Employee'
-                      ]} 
-                    />
-                    <Bar 
-                      dataKey={(entry) => entry.value / entry.employees}
-                      fill="#3b82f6" 
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
+            {/* Cost per Employee by Department — CSS bars */}
+ <Card className="rounded-lg">
+ <div className="section-header border-b px-4 py-2.5">
+                Cost per employee
+ <span className="text-meta text-muted-foreground font-normal ml-2">average annual cost by department</span>
+              </div>
+ <CardContent className="pt-4">
+                {departmentCosts.length === 0 ? (
+ <div className="text-center py-8">
+ <Building2 className="h-8 w-8 mx-auto mb-3 text-faint" />
+ <p className="text-sm font-medium">No department data</p>
+ <p className="text-meta text-muted-foreground mt-1">
+                      Add employees to departments to compare average cost.
+                    </p>
+                  </div>
+                ) : (
+ <div className="space-y-3">
+                    {(() => {
+                      const perEmployee = departmentCosts.map(d => ({
+                        name: d.name,
+                        avg: d.employees > 0 ? d.value / d.employees : 0,
+                      }))
+                      const maxAvg = Math.max(1, ...perEmployee.map(d => d.avg))
+                      return perEmployee.map((dept) => (
+ <div key={dept.name}>
+ <div className="flex items-baseline justify-between mb-1">
+ <span className="text-[12.5px] font-medium">{dept.name}</span>
+ <span className="text-meta text-muted-foreground">
+                              ${Math.round(dept.avg).toLocaleString()} / employee
+                            </span>
+                          </div>
+ <div className="h-2 rounded-full bg-surface-subtle overflow-hidden">
+                            <div
+ className="h-full rounded-full bg-violet transition-all duration-150"
+                              style={{ width: `${(dept.avg / maxAvg) * 100}%` }}
+                            />
+                          </div>
+                        </div>
+                      ))
+                    })()}
+                  </div>
+                )}
               </CardContent>
             </Card>
 
             {/* Department Summary Table */}
- <Card className="lg:col-span-2">
-              <CardHeader>
-                <CardTitle>Department Summary</CardTitle>
-                <CardDescription>
-                  Detailed breakdown by department
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
+ <Card className="lg:col-span-2 rounded-lg overflow-hidden">
+ <div className="section-header border-b px-4 py-2.5">Department summary</div>
+ <CardContent className="p-0">
  <div className="overflow-x-auto">
  <table className="w-full text-sm">
-                    <thead>
- <tr className="border-b">
- <th className="text-left p-2">Department</th>
- <th className="text-right p-2">Employees</th>
- <th className="text-right p-2">Annual Cost</th>
- <th className="text-right p-2">Avg Salary</th>
- <th className="text-right p-2">% of Total</th>
+ <thead className="bg-surface-subtle">
+                      <tr>
+ <th className="table-header-micro text-faint text-left px-4 py-2">Department</th>
+ <th className="table-header-micro text-faint text-right px-4 py-2">Employees</th>
+ <th className="table-header-micro text-faint text-right px-4 py-2">Annual cost</th>
+ <th className="table-header-micro text-faint text-right px-4 py-2">Avg salary</th>
+ <th className="table-header-micro text-faint text-right px-4 py-2">% of total</th>
                       </tr>
                     </thead>
-                    <tbody>
-                      {departmentCosts.map((dept, index) => {
+ <tbody className="divide-y divide-border-subtle">
+                      {departmentCosts.map((dept) => {
                         const totalPayroll = departmentCosts.reduce((sum, d) => sum + d.value, 0)
-                        const percentage = (dept.value / totalPayroll) * 100
-                        const avgSalary = dept.value / dept.employees
-                        
+                        const percentage = totalPayroll > 0 ? (dept.value / totalPayroll) * 100 : 0
+                        const avgSalary = dept.employees > 0 ? dept.value / dept.employees : 0
+
                         return (
- <tr key={dept.name} className="border-b">
- <td className="p-2 font-medium">{dept.name}</td>
- <td className="text-right p-2">{dept.employees}</td>
- <td className="text-right p-2">${dept.value.toLocaleString()}</td>
- <td className="text-right p-2">${avgSalary.toLocaleString()}</td>
- <td className="text-right p-2">{percentage.toFixed(1)}%</td>
+ <tr key={dept.name} className="hover:bg-surface-subtle transition-colors duration-150">
+ <td className="px-4 py-2.5 font-medium">{dept.name}</td>
+ <td className="text-right px-4 py-2.5 text-muted-foreground">{dept.employees}</td>
+ <td className="text-right px-4 py-2.5 font-mono tabular-nums">${dept.value.toLocaleString()}</td>
+ <td className="text-right px-4 py-2.5 font-mono tabular-nums">${avgSalary.toLocaleString()}</td>
+ <td className="text-right px-4 py-2.5 text-muted-foreground">{percentage.toFixed(1)}%</td>
                           </tr>
                         )
                       })}
@@ -427,95 +431,83 @@ export function PayrollAnalytics({ className }: PayrollAnalyticsProps) {
         </TabsContent>
 
  <TabsContent value="reports" className="space-y-4">
- <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <Card>
-              <CardHeader>
- <CardTitle className="flex items-center">
- <FileText className="h-5 w-5 mr-2" />
-                  Payroll Summary
-                </CardTitle>
-                <CardDescription>
-                  Monthly payroll summary report
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
- <div className="space-y-2 text-sm">
+ <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+ <Card className="rounded-lg">
+ <div className="section-header border-b px-4 py-2.5 flex items-center gap-2">
+ <FileText className="h-4 w-4 text-muted-foreground" />
+                Payroll summary
+              </div>
+ <CardContent className="pt-4">
+ <p className="text-meta text-muted-foreground mb-3">Monthly payroll summary report</p>
+ <div className="space-y-2 text-[12.5px]">
  <div className="flex justify-between">
-                    <span>Format:</span>
-                    <Badge variant="outline">PDF, Excel</Badge>
+ <span className="text-muted-foreground">Format</span>
+ <Badge variant="outline" className="rounded-[5px] text-[11px]">PDF, Excel</Badge>
                   </div>
  <div className="flex justify-between">
-                    <span>Frequency:</span>
+ <span className="text-muted-foreground">Frequency</span>
                     <span>Monthly</span>
                   </div>
  <div className="flex justify-between">
-                    <span>Last Generated:</span>
+ <span className="text-muted-foreground">Last generated</span>
                     <span>Dec 31, 2024</span>
                   </div>
                 </div>
- <Button className="w-full mt-4" variant="outline">
+ <Button className="w-full mt-4 h-8 text-[12.5px]" variant="outline" size="sm">
                   Generate Report
                 </Button>
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader>
- <CardTitle className="flex items-center">
- <BarChart3 className="h-5 w-5 mr-2" />
-                  Tax Report
-                </CardTitle>
-                <CardDescription>
-                  Tax withholdings and compliance
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
- <div className="space-y-2 text-sm">
+ <Card className="rounded-lg">
+ <div className="section-header border-b px-4 py-2.5 flex items-center gap-2">
+ <BarChart3 className="h-4 w-4 text-muted-foreground" />
+                Tax report
+              </div>
+ <CardContent className="pt-4">
+ <p className="text-meta text-muted-foreground mb-3">Tax withholdings and compliance</p>
+ <div className="space-y-2 text-[12.5px]">
  <div className="flex justify-between">
-                    <span>Format:</span>
-                    <Badge variant="outline">PDF, CSV</Badge>
+ <span className="text-muted-foreground">Format</span>
+ <Badge variant="outline" className="rounded-[5px] text-[11px]">PDF, CSV</Badge>
                   </div>
  <div className="flex justify-between">
-                    <span>Frequency:</span>
+ <span className="text-muted-foreground">Frequency</span>
                     <span>Quarterly</span>
                   </div>
  <div className="flex justify-between">
-                    <span>Last Generated:</span>
+ <span className="text-muted-foreground">Last generated</span>
                     <span>Q4 2024</span>
                   </div>
                 </div>
- <Button className="w-full mt-4" variant="outline">
+ <Button className="w-full mt-4 h-8 text-[12.5px]" variant="outline" size="sm">
                   Generate Report
                 </Button>
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader>
- <CardTitle className="flex items-center">
- <PieChartIcon className="h-5 w-5 mr-2" />
-                  Labor Cost Analysis
-                </CardTitle>
-                <CardDescription>
-                  Department and project costs
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
- <div className="space-y-2 text-sm">
+ <Card className="rounded-lg">
+ <div className="section-header border-b px-4 py-2.5 flex items-center gap-2">
+ <PieChartIcon className="h-4 w-4 text-muted-foreground" />
+                Labor cost analysis
+              </div>
+ <CardContent className="pt-4">
+ <p className="text-meta text-muted-foreground mb-3">Department and project costs</p>
+ <div className="space-y-2 text-[12.5px]">
  <div className="flex justify-between">
-                    <span>Format:</span>
-                    <Badge variant="outline">Excel, PDF</Badge>
+ <span className="text-muted-foreground">Format</span>
+ <Badge variant="outline" className="rounded-[5px] text-[11px]">Excel, PDF</Badge>
                   </div>
  <div className="flex justify-between">
-                    <span>Frequency:</span>
+ <span className="text-muted-foreground">Frequency</span>
                     <span>Monthly</span>
                   </div>
  <div className="flex justify-between">
-                    <span>Last Generated:</span>
+ <span className="text-muted-foreground">Last generated</span>
                     <span>Dec 30, 2024</span>
                   </div>
                 </div>
- <Button className="w-full mt-4" variant="outline">
+ <Button className="w-full mt-4 h-8 text-[12.5px]" variant="outline" size="sm">
                   Generate Report
                 </Button>
               </CardContent>

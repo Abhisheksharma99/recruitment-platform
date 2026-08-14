@@ -14,12 +14,31 @@ import { Progress } from "@/components/ui/progress"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Checkbox } from "@/components/ui/checkbox"
-import { 
-  Plus, Trash2, Wand2, Send, Sparkles, X, Eye, Save, 
-  Clock, Users, Target, Mail, Settings, Copy, FileText,
+import {
+  Plus, Trash2, Wand2, Send, Sparkles, X, Eye, Save,
+  Clock, Users, Mail, Settings, Copy, FileText,
   Calendar, AlertCircle, CheckCircle, Info, Filter
 } from "lucide-react"
+import { Skeleton } from "@/components/ui/skeleton"
+import { cn } from "@/lib/utils"
 import { toast } from "sonner"
+
+const AVATAR_TINTS = [
+  "bg-primary-soft text-primary",
+  "bg-violet-soft text-violet",
+  "bg-success-soft text-success",
+  "bg-warning-soft text-warning",
+]
+
+function initialsOf(name: string) {
+  return name
+    .split(" ")
+    .map((part) => part[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase()
+}
 
 interface Question {
   id: string
@@ -494,24 +513,20 @@ export function EnhancedTestAssignmentPage() {
 
   return (
  <div className="container mx-auto py-6 space-y-6">
- <div className="flex items-center justify-between">
+ <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-2">
- <Target className="h-8 w-8 text-primary" />
-            Enhanced Test Assignment
-          </h1>
- <p className="text-muted-foreground mt-1">
-            Create, customize, and assign comprehensive assessments with advanced AI features
+ <h1 className="page-title">Assign assessment</h1>
+ <p className="text-[12.5px] text-muted-foreground mt-0.5">
+            Create, customize, and assign assessments with AI-generated questions
           </p>
         </div>
  <div className="flex items-center gap-2">
- <Badge variant="secondary" className="px-3 py-1">
-            Step {currentStep}/4
-          </Badge>
-          <Button 
-            variant="outline" 
+ <span className="text-meta text-faint tabular-nums">Step {currentStep} of 4</span>
+          <Button
+            variant="outline"
             onClick={() => setPreviewMode(!previewMode)}
             disabled={questions.length === 0}
+ className="h-8 text-[12.5px]"
           >
  <Eye className="w-4 h-4 mr-2" />
             Preview
@@ -546,17 +561,14 @@ export function EnhancedTestAssignmentPage() {
  <TabsContent value="1" className="space-y-6">
  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Basic Configuration */}
- <Card className="lg:col-span-2">
-              <CardHeader>
- <CardTitle className="flex items-center gap-2">
- <Settings className="w-5 h-5" />
-                  Test Configuration
-                </CardTitle>
-                <CardDescription>
+ <Card className="lg:col-span-2 rounded-lg">
+ <CardHeader className="border-b px-4 py-2.5 space-y-0.5">
+ <CardTitle className="section-header">Test configuration</CardTitle>
+ <CardDescription className="text-meta">
                   Define the basic parameters for your assessment
                 </CardDescription>
               </CardHeader>
- <CardContent className="space-y-6">
+ <CardContent className="space-y-6 px-4 py-4">
  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
  <div className="space-y-2">
                     <Label htmlFor="testTitle">Test Title *</Label>
@@ -790,11 +802,11 @@ export function EnhancedTestAssignmentPage() {
 
             {/* Job Integration & Templates */}
  <div className="space-y-6">
-              <Card>
-                <CardHeader>
- <CardTitle className="text-lg">Job Integration</CardTitle>
+ <Card className="rounded-lg">
+ <CardHeader className="border-b px-4 py-2.5">
+ <CardTitle className="section-header">Job integration</CardTitle>
                 </CardHeader>
- <CardContent className="space-y-4">
+ <CardContent className="space-y-4 px-4 py-4">
  <div className="space-y-2">
                     <Label htmlFor="job">Link to Job Opening</Label>
                     <Select value={selectedJob} onValueChange={handleJobSelection} disabled={loadingJobs}>
@@ -830,11 +842,11 @@ export function EnhancedTestAssignmentPage() {
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
- <CardTitle className="text-lg">Test Templates</CardTitle>
+ <Card className="rounded-lg">
+ <CardHeader className="border-b px-4 py-2.5">
+ <CardTitle className="section-header">Test templates</CardTitle>
                 </CardHeader>
- <CardContent className="space-y-4">
+ <CardContent className="space-y-4 px-4 py-4">
  <div className="flex items-center space-x-2">
                     <Checkbox
                       id="useTemplate"
@@ -893,12 +905,12 @@ export function EnhancedTestAssignmentPage() {
                 if (!difficulty) setDifficulty("mid")
                 toast.success("Quick start values filled! You can now use AI generation.")
               }}
- className="flex items-center gap-2"
+ className="flex items-center gap-2 h-8 text-[12.5px]"
             >
  <Sparkles className="w-4 h-4" />
               Quick Start
             </Button>
-            <Button onClick={() => setCurrentStep(2)} disabled={!testTitle || !role}>
+ <Button onClick={() => setCurrentStep(2)} disabled={!testTitle || !role} className="h-8 text-[12.5px]">
               Next: Content Creation
             </Button>
           </div>
@@ -908,17 +920,17 @@ export function EnhancedTestAssignmentPage() {
  <TabsContent value="2" className="space-y-6">
  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* AI Generation Panel */}
-            <Card>
-              <CardHeader>
- <CardTitle className="flex items-center gap-2">
- <Sparkles className="w-5 h-5 text-primary" />
-                  AI Question Generator
+ <Card className="rounded-lg">
+ <CardHeader className="border-b px-4 py-2.5 space-y-0.5">
+ <CardTitle className="section-header flex items-center gap-1.5">
+ <Sparkles className="w-3.5 h-3.5 text-primary" />
+                  AI question generator
                 </CardTitle>
-                <CardDescription>
-                  Generate questions using advanced AI based on your requirements
+ <CardDescription className="text-meta">
+                  Generate questions using AI based on your requirements
                 </CardDescription>
               </CardHeader>
- <CardContent className="space-y-4">
+ <CardContent className="space-y-4 px-4 py-4">
  <div className="flex items-center justify-between">
  <Label htmlFor="useAI" className="text-sm font-medium">AI-Powered Generation</Label>
                   <Switch
@@ -1047,8 +1059,8 @@ export function EnhancedTestAssignmentPage() {
                       }
                       
                       return (
- <div className="text-xs text-blue-600 bg-blue-50 p-2 rounded">
-                          📊 Will generate <strong>{breakdown}</strong> based on {duration}min duration
+ <div className="text-meta text-primary bg-primary-soft border border-primary-soft-border p-2 rounded-md">
+                          Will generate <strong>{breakdown}</strong> based on {duration}min duration
                         </div>
                       )
                     })()}
@@ -1059,33 +1071,33 @@ export function EnhancedTestAssignmentPage() {
 
             {/* Questions Panel */}
  <div className="lg:col-span-2 space-y-4">
-              <Card>
-                <CardHeader>
- <div className="flex items-center justify-between">
-                    <div>
-                      <CardTitle>Test Questions ({questions.length})</CardTitle>
-                      <CardDescription>
-                        Total Points: {totalPoints} | Avg. Time: {averageTimePerQuestion.toFixed(1)}min/question
+ <Card className="rounded-lg">
+ <CardHeader className="border-b px-4 py-2.5">
+ <div className="flex flex-wrap items-center justify-between gap-2">
+ <div className="space-y-0.5">
+ <CardTitle className="section-header">Test questions ({questions.length})</CardTitle>
+ <CardDescription className="text-meta">
+                        {totalPoints} points · avg {averageTimePerQuestion.toFixed(1)} min/question
                       </CardDescription>
                     </div>
  <div className="flex gap-2">
-                      <Button onClick={addMCQQuestion} size="sm" variant="outline">
+ <Button onClick={addMCQQuestion} variant="outline" className="h-8 text-[12.5px]">
  <Plus className="w-4 h-4 mr-2" />
                         MCQ
                       </Button>
-                      <Button onClick={addCodingQuestion} size="sm" variant="outline">
+ <Button onClick={addCodingQuestion} variant="outline" className="h-8 text-[12.5px]">
  <Plus className="w-4 h-4 mr-2" />
                         Coding
                       </Button>
                     </div>
                   </div>
                 </CardHeader>
-                <CardContent>
+ <CardContent className="px-4 py-4">
                   {questions.length === 0 ? (
- <div className="text-center py-12 text-muted-foreground">
- <FileText className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                      <p>No questions added yet</p>
- <p className="text-sm">Add questions manually or generate with AI</p>
+ <div className="flex flex-col items-center justify-center gap-1.5 py-12 text-center">
+ <FileText className="w-8 h-8 text-faint" />
+ <p className="text-[13px] font-medium text-foreground">No questions added yet</p>
+ <p className="text-meta text-muted-foreground">Add questions manually or generate them with AI</p>
                     </div>
                   ) : (
  <div className="space-y-4">
@@ -1223,10 +1235,10 @@ export function EnhancedTestAssignmentPage() {
           </div>
 
  <div className="flex justify-between">
-            <Button variant="outline" onClick={() => setCurrentStep(1)}>
+ <Button variant="outline" onClick={() => setCurrentStep(1)} className="h-8 text-[12.5px]">
               Previous: Setup
             </Button>
-            <Button onClick={() => setCurrentStep(3)} disabled={questions.length === 0}>
+ <Button onClick={() => setCurrentStep(3)} disabled={questions.length === 0} className="h-8 text-[12.5px]">
               Next: Select Candidates
             </Button>
           </div>
@@ -1235,11 +1247,11 @@ export function EnhancedTestAssignmentPage() {
         {/* Step 3: Candidate Selection */}
  <TabsContent value="3" className="space-y-6">
  <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
- <Card className="lg:col-span-1">
-              <CardHeader>
- <CardTitle className="text-lg">Selection Options</CardTitle>
+ <Card className="lg:col-span-1 rounded-lg">
+ <CardHeader className="border-b px-4 py-2.5">
+ <CardTitle className="section-header">Selection options</CardTitle>
               </CardHeader>
- <CardContent className="space-y-4">
+ <CardContent className="space-y-4 px-4 py-4">
  <div className="flex items-center space-x-2">
                   <Checkbox
                     id="bulkMode"
@@ -1276,57 +1288,67 @@ export function EnhancedTestAssignmentPage() {
               </CardContent>
             </Card>
 
- <Card className="lg:col-span-3">
-              <CardHeader>
-                <CardTitle>Available Candidates ({candidates.length})</CardTitle>
-                <CardDescription>
+ <Card className="lg:col-span-3 rounded-lg">
+ <CardHeader className="border-b px-4 py-2.5 space-y-0.5">
+ <CardTitle className="section-header">Available candidates ({candidates.length})</CardTitle>
+ <CardDescription className="text-meta">
                   {bulkMode ? "Select multiple candidates for bulk assignment" : "Choose a candidate for this test"}
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+ <CardContent className="p-0">
                 {loadingCandidates ? (
- <div className="text-center py-8">Loading candidates...</div>
+ <div className="space-y-2 px-4 py-4">
+ <Skeleton className="h-10 w-full" />
+ <Skeleton className="h-10 w-full" />
+ <Skeleton className="h-10 w-full" />
+                  </div>
                 ) : candidates.length === 0 ? (
-                  <Alert>
- <AlertCircle className="h-4 w-4" />
-                    <AlertDescription>
-                      No candidates found. Please add candidates to your organization first.
-                    </AlertDescription>
-                  </Alert>
+ <div className="flex flex-col items-center justify-center gap-1.5 py-12 text-center">
+ <Users className="w-8 h-8 text-faint" />
+ <p className="text-[13px] font-medium text-foreground">No candidates found</p>
+ <p className="text-meta text-muted-foreground">Add candidates to your organization to assign assessments.</p>
+                    </div>
                 ) : (
- <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {candidates.map((candidate) => {
+ <div className="divide-y divide-border-subtle">
+                    {candidates.map((candidate, index) => {
                       const isSelected = selectedCandidates.includes(candidate.id)
                       return (
-                        <Card 
+                        <button
+                          type="button"
                           key={candidate.id}
- className={`cursor-pointer transition-all ${
-                            isSelected 
-                              ? 'ring-2 ring-primary bg-primary/5' 
-                              : 'hover:shadow-md'
-                          }`}
                           onClick={() => toggleCandidateSelection(candidate.id)}
+ className={cn(
+ "flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors duration-150",
+                            isSelected
+ ? "bg-accent text-accent-foreground"
+ : "hover:bg-surface-subtle"
+                          )}
                         >
- <CardContent className="p-4">
- <div className="flex items-start justify-between">
- <div className="flex-1">
- <h4 className="font-medium">{candidate.name}</h4>
- <p className="text-sm text-muted-foreground">{candidate.email}</p>
-                                {candidate.location && (
- <p className="text-xs text-muted-foreground mt-1">{candidate.location}</p>
-                                )}
-                                {candidate.experience && (
- <Badge variant="outline" className="text-xs mt-2">
-                                    {candidate.experience} years exp
-                                  </Badge>
-                                )}
-                              </div>
-                              {isSelected && (
- <CheckCircle className="w-5 h-5 text-primary" />
-                              )}
-                            </div>
-                          </CardContent>
-                        </Card>
+                          <span
+                            aria-hidden
+ className={cn(
+ "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold",
+                              AVATAR_TINTS[index % AVATAR_TINTS.length]
+                            )}
+                          >
+                            {initialsOf(candidate.name)}
+                          </span>
+ <span className="min-w-0 flex-1">
+ <span className="block truncate text-[13px] font-medium">{candidate.name}</span>
+ <span className="block truncate text-meta text-muted-foreground">
+                              {candidate.email}
+ {candidate.location ? ` · ${candidate.location}` : ""}
+                            </span>
+                          </span>
+                          {candidate.experience ? (
+ <span className="text-meta text-muted-foreground whitespace-nowrap">
+                              {candidate.experience} yrs exp
+                            </span>
+                          ) : null}
+                          {isSelected && (
+ <CheckCircle className="w-4 h-4 shrink-0 text-primary" />
+                          )}
+                        </button>
                       )
                     })}
                   </div>
@@ -1336,12 +1358,13 @@ export function EnhancedTestAssignmentPage() {
           </div>
 
  <div className="flex justify-between">
-            <Button variant="outline" onClick={() => setCurrentStep(2)}>
+ <Button variant="outline" onClick={() => setCurrentStep(2)} className="h-8 text-[12.5px]">
               Previous: Content
             </Button>
-            <Button 
-              onClick={() => setCurrentStep(4)} 
+            <Button
+              onClick={() => setCurrentStep(4)}
               disabled={selectedCandidates.length === 0}
+ className="h-8 text-[12.5px]"
             >
               Next: Review & Send
             </Button>
@@ -1351,14 +1374,14 @@ export function EnhancedTestAssignmentPage() {
         {/* Step 4: Review & Send */}
  <TabsContent value="4" className="space-y-6">
  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
- <Card className="lg:col-span-2">
-              <CardHeader>
- <CardTitle className="flex items-center gap-2">
- <CheckCircle className="w-5 h-5 text-green-600" />
-                  Test Summary
+ <Card className="lg:col-span-2 rounded-lg">
+ <CardHeader className="border-b px-4 py-2.5">
+ <CardTitle className="section-header flex items-center gap-1.5">
+ <CheckCircle className="w-3.5 h-3.5 text-success" />
+                  Test summary
                 </CardTitle>
               </CardHeader>
- <CardContent className="space-y-6">
+ <CardContent className="space-y-6 px-4 py-4">
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
  <Label className="text-sm font-medium">Test Title</Label>
@@ -1397,7 +1420,7 @@ export function EnhancedTestAssignmentPage() {
                     {selectedCandidates.map(candidateId => {
                       const candidate = candidates.find(c => c.id === candidateId)
                       return candidate ? (
- <div key={candidate.id} className="flex items-center gap-2 p-2 bg-muted rounded">
+ <div key={candidate.id} className="flex items-center gap-2 p-2 bg-surface-subtle border border-border-subtle rounded-md">
  <Mail className="w-4 h-4 text-muted-foreground" />
  <span className="font-medium">{candidate.name}</span>
  <span className="text-sm text-muted-foreground">({candidate.email})</span>
@@ -1414,7 +1437,7 @@ export function EnhancedTestAssignmentPage() {
                       {(() => {
                         const job = jobs.find(j => j.id === selectedJob)
                         return job ? (
- <div className="p-2 bg-muted rounded">
+ <div className="p-2 bg-surface-subtle border border-border-subtle rounded-md">
  <p className="font-medium">{job.title}</p>
  <p className="text-sm text-muted-foreground">{job.department} • {job.companyName}</p>
                           </div>
@@ -1437,17 +1460,17 @@ export function EnhancedTestAssignmentPage() {
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader>
- <CardTitle className="text-lg">Notification Preview</CardTitle>
+ <Card className="rounded-lg">
+ <CardHeader className="border-b px-4 py-2.5">
+ <CardTitle className="section-header">Notification preview</CardTitle>
               </CardHeader>
- <CardContent className="space-y-4">
- <div className="p-4 bg-muted rounded-lg">
+ <CardContent className="space-y-4 px-4 py-4">
+ <div className="p-4 bg-surface-subtle border border-border-subtle rounded-lg">
  <h4 className="font-medium mb-2">Email Subject:</h4>
  <p className="text-sm">Assessment Invitation: {testTitle}</p>
                 </div>
                 
- <div className="p-4 bg-muted rounded-lg">
+ <div className="p-4 bg-surface-subtle border border-border-subtle rounded-lg">
  <h4 className="font-medium mb-2">Email Content Preview:</h4>
  <div className="text-sm space-y-2">
                     <p>Dear Candidate,</p>
@@ -1476,18 +1499,17 @@ export function EnhancedTestAssignmentPage() {
           </div>
 
  <div className="flex justify-between">
-            <Button variant="outline" onClick={() => setCurrentStep(3)}>
+ <Button variant="outline" onClick={() => setCurrentStep(3)} className="h-8 text-[12.5px]">
               Previous: Candidates
             </Button>
-            <Button 
-              onClick={assignTest} 
+            <Button
+              onClick={assignTest}
               disabled={isAssigning}
- className="bg-green-600 hover:bg-green-700"
-              size="lg"
+ className="h-8 text-[12.5px]"
             >
               {isAssigning ? (
                 <>
- <span className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></span>
+ <span className="animate-spin w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full mr-2"></span>
                   Sending Tests...
                 </>
               ) : (

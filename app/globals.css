@@ -9,114 +9,136 @@
 
 @layer base {
   :root {
-    /* Warm off-white foundation */
-    --background: 40 20% 98%;
-    --foreground: 20 14.3% 4.1%;
+    /* Canvas #f4f5f7 — distinct from card surfaces */
+    --background: 220 16% 96%;
+    --foreground: 219 29% 12%;
 
-    /* Cards & surfaces */
+    /* Cards & surfaces: white; subtle surface #f8f9fb for hovers/table headers */
     --card: 0 0% 100%;
-    --card-foreground: 20 14.3% 4.1%;
+    --card-foreground: 219 29% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 20 14.3% 4.1%;
+    --popover-foreground: 219 29% 12%;
+    --surface-subtle: 220 27% 98%;
 
-    /* Primary: Deep Teal — confident, modern */
-    --primary: 192 91% 36%;
+    /* Primary: #2563eb */
+    --primary: 221 83% 53%;
     --primary-foreground: 0 0% 100%;
+    --primary-hover: 221 76% 48%;
+    --primary-soft: 219 100% 97%;
+    --primary-soft-border: 220 86% 89%;
 
-    /* Secondary: Warm Stone */
-    --secondary: 40 10% 94%;
-    --secondary-foreground: 20 14.3% 4.1%;
+    /* Secondary: subtle surface */
+    --secondary: 220 27% 98%;
+    --secondary-foreground: 219 29% 12%;
 
-    /* Muted: Soft warmth */
-    --muted: 40 10% 94%;
-    --muted-foreground: 25 5.3% 44.7%;
+    /* Muted */
+    --muted: 220 20% 94%;
+    --muted-foreground: 217 14% 43%;
+    --faint: 218 13% 64%;
 
-    /* Accent: Amber — energetic, draws attention */
-    --accent: 40 10% 94%;
-    --accent-foreground: 20 14.3% 4.1%;
+    /* Accent: accent-soft fill (#eef4ff) with accent text */
+    --accent: 219 100% 97%;
+    --accent-foreground: 221 83% 45%;
 
-    /* Destructive */
-    --destructive: 0 84.2% 60.2%;
+    /* Semantic set */
+    --success: 148 78% 27%;
+    --success-soft: 148 45% 94%;
+    --warning: 40 100% 30%;
+    --warning-soft: 43 84% 93%;
+    --destructive: 4 65% 45%;
     --destructive-foreground: 0 0% 100%;
+    --destructive-soft: 7 81% 96%;
+    --violet: 254 55% 53%;
+    --violet-soft: 255 73% 96%;
 
-    /* Borders & inputs */
-    --border: 20 5.9% 90%;
-    --input: 20 5.9% 90%;
-    --ring: 192 91% 36%;
+    /* Borders & inputs: #e4e7ec container / #edeff3 row separators */
+    --border: 218 17% 91%;
+    --border-subtle: 220 20% 94%;
+    --input: 218 17% 91%;
+    --ring: 221 83% 53%;
 
-    /* Radius — generous, modern */
-    --radius: 0.625rem;
+    /* Radius: 10px cards/panels (md ≈ buttons/inputs, sm ≈ badges) */
+    --radius: 10px;
 
-    /* Sidebar specific */
+    /* Sidebar */
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 20 14.3% 4.1%;
-    --sidebar-primary: 192 91% 36%;
+    --sidebar-foreground: 219 29% 12%;
+    --sidebar-primary: 221 83% 53%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 192 60% 95%;
-    --sidebar-accent-foreground: 192 91% 28%;
-    --sidebar-border: 20 5.9% 92%;
-    --sidebar-ring: 192 91% 36%;
+    --sidebar-accent: 219 100% 97%;
+    --sidebar-accent-foreground: 221 83% 45%;
+    --sidebar-border: 218 17% 91%;
+    --sidebar-ring: 221 83% 53%;
 
-    /* Chart palette — vibrant, diverse */
-    --chart-1: 192 91% 36%;
-    --chart-2: 38 92% 50%;
-    --chart-3: 142 71% 45%;
-    --chart-4: 262 83% 58%;
-    --chart-5: 349 89% 60%;
+    /* Chart palette — aligned to the semantic set */
+    --chart-1: 221 83% 53%;
+    --chart-2: 254 55% 53%;
+    --chart-3: 148 60% 35%;
+    --chart-4: 40 90% 40%;
+    --chart-5: 4 65% 45%;
   }
 
   .dark {
-    /* Rich warm dark */
-    --background: 20 14.3% 4.1%;
-    --foreground: 60 9.1% 97.8%;
+    /* Canvas #0e1116 · surface #151a23 · subtle #1b212b */
+    --background: 218 22% 7%;
+    --foreground: 220 32% 93%;
 
-    /* Dark surfaces */
-    --card: 24 9.8% 8%;
-    --card-foreground: 60 9.1% 97.8%;
-    --popover: 24 9.8% 8%;
-    --popover-foreground: 60 9.1% 97.8%;
+    --card: 219 25% 11%;
+    --card-foreground: 220 32% 93%;
+    --popover: 219 25% 11%;
+    --popover-foreground: 220 32% 93%;
+    --surface-subtle: 218 23% 14%;
 
-    /* Primary: Bright Cyan — glows in dark */
-    --primary: 186 78% 52%;
-    --primary-foreground: 20 14.3% 4.1%;
+    /* Primary: #5b8ff7 */
+    --primary: 220 91% 66%;
+    --primary-foreground: 218 22% 7%;
+    --primary-hover: 221 100% 75%;
+    --primary-soft: 215 37% 16%;
+    --primary-soft-border: 216 40% 26%;
 
-    /* Secondary dark */
-    --secondary: 12 6.5% 15.1%;
-    --secondary-foreground: 60 9.1% 97.8%;
+    --secondary: 218 23% 14%;
+    --secondary-foreground: 220 32% 93%;
 
-    /* Muted dark */
-    --muted: 12 6.5% 15.1%;
-    --muted-foreground: 24 5.4% 63.9%;
+    --muted: 218 23% 14%;
+    --muted-foreground: 219 17% 65%;
+    --faint: 219 14% 48%;
 
-    /* Accent dark */
-    --accent: 12 6.5% 15.1%;
-    --accent-foreground: 60 9.1% 97.8%;
+    --accent: 215 37% 16%;
+    --accent-foreground: 220 91% 72%;
 
-    /* Destructive dark */
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 60 9.1% 97.8%;
+    /* Semantic set (dark) */
+    --success: 149 51% 52%;
+    --success-soft: 149 38% 12%;
+    --warning: 40 75% 59%;
+    --warning-soft: 42 42% 12%;
+    --destructive: 6 83% 69%;
+    --destructive-foreground: 218 22% 7%;
+    --destructive-soft: 8 33% 14%;
+    --violet: 255 80% 75%;
+    --violet-soft: 256 32% 17%;
 
-    /* Borders dark */
-    --border: 12 6.5% 15.1%;
-    --input: 12 6.5% 15.1%;
-    --ring: 186 78% 42%;
+    /* Borders #28303d / #212833 */
+    --border: 217 21% 20%;
+    --border-subtle: 217 21% 16%;
+    --input: 217 21% 20%;
+    --ring: 220 91% 66%;
 
     /* Sidebar dark */
-    --sidebar-background: 20 14.3% 4.1%;
-    --sidebar-foreground: 60 9.1% 97.8%;
-    --sidebar-primary: 186 78% 52%;
-    --sidebar-primary-foreground: 20 14.3% 4.1%;
-    --sidebar-accent: 186 40% 10%;
-    --sidebar-accent-foreground: 186 78% 72%;
-    --sidebar-border: 12 6.5% 15.1%;
-    --sidebar-ring: 186 78% 42%;
+    --sidebar-background: 219 25% 11%;
+    --sidebar-foreground: 220 32% 93%;
+    --sidebar-primary: 220 91% 66%;
+    --sidebar-primary-foreground: 218 22% 7%;
+    --sidebar-accent: 215 37% 16%;
+    --sidebar-accent-foreground: 220 91% 72%;
+    --sidebar-border: 217 21% 16%;
+    --sidebar-ring: 220 91% 66%;
 
-    /* Charts dark — luminous */
-    --chart-1: 186 78% 52%;
-    --chart-2: 45 93% 58%;
-    --chart-3: 160 84% 39%;
-    --chart-4: 270 70% 65%;
-    --chart-5: 340 82% 62%;
+    /* Charts dark */
+    --chart-1: 220 91% 66%;
+    --chart-2: 255 80% 75%;
+    --chart-3: 149 51% 52%;
+    --chart-4: 40 75% 59%;
+    --chart-5: 6 83% 69%;
   }
 }
 
@@ -141,6 +163,44 @@
   /* Selection color */
   ::selection {
     @apply bg-primary/20 text-foreground;
+  }
+}
+
+/* ============================================================
+   APP SHELL TYPE SCALE (design handoff)
+   page title 18/650 · section header 13/650 · body 13.5 ·
+   table header 10.5/650 uppercase · meta 11–11.5
+   ============================================================ */
+@layer components {
+  .app-shell {
+    font-size: 13.5px;
+  }
+
+  .page-title {
+    font-size: 18px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+
+  .section-header {
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  .table-header-micro {
+    font-size: 10.5px;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .text-meta {
+    font-size: 11.5px;
+  }
+
+  .shadow-card {
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
   }
 }
 

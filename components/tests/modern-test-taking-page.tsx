@@ -638,60 +638,56 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
   }
 
   const renderEmailVerification = () => (
- <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+ <div className="min-h-screen bg-background">
  <div className="container mx-auto px-4 py-8">
- <Card className="max-w-5xl mx-auto shadow-2xl border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm overflow-hidden">
+ <Card className="max-w-5xl mx-auto rounded-lg border bg-card overflow-hidden">
  <div className="grid grid-cols-1 lg:grid-cols-2">
             {/* Left Column - Information */}
- <div className="bg-gradient-to-br from-primary to-primary/70 dark:from-primary/90 dark:to-primary/70 p-8 lg:p-12 text-white relative overflow-hidden">
-              {/* Background decorative elements */}
- <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32"></div>
- <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/5 rounded-full -ml-24 -mb-24"></div>
-              
- <div className="relative z-10">
- <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mb-8">
- <Mail className="w-10 h-10 text-white" />
+ <div className="bg-primary p-8 lg:p-12 text-primary-foreground">
+              <div>
+ <div className="w-14 h-14 bg-primary-foreground/15 rounded-full flex items-center justify-center mb-6">
+ <Mail className="w-7 h-7 text-primary-foreground" />
                 </div>
-                
- <h1 className="text-2xl sm:text-3xl lg:text-2xl sm:text-3xl lg:text-4xl font-bold mb-6 leading-tight">
+
+ <h1 className="text-2xl font-semibold mb-4 leading-tight">
                   Welcome to Your Assessment
                 </h1>
-                
- <p className="text-blue-100 text-lg mb-8 leading-relaxed">
-                  Begin your professional evaluation journey. We'll guide you through a secure, 
+
+ <p className="text-primary-foreground/80 text-[13.5px] mb-6 leading-relaxed">
+                  Begin your professional evaluation journey. We'll guide you through a secure,
                   monitored assessment designed to showcase your skills and expertise.
                 </p>
 
                 {testData && (
  <div className="space-y-6">
- <div className="bg-white/10 rounded-lg p-6 backdrop-blur-sm">
- <h3 className="font-semibold text-xl mb-4">Assessment Details</h3>
- <div className="space-y-3">
+ <div className="bg-primary-foreground/10 rounded-lg p-5">
+ <h3 className="font-semibold text-[13.5px] mb-3">Assessment Details</h3>
+ <div className="space-y-2.5 text-[13px]">
  <div className="flex items-center justify-between">
- <div className="flex items-center space-x-2">
+ <div className="flex items-center gap-2">
  <Target className="w-4 h-4" />
- <span className="text-blue-100">Position:</span>
+ <span className="text-primary-foreground/80">Position:</span>
                           </div>
  <span className="font-semibold">{testData.jobTitle}</span>
                         </div>
  <div className="flex items-center justify-between">
- <div className="flex items-center space-x-2">
+ <div className="flex items-center gap-2">
  <Clock className="w-4 h-4" />
- <span className="text-blue-100">Duration:</span>
+ <span className="text-primary-foreground/80">Duration:</span>
                           </div>
  <span className="font-semibold">{testData.duration} minutes</span>
                         </div>
  <div className="flex items-center justify-between">
- <div className="flex items-center space-x-2">
+ <div className="flex items-center gap-2">
  <FileText className="w-4 h-4" />
- <span className="text-blue-100">Questions:</span>
+ <span className="text-primary-foreground/80">Questions:</span>
                           </div>
  <span className="font-semibold">{testData.questions.length}</span>
                         </div>
  <div className="flex items-center justify-between">
- <div className="flex items-center space-x-2">
+ <div className="flex items-center gap-2">
  <Trophy className="w-4 h-4" />
- <span className="text-blue-100">Difficulty:</span>
+ <span className="text-primary-foreground/80">Difficulty:</span>
                           </div>
  <span className="font-semibold capitalize">{testData.difficulty}</span>
                         </div>
@@ -700,34 +696,34 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
                   </div>
                 )}
 
- <div className="mt-8 space-y-4">
- <h3 className="font-semibold text-lg mb-3">What to expect:</h3>
+ <div className="mt-6 space-y-3">
+ <h3 className="font-semibold text-[13.5px] mb-2">What to expect:</h3>
  <div className="space-y-3">
- <div className="flex items-start space-x-3">
- <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center mt-0.5">
- <span className="text-xs font-bold">1</span>
+ <div className="flex items-start gap-3">
+ <div className="w-5 h-5 bg-primary-foreground/15 rounded-full flex items-center justify-center mt-0.5 shrink-0">
+ <span className="text-[10.5px] font-semibold">1</span>
                       </div>
                       <div>
- <h4 className="font-medium">Identity Verification</h4>
- <p className="text-blue-100 text-sm">Secure ID check for test integrity</p>
+ <h4 className="text-[13px] font-medium">Identity Verification</h4>
+ <p className="text-primary-foreground/80 text-meta">Secure ID check for test integrity</p>
                       </div>
                     </div>
- <div className="flex items-start space-x-3">
- <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center mt-0.5">
- <span className="text-xs font-bold">2</span>
+ <div className="flex items-start gap-3">
+ <div className="w-5 h-5 bg-primary-foreground/15 rounded-full flex items-center justify-center mt-0.5 shrink-0">
+ <span className="text-[10.5px] font-semibold">2</span>
                       </div>
                       <div>
- <h4 className="font-medium">Proctored Assessment</h4>
- <p className="text-blue-100 text-sm">Camera monitoring for fair evaluation</p>
+ <h4 className="text-[13px] font-medium">Proctored Assessment</h4>
+ <p className="text-primary-foreground/80 text-meta">Camera monitoring for fair evaluation</p>
                       </div>
                     </div>
- <div className="flex items-start space-x-3">
- <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center mt-0.5">
- <span className="text-xs font-bold">3</span>
+ <div className="flex items-start gap-3">
+ <div className="w-5 h-5 bg-primary-foreground/15 rounded-full flex items-center justify-center mt-0.5 shrink-0">
+ <span className="text-[10.5px] font-semibold">3</span>
                       </div>
                       <div>
- <h4 className="font-medium">Immediate Results</h4>
- <p className="text-blue-100 text-sm">Quick evaluation and feedback</p>
+ <h4 className="text-[13px] font-medium">Immediate Results</h4>
+ <p className="text-primary-foreground/80 text-meta">Quick evaluation and feedback</p>
                       </div>
                     </div>
                   </div>
@@ -738,12 +734,12 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
             {/* Right Column - Form */}
  <div className="p-8 lg:p-12">
  <div className="max-w-md mx-auto">
- <div className="text-center mb-8">
- <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
- <Mail className="w-8 h-8 text-blue-600" />
+ <div className="text-center mb-6">
+ <div className="w-12 h-12 bg-primary-soft rounded-full flex items-center justify-center mx-auto mb-3">
+ <Mail className="w-6 h-6 text-primary" />
                   </div>
- <h2 className="text-2xl font-bold text-foreground mb-2">Email Verification</h2>
- <p className="text-muted-foreground dark:text-muted-foreground">Enter your email address to begin the secure assessment process</p>
+ <h2 className="text-lg font-semibold text-foreground mb-1">Email Verification</h2>
+ <p className="text-[12.5px] text-muted-foreground">Enter your email address to begin the secure assessment process</p>
                 </div>
 
                 {error && (
@@ -752,32 +748,32 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
                     <AlertDescription>{error}</AlertDescription>
                   </Alert>
                 )}
-                
+
                 {success && (
- <Alert className="border-green-200 bg-green-50 mb-6">
- <CheckCircle className="h-4 w-4 text-green-600" />
- <AlertDescription className="text-green-800">{success}</AlertDescription>
+ <Alert className="border-success/20 bg-success-soft mb-6">
+ <CheckCircle className="h-4 w-4 text-success" />
+ <AlertDescription className="text-success">{success}</AlertDescription>
                   </Alert>
                 )}
 
  <div className="space-y-6">
  <div className="space-y-2">
- <Label htmlFor="email" className="text-sm font-medium text-muted-foreground">
+ <Label htmlFor="email" className="text-[12.5px] font-medium text-muted-foreground">
                       Email Address
                     </Label>
  <div className="relative">
- <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+ <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-faint" />
                       <Input
                         id="email"
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@example.com"
- className="h-12 pl-10 border-border dark:bg-card dark:text-white focus:border-blue-500 focus:ring-blue-500"
+ className="h-10 pl-9 rounded-md"
                         disabled={loading}
                       />
                     </div>
- <p className="text-xs text-muted-foreground dark:text-muted-foreground">
+ <p className="text-meta text-faint">
                       We'll send a verification code to this email address
                     </p>
                   </div>
@@ -785,7 +781,7 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
                   <Button
                     onClick={handleEmailSubmit}
                     disabled={loading || !email}
- className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all duration-200 transform hover:scale-105"
+ className="w-full h-10 font-semibold rounded-md transition-colors duration-150"
                   >
                     {loading ? (
                       <>
@@ -800,12 +796,12 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
                     )}
                   </Button>
 
- <div className="mt-8 p-4 bg-muted rounded-lg">
- <div className="flex items-start space-x-2">
- <Shield className="w-5 h-5 text-muted-foreground mt-0.5" />
+ <div className="mt-8 p-4 bg-surface-subtle border rounded-lg">
+ <div className="flex items-start gap-2">
+ <Shield className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
                       <div>
- <h4 className="font-medium text-foreground text-sm">Secure & Private</h4>
- <p className="text-muted-foreground dark:text-muted-foreground text-xs mt-1">
+ <h4 className="font-medium text-foreground text-[12.5px]">Secure & Private</h4>
+ <p className="text-muted-foreground text-meta mt-1">
                           Your email is encrypted and used only for verification. We respect your privacy and follow strict data protection protocols.
                         </p>
                       </div>
@@ -813,7 +809,7 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
                   </div>
                 </div>
 
- <div className="mt-8 text-center text-xs text-muted-foreground dark:text-muted-foreground">
+ <div className="mt-8 text-center text-meta text-faint">
                   <p>By proceeding, you agree to our assessment terms and conditions</p>
                 </div>
               </div>
@@ -825,15 +821,15 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
   )
 
   const renderOTPVerification = () => (
- <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+ <div className="min-h-screen bg-background">
  <div className="container mx-auto px-4 py-16">
- <Card className="max-w-md mx-auto shadow-xl border-0 bg-white/80 dark:bg-card/80 backdrop-blur-sm">
+ <Card className="max-w-md mx-auto rounded-lg border bg-card">
  <CardHeader className="text-center pb-4">
- <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
- <Shield className="w-8 h-8 text-green-600" />
+ <div className="w-12 h-12 bg-success-soft rounded-full flex items-center justify-center mx-auto mb-3">
+ <Shield className="w-6 h-6 text-success" />
             </div>
- <CardTitle className="text-2xl font-bold text-foreground">Enter Verification Code</CardTitle>
- <p className="text-muted-foreground dark:text-muted-foreground mt-2">We sent a 6-digit code to {email}</p>
+ <CardTitle className="text-lg font-semibold text-foreground">Enter Verification Code</CardTitle>
+ <p className="text-[12.5px] text-muted-foreground mt-2">We sent a 6-digit code to {email}</p>
           </CardHeader>
  <CardContent className="space-y-6">
             {error && (
@@ -843,14 +839,14 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
               </Alert>
             )}
  <div className="space-y-2">
-              <Label htmlFor="otp">Verification Code</Label>
+ <Label htmlFor="otp" className="text-[12.5px] font-medium text-muted-foreground">Verification Code</Label>
               <Input
                 id="otp"
                 type="text"
                 value={otp}
                 onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 placeholder="Enter 6-digit code"
- className="h-12 text-center text-lg font-mono tracking-wider dark:bg-card dark:text-white "
+ className="h-10 text-center text-lg font-mono tracking-wider rounded-md"
                 disabled={loading}
                 maxLength={6}
               />
@@ -858,7 +854,7 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
             <Button
               onClick={handleOTPSubmit}
               disabled={loading || otp.length !== 6}
- className="w-full h-12 bg-green-600 hover:bg-green-700"
+ className="w-full h-10 rounded-md"
             >
               {loading ? (
                 <>
@@ -879,7 +875,7 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
   )
 
   const renderCameraSetup = () => (
- <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+ <div className="min-h-screen bg-background">
  <div className="container mx-auto px-4 py-16">
  <Card className="max-w-lg mx-auto shadow-xl border-0 bg-white/80 dark:bg-card/80 backdrop-blur-sm">
  <CardHeader className="text-center pb-4">
@@ -926,7 +922,7 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
   )
 
   const renderIdVerification = () => (
- <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-red-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+ <div className="min-h-screen bg-background">
  <div className="container mx-auto px-4 py-8">
  <Card className="max-w-2xl mx-auto shadow-xl border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm">
  <CardHeader className="text-center pb-6">
@@ -1017,7 +1013,7 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
     if (!testData) return null
     
     return (
- <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+ <div className="min-h-screen bg-background">
  <div className="container mx-auto px-4 py-8">
  <Card className="max-w-3xl mx-auto shadow-xl border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm">
  <CardHeader className="text-center pb-6">
@@ -1415,7 +1411,7 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
     }
     
     return (
- <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-emerald-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+ <div className="min-h-screen bg-background">
  <div className="container mx-auto px-4 py-16">
  <Card className="max-w-2xl mx-auto shadow-2xl border-0 bg-white/90 dark:bg-card/90 backdrop-blur-sm">
  <CardHeader className="text-center pb-8">
@@ -1431,7 +1427,7 @@ export function ModernTestTakingPage({ testId }: TestStepProps) {
             </CardHeader>
             
  <CardContent className="space-y-8">
- <div className="bg-gradient-to-r from-blue-50 to-green-50 rounded-xl p-6">
+ <div className="bg-primary-soft rounded-lg p-6">
  <h3 className="text-xl font-bold text-foreground mb-6 text-center">
                   Your Test Summary
                 </h3>

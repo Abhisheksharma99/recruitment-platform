@@ -1,12 +1,15 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import Link from "next/link"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
+import { StatusBadge } from "@/components/ui/status-badge"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Briefcase, Search, MapPin, DollarSign, Clock, Building, Heart, ExternalLink, Sparkles, TrendingUp } from "lucide-react"
+import { Search, MapPin, DollarSign, Clock, Building, Heart, Sparkles, TrendingUp } from "lucide-react"
 import { toast } from "sonner"
 
 interface Job {
@@ -165,189 +168,180 @@ export function CandidateJobsPage() {
     const isApplied = !!job.applicationId
 
     return (
- <Card key={job.id} className="hover:shadow-md transition-shadow">
- <CardContent className="p-6">
- <div className="flex justify-between items-start mb-4">
- <div className="flex-1">
- <div className="flex items-start gap-2 mb-2">
- <h3 className="text-xl font-semibold text-foreground">{job.title}</h3>
-                {job.matchScore && job.matchScore > 0 && (
- <Badge variant="secondary" className="bg-green-50 text-green-700 border-green-200">
- <Sparkles className="h-3 w-3 mr-1" />
-                    {job.matchScore} skill match{job.matchScore !== 1 ? 'es' : ''}
-                  </Badge>
-                )}
-              </div>
- <div className="flex items-center flex-wrap gap-3 text-sm text-muted-foreground mt-2">
- <span className="flex items-center">
- <Building className="h-4 w-4 mr-1" />
-                  {job.companyName}
-                </span>
- <span className="flex items-center">
- <MapPin className="h-4 w-4 mr-1" />
-                  {job.location}
-                </span>
- <span className="flex items-center">
- <Clock className="h-4 w-4 mr-1" />
-                  {job.type}
-                </span>
- <span className="flex items-center">
- <DollarSign className="h-4 w-4 mr-1" />
-                  {formatSalary(job.salary)}
-                </span>
-                {job.department && (
-                  <Badge variant="outline">{job.department}</Badge>
-                )}
-              </div>
+      <div key={job.id} className="rounded-lg border bg-card p-4 hover:bg-surface-subtle transition-colors duration-150">
+        <div className="flex justify-between items-start gap-3 mb-3">
+          <div className="flex-1 min-w-0">
+            <div className="flex items-start flex-wrap gap-2 mb-1">
+              <h3 className="text-[13.5px] font-semibold text-foreground">{job.title}</h3>
+              {job.matchScore && job.matchScore > 0 && (
+                <StatusBadge
+                  tone="success"
+                  label={`${job.matchScore} skill match${job.matchScore !== 1 ? 'es' : ''}`}
+                />
+              )}
             </div>
- <div className="flex space-x-2 ml-4">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleSaveJob(job.id)}
- className={savedJobs.includes(job.id) ? "text-red-600" : ""}
-              >
- <Heart className={`h-4 w-4 ${savedJobs.includes(job.id) ? "fill-current" : ""}`} />
-              </Button>
-              <Button
-                onClick={() => handleApply(job.id)}
-                disabled={isApplied}
-                size="sm"
-              >
-                {isApplied ? "Applied" : "Apply Now"}
-              </Button>
+            <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-meta text-muted-foreground">
+              <span className="flex items-center">
+                <Building className="h-3 w-3 mr-1" />
+                {job.companyName}
+              </span>
+              <span className="flex items-center">
+                <MapPin className="h-3 w-3 mr-1" />
+                {job.location}
+              </span>
+              <span className="flex items-center">
+                <Clock className="h-3 w-3 mr-1" />
+                {job.type}
+              </span>
+              <span className="flex items-center font-medium text-foreground">
+                <DollarSign className="h-3 w-3 mr-1" />
+                {formatSalary(job.salary)}
+              </span>
+              {job.department && (
+                <Badge variant="outline" className="rounded-[5px] text-[11px] font-normal">{job.department}</Badge>
+              )}
             </div>
           </div>
-
- <p className="text-muted-foreground mb-4 line-clamp-3">{job.description}</p>
-
-          {skills.length > 0 && (
- <div className="mb-4">
- <h4 className="font-medium text-sm text-foreground mb-2">Required Skills:</h4>
- <div className="flex flex-wrap gap-2">
-                {skills.map((skill, index) => {
-                  const isMatching = job.matchingSkills?.some(ms =>
-                    ms.toLowerCase() === skill.toLowerCase() ||
-                    skill.toLowerCase().includes(ms.toLowerCase()) ||
-                    ms.toLowerCase().includes(skill.toLowerCase())
-                  )
-                  return (
-                    <Badge
-                      key={index}
-                      variant={isMatching ? "default" : "secondary"}
- className={isMatching ? "bg-green-100 text-green-800 border-green-300" : ""}
-                    >
-                      {skill}
-                    </Badge>
-                  )
-                })}
-              </div>
-            </div>
-          )}
-
- <div className="flex justify-between items-center text-sm text-muted-foreground mt-4 pt-4 border-t">
-            <span>Posted {new Date(job.createdAt).toLocaleDateString()}</span>
-            {isApplied && (
- <Badge className="bg-green-100 text-green-800">
-                {job.applicationStatus || 'Applied'}
-              </Badge>
+          <div className="flex gap-2 shrink-0">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handleSaveJob(job.id)}
+              className={`h-8 w-8 p-0 ${savedJobs.includes(job.id) ? "text-destructive" : ""}`}
+            >
+              <Heart className={`h-4 w-4 ${savedJobs.includes(job.id) ? "fill-current" : ""}`} />
+            </Button>
+            {isApplied ? (
+              <Button asChild variant="outline" size="sm" className="h-8 text-[12.5px]">
+                <Link href="/candidate/applications">View status</Link>
+              </Button>
+            ) : (
+              <Button onClick={() => handleApply(job.id)} size="sm" className="h-8 text-[12.5px]">
+                Apply Now
+              </Button>
             )}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+
+        <p className="text-[12.5px] text-muted-foreground mb-3 line-clamp-3">{job.description}</p>
+
+        {skills.length > 0 && (
+          <div className="mb-3">
+            <h4 className="text-meta font-medium text-foreground mb-1.5">Required Skills:</h4>
+            <div className="flex flex-wrap gap-1.5">
+              {skills.map((skill, index) => {
+                const isMatching = job.matchingSkills?.some(ms =>
+                  ms.toLowerCase() === skill.toLowerCase() ||
+                  skill.toLowerCase().includes(ms.toLowerCase()) ||
+                  ms.toLowerCase().includes(skill.toLowerCase())
+                )
+                return (
+                  <span
+                    key={index}
+                    className={`inline-flex items-center rounded-[5px] border px-1.5 py-0.5 text-[11px] ${
+                      isMatching
+                        ? "bg-success-soft text-success border-success/20"
+                        : "bg-surface-subtle text-muted-foreground border-border"
+                    }`}
+                  >
+                    {skill}
+                  </span>
+                )
+              })}
+            </div>
+          </div>
+        )}
+
+        <div className="flex justify-between items-center text-meta text-faint mt-3 pt-3 border-t">
+          <span>Posted {new Date(job.createdAt).toLocaleDateString()}</span>
+          {isApplied && (
+            <StatusBadge label={job.applicationStatus || 'Applied'} className="capitalize" />
+          )}
+        </div>
+      </div>
     )
   }
 
   if (loading) {
     return (
- <div className="flex items-center justify-center h-64">
- <div className="text-center">
- <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
- <p className="mt-4 text-muted-foreground">Loading jobs...</p>
+      <div className="space-y-4">
+        <div>
+          <h1 className="page-title text-foreground">Browse Jobs</h1>
+          <p className="text-[12.5px] text-muted-foreground">Find your next opportunity</p>
+        </div>
+        <Skeleton className="h-20 rounded-lg" />
+        <Skeleton className="h-12 rounded-lg" />
+        <div className="space-y-3">
+          <Skeleton className="h-36 rounded-lg" />
+          <Skeleton className="h-36 rounded-lg" />
         </div>
       </div>
     )
   }
 
   return (
- <div className="space-y-6">
+    <div className="space-y-4">
       <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Browse Jobs</h1>
- <p className="text-muted-foreground">Find your next opportunity</p>
+        <h1 className="page-title text-foreground">Browse Jobs</h1>
+        <p className="text-[12.5px] text-muted-foreground">Find your next opportunity</p>
       </div>
 
-      {/* Stats Cards */}
- <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Sparkles className="h-8 w-8 text-green-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Suggested Jobs</p>
- <p className="text-2xl font-bold text-foreground">{suggestedJobs.length}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Heart className="h-8 w-8 text-red-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Saved Jobs</p>
- <p className="text-2xl font-bold text-foreground">{savedJobs.length}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <ExternalLink className="h-8 w-8 text-blue-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">My Applications</p>
- <p className="text-2xl font-bold text-foreground">
-                  {[...suggestedJobs, ...searchResults].filter(j => j.applicationId).length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      {/* KPI strip: one bordered container, internal border-separated cells */}
+      <div className="grid grid-cols-1 md:grid-cols-3 rounded-lg border bg-card divide-y divide-border-subtle md:divide-y-0 md:divide-x">
+        <div className="px-4 py-3">
+          <p className="table-header-micro text-faint">Suggested jobs</p>
+          <p className="text-xl font-semibold text-foreground">{suggestedJobs.length}</p>
+          <p className="text-meta text-muted-foreground">matched to your skills</p>
+        </div>
+        <div className="px-4 py-3">
+          <p className="table-header-micro text-faint">Saved jobs</p>
+          <p className="text-xl font-semibold text-foreground">{savedJobs.length}</p>
+          <p className="text-meta text-muted-foreground">for later</p>
+        </div>
+        <div className="px-4 py-3">
+          <p className="table-header-micro text-faint">My applications</p>
+          <p className="text-xl font-semibold text-foreground">
+            {[...suggestedJobs, ...searchResults].filter(j => j.applicationId).length}
+          </p>
+          <p className="text-meta text-muted-foreground">from this list</p>
+        </div>
       </div>
 
-      {/* Skills Badge */}
+      {/* Skills pills */}
       {candidateSkills.length > 0 && (
         <Card>
- <CardContent className="p-4">
- <div className="flex items-center gap-2 flex-wrap">
- <span className="text-sm font-medium text-muted-foreground">Your Skills:</span>
+          <CardContent className="p-3">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-meta font-medium text-muted-foreground">Your Skills:</span>
               {candidateSkills.map((skill, index) => (
-                <Badge key={index} variant="outline">{skill}</Badge>
+                <span key={index} className="inline-flex items-center rounded-[14px] border bg-surface-subtle px-2.5 py-0.5 text-[11.5px] text-muted-foreground">
+                  {skill}
+                </span>
               ))}
             </div>
           </CardContent>
         </Card>
       )}
 
-      {/* Search Bar */}
+      {/* Search + filter row */}
       <Card>
- <CardContent className="p-6">
- <div className="flex gap-2">
- <div className="relative flex-1">
- <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+        <CardContent className="p-4">
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-faint h-4 w-4" />
               <Input
                 placeholder="Search for any job (e.g., 'React Developer', 'Marketing Manager', 'Remote')"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
- className="pl-10"
+                className="pl-9 h-8 text-[12.5px] rounded-md"
               />
             </div>
-            <Button onClick={handleSearch} disabled={searchLoading}>
+            <Button variant="outline" className="h-8 text-[12.5px]" onClick={handleSearch} disabled={searchLoading}>
               {searchLoading ? "Searching..." : "Search All Jobs"}
             </Button>
           </div>
- <p className="text-xs text-muted-foreground mt-2">
+          <p className="text-meta text-faint mt-2">
             Search across all posted jobs from all companies
           </p>
         </CardContent>
@@ -356,37 +350,37 @@ export function CandidateJobsPage() {
       {/* Tabs for Suggested vs Search Results */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "suggested" | "search")}>
         <TabsList>
- <TabsTrigger value="suggested" className="flex items-center gap-2">
- <TrendingUp className="h-4 w-4" />
+          <TabsTrigger value="suggested" className="flex items-center gap-2">
+            <TrendingUp className="h-3.5 w-3.5" />
             Suggested for You ({suggestedJobs.length})
           </TabsTrigger>
- <TabsTrigger value="search" className="flex items-center gap-2">
- <Search className="h-4 w-4" />
+          <TabsTrigger value="search" className="flex items-center gap-2">
+            <Search className="h-3.5 w-3.5" />
             Search Results ({searchResults.length})
           </TabsTrigger>
         </TabsList>
 
- <TabsContent value="suggested" className="space-y-4 mt-6">
+        <TabsContent value="suggested" className="space-y-3 mt-4">
           {suggestedJobs.length === 0 ? (
             <Card>
- <CardContent className="p-12 text-center">
- <Sparkles className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
- <h3 className="text-lg font-medium text-foreground mb-2">
+              <CardContent className="p-10 text-center">
+                <Sparkles className="h-10 w-10 text-faint mx-auto mb-3" />
+                <h3 className="text-[13.5px] font-semibold text-foreground mb-1">
                   No Suggested Jobs Yet
                 </h3>
- <p className="text-muted-foreground mb-4">
+                <p className="text-[12.5px] text-muted-foreground mb-4">
                   We couldn't find jobs matching your profile. Try updating your skills in your profile or search for specific jobs.
                 </p>
-                <Button onClick={() => setActiveTab("search")}>
+                <Button variant="outline" className="h-8 text-[12.5px]" onClick={() => setActiveTab("search")}>
                   Search All Jobs
                 </Button>
               </CardContent>
             </Card>
           ) : (
             <>
- <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
- <p className="text-sm text-blue-900 dark:text-blue-100">
- <Sparkles className="inline h-4 w-4 mr-1" />
+              <div className="rounded-lg border border-primary-soft-border bg-primary-soft p-3">
+                <p className="text-[12.5px] text-primary">
+                  <Sparkles className="inline h-3.5 w-3.5 mr-1" />
                   These jobs match your skills and profile. Jobs are ranked by relevance to your experience.
                 </p>
               </div>
@@ -395,15 +389,15 @@ export function CandidateJobsPage() {
           )}
         </TabsContent>
 
- <TabsContent value="search" className="space-y-4 mt-6">
+        <TabsContent value="search" className="space-y-3 mt-4">
           {searchResults.length === 0 ? (
             <Card>
- <CardContent className="p-12 text-center">
- <Search className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
- <h3 className="text-lg font-medium text-foreground mb-2">
+              <CardContent className="p-10 text-center">
+                <Search className="h-10 w-10 text-faint mx-auto mb-3" />
+                <h3 className="text-[13.5px] font-semibold text-foreground mb-1">
                   No Search Results
                 </h3>
- <p className="text-muted-foreground">
+                <p className="text-[12.5px] text-muted-foreground">
                   Use the search bar above to find specific jobs across all companies
                 </p>
               </CardContent>

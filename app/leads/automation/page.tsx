@@ -373,18 +373,18 @@ export default function LeadAutomation() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'active': return 'bg-green-100 text-green-800'
+      case 'active': return 'bg-success-soft text-success'
       case 'inactive': return 'bg-muted text-foreground'
-      case 'draft': return 'bg-yellow-100 text-yellow-800'
+      case 'draft': return 'bg-warning-soft text-warning'
       default: return 'bg-muted text-foreground'
     }
   }
 
   const getLogStatusColor = (status: string) => {
     switch (status) {
-      case 'success': return 'bg-green-100 text-green-800'
-      case 'failed': return 'bg-red-100 text-red-800'
-      case 'partial': return 'bg-yellow-100 text-yellow-800'
+      case 'success': return 'bg-success-soft text-success'
+      case 'failed': return 'bg-destructive-soft text-destructive'
+      case 'partial': return 'bg-warning-soft text-warning'
       default: return 'bg-muted text-foreground'
     }
   }
@@ -419,7 +419,7 @@ export default function LeadAutomation() {
  <div className="container mx-auto p-6">
  <div className="flex justify-between items-center mb-6">
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Lead Automation</h1>
+ <h1 className="page-title">Lead Automation</h1>
  <p className="text-muted-foreground">Create and manage automated workflows for your lead generation process</p>
         </div>
         <Dialog open={isNewRuleOpen} onOpenChange={setIsNewRuleOpen}>
@@ -535,7 +535,7 @@ export default function LeadAutomation() {
  <Zap className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
- <div className="text-2xl font-bold">{automationRules.filter(r => r.status === 'active').length}</div>
+ <div className="text-xl font-semibold">{automationRules.filter(r => r.status === 'active').length}</div>
  <p className="text-xs text-muted-foreground">Running automations</p>
           </CardContent>
         </Card>
@@ -546,7 +546,7 @@ export default function LeadAutomation() {
  <Activity className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
- <div className="text-2xl font-bold">{automationRules.reduce((sum, r) => sum + r.totalExecutions, 0)}</div>
+ <div className="text-xl font-semibold">{automationRules.reduce((sum, r) => sum + r.totalExecutions, 0)}</div>
  <p className="text-xs text-muted-foreground">All time executions</p>
           </CardContent>
         </Card>
@@ -557,7 +557,7 @@ export default function LeadAutomation() {
  <CheckCircle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
- <div className="text-2xl font-bold">
+ <div className="text-xl font-semibold">
               {automationRules.length > 0
                 ? ((automationRules.reduce((sum, r) => sum + r.successfulExecutions, 0) /
                    automationRules.reduce((sum, r) => sum + r.totalExecutions, 1)) * 100).toFixed(1)
@@ -573,7 +573,7 @@ export default function LeadAutomation() {
  <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
- <div className="text-2xl font-bold">{automationLogs.filter(l =>
+ <div className="text-xl font-semibold">{automationLogs.filter(l =>
               new Date(l.executedAt) > new Date(Date.now() - 24 * 60 * 60 * 1000)
             ).length}</div>
  <p className="text-xs text-muted-foreground">Executions today</p>
@@ -648,7 +648,7 @@ export default function LeadAutomation() {
                       render: (rule) => (
  <div className="space-y-1">
  <div className="text-sm">{rule.totalExecutions} executions</div>
- <div className="text-sm text-green-600">
+ <div className="text-sm text-success">
                             {rule.totalExecutions > 0
                               ? ((rule.successfulExecutions / rule.totalExecutions) * 100).toFixed(1)
                               : 0}% success
@@ -745,7 +745,7 @@ export default function LeadAutomation() {
  <div className="space-y-1">
                             {template.steps.slice(0, 3).map((step) => (
  <div key={step.stepNumber} className="text-xs flex items-center gap-2">
- <span className="w-4 h-4 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xs">
+ <span className="w-4 h-4 bg-primary-soft text-primary rounded-full flex items-center justify-center text-xs">
                                   {step.stepNumber}
                                 </span>
                                 <span>{step.name}</span>
@@ -823,7 +823,7 @@ export default function LeadAutomation() {
                           {log.status}
                         </Badge>
                         {log.errorMessage && (
- <div className="text-xs text-red-600 mt-1">{log.errorMessage}</div>
+ <div className="text-xs text-destructive mt-1">{log.errorMessage}</div>
                         )}
                       </div>
                     )

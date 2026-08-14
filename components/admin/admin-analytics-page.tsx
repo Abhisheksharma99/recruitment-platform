@@ -5,22 +5,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  PieChart,
-  Pie,
-  Cell,
-} from "recharts"
-import { TrendingUp, Users, Briefcase, Clock, Target, Calendar, Award, Brain, Loader2, RefreshCw } from "lucide-react"
+import { Skeleton } from "@/components/ui/skeleton"
+import { StatusBadge } from "@/components/ui/status-badge"
+import { Brain, Loader2, RefreshCw } from "lucide-react"
 import { AIInsightsMarkdown } from "@/components/ui/markdown-renderer"
 
 interface AnalyticsData {
@@ -58,6 +45,13 @@ interface AnalyticsData {
   generatedAt: string
 }
 
+const STATUS_BAR_TONES: Record<string, string> = {
+  active: "bg-success",
+  paused: "bg-warning",
+  closed: "bg-muted-foreground",
+  draft: "bg-primary",
+}
+
 export function AdminAnalyticsPage() {
   const [loading, setLoading] = useState(true)
   const [analyticsData, setAnalyticsData] = useState<AnalyticsData | null>(null)
@@ -87,7 +81,7 @@ export function AdminAnalyticsPage() {
 
   const generateAiInsights = async () => {
     if (!insightPrompt.trim()) return
-    
+
     try {
       setAiLoading(true)
       const response = await fetch('/api/admin/analytics', {
@@ -98,11 +92,11 @@ export function AdminAnalyticsPage() {
           prompt: insightPrompt
         })
       })
-      
+
       if (!response.ok) {
         throw new Error('Failed to generate AI insights')
       }
-      
+
       const result = await response.json()
       setAiInsights(result.insights)
     } catch (err) {
@@ -124,10 +118,12 @@ export function AdminAnalyticsPage() {
 
   if (loading) {
     return (
- <div className="flex items-center justify-center h-64">
- <div className="text-center">
- <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
- <p className="text-muted-foreground">Loading analytics data...</p>
+      <div className="space-y-4">
+        <Skeleton className="h-6 w-56" />
+        <Skeleton className="h-20 w-full rounded-lg" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <Skeleton className="h-64 w-full rounded-lg" />
+          <Skeleton className="h-64 w-full rounded-lg" />
         </div>
       </div>
     )
@@ -135,11 +131,11 @@ export function AdminAnalyticsPage() {
 
   if (error) {
     return (
- <div className="flex items-center justify-center h-64">
- <div className="text-center">
- <p className="text-red-600 mb-4">{error}</p>
-          <Button onClick={() => fetchAnalytics()} variant="outline">
- <RefreshCw className="h-4 w-4 mr-2" />
+      <div className="flex items-center justify-center h-64">
+        <div className="text-center">
+          <p className="text-[13px] text-destructive mb-4">{error}</p>
+          <Button onClick={() => fetchAnalytics()} variant="outline" className="h-8 text-[12.5px]">
+            <RefreshCw className="h-4 w-4 mr-2" />
             Retry
           </Button>
         </div>
@@ -149,118 +145,92 @@ export function AdminAnalyticsPage() {
 
   if (!analyticsData) {
     return (
- <div className="flex items-center justify-center h-64">
- <p className="text-muted-foreground">No analytics data available</p>
+      <div className="flex items-center justify-center h-64">
+        <p className="text-[13px] text-muted-foreground">No analytics data available</p>
       </div>
     )
   }
 
+  const trendMax = Math.max(1, ...analyticsData.applicationTrends.map((t) => t.applications))
+  const statusTotal = Math.max(1, analyticsData.jobStatusData.reduce((sum, s) => sum + s.value, 0))
+  const deptMax = Math.max(1, ...analyticsData.departmentPerformance.map((d) => d.applications))
+  const timeframeLabel =
+    timeframe === "7d" ? "last 7 days" : timeframe === "30d" ? "last 30 days" : timeframe === "90d" ? "last 90 days" : "last year"
+
   return (
- <div className="space-y-6">
- <div className="flex justify-between items-start">
+    <div className="space-y-6">
+      <div className="flex flex-wrap justify-between items-start gap-3">
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Analytics Dashboard</h1>
- <p className="text-muted-foreground">
-            Comprehensive insights into recruitment performance
+          <h1 className="page-title">Reports &amp; Analytics</h1>
+          <p className="text-[12.5px] text-muted-foreground">
+            Recruitment performance for the {timeframeLabel}
             {analyticsData && (
- <span className="ml-2 text-sm">
-                (Last updated: {new Date(analyticsData.generatedAt).toLocaleString()})
+              <span className="ml-2 text-meta text-faint">
+                Updated {new Date(analyticsData.generatedAt).toLocaleString()}
               </span>
             )}
           </p>
         </div>
- <div className="flex gap-2">
-          <select 
-            value={timeframe} 
+        <div className="flex gap-2">
+          <select
+            value={timeframe}
             onChange={(e) => handleTimeframeChange(e.target.value)}
- className="px-3 py-2 border rounded-md bg-white dark:bg-card"
+            className="h-8 px-2.5 text-[12.5px] border rounded-md bg-card text-foreground"
           >
             <option value="7d">Last 7 days</option>
             <option value="30d">Last 30 days</option>
             <option value="90d">Last 90 days</option>
             <option value="1y">Last year</option>
           </select>
-          <Button onClick={() => fetchAnalytics()} variant="outline" size="sm">
- <RefreshCw className="h-4 w-4" />
+          <Button onClick={() => fetchAnalytics()} variant="outline" size="icon" className="h-8 w-8">
+            <RefreshCw className="h-4 w-4" />
+            <span className="sr-only">Refresh</span>
           </Button>
         </div>
       </div>
 
-      {/* Key Metrics */}
- <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Users className="h-8 w-8 text-blue-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Total Applications</p>
- <p className="text-2xl font-bold text-foreground">
-                  {analyticsData.keyMetrics.totalApplications.toLocaleString()}
-                </p>
- <p className="text-xs text-blue-600">{timeframe} period</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Users className="h-8 w-8 text-indigo-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Total Candidates</p>
- <p className="text-2xl font-bold text-foreground">
-                  {analyticsData.keyMetrics.totalCandidates.toLocaleString()}
-                </p>
- <p className="text-xs text-indigo-600">In database</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Award className="h-8 w-8 text-green-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Successful Hires</p>
- <p className="text-2xl font-bold text-foreground">
-                  {analyticsData.keyMetrics.totalHires.toLocaleString()}
-                </p>
- <p className="text-xs text-green-600">{timeframe} period</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Target className="h-8 w-8 text-purple-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Hire Rate</p>
- <p className="text-2xl font-bold text-foreground">
-                  {analyticsData.keyMetrics.hireRate.toFixed(1)}%
-                </p>
- <p className="text-xs text-purple-600">Conversion rate</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Clock className="h-8 w-8 text-orange-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Avg. Time to Hire</p>
- <p className="text-2xl font-bold text-foreground">
-                  {analyticsData.keyMetrics.avgTimeToHire} days
-                </p>
- <p className="text-xs text-orange-600">Average duration</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      {/* Key metrics */}
+      <div className="rounded-lg border bg-card">
+        <div className="grid grid-cols-2 md:grid-cols-5 divide-x divide-border-subtle">
+          <div className="px-4 py-3">
+            <p className="table-header-micro text-faint">Applications</p>
+            <p className="text-xl font-semibold text-foreground">
+              {analyticsData.keyMetrics.totalApplications.toLocaleString()}
+            </p>
+            <p className="text-meta text-muted-foreground">{timeframeLabel}</p>
+          </div>
+          <div className="px-4 py-3">
+            <p className="table-header-micro text-faint">Candidates</p>
+            <p className="text-xl font-semibold text-foreground">
+              {analyticsData.keyMetrics.totalCandidates.toLocaleString()}
+            </p>
+            <p className="text-meta text-muted-foreground">in database</p>
+          </div>
+          <div className="px-4 py-3">
+            <p className="table-header-micro text-faint">Hires</p>
+            <p className="text-xl font-semibold text-foreground">
+              {analyticsData.keyMetrics.totalHires.toLocaleString()}
+            </p>
+            <p className="text-meta text-muted-foreground">{timeframeLabel}</p>
+          </div>
+          <div className="px-4 py-3">
+            <p className="table-header-micro text-faint">Hire rate</p>
+            <p className="text-xl font-semibold text-foreground">
+              {analyticsData.keyMetrics.hireRate.toFixed(1)}%
+            </p>
+            <p className="text-meta text-muted-foreground">applications to hires</p>
+          </div>
+          <div className="px-4 py-3">
+            <p className="table-header-micro text-faint">Time to hire</p>
+            <p className="text-xl font-semibold text-foreground">
+              {analyticsData.keyMetrics.avgTimeToHire}d
+            </p>
+            <p className="text-meta text-muted-foreground">average</p>
+          </div>
+        </div>
       </div>
 
- <Tabs defaultValue="overview" className="space-y-4">
+      <Tabs defaultValue="overview" className="space-y-4">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="applications">Applications</TabsTrigger>
@@ -269,223 +239,255 @@ export function AdminAnalyticsPage() {
           <TabsTrigger value="ai-insights">AI Insights</TabsTrigger>
         </TabsList>
 
- <TabsContent value="overview" className="space-y-4">
- <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Applications vs Hires</CardTitle>
-                <CardDescription>Monthly comparison of applications received and successful hires</CardDescription>
+        <TabsContent value="overview" className="space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Card className="rounded-lg">
+              <CardHeader className="border-b px-4 py-2.5 space-y-0.5">
+                <CardTitle className="section-header">Are applications converting to hires?</CardTitle>
+                <CardDescription className="text-meta">
+                  {analyticsData.keyMetrics.totalHires.toLocaleString()} hires from{" "}
+                  {analyticsData.keyMetrics.totalApplications.toLocaleString()} applications ·{" "}
+                  {analyticsData.keyMetrics.hireRate.toFixed(1)}% conversion, {timeframeLabel}
+                </CardDescription>
               </CardHeader>
-              <CardContent>
-                <ChartContainer
-                  config={{
-                    applications: { label: "Applications", color: "hsl(var(--chart-1))" },
-                    hired: { label: "Hired", color: "hsl(var(--chart-2))" },
-                  }}
- className="h-[300px]"
-                >
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={analyticsData.applicationTrends}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="month" />
-                      <YAxis />
-                      <ChartTooltip content={<ChartTooltipContent />} />
-                      <Bar dataKey="applications" fill="var(--color-applications)" />
-                      <Bar dataKey="hired" fill="var(--color-hired)" />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </ChartContainer>
+              <CardContent className="px-4 py-4">
+                {analyticsData.applicationTrends.length === 0 ? (
+                  <p className="text-meta text-muted-foreground py-8 text-center">No trend data for this period</p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {analyticsData.applicationTrends.map((t) => (
+                      <div key={t.month} className="flex items-center gap-3">
+                        <span className="w-12 shrink-0 text-meta text-muted-foreground">{t.month}</span>
+                        <div className="flex-1 space-y-1">
+                          <div className="h-2 rounded-sm bg-surface-subtle overflow-hidden">
+                            <div
+                              className="h-full rounded-sm bg-primary"
+                              style={{ width: `${(t.applications / trendMax) * 100}%` }}
+                            />
+                          </div>
+                          <div className="h-2 rounded-sm bg-surface-subtle overflow-hidden">
+                            <div
+                              className="h-full rounded-sm bg-success"
+                              style={{ width: `${(t.hired / trendMax) * 100}%` }}
+                            />
+                          </div>
+                        </div>
+                        <span className="w-20 shrink-0 text-right text-meta tabular-nums text-muted-foreground">
+                          {t.applications} / {t.hired}
+                        </span>
+                      </div>
+                    ))}
+                    <div className="flex items-center gap-4 pt-1 text-meta text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-2 w-2 rounded-sm bg-primary" /> Applications
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-2 w-2 rounded-sm bg-success" /> Hired
+                      </span>
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>Job Status Distribution</CardTitle>
-                <CardDescription>Current status of all job postings</CardDescription>
+            <Card className="rounded-lg">
+              <CardHeader className="border-b px-4 py-2.5 space-y-0.5">
+                <CardTitle className="section-header">Where do our job postings stand?</CardTitle>
+                <CardDescription className="text-meta">
+                  {statusTotal} postings across {analyticsData.jobStatusData.length} statuses
+                </CardDescription>
               </CardHeader>
-              <CardContent>
-                <ChartContainer
-                  config={{
-                    active: { label: "Active", color: "#10b981" },
-                    paused: { label: "Paused", color: "#f59e0b" },
-                    closed: { label: "Closed", color: "#6b7280" },
-                    draft: { label: "Draft", color: "#3b82f6" },
-                  }}
- className="h-[300px]"
-                >
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={analyticsData.jobStatusData}
-                        cx="50%"
-                        cy="50%"
-                        outerRadius={80}
-                        dataKey="value"
-                        label={({ name, value }) => `${name}: ${value}`}
-                      >
-                        {analyticsData.jobStatusData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.color} />
-                        ))}
-                      </Pie>
-                      <ChartTooltip />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </ChartContainer>
+              <CardContent className="px-4 py-4">
+                {analyticsData.jobStatusData.length === 0 ? (
+                  <p className="text-meta text-muted-foreground py-8 text-center">No job postings yet</p>
+                ) : (
+                  <div className="space-y-3">
+                    {analyticsData.jobStatusData.map((entry) => (
+                      <div key={entry.name} className="space-y-1">
+                        <div className="flex items-center justify-between text-[12.5px]">
+                          <span className="capitalize text-foreground">{entry.name}</span>
+                          <span className="tabular-nums text-muted-foreground">
+                            {entry.value} · {((entry.value / statusTotal) * 100).toFixed(0)}%
+                          </span>
+                        </div>
+                        <div className="h-2 rounded-sm bg-surface-subtle overflow-hidden">
+                          <div
+                            className={`h-full rounded-sm ${STATUS_BAR_TONES[entry.name.toLowerCase()] ?? "bg-primary"}`}
+                            style={{ width: `${(entry.value / statusTotal) * 100}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
         </TabsContent>
 
- <TabsContent value="applications" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Application Trends</CardTitle>
-              <CardDescription>Track application volume over time</CardDescription>
+        <TabsContent value="applications" className="space-y-4">
+          <Card className="rounded-lg">
+            <CardHeader className="border-b px-4 py-2.5 space-y-0.5">
+              <CardTitle className="section-header">Is application volume growing?</CardTitle>
+              <CardDescription className="text-meta">
+                Applications received per month, {timeframeLabel}
+              </CardDescription>
             </CardHeader>
-            <CardContent>
-              <ChartContainer
-                config={{
-                  applications: { label: "Applications", color: "hsl(var(--chart-1))" },
-                }}
- className="h-[400px]"
-              >
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={analyticsData.applicationTrends}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" />
-                    <YAxis />
-                    <ChartTooltip content={<ChartTooltipContent />} />
-                    <Line type="monotone" dataKey="applications" stroke="var(--color-applications)" strokeWidth={2} />
-                  </LineChart>
-                </ResponsiveContainer>
-              </ChartContainer>
+            <CardContent className="px-4 py-4">
+              {analyticsData.applicationTrends.length === 0 ? (
+                <p className="text-meta text-muted-foreground py-8 text-center">No application data for this period</p>
+              ) : (
+                <div className="space-y-2.5">
+                  {analyticsData.applicationTrends.map((t) => (
+                    <div key={t.month} className="flex items-center gap-3">
+                      <span className="w-12 shrink-0 text-meta text-muted-foreground">{t.month}</span>
+                      <div className="h-3 flex-1 rounded-sm bg-surface-subtle overflow-hidden">
+                        <div
+                          className="h-full rounded-sm bg-primary transition-all duration-150"
+                          style={{ width: `${(t.applications / trendMax) * 100}%` }}
+                        />
+                      </div>
+                      <span className="w-12 shrink-0 text-right text-[12.5px] font-medium tabular-nums text-foreground">
+                        {t.applications}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
 
- <TabsContent value="departments" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Department Performance</CardTitle>
-              <CardDescription>Performance metrics by department</CardDescription>
+        <TabsContent value="departments" className="space-y-4">
+          <Card className="rounded-lg">
+            <CardHeader className="border-b px-4 py-2.5 space-y-0.5">
+              <CardTitle className="section-header">Which departments hire effectively?</CardTitle>
+              <CardDescription className="text-meta">Applications, hires and time-to-hire by department</CardDescription>
             </CardHeader>
-            <CardContent>
- <div className="space-y-4">
-                {analyticsData.departmentPerformance.length > 0 ? (
-                  analyticsData.departmentPerformance.map((dept, index) => (
- <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div>
- <h3 className="font-medium">{dept.department}</h3>
- <p className="text-sm text-muted-foreground">{dept.applications} applications</p>
-                      </div>
- <div className="flex gap-4 items-center">
- <div className="text-right">
- <p className="text-lg font-bold text-green-600">{dept.hires} hires</p>
- <p className="text-sm text-muted-foreground">{dept.hireRate}% success rate</p>
+            <CardContent className="p-0">
+              {analyticsData.departmentPerformance.length > 0 ? (
+                <div className="divide-y divide-border-subtle">
+                  {analyticsData.departmentPerformance.map((dept, index) => (
+                    <div key={index} className="px-4 py-3 hover:bg-surface-subtle transition-colors duration-150">
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-medium text-foreground truncate">{dept.department}</p>
+                          <p className="text-meta text-muted-foreground">
+                            {dept.applications} applications · {dept.hires} hires · {dept.hireRate}% success
+                            {dept.avgTimeToHire ? ` · ${dept.avgTimeToHire}d avg time to hire` : ""}
+                          </p>
                         </div>
-                        {dept.avgTimeToHire && (
- <div className="text-right">
- <p className="text-lg font-bold text-blue-600">{dept.avgTimeToHire}d</p>
- <p className="text-sm text-muted-foreground">avg. time to hire</p>
-                          </div>
-                        )}
+                        <span className="text-[13px] font-semibold tabular-nums text-foreground">{dept.hires}</span>
+                      </div>
+                      <div className="mt-2 h-2 rounded-sm bg-surface-subtle overflow-hidden">
+                        <div
+                          className="h-full rounded-sm bg-primary"
+                          style={{ width: `${(dept.applications / deptMax) * 100}%` }}
+                        />
                       </div>
                     </div>
-                  ))
-                ) : (
- <p className="text-muted-foreground text-center py-8">No department data available</p>
-                )}
-              </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-meta text-muted-foreground text-center py-8">No department data available</p>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
 
- <TabsContent value="activity" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Recent Activity</CardTitle>
-              <CardDescription>Latest applications and hires in the last 7 days</CardDescription>
+        <TabsContent value="activity" className="space-y-4">
+          <Card className="rounded-lg">
+            <CardHeader className="border-b px-4 py-2.5 space-y-0.5">
+              <CardTitle className="section-header">Recent activity</CardTitle>
+              <CardDescription className="text-meta">Latest applications and hires in the last 7 days</CardDescription>
             </CardHeader>
-            <CardContent>
- <div className="space-y-4">
-                {analyticsData.recentActivity.length > 0 ? (
-                  analyticsData.recentActivity.map((activity, index) => (
- <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
- <div className="flex items-center gap-3">
-                        <Badge 
-                          variant={activity.type === 'hire' ? 'default' : 'secondary'}
- className={activity.type === 'hire' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}
-                        >
-                          {activity.type === 'hire' ? 'Hire' : 'Application'}
-                        </Badge>
-                        <div>
- <h3 className="font-medium">{activity.candidate_name || 'Unknown'}</h3>
- <p className="text-sm text-muted-foreground">{activity.job_title}</p>
+            <CardContent className="p-0">
+              {analyticsData.recentActivity.length > 0 ? (
+                <div className="divide-y divide-border-subtle">
+                  {analyticsData.recentActivity.map((activity, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-between px-4 py-2.5 hover:bg-surface-subtle transition-colors duration-150"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <StatusBadge
+                          tone={activity.type === 'hire' ? 'success' : 'accent'}
+                          label={activity.type === 'hire' ? 'Hire' : 'Application'}
+                        />
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-medium text-foreground truncate">
+                            {activity.candidate_name || 'Unknown'}
+                          </p>
+                          <p className="text-meta text-muted-foreground truncate">{activity.job_title}</p>
                         </div>
                       </div>
- <div className="text-right">
- <p className="text-sm text-muted-foreground">
+                      <div className="text-right shrink-0">
+                        <p className="text-meta text-muted-foreground font-mono tabular-nums">
                           {new Date(activity.timestamp).toLocaleDateString()}
                         </p>
- <p className="text-xs text-muted-foreground">
+                        <p className="text-meta text-faint font-mono tabular-nums">
                           {new Date(activity.timestamp).toLocaleTimeString()}
                         </p>
                       </div>
                     </div>
-                  ))
-                ) : (
- <p className="text-muted-foreground text-center py-8">No recent activity</p>
-                )}
-              </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-meta text-muted-foreground text-center py-8">No recent activity</p>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
 
- <TabsContent value="ai-insights" className="space-y-4">
-          <Card>
-            <CardHeader>
- <CardTitle className="flex items-center gap-2">
- <Brain className="h-5 w-5" />
-                AI-Powered Insights
+        <TabsContent value="ai-insights" className="space-y-4">
+          <Card className="rounded-lg">
+            <CardHeader className="border-b px-4 py-2.5 space-y-0.5">
+              <CardTitle className="section-header flex items-center gap-1.5">
+                <Brain className="h-3.5 w-3.5 text-primary" />
+                AI-powered insights
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-meta">
                 Get intelligent insights and recommendations based on your recruitment data
               </CardDescription>
             </CardHeader>
- <CardContent className="space-y-4">
- <div className="flex gap-2">
+            <CardContent className="space-y-4 px-4 py-4">
+              <div className="flex gap-2">
                 <Input
                   placeholder="Ask for insights (e.g., 'What are our recruitment bottlenecks?', 'How can we improve our hire rate?')"
                   value={insightPrompt}
                   onChange={(e) => setInsightPrompt(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && generateAiInsights()}
+                  className="h-8 text-[12.5px]"
                 />
-                <Button 
+                <Button
                   onClick={generateAiInsights}
                   disabled={!insightPrompt.trim() || aiLoading}
+                  className="h-8"
+                  size="icon"
                 >
                   {aiLoading ? (
- <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
- <Brain className="h-4 w-4" />
+                    <Brain className="h-4 w-4" />
                   )}
+                  <span className="sr-only">Generate insights</span>
                 </Button>
               </div>
-              
+
               {aiInsights && (
-                <Card>
- <CardContent className="p-4">
-                    <AIInsightsMarkdown content={aiInsights} />
-                  </CardContent>
-                </Card>
+                <div className="rounded-lg border border-border-subtle bg-surface-subtle p-4">
+                  <AIInsightsMarkdown content={aiInsights} />
+                </div>
               )}
-              
+
               {!aiInsights && !aiLoading && (
- <div className="text-center py-8 text-muted-foreground">
- <Brain className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-                  <p>Ask a question to get AI-powered insights about your recruitment data</p>
- <p className="text-sm text-muted-foreground mt-2">
-                    Try questions like: "What trends do you see?", "How can we improve our process?", "What are our strengths and weaknesses?"
+                <div className="flex flex-col items-center justify-center gap-1.5 py-8 text-center">
+                  <Brain className="h-8 w-8 text-faint" />
+                  <p className="text-[13px] font-medium text-foreground">
+                    Ask a question to get AI-powered insights
+                  </p>
+                  <p className="text-meta text-muted-foreground">
+                    Try: "What trends do you see?", "How can we improve our process?", "What are our strengths and weaknesses?"
                   </p>
                 </div>
               )}

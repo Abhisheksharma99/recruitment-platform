@@ -15,7 +15,9 @@ import {
   ResponsiveModalTitle
 } from "@/components/ui/responsive-modal"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Briefcase, Search, Users, Calendar, Edit, Trash2, Eye, BarChart3, Clock, Plus, Sparkles, Loader2, AlertTriangle, Zap, TrendingDown, CheckCircle, Building2 } from "lucide-react"
+import { Search, Users, Calendar, Edit, Trash2, Eye, BarChart3, Clock, Plus, Sparkles, Loader2, AlertTriangle, Zap, TrendingDown, CheckCircle, Building2 } from "lucide-react"
+import { StatusBadge } from "@/components/ui/status-badge"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -171,23 +173,6 @@ export function AdminJobsPage() {
     const matchesDepartment = departmentFilter === "all" || job.department === departmentFilter
     return matchesSearch && matchesStatus && matchesDepartment
   }) : []
-
-  const getStatusBadgeColor = (status: string) => {
-    switch (status) {
-      case "active":
-        return "bg-green-100 text-green-800"
-      case "draft":
-        return "bg-yellow-100 text-yellow-800"
-      case "paused":
-        return "bg-orange-100 text-orange-800"
-      case "closed":
-        return "bg-red-100 text-red-800"
-      case "archived":
-        return "bg-muted text-foreground"
-      default:
-        return "bg-blue-100 text-blue-800"
-    }
-  }
 
   const handleViewJob = (job: Job) => {
     setSelectedJob(job)
@@ -516,104 +501,79 @@ export function AdminJobsPage() {
 
   if (loading) {
     return (
- <div className="flex items-center justify-center h-64">
- <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="space-y-4">
+ <Skeleton className="h-6 w-48" />
+ <Skeleton className="h-20 w-full rounded-lg" />
+ <Skeleton className="h-64 w-full rounded-lg" />
       </div>
     )
   }
+
+  const totalApplications = Array.isArray(jobs) ? jobs.reduce((sum, job) => sum + (job.application_count || 0), 0) : 0
+  const totalViews = Array.isArray(jobs) ? jobs.reduce((sum, job) => sum + (job.view_count || 0), 0) : 0
+  const activeJobs = Array.isArray(jobs) ? jobs.filter((job) => job.status === "active").length : 0
 
   return (
  <div className="space-y-6">
 
       <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Jobs Management</h1>
+ <h1 className="page-title">Job openings</h1>
  <div className="flex items-center justify-between">
- <p className="text-muted-foreground">Manage job postings for your organization</p>
+ <p className="text-[12.5px] text-muted-foreground">Manage job postings for your organization</p>
           {tokenInfo && (
- <div className="flex items-center gap-2 text-sm text-muted-foreground">
- <Zap className="h-4 w-4" />
+ <div className="flex items-center gap-1.5 text-meta text-faint">
+ <Zap className="h-3.5 w-3.5" />
               <span>{tokenInfo.remainingTokens.toLocaleString()} tokens remaining</span>
             </div>
           )}
         </div>
       </div>
 
- <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Briefcase className="h-8 w-8 text-blue-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Total Jobs</p>
- <p className="text-2xl font-bold text-foreground">{Array.isArray(jobs) ? jobs.length : 0}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Users className="h-8 w-8 text-green-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Total Applications</p>
- <p className="text-2xl font-bold text-foreground">
-                  {Array.isArray(jobs) ? jobs.reduce((sum, job) => sum + (job.application_count || 0), 0) : 0}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Eye className="h-8 w-8 text-purple-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Total Views</p>
- <p className="text-2xl font-bold text-foreground">
-                  {Array.isArray(jobs) ? jobs.reduce((sum, job) => sum + (job.view_count || 0), 0) : 0}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <BarChart3 className="h-8 w-8 text-orange-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Conversion Rate</p>
- <p className="text-2xl font-bold text-foreground">
-                  {(() => {
-                    if (!Array.isArray(jobs)) return "0%"
-                    const totalViews = jobs.reduce((sum, job) => sum + (job.view_count || 0), 0)
-                    const totalApplications = jobs.reduce((sum, job) => sum + (job.application_count || 0), 0)
-                    return totalViews > 0 ? ((totalApplications / totalViews) * 100).toFixed(1) + "%" : "0%"
-                  })()}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+ <div className="rounded-lg border bg-card">
+ <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-border-subtle">
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Total Jobs</p>
+ <p className="text-xl font-semibold text-foreground">{Array.isArray(jobs) ? jobs.length : 0}</p>
+ <p className="text-meta text-muted-foreground">{activeJobs} active</p>
+          </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Applications</p>
+ <p className="text-xl font-semibold text-foreground">{totalApplications}</p>
+ <p className="text-meta text-muted-foreground">across all roles</p>
+          </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Views</p>
+ <p className="text-xl font-semibold text-foreground">{totalViews}</p>
+ <p className="text-meta text-muted-foreground">job page views</p>
+          </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Conversion</p>
+ <p className="text-xl font-semibold text-foreground">
+              {totalViews > 0 ? ((totalApplications / totalViews) * 100).toFixed(1) + "%" : "0%"}
+            </p>
+ <p className="text-meta text-muted-foreground">views to applications</p>
+          </div>
+        </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>All Jobs</CardTitle>
-          <CardDescription>Manage job postings across all tenants</CardDescription>
+      <Card className="rounded-lg">
+ <CardHeader className="border-b px-4 py-2.5 space-y-0.5">
+ <CardTitle className="section-header">All Jobs</CardTitle>
+ <CardDescription className="text-meta">Manage job postings across all tenants</CardDescription>
         </CardHeader>
-        <CardContent>
- <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-4 mb-6">
- <div className="relative flex-1">
+ <CardContent className="p-0">
+ <div className="flex flex-col md:flex-row items-center gap-3 border-b border-border-subtle px-4 py-3">
+ <div className="relative flex-1 w-full">
  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
                 placeholder="Search jobs..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
- className="pl-10"
+ className="pl-10 h-8 text-[12.5px]"
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
- <SelectTrigger className="w-40">
+ <SelectTrigger className="w-40 h-8 text-[12.5px]">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
@@ -626,7 +586,7 @@ export function AdminJobsPage() {
               </SelectContent>
             </Select>
             <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
- <SelectTrigger className="w-40">
+ <SelectTrigger className="w-40 h-8 text-[12.5px]">
                 <SelectValue placeholder="Department" />
               </SelectTrigger>
               <SelectContent>
@@ -638,75 +598,76 @@ export function AdminJobsPage() {
                 ))}
               </SelectContent>
             </Select>
-            <Button onClick={() => setIsAddJobOpen(true)}>
+            <Button onClick={() => setIsAddJobOpen(true)} className="h-8 text-[12.5px]">
  <Plus className="h-4 w-4 mr-2" />
               Add New Job
             </Button>
           </div>
 
+          {/* TODO(design): health badge, hiring-team avatars and pipeline-distribution mini-bar need per-job pipeline data not fetched here */}
  <div className="overflow-x-auto">
  <table className="w-full border-collapse">
               <thead>
- <tr className="border-b">
- <th className="text-left py-3 px-4 font-medium text-muted-foreground">Job Title</th>
- <th className="text-left py-3 px-4 font-medium text-muted-foreground">Department</th>
- <th className="text-left py-3 px-4 font-medium text-muted-foreground">Location</th>
- <th className="text-left py-3 px-4 font-medium text-muted-foreground">Type</th>
- <th className="text-left py-3 px-4 font-medium text-muted-foreground">Status</th>
- <th className="text-left py-3 px-4 font-medium text-muted-foreground">Posted</th>
- <th className="text-left py-3 px-4 font-medium text-muted-foreground">Applications</th>
- <th className="text-right py-3 px-4 font-medium text-muted-foreground">Actions</th>
+ <tr className="bg-surface-subtle">
+ <th className="table-header-micro text-faint text-left py-2.5 px-4">Job Title</th>
+ <th className="table-header-micro text-faint text-left py-2.5 px-4">Department</th>
+ <th className="table-header-micro text-faint text-left py-2.5 px-4">Location</th>
+ <th className="table-header-micro text-faint text-left py-2.5 px-4">Type</th>
+ <th className="table-header-micro text-faint text-left py-2.5 px-4">Status</th>
+ <th className="table-header-micro text-faint text-left py-2.5 px-4">Posted</th>
+ <th className="table-header-micro text-faint text-left py-2.5 px-4">Applications</th>
+ <th className="table-header-micro text-faint text-right py-2.5 px-4">Actions</th>
                 </tr>
               </thead>
-              <tbody>
+ <tbody className="divide-y divide-border-subtle">
                 {filteredJobs.map((job) => (
- <tr key={job.id} className="border-b hover:bg-muted dark:hover:bg-card">
- <td className="py-3 px-4">
- <div className="font-medium">{job.title}</div>
+ <tr key={job.id} className="hover:bg-surface-subtle transition-colors duration-150">
+ <td className="py-2.5 px-4">
+ <div className="font-medium text-[13px]">{job.title}</div>
                     </td>
- <td className="py-3 px-4">{job.department}</td>
- <td className="py-3 px-4">{job.location}</td>
- <td className="py-3 px-4">{job.type}</td>
- <td className="py-3 px-4">
- <Badge className={getStatusBadgeColor(job.status)}>{job.status}</Badge>
+ <td className="py-2.5 px-4">{job.department}</td>
+ <td className="py-2.5 px-4">{job.location}</td>
+ <td className="py-2.5 px-4">{job.type}</td>
+ <td className="py-2.5 px-4">
+                      <StatusBadge label={job.status} />
                     </td>
- <td className="py-3 px-4">
- <div className="flex items-center">
- <Calendar className="h-3 w-3 mr-1 text-muted-foreground" />
+ <td className="py-2.5 px-4">
+ <div className="flex items-center text-muted-foreground">
+ <Calendar className="h-3 w-3 mr-1 text-faint" />
                         {new Date(job.createdAt).toLocaleDateString()}
                       </div>
                     </td>
- <td className="py-3 px-4">
+ <td className="py-2.5 px-4">
  <div className="flex items-center">
- <Users className="h-3 w-3 mr-1 text-muted-foreground" />
+ <Users className="h-3 w-3 mr-1 text-faint" />
                         {job.application_count || 0}
                       </div>
                     </td>
- <td className="py-3 px-4 text-right">
+ <td className="py-2.5 px-4 text-right">
  <div className="flex justify-end space-x-2">
-                        <Button variant="ghost" size="icon" onClick={() => handleViewJob(job)} title="View Details">
+                        <Button variant="ghost" size="icon" onClick={() => handleViewJob(job)} title="View Details" className="h-8 w-8">
  <Eye className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" onClick={() => handleEditJob(job)} title="Edit Job">
+                        <Button variant="ghost" size="icon" onClick={() => handleEditJob(job)} title="Edit Job" className="h-8 w-8">
  <Edit className="h-4 w-4" />
                         </Button>
                         {job.status === "draft" && (
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => handlePublishJob(job)}
                             title="Publish Job"
- className="text-green-600 hover:text-green-700"
+ className="h-8 w-8 text-success hover:text-success"
                           >
  <CheckCircle className="h-4 w-4" />
                           </Button>
                         )}
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleDeleteConfirmation(job)}
                           title="Delete Job"
- className="text-red-600 hover:text-red-700"
+ className="h-8 w-8 text-destructive hover:text-destructive"
                         >
  <Trash2 className="h-4 w-4" />
                         </Button>
@@ -777,29 +738,25 @@ export function AdminJobsPage() {
             </TabsContent>
             <TabsContent value="analytics">
  <div className="py-4">
- <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Card>
- <CardContent className="p-4">
- <div className="text-sm font-medium text-muted-foreground">Views</div>
- <div className="text-2xl font-bold">{selectedJob?.view_count || 0}</div>
-                    </CardContent>
-                  </Card>
-                  <Card>
- <CardContent className="p-4">
- <div className="text-sm font-medium text-muted-foreground">Applications</div>
- <div className="text-2xl font-bold">{selectedJob?.application_count || 0}</div>
-                    </CardContent>
-                  </Card>
-                  <Card>
- <CardContent className="p-4">
- <div className="text-sm font-medium text-muted-foreground">Conversion Rate</div>
- <div className="text-2xl font-bold">
+ <div className="rounded-lg border bg-card">
+ <div className="grid grid-cols-3 divide-x divide-border-subtle">
+ <div className="px-4 py-3">
+ <div className="table-header-micro text-faint">Views</div>
+ <div className="text-xl font-semibold">{selectedJob?.view_count || 0}</div>
+                    </div>
+ <div className="px-4 py-3">
+ <div className="table-header-micro text-faint">Applications</div>
+ <div className="text-xl font-semibold">{selectedJob?.application_count || 0}</div>
+                    </div>
+ <div className="px-4 py-3">
+ <div className="table-header-micro text-faint">Conversion Rate</div>
+ <div className="text-xl font-semibold">
                         {selectedJob && (selectedJob.view_count || 0) > 0
                           ? (((selectedJob.application_count || 0) / (selectedJob.view_count || 0)) * 100).toFixed(1) + "%"
                           : "0%"}
                       </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </div>
                 </div>
               </div>
             </TabsContent>
@@ -820,7 +777,7 @@ export function AdminJobsPage() {
             <Button variant="outline" onClick={() => setIsDeleteDialogOpen(false)}>
               Cancel
             </Button>
-            <Button variant="destructive" onClick={handleDeleteJob}>
+            <Button variant="outline" className="text-destructive hover:text-destructive" onClick={handleDeleteJob}>
               Delete
             </Button>
           </ResponsiveModalFooter>
@@ -900,7 +857,7 @@ export function AdminJobsPage() {
                 />
                 {companySearchOpen && (
  <div className="relative">
- <div className="absolute top-0 left-0 right-0 z-50 bg-white dark:bg-card border border-border rounded-md shadow-lg max-h-60 overflow-y-auto">
+ <div className="absolute top-0 left-0 right-0 z-50 bg-card border border-border rounded-md shadow-md max-h-60 overflow-y-auto">
                       {companies
                         .filter((company) =>
                           companySearchValue === "" ||
@@ -910,7 +867,7 @@ export function AdminJobsPage() {
                         .map((company) => (
                           <div
                             key={company.id}
- className="flex items-center gap-2 px-3 py-2 hover:bg-muted cursor-pointer border-b border-border last:border-b-0"
+ className="flex items-center gap-2 px-3 py-2 hover:bg-surface-subtle transition-colors duration-150 cursor-pointer border-b border-border-subtle last:border-b-0"
                             onClick={(e) => {
                               e.preventDefault()
                               e.stopPropagation()
@@ -927,7 +884,7 @@ export function AdminJobsPage() {
                               </div>
                             </div>
                             {newJob.companyId === company.id && (
- <Check className="h-4 w-4 text-green-600" />
+ <Check className="h-4 w-4 text-success" />
                             )}
                           </div>
                         ))}
@@ -944,7 +901,7 @@ export function AdminJobsPage() {
                   </div>
                 )}
                 {newJob.companyId && !companySearchOpen && (
- <div className="text-sm text-green-600 dark:text-green-400">
+ <div className="text-sm text-success">
                     ✓ Selected: {companies.find(c => c.id === newJob.companyId)?.name}
                   </div>
                 )}
@@ -991,7 +948,7 @@ export function AdminJobsPage() {
                       handleGenerateJobDescription()
                     }}
                     disabled={isGeneratingAI || !newJob.title.trim()}
- className="bg-gradient-to-r from-purple-50 to-blue-50 hover:from-purple-100 hover:to-blue-100 border-purple-200 text-purple-700 hover:text-purple-800"
+ className="h-8 text-[12.5px] text-violet hover:text-violet"
                   >
                     {isGeneratingAI ? (
                       <>
@@ -1014,7 +971,7 @@ export function AdminJobsPage() {
                       handleGenerateInsights()
                     }}
                     disabled={isGeneratingInsights || !newJob.title.trim()}
- className="bg-gradient-to-r from-blue-50 to-teal-50 hover:from-blue-100 hover:to-teal-100 border-blue-200 text-blue-700 hover:text-blue-800"
+ className="h-8 text-[12.5px] text-primary hover:text-primary"
                   >
                     {isGeneratingInsights ? (
                       <>
@@ -1084,9 +1041,9 @@ export function AdminJobsPage() {
 
             {/* AI Insights Display */}
             {showInsights && jobInsights && (
- <div className="bg-gradient-to-r from-blue-50 to-teal-50 dark:from-blue-900/20 dark:to-teal-900/20 rounded-lg p-4 space-y-4">
+ <div className="rounded-lg border bg-surface-subtle p-4 space-y-4">
  <div className="flex items-center justify-between">
- <h3 className="text-lg font-semibold text-blue-800 dark:text-blue-200">AI Job Insights</h3>
+ <h3 className="section-header">AI Job Insights</h3>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -1099,64 +1056,66 @@ export function AdminJobsPage() {
 
  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Difficulty Assessment */}
- <div className="bg-white/70 dark:bg-card/70 rounded-md p-3">
- <h4 className="font-medium text-foreground mb-2">Difficulty Level</h4>
+ <div className="rounded-md border bg-card p-3">
+ <h4 className="text-[13px] font-medium text-foreground mb-2">Difficulty Level</h4>
  <div className="flex items-center gap-2">
- <Badge variant="outline" className={
-                        jobInsights.difficultyLevel.level === 'Lead' ? 'border-red-500 text-red-700' :
-                        jobInsights.difficultyLevel.level === 'Senior' ? 'border-orange-500 text-orange-700' :
-                        jobInsights.difficultyLevel.level === 'Mid' ? 'border-yellow-500 text-yellow-700' :
-                        'border-green-500 text-green-700'
-                      }>
-                        {jobInsights.difficultyLevel.level}
-                      </Badge>
- <span className="text-sm text-muted-foreground">
+                      <StatusBadge
+                        label={jobInsights.difficultyLevel.level}
+                        tone={
+                          jobInsights.difficultyLevel.level === 'Lead' ? 'danger' :
+                          jobInsights.difficultyLevel.level === 'Senior' ? 'warning' :
+                          jobInsights.difficultyLevel.level === 'Mid' ? 'warning' :
+                          'success'
+                        }
+                      />
+ <span className="text-meta text-muted-foreground">
                         Score: {jobInsights.difficultyLevel.score}/10
                       </span>
                     </div>
                   </div>
 
                   {/* Market Demand */}
- <div className="bg-white/70 dark:bg-card/70 rounded-md p-3">
- <h4 className="font-medium text-foreground mb-2">Market Demand</h4>
+ <div className="rounded-md border bg-card p-3">
+ <h4 className="text-[13px] font-medium text-foreground mb-2">Market Demand</h4>
  <div className="flex items-center gap-2">
- <Badge variant="outline" className={
-                        jobInsights.marketDemand.demand === 'High' ? 'border-green-500 text-green-700' :
-                        jobInsights.marketDemand.demand === 'Medium' ? 'border-yellow-500 text-yellow-700' :
-                        'border-red-500 text-red-700'
-                      }>
-                        {jobInsights.marketDemand.demand}
-                      </Badge>
- <span className="text-sm text-muted-foreground">
+                      <StatusBadge
+                        label={jobInsights.marketDemand.demand}
+                        tone={
+                          jobInsights.marketDemand.demand === 'High' ? 'success' :
+                          jobInsights.marketDemand.demand === 'Medium' ? 'warning' :
+                          'danger'
+                        }
+                      />
+ <span className="text-meta text-muted-foreground">
                         {jobInsights.marketDemand.trend}
                       </span>
                     </div>
                   </div>
 
                   {/* Salary Recommendation */}
- <div className="bg-white/70 dark:bg-card/70 rounded-md p-3">
- <h4 className="font-medium text-foreground mb-2">Salary Range</h4>
+ <div className="rounded-md border bg-card p-3">
+ <h4 className="text-[13px] font-medium text-foreground mb-2">Salary Range</h4>
  <div className="text-sm">
- <div className="font-medium text-green-700 dark:text-green-300">
+ <div className="font-medium text-success">
                         {jobInsights.salaryRecommendation.range}
                       </div>
- <div className="text-muted-foreground">
+ <div className="text-meta text-muted-foreground">
                         Confidence: {Math.round(jobInsights.salaryRecommendation.confidence * 100)}%
                       </div>
                     </div>
                   </div>
 
                   {/* Skills Extracted */}
- <div className="bg-white/70 dark:bg-card/70 rounded-md p-3">
- <h4 className="font-medium text-foreground mb-2">Skills Detected</h4>
+ <div className="rounded-md border bg-card p-3">
+ <h4 className="text-[13px] font-medium text-foreground mb-2">Skills Detected</h4>
  <div className="flex flex-wrap gap-1">
                       {jobInsights.skillsExtracted.slice(0, 6).map((skill: string, index: number) => (
- <Badge key={index} variant="secondary" className="text-xs">
+ <Badge key={index} variant="secondary" className="text-xs rounded-[5px]">
                           {skill}
                         </Badge>
                       ))}
                       {jobInsights.skillsExtracted.length > 6 && (
- <Badge variant="secondary" className="text-xs">
+ <Badge variant="secondary" className="text-xs rounded-[5px]">
                           +{jobInsights.skillsExtracted.length - 6} more
                         </Badge>
                       )}
@@ -1166,11 +1125,11 @@ export function AdminJobsPage() {
 
                 {/* Generated Tags */}
                 {jobInsights.tagsGenerated && jobInsights.tagsGenerated.length > 0 && (
- <div className="bg-white/70 dark:bg-card/70 rounded-md p-3">
- <h4 className="font-medium text-foreground mb-2">Suggested Tags</h4>
+ <div className="rounded-md border bg-card p-3">
+ <h4 className="text-[13px] font-medium text-foreground mb-2">Suggested Tags</h4>
  <div className="flex flex-wrap gap-1">
                       {jobInsights.tagsGenerated.map((tag: string, index: number) => (
- <Badge key={index} variant="outline" className="text-xs border-blue-300 text-blue-700">
+ <Badge key={index} variant="outline" className="text-xs rounded-[5px] border-primary-soft-border text-primary">
                           {tag}
                         </Badge>
                       ))}
@@ -1180,12 +1139,12 @@ export function AdminJobsPage() {
 
                 {/* Optimization Suggestions */}
                 {jobInsights.optimizationSuggestions && jobInsights.optimizationSuggestions.length > 0 && (
- <div className="bg-white/70 dark:bg-card/70 rounded-md p-3">
- <h4 className="font-medium text-foreground mb-2">Optimization Tips</h4>
+ <div className="rounded-md border bg-card p-3">
+ <h4 className="text-[13px] font-medium text-foreground mb-2">Optimization Tips</h4>
  <ul className="text-sm text-muted-foreground space-y-1">
                       {jobInsights.optimizationSuggestions.map((suggestion: string, index: number) => (
  <li key={index} className="flex items-start gap-2">
- <span className="text-blue-500 mt-0.5">•</span>
+ <span className="text-primary mt-0.5">•</span>
                           {suggestion}
                         </li>
                       ))}

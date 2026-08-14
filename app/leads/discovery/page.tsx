@@ -1197,9 +1197,15 @@ export default function LeadDiscoveryEnhanced() {
   }
 
   const getQualityColor = (score: number) => {
-    if (score >= 80) return 'text-green-600 dark:text-green-400'
-    if (score >= 60) return 'text-yellow-600 dark:text-yellow-400'
-    return 'text-red-600 dark:text-red-400'
+    if (score >= 80) return 'text-success'
+    if (score >= 60) return 'text-warning'
+    return 'text-destructive'
+  }
+
+  const getScoreBarColor = (score: number) => {
+    if (score >= 80) return 'bg-success'
+    if (score >= 60) return 'bg-warning'
+    return 'bg-destructive'
   }
 
   const getQualityBadgeVariant = (score: number) => {
@@ -1210,96 +1216,83 @@ export default function LeadDiscoveryEnhanced() {
 
   return (
  <div className="min-h-screen bg-background">
- <div className="container mx-auto p-6 space-y-6">
+ <div className="container mx-auto p-6 pt-0 space-y-4">
         {/* Header */}
- <div className="relative overflow-hidden rounded-xl border border-border bg-card p-6">
- <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/3" />
- <div className="relative flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div>
- <div className="flex items-center gap-3 mb-2">
- <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
- <Search className="h-5 w-5 text-primary" />
-                </div>
- <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Lead Discovery</h1>
-              </div>
- <p className="text-muted-foreground ml-[52px]">
-                Multi-source lead generation with AI-powered insights
-              </p>
-            </div>
- <div className="flex flex-wrap gap-2 sm:gap-3">
-              <Button
-                onClick={() => quickTrendingSearch()}
-                variant="secondary"
-                disabled={isDiscovering}
-                size="sm"
- className="flex items-center gap-2"
-              >
+ <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <div>
+ <h1 className="page-title text-foreground">Lead discovery</h1>
+ <p className="text-meta text-muted-foreground mt-0.5">
+              Multi-source lead generation with AI-powered insights
+            </p>
+          </div>
+ <div className="flex flex-wrap gap-2">
+            <Button
+              onClick={() => quickTrendingSearch()}
+              variant="outline"
+              disabled={isDiscovering}
+              size="sm"
+ className="h-8 text-[12.5px] flex items-center gap-2"
+            >
  <TrendingUp className="h-4 w-4" />
-                Trending
-              </Button>
-              <Button
-                onClick={exportLeads}
-                variant="outline"
-                disabled={discoveredLeads.length === 0}
-                size="sm"
- className="flex items-center gap-2"
-              >
+              Trending
+            </Button>
+            <Button
+              onClick={exportLeads}
+              variant="outline"
+              disabled={discoveredLeads.length === 0}
+              size="sm"
+ className="h-8 text-[12.5px] flex items-center gap-2"
+            >
  <Download className="h-4 w-4" />
-                Export ({discoveredLeads.length})
-              </Button>
-              <Button
-                onClick={startDiscovery}
-                disabled={isDiscovering || hasActiveTasks}
-                size="sm"
- className="flex items-center gap-2"
-              >
-                {isDiscovering ? (
-                  <>
+              Export ({discoveredLeads.length})
+            </Button>
+            <Button
+              onClick={startDiscovery}
+              disabled={isDiscovering || hasActiveTasks}
+              size="sm"
+ className="h-8 text-[12.5px] flex items-center gap-2"
+            >
+              {isDiscovering ? (
+                <>
  <Loader2 className="h-4 w-4 animate-spin" />
-                    Discovering...
-                  </>
-                ) : (
-                  <>
+                  Discovering...
+                </>
+              ) : (
+                <>
  <Play className="h-4 w-4" />
-                    Start Discovery
-                  </>
-                )}
-              </Button>
-            </div>
+                  Start Discovery
+                </>
+              )}
+            </Button>
           </div>
         </div>
 
         {/* Search Templates */}
- <Card className="border-border">
-          <CardHeader>
- <CardTitle className="text-foreground flex items-center gap-2">
- <Target className="h-5 w-5" />
-              Quick Search Templates
-            </CardTitle>
- <p className="text-sm text-muted-foreground">
-              Click on a template to quickly fill the search criteria
-            </p>
-          </CardHeader>
-          <CardContent>
- <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+ <Card className="rounded-lg border-border">
+ <div className="section-header border-b border-border-subtle px-4 py-2.5 text-foreground">
+            Quick search templates
+ <span className="text-meta font-normal text-muted-foreground ml-2">Click a template to fill the search criteria</span>
+          </div>
+ <CardContent className="p-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {searchTemplates.map((template, index) => (
                 <div
                   key={index}
- className="p-4 border border-border rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all group"
+ className="p-3 border border-border rounded-lg cursor-pointer hover:bg-surface-subtle transition-colors duration-150"
                   onClick={() => applyTemplate(template)}
                 >
  <div className="flex items-start gap-3">
- <template.icon className="h-5 w-5 text-primary mt-0.5 group-hover:scale-110 transition-transform" />
+ <template.icon className="h-4 w-4 text-primary mt-0.5" />
  <div className="flex-1">
- <h4 className="font-medium text-foreground group-hover:text-primary transition-colors">
+ <h4 className="text-[13px] font-medium text-foreground">
                         {template.name}
                       </h4>
- <p className="text-sm text-muted-foreground mt-1">
+ <p className="text-meta text-muted-foreground mt-0.5">
                         {template.description}
                       </p>
  <div className="flex flex-wrap gap-1 mt-2">
                         {template.preview.map((item, i) => (
- <Badge key={i} variant="outline" className="text-xs">
+ <Badge key={i} variant="outline" className="text-xs rounded-[5px]">
                             {item}
                           </Badge>
                         ))}
@@ -1548,10 +1541,10 @@ export default function LeadDiscoveryEnhanced() {
                             return (
                               <div
                                 key={source.id}
- className={`p-3 rounded-lg border-2 transition-all cursor-pointer ${
+ className={`p-3 rounded-lg border transition-colors duration-150 cursor-pointer ${
                                   isEnabled
-                                    ? 'border-primary bg-primary/5'
-                                    : 'border-border hover:border-primary/50'
+                                    ? 'border-primary-soft-border bg-primary-soft'
+                                    : 'border-border hover:bg-surface-subtle'
                                 }`}
                                 onClick={() => handleSourceToggle(source.type as keyof typeof configuration.sources)}
                               >
@@ -1572,7 +1565,7 @@ export default function LeadDiscoveryEnhanced() {
  <div className="flex gap-2 mt-2 text-xs text-muted-foreground">
                                       <span>Type: {source.type}</span>
                                       {source.totalLeadsCollected > 0 && (
- <span className="text-green-600">• {source.totalLeadsCollected} leads</span>
+ <span className="text-success">• {source.totalLeadsCollected} leads</span>
                                       )}
                                     </div>
                                   </div>
@@ -1817,28 +1810,28 @@ export default function LeadDiscoveryEnhanced() {
                 </CardHeader>
  <CardContent className="space-y-4">
                   {/* Summary Stats */}
- <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
- <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
- <div className="text-sm text-green-600 dark:text-green-400">Sources Used</div>
- <div className="text-xl font-bold text-green-700 dark:text-green-300">
+ <div className="rounded-lg border bg-card grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-border-subtle">
+ <div className="p-3">
+ <div className="table-header-micro text-faint">Sources Used</div>
+ <div className="text-xl font-semibold text-foreground">
                         {discoveryResults.sources_used?.length || 0}
                       </div>
                     </div>
- <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
- <div className="text-sm text-blue-600 dark:text-blue-400">Sources Attempted</div>
- <div className="text-xl font-bold text-blue-700 dark:text-blue-300">
+ <div className="p-3">
+ <div className="table-header-micro text-faint">Sources Attempted</div>
+ <div className="text-xl font-semibold text-foreground">
                         {discoveryResults.sources_attempted?.length || 0}
                       </div>
                     </div>
- <div className="p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-200 dark:border-purple-800">
- <div className="text-sm text-purple-600 dark:text-purple-400">Total Leads</div>
- <div className="text-xl font-bold text-purple-700 dark:text-purple-300">
+ <div className="p-3">
+ <div className="table-header-micro text-faint">Total Leads</div>
+ <div className="text-xl font-semibold text-foreground">
                         {discoveryResults.total_companies || discoveredLeads.length}
                       </div>
                     </div>
- <div className="p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
- <div className="text-sm text-orange-600 dark:text-orange-400">Total Posts</div>
- <div className="text-xl font-bold text-orange-700 dark:text-orange-300">
+ <div className="p-3">
+ <div className="table-header-micro text-faint">Total Posts</div>
+ <div className="text-xl font-semibold text-foreground">
                         {discoveryResults.total_posts_found || 0}
                       </div>
                     </div>

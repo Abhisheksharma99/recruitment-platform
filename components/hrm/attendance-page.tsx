@@ -1,11 +1,13 @@
 "use client"
 
 import React, { useState, useEffect, useRef } from 'react'
-import { Calendar, Clock, Users, TrendingUp, Filter, Download, Search, Eye, Edit, CheckCircle, Play, Square, Coffee, Timer } from 'lucide-react'
+import { Calendar, Clock, Users, Filter, Download, Search, Eye, Edit, CheckCircle, Play, Square, Coffee, Timer } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import { StatusBadge } from '@/components/ui/status-badge'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Switch } from '@/components/ui/switch'
@@ -282,35 +284,27 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {
- present: { variant: 'default', className: 'bg-green-600', text: 'Present (8h+)' },
- half_day: { variant: 'secondary', className: 'bg-blue-600', text: 'Half Day (5-8h)' },
- partial: { variant: 'secondary', className: 'bg-yellow-600', text: 'Partial (4-5h)' },
- absent: { variant: 'destructive', className: '', text: 'Absent (<4h)' },
- late: { variant: 'outline', className: 'border-orange-600 text-orange-600', text: 'Late' },
- early_departure: { variant: 'outline', className: 'border-purple-600 text-purple-600', text: 'Early' }
-    }
+      present: { tone: 'success', text: 'Present' },
+      half_day: { tone: 'accent', text: 'Half day' },
+      partial: { tone: 'warning', text: 'Partial' },
+      absent: { tone: 'danger', text: 'Absent' },
+      late: { tone: 'warning', text: 'Late' },
+      early_departure: { tone: 'violet', text: 'Early' }
+    } as const
 
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.absent
-    return (
- <Badge variant={config.variant as any} className={config.className}>
-        {config.text}
-      </Badge>
-    )
+    return <StatusBadge tone={config.tone} label={config.text} />
   }
 
   const getApprovalBadge = (status: string) => {
     const statusConfig = {
- pending: { variant: 'outline', className: 'border-yellow-600 text-yellow-600', text: 'Pending' },
- approved: { variant: 'default', className: 'bg-green-600', text: 'Approved' },
- rejected: { variant: 'destructive', className: '', text: 'Rejected' }
+      pending: 'Pending',
+      approved: 'Approved',
+      rejected: 'Rejected'
     }
 
-    const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.pending
-    return (
- <Badge variant={config.variant as any} className={config.className}>
-        {config.text}
-      </Badge>
-    )
+    const label = statusConfig[status as keyof typeof statusConfig] || statusConfig.pending
+    return <StatusBadge label={label} />
   }
 
   const formatTime = (timeString?: string) => {
@@ -332,13 +326,13 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
   const getEntryTypeIcon = (entryType: string) => {
     switch (entryType) {
       case 'clock_in':
- return <Play className="h-4 w-4 text-green-600" />
+ return <Play className="h-4 w-4 text-success" />
       case 'clock_out':
- return <Square className="h-4 w-4 text-red-600" />
+ return <Square className="h-4 w-4 text-destructive" />
       case 'break_start':
- return <Coffee className="h-4 w-4 text-yellow-600" />
+ return <Coffee className="h-4 w-4 text-warning" />
       case 'break_end':
- return <Timer className="h-4 w-4 text-blue-600" />
+ return <Timer className="h-4 w-4 text-primary" />
       default:
  return <Clock className="h-4 w-4 text-muted-foreground" />
     }
@@ -445,8 +439,10 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
 
   if (loading) {
     return (
- <div className="flex items-center justify-center h-64">
- <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className={`space-y-6 ${className}`}>
+ <Skeleton className="h-8 w-56" />
+ <Skeleton className="h-24 w-full rounded-lg" />
+ <Skeleton className="h-64 w-full rounded-lg" />
       </div>
     )
   }
@@ -456,8 +452,8 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
       {/* Header */}
  <div className="flex justify-between items-center">
         <div>
- <h1 className="text-2xl font-bold">Time & Attendance</h1>
- <p className="text-muted-foreground">
+ <h1 className="page-title">Time & Attendance</h1>
+ <p className="text-meta text-muted-foreground mt-0.5">
             {showEmployeeView && currentUser?.role === 'admin'
               ? 'Viewing all employee attendance records'
               : 'Track and manage attendance and working hours'
@@ -510,56 +506,30 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
         </div>
       </div>
 
-      {/* Stats Overview */}
+      {/* KPI strip */}
+      {/* TODO(design): weekly attendance bar chart — no weekly aggregate is fetched in this component */}
       {stats && (
- <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card>
- <CardContent className="pt-6">
- <div className="flex items-center space-x-2">
- <Users className="h-8 w-8 text-blue-600" />
-                <div>
- <p className="text-2xl font-bold">{stats.presentToday}</p>
- <p className="text-xs text-muted-foreground">Present Today</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
- <CardContent className="pt-6">
- <div className="flex items-center space-x-2">
- <Clock className="h-8 w-8 text-green-600" />
-                <div>
- <p className="text-2xl font-bold">{stats.averageHoursPerDay}h</p>
- <p className="text-xs text-muted-foreground">Avg Hours/Day</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
- <CardContent className="pt-6">
- <div className="flex items-center space-x-2">
- <TrendingUp className="h-8 w-8 text-purple-600" />
-                <div>
- <p className="text-2xl font-bold">{stats.attendanceRate}%</p>
- <p className="text-xs text-muted-foreground">Attendance Rate</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
- <CardContent className="pt-6">
- <div className="flex items-center space-x-2">
- <Calendar className="h-8 w-8 text-orange-600" />
-                <div>
- <p className="text-2xl font-bold">{stats.lateToday}</p>
- <p className="text-xs text-muted-foreground">Late Today</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+ <div className="rounded-lg border bg-card grid grid-cols-2 md:grid-cols-4 divide-x divide-border-subtle">
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Present today</p>
+ <p className="text-xl font-semibold mt-1">{stats.presentToday}</p>
+ <p className="text-meta text-muted-foreground">clocked in</p>
+          </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Avg hours / day</p>
+ <p className="text-xl font-semibold mt-1">{stats.averageHoursPerDay}h</p>
+ <p className="text-meta text-muted-foreground">over selected range</p>
+          </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Attendance rate</p>
+ <p className="text-xl font-semibold mt-1">{stats.attendanceRate}%</p>
+ <p className="text-meta text-muted-foreground">of scheduled days</p>
+          </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Late today</p>
+ <p className="text-xl font-semibold mt-1">{stats.lateToday}</p>
+ <p className="text-meta text-muted-foreground">after shift start</p>
+          </div>
         </div>
       )}
 
@@ -673,13 +643,21 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
                     key: 'clockInTime',
                     label: 'Clock In',
                     mobileOrder: 4,
-                    render: (record) => record.clockInTime ? formatTime(record.clockInTime) : '—'
+                    render: (record) => (
+ <span className="font-mono tabular-nums text-[12px]">
+                        {record.clockInTime ? formatTime(record.clockInTime) : '—'}
+                      </span>
+                    )
                   },
                   {
                     key: 'clockOutTime',
                     label: 'Clock Out',
                     mobileOrder: 5,
-                    render: (record) => record.clockOutTime ? formatTime(record.clockOutTime) : '—'
+                    render: (record) => (
+ <span className="font-mono tabular-nums text-[12px]">
+                        {record.clockOutTime ? formatTime(record.clockOutTime) : '—'}
+                      </span>
+                    )
                   },
                   {
                     key: 'hoursWorked',
@@ -695,7 +673,7 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
                       <div>
                         {getStatusBadge(record.attendanceStatus || 'absent')}
                         {record.hasLocationVerification && (
- <div className="text-xs text-green-600 mt-1 flex items-center">
+ <div className="text-xs text-success mt-1 flex items-center">
  <CheckCircle className="h-3 w-3 mr-1" />
                             Verified
                           </div>
@@ -713,7 +691,7 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
                           {record.entryCount || 0} entries
                         </Badge>
                         {record.requiresApproval && (
- <div className="text-xs text-orange-600 mt-1">Pending</div>
+ <div className="text-xs text-warning mt-1">Pending</div>
                         )}
                       </div>
                     )
@@ -808,7 +786,7 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
  <div className="space-y-3">
                   {todaysEntries.length > 0 ? (
                     todaysEntries.slice(0, 8).map((entry) => (
- <div key={entry.id} className="flex items-center justify-between p-3 border rounded-lg bg-card hover:bg-muted/50 dark:hover:bg-muted/20 transition-colors">
+ <div key={entry.id} className="flex items-center justify-between p-3 border border-border-subtle rounded-md bg-card hover:bg-surface-subtle transition-colors duration-150">
  <div className="flex items-center space-x-3">
                           {getEntryTypeIcon(entry.entryType)}
                           <div>
@@ -819,11 +797,11 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
                           </div>
                         </div>
  <div className="text-right">
- <div className="text-sm font-medium text-foreground">
+ <div className="font-mono tabular-nums text-[12px] font-medium text-foreground">
                             {formatTime(entry.entryTime)}
                           </div>
                           {entry.locationVerified && (
- <div className="text-xs text-green-600 dark:text-green-400 flex items-center justify-end">
+ <div className="text-xs text-success flex items-center justify-end">
  <CheckCircle className="h-3 w-3 mr-1" />
                               Verified
                             </div>
@@ -879,11 +857,11 @@ export default function AttendancePage({ className = '' }: AttendancePageProps) 
               <RadioGroup value={approvalAction} onValueChange={(value) => setApprovalAction(value as 'approved' | 'rejected')}>
  <div className="flex items-center space-x-2">
                   <RadioGroupItem value="approved" id="approved" />
- <Label htmlFor="approved" className="text-green-600">Approve</Label>
+ <Label htmlFor="approved" className="text-success">Approve</Label>
                 </div>
  <div className="flex items-center space-x-2">
                   <RadioGroupItem value="rejected" id="rejected" />
- <Label htmlFor="rejected" className="text-red-600">Reject</Label>
+ <Label htmlFor="rejected" className="text-destructive">Reject</Label>
                 </div>
               </RadioGroup>
             </div>

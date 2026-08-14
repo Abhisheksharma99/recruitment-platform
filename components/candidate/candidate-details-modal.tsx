@@ -1735,7 +1735,7 @@ export function CandidateDetailsModal({
                   )}
 
                   {/* Resume Analysis */}
- <div className="border rounded-lg p-6 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 ">
+ <div className="border rounded-lg p-6 bg-primary-soft ">
  <h4 className="font-semibold text-lg mb-4 flex items-center">
  <FileText className="h-5 w-5 mr-2 text-blue-600" />
                       Resume Analysis
@@ -1771,7 +1771,7 @@ export function CandidateDetailsModal({
                   </div>
 
                   {/* Job Matching */}
- <div className="border rounded-lg p-6 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 ">
+ <div className="border rounded-lg p-6 bg-success-soft ">
  <h4 className="font-semibold text-lg mb-4 flex items-center">
  <Briefcase className="h-5 w-5 mr-2 text-green-600" />
                       Recommended Job Matches
@@ -1811,7 +1811,7 @@ export function CandidateDetailsModal({
                   </div>
 
                   {/* Market Analysis */}
- <div className="border rounded-lg p-6 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 ">
+ <div className="border rounded-lg p-6 bg-violet-soft ">
  <h4 className="font-semibold text-lg mb-4 flex items-center">
  <TrendingUp className="h-5 w-5 mr-2 text-purple-600" />
                       Market Analysis
@@ -1848,7 +1848,7 @@ export function CandidateDetailsModal({
                   </div>
 
                   {/* Behavioral Insights */}
- <div className="border rounded-lg p-6 bg-gradient-to-r from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 ">
+ <div className="border rounded-lg p-6 bg-warning-soft ">
  <h4 className="font-semibold text-lg mb-4 flex items-center">
  <Award className="h-5 w-5 mr-2 text-orange-600" />
                       Behavioral & Cultural Insights

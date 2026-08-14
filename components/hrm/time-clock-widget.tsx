@@ -170,10 +170,10 @@ export function TimeClockWidget() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'clocked_in': return 'bg-green-100 text-green-800'
+      case 'clocked_in': return 'bg-success-soft text-success'
       case 'clocked_out': return 'bg-muted text-foreground'
-      case 'on_break': return 'bg-yellow-100 text-yellow-800'
-      default: return 'bg-blue-100 text-blue-800'
+      case 'on_break': return 'bg-warning-soft text-warning'
+      default: return 'bg-primary-soft text-primary'
     }
   }
 
@@ -246,7 +246,7 @@ export function TimeClockWidget() {
  <CardContent className="space-y-4">
         {/* Current Time */}
  <div className="text-center">
- <div className="text-2xl sm:text-3xl font-bold text-primary">{formatTime(currentTime)}</div>
+ <div className="text-2xl font-semibold tabular-nums text-primary">{formatTime(currentTime)}</div>
  <div className="text-sm text-muted-foreground">{formatDate(currentTime)}</div>
         </div>
 
@@ -304,7 +304,7 @@ export function TimeClockWidget() {
           {clockData.todaysSummary.overtimeHours > 0 && (
  <div className="text-sm">
  <span className="text-muted-foreground">Overtime:</span>
- <span className="font-medium ml-1 text-orange-600">
+ <span className="font-medium ml-1 text-warning">
                 {formatDuration(clockData.todaysSummary.overtimeHours)}
               </span>
             </div>

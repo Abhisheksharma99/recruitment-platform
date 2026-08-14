@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { StatusBadge } from "@/components/ui/status-badge"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -22,7 +23,6 @@ import {
   Edit2,
   Trash2,
   Building2,
-  DollarSign,
   Layers,
   Calendar,
   CheckCircle2,
@@ -309,36 +309,39 @@ export function CustomPlansPanel() {
   return (
  <div className="space-y-6">
       {/* Header */}
- <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
+          <h1 className="page-title text-foreground">
             Custom Plans
           </h1>
- <p className="text-muted-foreground">
+          <p className="text-meta text-muted-foreground mt-0.5">
             Create and manage custom subscription plans for specific tenants
           </p>
         </div>
-        <Button onClick={() => { resetForm(); setShowCreateDialog(true) }}>
- <Plus className="h-4 w-4 mr-2" />
+        <Button className="h-8 text-[12.5px]" onClick={() => { resetForm(); setShowCreateDialog(true) }}>
+          <Plus className="h-3.5 w-3.5 mr-1.5" />
           Create Custom Plan
         </Button>
       </div>
 
       {/* Custom Plans List */}
- <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {loading ? (
- <div className="col-span-full flex items-center justify-center py-12">
- <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-          </div>
+          <>
+            <Skeleton className="h-56 rounded-lg" />
+            <Skeleton className="h-56 rounded-lg" />
+            <Skeleton className="h-56 rounded-lg" />
+          </>
         ) : customPlans.length === 0 ? (
- <Card className="col-span-full">
- <CardContent className="p-12 text-center">
- <CreditCard className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
- <p className="text-muted-foreground">No custom plans created yet</p>
+          <Card className="col-span-full rounded-lg shadow-card">
+            <CardContent className="p-12 text-center">
+              <CreditCard className="h-8 w-8 mx-auto mb-3 text-faint" />
+              <h3 className="section-header text-foreground mb-1">No custom plans yet</h3>
+              <p className="text-meta text-muted-foreground mb-4">Custom plans let you tailor pricing, features, and limits for a specific tenant.</p>
               <Button
                 onClick={() => { resetForm(); setShowCreateDialog(true) }}
                 variant="outline"
- className="mt-4"
+                className="h-8 text-[12.5px]"
               >
                 Create Your First Plan
               </Button>
@@ -346,74 +349,75 @@ export function CustomPlansPanel() {
           </Card>
         ) : (
           customPlans.map((plan) => (
- <Card key={plan.id} className={!plan.isActive ? "opacity-60" : ""}>
-              <CardHeader>
- <div className="flex items-start justify-between">
- <div className="flex-1">
- <CardTitle className="flex items-center space-x-2">
+            <Card key={plan.id} className={`rounded-lg shadow-card ${!plan.isActive ? "opacity-60" : ""}`}>
+              <CardHeader className="pb-3">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <CardTitle className="section-header flex items-center gap-2">
                       <span>{plan.name}</span>
                       {!plan.isActive && (
-                        <Badge variant="secondary">Inactive</Badge>
+                        <StatusBadge tone="neutral" label="Inactive" />
                       )}
                     </CardTitle>
                     {plan.description && (
- <CardDescription className="mt-2">
+                      <CardDescription className="mt-1 text-meta">
                         {plan.description}
                       </CardDescription>
                     )}
                   </div>
                 </div>
               </CardHeader>
- <CardContent className="space-y-4">
- <div className="flex items-baseline space-x-2">
- <DollarSign className="h-6 w-6 text-green-600" />
- <span className="text-3xl font-bold">${plan.price}</span>
- <span className="text-muted-foreground">/{plan.billingCycle}</span>
+              <CardContent className="space-y-3">
+                <div className="flex items-baseline gap-1">
+                  <span className="text-xl font-semibold text-foreground">${plan.price}</span>
+                  <span className="text-meta text-muted-foreground">/{plan.billingCycle}</span>
                 </div>
 
                 {plan.tenantName && (
- <div className="flex items-center space-x-2 text-sm text-muted-foreground">
- <Building2 className="h-4 w-4" />
+                  <div className="flex items-center gap-2 text-meta text-muted-foreground">
+                    <Building2 className="h-3.5 w-3.5" />
                     <span>{plan.tenantName}</span>
                   </div>
                 )}
 
- <div className="space-y-2">
- <div className="flex items-center space-x-2 text-sm">
- <Layers className="h-4 w-4 text-muted-foreground" />
- <span className="font-medium">{plan.features.length} features included</span>
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2 text-[12.5px] text-foreground">
+                    <Layers className="h-3.5 w-3.5 text-muted-foreground" />
+                    <span className="font-medium">{plan.features.length} features included</span>
                   </div>
 
- <div className="flex items-center space-x-2 text-sm text-muted-foreground">
- <Calendar className="h-4 w-4" />
+                  <div className="flex items-center gap-2 text-meta text-muted-foreground">
+                    <Calendar className="h-3.5 w-3.5" />
                     <span>Created {format(new Date(plan.createdAt), "PP")}</span>
                   </div>
                 </div>
 
- <div className="flex items-center space-x-2 pt-4 border-t">
+                <div className="flex items-center gap-2 pt-3 border-t border-border-subtle">
                   <Button
                     variant="outline"
                     size="sm"
+                    className="h-8 text-[12.5px]"
                     onClick={() => openEditDialog(plan)}
                   >
- <Edit2 className="h-4 w-4 mr-2" />
+                    <Edit2 className="h-3.5 w-3.5 mr-1.5" />
                     Edit
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
+                    className="h-8 text-[12.5px]"
                     onClick={() => openAssignDialog(plan)}
                   >
- <Building2 className="h-4 w-4 mr-2" />
+                    <Building2 className="h-3.5 w-3.5 mr-1.5" />
                     Assign
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => handleDelete(plan.id, plan.name)}
- className="text-red-600 hover:text-red-700"
+                    className="h-8 text-[12.5px] text-destructive hover:text-destructive"
                   >
- <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               </CardContent>
@@ -508,10 +512,10 @@ export function CustomPlansPanel() {
 
             <div>
  <Label className="mb-3 block">Features to Include</Label>
- <div className="border rounded-lg p-4 max-h-60 overflow-y-auto space-y-4">
+              <div className="border rounded-md p-4 max-h-60 overflow-y-auto space-y-4">
                 {Object.entries(groupFeaturesByCategory()).map(([category, features]) => (
                   <div key={category}>
- <h4 className="font-medium text-sm mb-2">{category}</h4>
+                    <h4 className="table-header-micro text-faint mb-2">{category}</h4>
  <div className="space-y-2">
                       {features.map((feature) => (
  <div key={feature.id} className="flex items-center space-x-2">
@@ -541,11 +545,11 @@ export function CustomPlansPanel() {
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowCreateDialog(false)}>
+            <Button variant="outline" className="h-8 text-[12.5px]" onClick={() => setShowCreateDialog(false)}>
               Cancel
             </Button>
-            <Button onClick={handleCreate}>
- <CheckCircle2 className="h-4 w-4 mr-2" />
+            <Button className="h-8 text-[12.5px]" onClick={handleCreate}>
+              <CheckCircle2 className="h-3.5 w-3.5 mr-1.5" />
               Create Plan
             </Button>
           </DialogFooter>
@@ -625,11 +629,11 @@ export function CustomPlansPanel() {
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowEditDialog(false)}>
+            <Button variant="outline" className="h-8 text-[12.5px]" onClick={() => setShowEditDialog(false)}>
               Cancel
             </Button>
-            <Button onClick={handleEdit}>
- <CheckCircle2 className="h-4 w-4 mr-2" />
+            <Button className="h-8 text-[12.5px]" onClick={handleEdit}>
+              <CheckCircle2 className="h-3.5 w-3.5 mr-1.5" />
               Update Plan
             </Button>
           </DialogFooter>
@@ -648,10 +652,10 @@ export function CustomPlansPanel() {
 
  <div className="space-y-4">
             {selectedPlan && (
- <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
- <p className="font-medium">{selectedPlan.name}</p>
- <p className="text-2xl font-bold">${selectedPlan.price}/{selectedPlan.billingCycle}</p>
- <p className="text-sm text-muted-foreground mt-2">
+              <div className="p-4 bg-primary-soft border border-primary-soft-border rounded-lg">
+                <p className="text-[13px] font-medium text-foreground">{selectedPlan.name}</p>
+                <p className="text-xl font-semibold text-foreground">${selectedPlan.price}/{selectedPlan.billingCycle}</p>
+                <p className="text-meta text-muted-foreground mt-2">
                   {selectedPlan.features.length} features included
                 </p>
               </div>
@@ -678,11 +682,11 @@ export function CustomPlansPanel() {
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowAssignDialog(false)}>
+            <Button variant="outline" className="h-8 text-[12.5px]" onClick={() => setShowAssignDialog(false)}>
               Cancel
             </Button>
-            <Button onClick={handleAssignPlan}>
- <CheckCircle2 className="h-4 w-4 mr-2" />
+            <Button className="h-8 text-[12.5px]" onClick={handleAssignPlan}>
+              <CheckCircle2 className="h-3.5 w-3.5 mr-1.5" />
               Assign Plan
             </Button>
           </DialogFooter>

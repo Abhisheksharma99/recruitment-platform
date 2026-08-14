@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Slider } from "@/components/ui/slider"
 import { Textarea } from "@/components/ui/textarea"
 import { Heart, AlertTriangle, Smile, Frown } from "lucide-react"
-import { motion } from "framer-motion"
+
 import { toast } from "sonner"
 
 interface PulseResponse {
@@ -111,11 +111,11 @@ export function WellbeingPulsePage() {
   const getRiskColor = (risk: string) => {
     switch (risk) {
       case "high":
-        return "bg-red-100 text-red-800 border-red-200"
+        return "bg-destructive-soft text-destructive border-destructive/20"
       case "medium":
-        return "bg-yellow-100 text-yellow-800 border-yellow-200"
+        return "bg-warning-soft text-warning border-warning/20"
       case "low":
-        return "bg-green-100 text-green-800 border-green-200"
+        return "bg-success-soft text-success border-success/20"
       default:
         return "bg-muted text-foreground border-border"
     }
@@ -123,9 +123,9 @@ export function WellbeingPulsePage() {
 
   const getSliderColor = (value: number, reverse = false) => {
     const score = reverse ? 6 - value : value
-    if (score >= 4) return "bg-green-500"
-    if (score >= 3) return "bg-yellow-500"
-    return "bg-red-500"
+    if (score >= 4) return "bg-success"
+    if (score >= 3) return "bg-warning"
+    return "bg-destructive"
   }
 
   const currentRisk = calculateBurnoutRisk(
@@ -155,7 +155,7 @@ export function WellbeingPulsePage() {
  <div className="flex items-center gap-3">
  <Heart className="h-8 w-8 text-primary" />
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Wellbeing Pulse</h1>
+ <h1 className="page-title">Wellbeing Pulse</h1>
  <p className="text-muted-foreground">
             Weekly check-ins to monitor team wellbeing and prevent burnout
           </p>
@@ -164,9 +164,9 @@ export function WellbeingPulsePage() {
 
       {/* Active Alerts */}
       {alerts.filter((alert) => !alert.resolved).length > 0 && (
- <Card className="border-red-200 bg-red-50">
+ <Card className="border-destructive/20 bg-destructive-soft">
           <CardHeader>
- <CardTitle className="flex items-center gap-2 text-red-800">
+ <CardTitle className="flex items-center gap-2 text-destructive">
  <AlertTriangle className="h-5 w-5" />
               Wellbeing Alerts
             </CardTitle>
@@ -202,9 +202,9 @@ export function WellbeingPulsePage() {
  <div className="flex items-center justify-between">
  <label className="text-sm font-medium">Mood</label>
  <div className="flex items-center gap-2">
- <Frown className="h-4 w-4 text-red-500" />
+ <Frown className="h-4 w-4 text-destructive" />
  <span className="text-sm">{currentResponse.mood[0]}/5</span>
- <Smile className="h-4 w-4 text-green-500" />
+ <Smile className="h-4 w-4 text-success" />
                 </div>
               </div>
               <Slider
@@ -300,11 +300,8 @@ export function WellbeingPulsePage() {
             <CardContent>
  <div className="space-y-4">
                 {responses.slice(0, 4).map((response, index) => (
-                  <motion.div
+                  <div
                     key={response.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.1 }}
  className="p-3 border rounded-lg"
                   >
  <div className="flex items-center justify-between mb-2">
@@ -329,7 +326,7 @@ export function WellbeingPulsePage() {
  <div className="font-medium">{response.satisfaction}/5</div>
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
 
                 {responses.length === 0 && (
@@ -349,15 +346,15 @@ export function WellbeingPulsePage() {
             </CardHeader>
             <CardContent>
  <div className="space-y-3 text-sm">
- <div className="p-3 bg-blue-50 rounded-lg">
+ <div className="p-3 bg-primary-soft rounded-lg">
  <div className="font-medium">Employee Assistance Program</div>
  <div className="text-muted-foreground">24/7 confidential support available</div>
                 </div>
- <div className="p-3 bg-green-50 rounded-lg">
+ <div className="p-3 bg-success-soft rounded-lg">
  <div className="font-medium">Mental Health Days</div>
  <div className="text-muted-foreground">Take time off when you need it</div>
                 </div>
- <div className="p-3 bg-purple-50 rounded-lg">
+ <div className="p-3 bg-violet-soft rounded-lg">
  <div className="font-medium">Wellness Workshops</div>
  <div className="text-muted-foreground">Monthly sessions on stress management</div>
                 </div>

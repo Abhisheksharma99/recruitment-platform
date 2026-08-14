@@ -16,7 +16,10 @@ import {
   ResponsiveModalTitle
 } from "@/components/ui/responsive-modal"
 import { Switch } from "@/components/ui/switch"
-import { Eye, Clock, User, FileText, CheckCircle, Sparkles, Loader2 } from "lucide-react"
+import { Skeleton } from "@/components/ui/skeleton"
+import { StatusBadge } from "@/components/ui/status-badge"
+import Link from "next/link"
+import { Eye, CheckCircle, Sparkles, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 
 interface Submission {
@@ -190,22 +193,29 @@ export function TestReviewPage() {
     }
   }
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "submitted":
-        return "bg-yellow-100 text-yellow-800"
-      case "reviewed":
-        return "bg-green-100 text-green-800"
-      default:
-        return "bg-muted text-foreground"
-    }
-  }
-
   if (isLoading) {
     return (
- <div className="container mx-auto py-6">
- <div className="flex items-center justify-center h-64">
- <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
+ <div className="container mx-auto py-6 space-y-6">
+        <div>
+ <Skeleton className="h-5 w-40" />
+ <Skeleton className="mt-2 h-4 w-64" />
+        </div>
+ <div className="rounded-lg border bg-card overflow-hidden">
+ <div className="bg-surface-subtle px-4 py-2">
+ <Skeleton className="h-3 w-24" />
+          </div>
+ <div className="divide-y divide-border-subtle">
+            {Array.from({ length: 5 }).map((_, i) => (
+ <div key={i} className="flex items-center gap-3 px-4 py-2.5">
+ <Skeleton className="h-7 w-7 rounded-full" />
+ <div className="flex-1 space-y-1.5">
+ <Skeleton className="h-3.5 w-40" />
+ <Skeleton className="h-3 w-56" />
+                </div>
+ <Skeleton className="h-8 w-20" />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     )
@@ -215,8 +225,8 @@ export function TestReviewPage() {
  <div className="container mx-auto py-6 space-y-6">
  <div className="flex items-center justify-between">
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold">Test Reviews</h1>
- <p className="text-muted-foreground">Review and score candidate test submissions</p>
+ <h1 className="page-title">Test reviews</h1>
+ <p className="mt-0.5 text-[12.5px] text-muted-foreground">Review and score candidate test submissions</p>
         </div>
       </div>
 
@@ -228,51 +238,30 @@ export function TestReviewPage() {
         </TabsList>
 
  <TabsContent value="pending" className="space-y-4">
- <div className="grid gap-4">
-            {submissions
-              .filter((s) => s.status === "submitted")
-              .map((submission) => (
-                <SubmissionCard
-                  key={submission.submissionId}
-                  submission={submission}
-                  onReview={() => handleReview(submission)}
-                />
-              ))}
-            {submissions.filter((s) => s.status === "submitted").length === 0 && (
-              <Card>
- <CardContent className="text-center py-8">
- <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
- <p className="text-muted-foreground">No pending reviews</p>
-                </CardContent>
-              </Card>
-            )}
-          </div>
+          <SubmissionTable
+            submissions={submissions.filter((s) => s.status === "submitted")}
+            onReview={handleReview}
+            emptyTitle="No pending reviews"
+            emptyWhy="New submissions appear here as soon as candidates complete their assigned tests."
+          />
         </TabsContent>
 
  <TabsContent value="completed" className="space-y-4">
- <div className="grid gap-4">
-            {submissions
-              .filter((s) => s.status === "reviewed")
-              .map((submission) => (
-                <SubmissionCard
-                  key={submission.submissionId}
-                  submission={submission}
-                  onReview={() => handleReview(submission)}
-                />
-              ))}
-          </div>
+          <SubmissionTable
+            submissions={submissions.filter((s) => s.status === "reviewed")}
+            onReview={handleReview}
+            emptyTitle="No completed reviews"
+            emptyWhy="Submissions you have scored will appear here."
+          />
         </TabsContent>
 
  <TabsContent value="all" className="space-y-4">
- <div className="grid gap-4">
-            {submissions.map((submission) => (
-              <SubmissionCard
-                key={submission.submissionId}
-                submission={submission}
-                onReview={() => handleReview(submission)}
-              />
-            ))}
-          </div>
+          <SubmissionTable
+            submissions={submissions}
+            onReview={handleReview}
+            emptyTitle="No submissions yet"
+            emptyWhy="Assigned tests appear here once candidates submit their answers."
+          />
         </TabsContent>
       </Tabs>
 
@@ -519,57 +508,94 @@ export function TestReviewPage() {
   )
 }
 
-function SubmissionCard({ submission, onReview }: { submission: Submission; onReview: () => void }) {
+function SubmissionTable({
+  submissions,
+  onReview,
+  emptyTitle,
+  emptyWhy,
+}: {
+  submissions: Submission[]
+  onReview: (submission: Submission) => void
+  emptyTitle: string
+  emptyWhy: string
+}) {
+  if (submissions.length === 0) {
+    return (
+      <Card>
+        <CardContent className="px-4 py-10 text-center">
+          <CheckCircle className="mx-auto h-5 w-5 text-success mb-2" />
+          <p className="text-[13px] font-medium">{emptyTitle}</p>
+          <p className="text-meta text-muted-foreground mt-0.5">{emptyWhy}</p>
+        </CardContent>
+      </Card>
+    )
+  }
+
   return (
-    <Card>
- <CardContent className="p-6">
- <div className="flex items-center justify-between">
- <div className="space-y-2">
- <div className="flex items-center gap-3">
- <div className="flex items-center gap-2">
- <User className="w-4 h-4" />
- <span className="font-medium">{submission.candidateName}</span>
-              </div>
- <Badge className={getStatusColor(submission.status)}>{submission.status}</Badge>
-            </div>
-
- <div className="flex items-center gap-4 text-sm text-muted-foreground">
- <div className="flex items-center gap-1">
- <FileText className="w-4 h-4" />
-                {submission.role} • {submission.difficulty} • {submission.testType.toUpperCase()}
-              </div>
- <div className="flex items-center gap-1">
- <Clock className="w-4 h-4" />
-                {Math.round(submission.timeSpent / 60)} min
-              </div>
-            </div>
-
- <p className="text-sm text-muted-foreground">Submitted on {formatDate(submission.submittedAt)}</p>
-
-            {submission.score !== null && (
- <div className="flex items-center gap-2">
-                <Badge variant="outline">Score: {submission.score}/100</Badge>
-              </div>
-            )}
-          </div>
-
-          <Button onClick={onReview} variant="outline">
- <Eye className="w-4 h-4 mr-2" />
-            {submission.status === "reviewed" ? "View Review" : "Review"}
-          </Button>
+    <Card className="py-0 gap-0 overflow-hidden">
+      <CardContent className="p-0">
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="bg-surface-subtle border-b">
+                <th className="table-header-micro text-faint text-left px-4 py-2">Candidate</th>
+                <th className="table-header-micro text-faint text-left px-4 py-2">Test</th>
+                <th className="table-header-micro text-faint text-left px-4 py-2">Score</th>
+                <th className="table-header-micro text-faint text-left px-4 py-2">Duration</th>
+                <th className="table-header-micro text-faint text-left px-4 py-2">Submitted</th>
+                <th className="table-header-micro text-faint text-left px-4 py-2">Status</th>
+                <th className="px-4 py-2" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border-subtle">
+              {submissions.map((submission) => (
+                <tr key={submission.submissionId} className="hover:bg-surface-subtle transition-colors duration-150">
+                  <td className="px-4 py-2.5">
+                    <div className="text-[13px] font-medium">{submission.candidateName}</div>
+                    <div className="text-meta text-muted-foreground">{submission.candidateEmail}</div>
+                  </td>
+                  <td className="px-4 py-2.5 text-[12.5px] text-muted-foreground whitespace-nowrap">
+                    {submission.role} · {submission.difficulty} · {submission.testType.toUpperCase()}
+                  </td>
+                  <td className="px-4 py-2.5">
+                    {submission.score !== null ? (
+                      <div className="flex items-center gap-2">
+                        <span className="text-[12.5px] font-medium tabular-nums">{submission.score}/100</span>
+                        <div className="h-1.5 w-14 rounded-full bg-surface-subtle overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${submission.score >= 70 ? "bg-success" : submission.score >= 40 ? "bg-warning" : "bg-destructive"}`}
+                            style={{ width: `${Math.min(100, submission.score)}%` }}
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      <span className="text-meta text-faint">Not scored</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-2.5 text-[12.5px] text-muted-foreground font-mono tabular-nums whitespace-nowrap">
+                    {Math.round(submission.timeSpent / 60)} min
+                  </td>
+                  <td className="px-4 py-2.5 text-[12.5px] text-muted-foreground whitespace-nowrap">
+                    {formatDate(submission.submittedAt)}
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <StatusBadge
+                      tone={submission.status === "reviewed" ? "success" : "warning"}
+                      label={submission.status === "reviewed" ? "Reviewed" : "Awaiting review"}
+                    />
+                  </td>
+                  <td className="px-4 py-2.5 text-right">
+                    <Button onClick={() => onReview(submission)} variant="outline" size="sm" className="h-7 px-2.5 text-[12px]">
+                      <Eye className="w-3.5 h-3.5 mr-1.5" />
+                      {submission.status === "reviewed" ? "View" : "Review"}
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </CardContent>
     </Card>
   )
-}
-
-function getStatusColor(status: string) {
-  switch (status) {
-    case "submitted":
-      return "bg-yellow-100 text-yellow-800"
-    case "reviewed":
-      return "bg-green-100 text-green-800"
-    default:
-      return "bg-muted text-foreground"
-  }
 }

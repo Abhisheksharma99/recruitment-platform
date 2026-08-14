@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Shield, ExternalLink, Share2, Award, CheckCircle, AlertCircle } from "lucide-react"
-import { motion } from "framer-motion"
+
 import { toast } from "sonner"
 
 interface Credential {
@@ -107,7 +107,7 @@ export function CredentialVaultPage() {
  <div className="flex items-center gap-3">
  <Shield className="h-8 w-8 text-primary" />
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Credential Vault</h1>
+ <h1 className="page-title">Credential Vault</h1>
  <p className="text-muted-foreground">Blockchain-secured digital credentials and certifications</p>
         </div>
       </div>
@@ -119,43 +119,38 @@ export function CredentialVaultPage() {
             title: "Total Credentials",
             value: credentials.length,
             icon: Award,
-            color: "text-blue-600",
+            color: "text-primary",
           },
           {
             title: "Verified",
             value: credentials.filter((c) => c.verified).length,
             icon: CheckCircle,
-            color: "text-green-600",
+            color: "text-success",
           },
           {
             title: "Expiring Soon",
             value: credentials.filter((c) => isExpiringSoon(c.expiryDate)).length,
             icon: AlertCircle,
-            color: "text-yellow-600",
+            color: "text-warning",
           },
           {
             title: "Blockchain Secured",
             value: credentials.filter((c) => c.blockchainHash).length,
             icon: Shield,
-            color: "text-purple-600",
+            color: "text-violet",
           },
         ].map((stat, index) => (
-          <motion.div
-            key={stat.title}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
-          >
- <Card className="hover:shadow-lg transition-shadow">
+          <div key={stat.title}>
+ <Card>
  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
  <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
  <stat.icon className={`h-4 w-4 ${stat.color}`} />
               </CardHeader>
               <CardContent>
- <div className="text-2xl font-bold">{stat.value}</div>
+ <div className="text-xl font-semibold">{stat.value}</div>
               </CardContent>
             </Card>
-          </motion.div>
+          </div>
         ))}
       </div>
 
@@ -174,12 +169,7 @@ export function CredentialVaultPage() {
       {/* Credentials Grid */}
  <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {filteredCredentials.map((credential, index) => (
-          <motion.div
-            key={credential.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
-          >
+          <div key={credential.id}>
  <Card className="h-full hover:shadow-lg transition-shadow">
               <CardHeader>
  <div className="flex items-start justify-between">
@@ -189,14 +179,14 @@ export function CredentialVaultPage() {
                   </div>
  <div className="flex flex-col gap-1">
                     {credential.verified && (
- <Badge className="bg-green-100 text-green-800">
+ <Badge className="bg-success-soft text-success">
  <CheckCircle className="h-3 w-3 mr-1" />
                         Verified
                       </Badge>
                     )}
                     {isExpired(credential.expiryDate) && <Badge variant="destructive">Expired</Badge>}
                     {isExpiringSoon(credential.expiryDate) && !isExpired(credential.expiryDate) && (
- <Badge className="bg-yellow-100 text-yellow-800">Expiring Soon</Badge>
+ <Badge className="bg-warning-soft text-warning">Expiring Soon</Badge>
                     )}
                   </div>
                 </div>
@@ -259,7 +249,7 @@ export function CredentialVaultPage() {
  <div className="text-xs text-muted-foreground text-center">ID: {credential.credentialId}</div>
               </CardContent>
             </Card>
-          </motion.div>
+          </div>
         ))}
       </div>
 
@@ -286,8 +276,8 @@ export function CredentialVaultPage() {
         <CardContent>
  <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
  <div className="text-center p-4">
- <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
- <Shield className="h-6 w-6 text-blue-600" />
+ <div className="w-12 h-12 bg-primary-soft rounded-full flex items-center justify-center mx-auto mb-3">
+ <Shield className="h-6 w-6 text-primary" />
               </div>
  <h3 className="font-medium mb-2">Immutable Records</h3>
  <p className="text-sm text-muted-foreground">
@@ -295,15 +285,15 @@ export function CredentialVaultPage() {
               </p>
             </div>
  <div className="text-center p-4">
- <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
- <CheckCircle className="h-6 w-6 text-green-600" />
+ <div className="w-12 h-12 bg-success-soft rounded-full flex items-center justify-center mx-auto mb-3">
+ <CheckCircle className="h-6 w-6 text-success" />
               </div>
  <h3 className="font-medium mb-2">Instant Verification</h3>
  <p className="text-sm text-muted-foreground">Anyone can verify the authenticity of your credentials in seconds</p>
             </div>
  <div className="text-center p-4">
- <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
- <Share2 className="h-6 w-6 text-purple-600" />
+ <div className="w-12 h-12 bg-violet-soft rounded-full flex items-center justify-center mx-auto mb-3">
+ <Share2 className="h-6 w-6 text-violet" />
               </div>
  <h3 className="font-medium mb-2">Easy Sharing</h3>
  <p className="text-sm text-muted-foreground">

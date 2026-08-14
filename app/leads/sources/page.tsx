@@ -384,18 +384,18 @@ export default function LeadSources() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'active': return 'bg-green-100 text-green-800'
+      case 'active': return 'bg-success-soft text-success'
       case 'inactive': return 'bg-muted text-foreground'
-      case 'error': return 'bg-red-100 text-red-800'
+      case 'error': return 'bg-destructive-soft text-destructive'
       default: return 'bg-muted text-foreground'
     }
   }
 
   const getSyncStatusIcon = (syncStatus?: string) => {
     switch (syncStatus) {
- case 'syncing': return <RefreshCw className="h-4 w-4 animate-spin text-blue-500" />
- case 'completed': return <CheckCircle className="h-4 w-4 text-green-500" />
- case 'error': return <AlertCircle className="h-4 w-4 text-red-500" />
+ case 'syncing': return <RefreshCw className="h-4 w-4 animate-spin text-primary" />
+ case 'completed': return <CheckCircle className="h-4 w-4 text-success" />
+ case 'error': return <AlertCircle className="h-4 w-4 text-destructive" />
  default: return <Clock className="h-4 w-4 text-muted-foreground" />
     }
   }
@@ -404,7 +404,7 @@ export default function LeadSources() {
  <div className="container mx-auto p-6">
  <div className="flex justify-between items-center mb-6">
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Lead Sources</h1>
+ <h1 className="page-title">Lead Sources</h1>
  <p className="text-muted-foreground">Manage your lead generation sources and configurations</p>
         </div>
         <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>

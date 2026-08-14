@@ -167,8 +167,8 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {
- active: { variant: 'default', text: 'Active', className: 'bg-blue-600' },
- completed: { variant: 'default', text: 'Completed', className: 'bg-green-600' },
+ active: { variant: 'default', text: 'Active', className: 'bg-primary' },
+ completed: { variant: 'default', text: 'Completed', className: 'bg-success' },
       on_hold: { variant: 'secondary', text: 'On Hold' },
       cancelled: { variant: 'destructive', text: 'Cancelled' },
       draft: { variant: 'outline', text: 'Draft' }
@@ -184,10 +184,10 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
-      case 'high': return 'text-red-600'
-      case 'critical': return 'text-red-700'
-      case 'medium': return 'text-yellow-600'
-      case 'low': return 'text-green-600'
+      case 'high': return 'text-destructive'
+      case 'critical': return 'text-destructive'
+      case 'medium': return 'text-warning'
+      case 'low': return 'text-success'
       default: return 'text-muted-foreground'
     }
   }
@@ -210,7 +210,7 @@ export default function GoalsPage({ className = '' }: GoalsPageProps) {
       {/* Header */}
  <div className="flex justify-between items-center">
         <div>
- <h1 className="text-2xl font-bold">Performance Goals</h1>
+ <h1 className="page-title">Performance Goals</h1>
  <p className="text-muted-foreground">
             Set, track, and achieve SMART performance objectives
           </p>

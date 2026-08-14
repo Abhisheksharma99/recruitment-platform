@@ -548,16 +548,16 @@ export function ComprehensiveTestTakingPage({ testId }: TestStepProps) {
   // Email Verification Step
   if (currentStep === 'email-verify') {
     return (
- <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
+ <div className="min-h-screen bg-background flex items-center justify-center p-4">
  <div className="w-full max-w-lg">
  <Card className="shadow-2xl border-0">
  <CardHeader className="text-center pb-8 pt-8">
               {/* Company Logo Placeholder */}
- <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-primary to-primary/80 rounded-full flex items-center justify-center">
+ <div className="w-20 h-20 mx-auto mb-6 bg-primary rounded-full flex items-center justify-center">
  <Shield className="w-10 h-10 text-white" />
               </div>
               
- <CardTitle className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
+ <CardTitle className="text-xl font-semibold">
                 Technical Assessment Portal
               </CardTitle>
  <CardDescription className="text-muted-foreground mt-2 text-base">
@@ -572,7 +572,7 @@ export function ComprehensiveTestTakingPage({ testId }: TestStepProps) {
  <CardContent className="space-y-6 px-8 pb-8">
               {/* Test Information Card */}
               {testData && (
- <div className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg p-4 mb-6">
+ <div className="bg-primary-soft border border-primary-soft-border rounded-lg p-4 mb-6">
  <h3 className="font-semibold text-foreground mb-2 flex items-center">
  <User className="w-4 h-4 mr-2 text-blue-600" />
                     Assessment Details
@@ -641,7 +641,7 @@ export function ComprehensiveTestTakingPage({ testId }: TestStepProps) {
                 <Button 
                   onClick={handleEmailVerification}
                   disabled={!email || loading}
- className="w-full h-12 text-base font-medium bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 shadow-lg"
+ className="w-full h-12 text-base font-medium "
                 >
                   {loading ? (
  <div className="flex items-center">
@@ -684,16 +684,16 @@ export function ComprehensiveTestTakingPage({ testId }: TestStepProps) {
   // OTP Verification Step
   if (currentStep === 'otp-verify') {
     return (
- <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50 flex items-center justify-center p-4">
+ <div className="min-h-screen bg-background flex items-center justify-center p-4">
  <div className="w-full max-w-lg">
  <Card className="shadow-2xl border-0">
  <CardHeader className="text-center pb-8 pt-8">
               {/* Success Icon */}
- <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-chart-3 to-primary rounded-full flex items-center justify-center">
+ <div className="w-20 h-20 mx-auto mb-6 bg-success rounded-full flex items-center justify-center">
  <Mail className="w-10 h-10 text-white" />
               </div>
               
- <CardTitle className="text-2xl font-bold bg-gradient-to-r from-chart-3 to-primary bg-clip-text text-transparent">
+ <CardTitle className="text-xl font-semibold">
                 Email Verification
               </CardTitle>
  <CardDescription className="text-muted-foreground mt-2 text-base">
@@ -742,7 +742,7 @@ export function ComprehensiveTestTakingPage({ testId }: TestStepProps) {
                 <Button 
                   onClick={handleOTPVerification}
                   disabled={!otp || otp.length !== 6 || loading}
- className="w-full h-12 text-base font-medium bg-gradient-to-r from-chart-3 to-primary hover:from-chart-3/90 hover:to-primary/90 shadow-lg"
+ className="w-full h-12 text-base font-medium bg-success hover:bg-success/90 text-white"
                 >
                   {loading ? (
  <div className="flex items-center">
@@ -871,13 +871,13 @@ export function ComprehensiveTestTakingPage({ testId }: TestStepProps) {
   // ID Verification Step
   if (currentStep === 'id-verification') {
     return (
- <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-cyan-50 p-4">
+ <div className="min-h-screen flex items-center justify-center bg-background p-4">
  <Card className="w-full max-w-2xl shadow-2xl border-0">
  <CardHeader className="text-center pb-6 pt-8">
- <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-chart-4 to-primary rounded-full flex items-center justify-center">
+ <div className="w-20 h-20 mx-auto mb-6 bg-violet rounded-full flex items-center justify-center">
  <User className="w-10 h-10 text-white" />
             </div>
- <CardTitle className="text-2xl font-bold bg-gradient-to-r from-chart-4 to-primary bg-clip-text text-transparent">
+ <CardTitle className="text-xl font-semibold">
               Identity Verification
             </CardTitle>
  <CardDescription className="text-muted-foreground mt-2 text-base">
@@ -994,7 +994,7 @@ export function ComprehensiveTestTakingPage({ testId }: TestStepProps) {
                   <Button 
                     onClick={captureIdPhoto}
                     disabled={!proctoring.camera || proctoring.idVerified || loading}
- className="flex-1 h-12 text-base font-medium bg-gradient-to-r from-chart-4 to-primary hover:from-chart-4/90 hover:to-primary/90 shadow-lg"
+ className="flex-1 h-12 text-base font-medium "
                   >
  <Camera className="w-5 h-5 mr-2" />
                     {proctoring.idVerified ? 'ID Captured' : 'Capture ID Photo'}
@@ -1017,7 +1017,7 @@ export function ComprehensiveTestTakingPage({ testId }: TestStepProps) {
                   <Button 
                     onClick={confirmIdPhoto}
                     disabled={loading}
- className="flex-1 h-12 text-base font-medium bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 shadow-lg"
+ className="flex-1 h-12 text-base font-medium bg-success hover:bg-success/90 text-white"
                   >
                     {loading ? (
                       <>
@@ -1047,7 +1047,7 @@ export function ComprehensiveTestTakingPage({ testId }: TestStepProps) {
               {proctoring.idVerified && (
                 <Button 
                   onClick={() => updateCurrentStep('instructions')}
- className="flex-1 h-12 text-base font-medium bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700"
+ className="flex-1 h-12 text-base font-medium bg-success hover:bg-success/90 text-white"
                 >
  <CheckCircle className="w-5 h-5 mr-2" />
                   Continue

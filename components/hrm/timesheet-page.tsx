@@ -4,7 +4,6 @@ import React, { useState, useEffect, useRef } from 'react'
 import { Calendar, Clock, FileText, Download, Plus, Eye, CheckCircle, XCircle, AlertTriangle, Search, Filter, RefreshCw, Users } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -15,6 +14,8 @@ import { Switch } from '@/components/ui/switch'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useToast } from '@/components/ui/use-toast'
 import { ResponsiveTable, createColumns } from '@/components/ui/responsive-table'
+import { StatusBadge } from '@/components/ui/status-badge'
+import { Skeleton } from '@/components/ui/skeleton'
 import type { EmployeeTimesheet, TimesheetPeriod, DailyTimeRecord } from '@/types/time-attendance'
 
 interface TimesheetPageProps {
@@ -221,19 +222,15 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {
-      draft: { variant: 'secondary', text: 'Draft' },
- submitted: { variant: 'outline', text: 'Submitted', className: 'border-blue-600 text-blue-600' },
- approved: { variant: 'default', text: 'Approved', className: 'bg-green-600' },
-      rejected: { variant: 'destructive', text: 'Rejected' },
- processed: { variant: 'outline', text: 'Processed', className: 'border-purple-600 text-purple-600' }
-    }
+      draft: { label: 'Draft', tone: 'neutral' },
+      submitted: { label: 'Submitted', tone: 'accent' },
+      approved: { label: 'Approved', tone: 'success' },
+      rejected: { label: 'Rejected', tone: 'danger' },
+      processed: { label: 'Processed', tone: 'violet' }
+    } as const
 
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.draft
-    return (
- <Badge variant={config.variant as any} className={config.className}>
-        {config.text}
-      </Badge>
-    )
+    return <StatusBadge label={config.label} tone={config.tone} />
   }
 
   const formatDuration = (hours: number) => {
@@ -266,8 +263,13 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
 
   if (loading) {
     return (
- <div className="flex items-center justify-center h-64">
- <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="space-y-6">
+ <div className="space-y-2">
+ <Skeleton className="h-6 w-40" />
+ <Skeleton className="h-4 w-64" />
+        </div>
+ <Skeleton className="h-24 w-full rounded-lg" />
+ <Skeleton className="h-64 w-full rounded-lg" />
       </div>
     )
   }
@@ -277,8 +279,8 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
       {/* Header */}
  <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         <div>
- <h1 className="text-2xl font-bold">Timesheets</h1>
- <p className="text-muted-foreground">
+ <h1 className="page-title">Timesheets</h1>
+ <p className="text-meta text-muted-foreground mt-0.5">
             {showAllEmployees && currentUser?.role === 'admin'
               ? 'Manage employee timesheets and payroll periods'
               : 'View and manage your timesheets'
@@ -302,30 +304,30 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
 
           <Button
             variant="outline"
-            size="sm"
+ className="h-8 text-[12.5px]"
             onClick={() => fetchTimesheetData(true)}
             disabled={refreshing}
           >
- <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+ <RefreshCw className={`h-3.5 w-3.5 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
 
           <Button
             variant="outline"
-            size="sm"
+ className="h-8 text-[12.5px]"
             onClick={exportToCSV}
             disabled={filteredTimesheets.length === 0}
           >
- <Download className="h-4 w-4 mr-2" />
+ <Download className="h-3.5 w-3.5 mr-2" />
             Export ({filteredTimesheets.length})
           </Button>
 
           {currentUser?.role === 'admin' && (
             <Button
-              size="sm"
+ className="h-8 text-[12.5px]"
               onClick={() => setNewPeriodDialogOpen(true)}
             >
- <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-3.5 w-3.5 mr-2" />
               New Period
             </Button>
           )}
@@ -334,11 +336,11 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
 
       {/* Period Selection & Stats */}
  <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
- <Card className="lg:col-span-1">
- <CardHeader className="pb-3">
- <CardTitle className="text-sm">Current Period</CardTitle>
+ <Card className="lg:col-span-1 rounded-lg">
+ <CardHeader className="border-b px-4 py-2.5">
+ <CardTitle className="section-header">Current Period</CardTitle>
           </CardHeader>
-          <CardContent>
+ <CardContent className="p-4">
             <Select value={selectedPeriod} onValueChange={setSelectedPeriod}>
               <SelectTrigger>
                 <SelectValue placeholder="Select period" />
@@ -352,51 +354,34 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
               </SelectContent>
             </Select>
             {currentPeriod && (
- <div className="mt-3 text-sm text-muted-foreground">
-                <p>{new Date(currentPeriod.startDate).toLocaleDateString()} - {new Date(currentPeriod.endDate).toLocaleDateString()}</p>
- <Badge variant="outline" className="mt-1">
-                  {currentPeriod.status}
-                </Badge>
+ <div className="mt-3 text-meta text-muted-foreground">
+ <p className="font-mono tabular-nums">{new Date(currentPeriod.startDate).toLocaleDateString()} - {new Date(currentPeriod.endDate).toLocaleDateString()}</p>
+ <div className="mt-1.5">
+                  <StatusBadge label={currentPeriod.status} />
+                </div>
               </div>
             )}
           </CardContent>
         </Card>
 
-        <Card>
- <CardContent className="pt-6">
- <div className="flex items-center space-x-2">
- <AlertTriangle className="h-8 w-8 text-orange-600" />
-              <div>
- <p className="text-2xl font-bold">{pendingApprovals}</p>
- <p className="text-xs text-muted-foreground">Pending Approval</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
- <CardContent className="pt-6">
- <div className="flex items-center space-x-2">
- <CheckCircle className="h-8 w-8 text-green-600" />
-              <div>
- <p className="text-2xl font-bold">{approvedTimesheets}</p>
- <p className="text-xs text-muted-foreground">Approved</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
- <CardContent className="pt-6">
- <div className="flex items-center space-x-2">
- <FileText className="h-8 w-8 text-blue-600" />
-              <div>
- <p className="text-2xl font-bold">{totalTimesheets}</p>
- <p className="text-xs text-muted-foreground">Total Timesheets</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        {/* KPI strip */}
+ <div className="lg:col-span-3 rounded-lg border bg-card grid grid-cols-3 divide-x divide-border-subtle">
+ <div className="px-4 py-3 flex flex-col justify-center">
+ <p className="table-header-micro text-faint">Pending Approval</p>
+ <p className="text-xl font-semibold mt-1">{pendingApprovals}</p>
+ <p className="text-meta text-muted-foreground">Awaiting review</p>
+          </div>
+ <div className="px-4 py-3 flex flex-col justify-center">
+ <p className="table-header-micro text-faint">Approved</p>
+ <p className="text-xl font-semibold mt-1">{approvedTimesheets}</p>
+ <p className="text-meta text-muted-foreground">This period</p>
+          </div>
+ <div className="px-4 py-3 flex flex-col justify-center">
+ <p className="table-header-micro text-faint">Total Timesheets</p>
+ <p className="text-xl font-semibold mt-1">{totalTimesheets}</p>
+ <p className="text-meta text-muted-foreground">{draftTimesheets} in draft</p>
+          </div>
+        </div>
       </div>
 
       {/* Search and Filters */}
@@ -472,19 +457,27 @@ export default function TimesheetPage({ className = '' }: TimesheetPageProps) {
                 key: 'regularHours',
                 label: 'Regular Hours',
                 mobileOrder: 3,
-                render: (timesheet) => formatDuration(timesheet.totalRegularHours)
+                render: (timesheet) => (
+ <span className="font-mono text-[12px] tabular-nums">{formatDuration(timesheet.totalRegularHours)}</span>
+                )
               },
               {
                 key: 'overtime',
                 label: 'Overtime',
                 mobileOrder: 4,
-                render: (timesheet) => formatDuration(timesheet.totalOvertimeHours)
+                render: (timesheet) => (
+ <span className={`font-mono text-[12px] tabular-nums ${timesheet.totalOvertimeHours > 0 ? 'text-warning' : ''}`}>
+                    {formatDuration(timesheet.totalOvertimeHours)}
+                  </span>
+                )
               },
               {
                 key: 'totalPay',
                 label: 'Total Pay',
                 mobileOrder: 5,
-                render: (timesheet) => formatCurrency(timesheet.totalGrossPay || 0)
+                render: (timesheet) => (
+ <span className="font-mono text-[12px] tabular-nums">{formatCurrency(timesheet.totalGrossPay || 0)}</span>
+                )
               },
               {
                 key: 'status',

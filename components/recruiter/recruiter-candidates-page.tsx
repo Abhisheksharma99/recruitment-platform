@@ -2,8 +2,9 @@
 
 import { useState, useEffect, useRef } from "react"
 import { useAuth } from "../providers/auth-provider"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { StatusBadge, type StatusTone } from "@/components/ui/status-badge"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Input } from "@/components/ui/input"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -1066,28 +1067,36 @@ export function RecruiterCandidatesPage() {
     }
   }
 
-  const getStatusBadgeColor = (status: string) => {
+  const getStatusBadgeTone = (status: string): StatusTone => {
     switch (status) {
       case "new":
-        return "bg-blue-100 text-blue-800"
+        return "accent"
       case "active":
       case "applied":
-        return "bg-green-100 text-green-800"
+        return "success"
       case "interviewing":
       case "interview_scheduled":
-        return "bg-yellow-100 text-yellow-800"
+        return "violet"
       case "offered":
-        return "bg-purple-100 text-purple-800"
+        return "accent"
       case "hired":
-        return "bg-emerald-100 text-emerald-800"
+        return "success"
       case "rejected":
-        return "bg-red-100 text-red-800"
+        return "danger"
       case "shortlisted":
-        return "bg-indigo-100 text-indigo-800"
+        return "accent"
       default:
-        return "bg-muted text-foreground"
+        return "neutral"
     }
   }
+
+  const avatarTints = [
+    "bg-primary-soft text-primary",
+    "bg-violet-soft text-violet",
+    "bg-success-soft text-success",
+    "bg-warning-soft text-warning",
+  ]
+  const avatarTint = (index: number) => avatarTints[index % avatarTints.length]
 
   const getJobStatusIcon = (status: string) => {
     switch (status) {
@@ -1238,11 +1247,13 @@ export function RecruiterCandidatesPage() {
 
   if (authLoading) {
     return (
- <div className="flex items-center justify-center h-64">
- <div className="text-center space-y-4">
- <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
- <p className="text-muted-foreground">Loading...</p>
+ <div className="space-y-5">
+ <div className="space-y-1.5">
+ <Skeleton className="h-5 w-32" />
+ <Skeleton className="h-3.5 w-64" />
         </div>
+ <Skeleton className="h-20 w-full rounded-lg" />
+ <Skeleton className="h-64 w-full rounded-lg" />
       </div>
     )
   }
@@ -1251,10 +1262,10 @@ export function RecruiterCandidatesPage() {
     return (
  <div className="flex items-center justify-center h-64">
  <div className="text-center space-y-4">
- <AlertCircle className="h-12 w-12 text-red-500 mx-auto" />
+ <AlertCircle className="h-8 w-8 text-destructive mx-auto" />
           <div>
- <h3 className="text-lg font-medium text-foreground">Authentication Required</h3>
- <p className="text-muted-foreground mt-1">Please log in to access this page</p>
+ <h3 className="text-[13px] font-semibold text-foreground">Authentication Required</h3>
+ <p className="text-meta text-muted-foreground mt-1">Please log in to access this page</p>
           </div>
         </div>
       </div>
@@ -1265,10 +1276,10 @@ export function RecruiterCandidatesPage() {
     return (
  <div className="flex items-center justify-center h-64">
  <div className="text-center space-y-4">
- <AlertCircle className="h-12 w-12 text-red-500 mx-auto" />
+ <AlertCircle className="h-8 w-8 text-destructive mx-auto" />
           <div>
- <h3 className="text-lg font-medium text-foreground">Access Denied</h3>
- <p className="text-muted-foreground mt-1">You don't have permission to view candidates</p>
+ <h3 className="text-[13px] font-semibold text-foreground">Access Denied</h3>
+ <p className="text-meta text-muted-foreground mt-1">You don't have permission to view candidates</p>
           </div>
         </div>
       </div>
@@ -1277,10 +1288,29 @@ export function RecruiterCandidatesPage() {
 
   if (loading && candidates.length === 0) {
     return (
- <div className="flex items-center justify-center h-64">
- <div className="text-center space-y-4">
- <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
- <p className="text-muted-foreground">Loading candidates...</p>
+ <div className="space-y-5">
+ <div className="space-y-1.5">
+ <Skeleton className="h-5 w-32" />
+ <Skeleton className="h-3.5 w-64" />
+        </div>
+ <div className="rounded-lg border bg-card">
+ <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-border-subtle">
+          {[...Array(4)].map((_, i) => (
+ <div key={i} className="px-4 py-3 space-y-1.5">
+ <Skeleton className="h-3 w-20" />
+ <Skeleton className="h-6 w-10" />
+            </div>
+          ))}
+          </div>
+        </div>
+ <div className="rounded-lg border bg-card p-4 space-y-3">
+          {[...Array(6)].map((_, i) => (
+ <div key={i} className="flex items-center gap-3">
+ <Skeleton className="h-7 w-7 rounded-full" />
+ <Skeleton className="h-4 flex-1" />
+ <Skeleton className="h-4 w-24" />
+            </div>
+          ))}
         </div>
       </div>
     )
@@ -1290,12 +1320,12 @@ export function RecruiterCandidatesPage() {
     return (
  <div className="flex items-center justify-center h-64">
  <div className="text-center space-y-4">
- <AlertCircle className="h-12 w-12 text-red-500 mx-auto" />
+ <AlertCircle className="h-8 w-8 text-destructive mx-auto" />
           <div>
- <h3 className="text-lg font-medium text-foreground">Failed to load candidates</h3>
- <p className="text-muted-foreground mt-1">{error}</p>
- <Button onClick={handleRefresh} className="mt-4">
- <RefreshCw className="h-4 w-4 mr-2" />
+ <h3 className="text-[13px] font-semibold text-foreground">Failed to load candidates</h3>
+ <p className="text-meta text-muted-foreground mt-1">{error}</p>
+ <Button onClick={handleRefresh} className="mt-4 h-8 text-[12.5px]">
+ <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
               Try Again
             </Button>
           </div>
@@ -1305,22 +1335,23 @@ export function RecruiterCandidatesPage() {
   }
 
   return (
- <div className="space-y-6">
- <div className="flex items-center justify-between">
+ <div className="space-y-5">
+ <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Candidates</h1>
- <p className="text-muted-foreground">Manage and review candidate profiles</p>
+ <h1 className="page-title">Candidates</h1>
+ <p className="text-meta text-muted-foreground mt-0.5">Manage and review candidate profiles across your pipeline</p>
         </div>
  <div className="flex gap-2">
           {canAddCandidate && (
             <Button
               onClick={() => setIsAddCandidateOpen(true)}
               variant="default"
+ className="h-8 text-[12.5px]"
               data-action="modal_open"
               data-modal-type="add-candidate"
               data-description="Open add candidate modal"
             >
- <Plus className="h-4 w-4 mr-2" />
+ <Plus className="h-3.5 w-3.5 mr-1.5" />
               Add Candidate
             </Button>
           )}
@@ -1328,97 +1359,83 @@ export function RecruiterCandidatesPage() {
             <Button
               onClick={() => setIsUploadDialogOpen(true)}
               variant="outline"
+ className="h-8 text-[12.5px]"
             >
- <Upload className="h-4 w-4 mr-2" />
+ <Upload className="h-3.5 w-3.5 mr-1.5" />
               Bulk Upload
             </Button>
           )}
-          <Button onClick={handleRefresh} variant="outline" disabled={loading}>
- <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+          <Button onClick={handleRefresh} variant="outline" disabled={loading} className="h-8 text-[12.5px]">
+ <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
         </div>
       </div>
 
- <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Users className="h-8 w-8 text-blue-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Total Candidates</p>
- <p className="text-2xl font-bold text-foreground">{stats.total}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Star className="h-8 w-8 text-yellow-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Starred</p>
- <p className="text-2xl font-bold text-foreground">{stats.starred}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Calendar className="h-8 w-8 text-green-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Interviewing</p>
- <p className="text-2xl font-bold text-foreground">{stats.interviewing}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Briefcase className="h-8 w-8 text-purple-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Offers Made</p>
- <p className="text-2xl font-bold text-foreground">{stats.offered}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+ <div className="rounded-lg border bg-card">
+ <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-border-subtle">
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Total Candidates</p>
+ <p className="text-xl font-semibold text-foreground mt-0.5">{stats.total}</p>
+ <p className="text-meta text-faint">in database</p>
+          </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Starred</p>
+ <p className="text-xl font-semibold text-foreground mt-0.5">{stats.starred}</p>
+ <p className="text-meta text-faint">flagged for follow-up</p>
+          </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Interviewing</p>
+ <p className="text-xl font-semibold text-foreground mt-0.5">{stats.interviewing}</p>
+ <p className="text-meta text-faint">in interview stage</p>
+          </div>
+ <div className="px-4 py-3">
+ <p className="table-header-micro text-faint">Offers Made</p>
+ <p className="text-xl font-semibold text-foreground mt-0.5">{stats.offered}</p>
+ <p className="text-meta text-faint">awaiting response</p>
+          </div>
+        </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Candidate Database</CardTitle>
-          <CardDescription>Search and filter through your candidate pool</CardDescription>
-        </CardHeader>
-        <CardContent>
- <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
-            <TabsList>
-              <TabsTrigger value="all">All ({stats.total})</TabsTrigger>
-              <TabsTrigger value="starred">Starred ({stats.starred})</TabsTrigger>
-              <TabsTrigger value="new">New ({candidates.filter(c => c.status === "new" || !c.appliedJobs.length).length})</TabsTrigger>
-              <TabsTrigger value="interviewing">
-                Interviewing ({stats.interviewing})
-              </TabsTrigger>
-              <TabsTrigger value="offered">
-                Offered ({stats.offered})
-              </TabsTrigger>
+ <div className="rounded-lg border bg-card">
+ <div className="section-header border-b px-4 py-2.5 flex items-center justify-between">
+          <span>Candidate Database</span>
+ <span className="text-meta text-faint font-normal normal-case">{filteredCandidates.length} shown</span>
+        </div>
+
+ <div className="px-4 py-3 space-y-3 border-b border-border-subtle">
+ <Tabs value={activeTab} onValueChange={setActiveTab}>
+ <TabsList className="h-auto bg-transparent p-0 gap-1.5 flex-wrap justify-start">
+              {[
+                { value: "all", label: `All (${stats.total})` },
+                { value: "starred", label: `Starred (${stats.starred})` },
+                { value: "new", label: `New (${candidates.filter(c => c.status === "new" || !c.appliedJobs.length).length})` },
+                { value: "interviewing", label: `Interviewing (${stats.interviewing})` },
+                { value: "offered", label: `Offered (${stats.offered})` },
+              ].map((tab) => (
+                <TabsTrigger
+                  key={tab.value}
+                  value={tab.value}
+ className="rounded-[14px] border bg-card px-3 h-7 text-[12px] font-medium text-muted-foreground transition-colors duration-150 data-[state=active]:bg-accent data-[state=active]:text-accent-foreground data-[state=active]:border-primary-soft-border data-[state=active]:shadow-none"
+                >
+                  {tab.label}
+                </TabsTrigger>
+              ))}
             </TabsList>
           </Tabs>
 
- <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-4 mb-6">
+ <div className="flex flex-col md:flex-row md:items-center gap-2">
  <div className="relative flex-1">
- <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+ <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-faint h-3.5 w-3.5" />
               <Input
                 placeholder="Search candidates..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
- className="pl-10"
+ className="pl-9 h-8 text-[12.5px]"
               />
             </div>
             <Select value={skillFilter} onValueChange={setSkillFilter}>
- <SelectTrigger className="w-40">
+ <SelectTrigger className="w-full md:w-40 h-8 text-[12.5px]">
                 <SelectValue placeholder="Skills" />
               </SelectTrigger>
               <SelectContent>
@@ -1431,7 +1448,7 @@ export function RecruiterCandidatesPage() {
               </SelectContent>
             </Select>
             <Select value={locationFilter} onValueChange={setLocationFilter}>
- <SelectTrigger className="w-40">
+ <SelectTrigger className="w-full md:w-40 h-8 text-[12.5px]">
                 <SelectValue placeholder="Location" />
               </SelectTrigger>
               <SelectContent>
@@ -1444,7 +1461,7 @@ export function RecruiterCandidatesPage() {
               </SelectContent>
             </Select>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
- <SelectTrigger className="w-40">
+ <SelectTrigger className="w-full md:w-40 h-8 text-[12.5px]">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
@@ -1457,98 +1474,97 @@ export function RecruiterCandidatesPage() {
                 <SelectItem value="rejected">Rejected</SelectItem>
               </SelectContent>
             </Select>
-            <Button variant="outline">
- <Filter className="h-4 w-4 mr-2" />
+            <Button variant="outline" className="h-8 text-[12.5px]">
+ <Filter className="h-3.5 w-3.5 mr-1.5" />
               More Filters
             </Button>
           </div>
+        </div>
 
-          {loading && candidates.length > 0 && (
- <div className="flex items-center justify-center py-4">
- <div className="flex items-center space-x-2 text-muted-foreground">
- <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
-                <span>Updating candidates...</span>
-              </div>
+        {loading && candidates.length > 0 && (
+ <div className="flex items-center justify-center py-3 border-b border-border-subtle">
+ <div className="flex items-center gap-2 text-meta text-muted-foreground">
+ <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+              <span>Updating candidates...</span>
             </div>
-          )}
+          </div>
+        )}
 
- <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredCandidates.map((candidate) => (
- <Card key={candidate.id} className="hover:shadow-md transition-shadow">
- <CardContent className="p-6">
- <div className="flex items-start justify-between mb-4">
- <div className="flex items-center space-x-3">
- <Avatar className="h-12 w-12">
+        {/* TODO(design): match score column — no match-score data fetched on this endpoint */}
+ <div className="overflow-x-auto">
+ <table className="w-full text-[12.5px]">
+ <thead>
+ <tr className="bg-surface-subtle">
+ <th className="table-header-micro text-faint text-left px-4 py-2">Candidate</th>
+ <th className="table-header-micro text-faint text-left px-4 py-2">Title</th>
+ <th className="table-header-micro text-faint text-left px-4 py-2">Location</th>
+ <th className="table-header-micro text-faint text-left px-4 py-2">Skills</th>
+ <th className="table-header-micro text-faint text-left px-4 py-2">Status</th>
+ <th className="table-header-micro text-faint text-left px-4 py-2">Applied</th>
+ <th className="table-header-micro text-faint text-left px-4 py-2">Last Active</th>
+ <th className="table-header-micro text-faint text-right px-4 py-2">Actions</th>
+              </tr>
+            </thead>
+ <tbody className="divide-y divide-border-subtle">
+              {filteredCandidates.map((candidate, index) => (
+ <tr key={candidate.id} className="hover:bg-surface-subtle transition-colors duration-150">
+ <td className="px-4 py-2">
+ <div className="flex items-center gap-2.5 min-w-[180px]">
+ <Avatar className="h-7 w-7 shrink-0">
                         <AvatarImage src={candidate.profilePicture || "/placeholder.svg"} />
-                        <AvatarFallback>
+ <AvatarFallback className={`text-[10.5px] font-semibold ${avatarTint(index)}`}>
                           {candidate.name
                             .split(" ")
                             .map((n) => n[0])
                             .join("")}
                         </AvatarFallback>
                       </Avatar>
-                      <div>
- <h3 className="font-medium text-lg">{candidate.name}</h3>
- <p className="text-sm text-muted-foreground">{candidate.title}</p>
+ <div className="min-w-0">
+ <div className="flex items-center gap-1">
+ <p className="font-medium text-[13px] text-foreground truncate">{candidate.name}</p>
+                          <button
+                            onClick={() => handleStarCandidate(candidate.id)}
+ className="shrink-0 p-0.5 transition-colors duration-150"
+                            title={candidate.starred ? "Unstar" : "Star"}
+                          >
+                            <Star
+ className={`h-3 w-3 ${candidate.starred ? "text-warning fill-current" : "text-faint"}`}
+                            />
+                          </button>
+                        </div>
+ <p className="text-meta text-faint truncate">{candidate.email}</p>
                       </div>
                     </div>
- <div className="flex items-center space-x-2">
-                      <Button variant="ghost" size="icon" onClick={() => handleStarCandidate(candidate.id)}>
-                        <Star
- className={`h-4 w-4 ${candidate.starred ? "text-yellow-500 fill-current" : "text-muted-foreground"}`}
-                        />
-                      </Button>
- <Badge className={getStatusBadgeColor(candidate.status)}>
-                        {getStatusDisplayName(candidate.status)}
-                      </Badge>
-                    </div>
-                  </div>
-
- <div className="space-y-2 mb-4">
- <div className="flex items-center text-sm text-muted-foreground">
- <MapPin className="h-3 w-3 mr-2" />
-                      <span>{candidate.location}</span>
-                    </div>
- <div className="flex items-center text-sm text-muted-foreground">
- <Briefcase className="h-3 w-3 mr-2" />
-                      <span>{candidate.experience} experience</span>
-                    </div>
- <div className="flex items-center text-sm text-muted-foreground">
- <Calendar className="h-3 w-3 mr-2" />
-                      <span>Last active {new Date(candidate.lastActive).toLocaleDateString()}</span>
-                    </div>
-                  </div>
-
- <div className="mb-4">
- <p className="text-sm text-muted-foreground line-clamp-2">{candidate.summary}</p>
-                  </div>
-
- <div className="mb-4">
- <div className="flex flex-wrap gap-1">
+                  </td>
+ <td className="px-4 py-2 text-muted-foreground whitespace-nowrap">{candidate.title}</td>
+ <td className="px-4 py-2 text-muted-foreground whitespace-nowrap">{candidate.location}</td>
+ <td className="px-4 py-2">
+ <div className="flex flex-wrap gap-1 max-w-[220px]">
                       {candidate.skills.slice(0, 3).map((skill) => (
- <Badge key={skill} variant="secondary" className="text-xs">
+ <Badge key={skill} variant="secondary" className="rounded-[5px] text-[10.5px] px-1.5 py-0 font-normal">
                           {skill}
                         </Badge>
                       ))}
                       {candidate.skills.length > 3 && (
- <Badge variant="secondary" className="text-xs">
-                          +{candidate.skills.length - 3} more
-                        </Badge>
+ <span className="text-meta text-faint">+{candidate.skills.length - 3}</span>
                       )}
                     </div>
-                  </div>
-
- <div className="flex items-center justify-between">
- <div className="flex items-center text-sm text-muted-foreground">
- <span className="text-xs text-muted-foreground">
-                        Applied: {candidate.appliedJobs.length} jobs
-                      </span>
-                    </div>
- <div className="flex space-x-1">
+                  </td>
+ <td className="px-4 py-2">
+                    <StatusBadge
+                      tone={getStatusBadgeTone(candidate.status)}
+                      label={getStatusDisplayName(candidate.status)}
+                    />
+                  </td>
+ <td className="px-4 py-2 text-muted-foreground whitespace-nowrap">{candidate.appliedJobs.length} jobs</td>
+ <td className="px-4 py-2 text-meta text-faint whitespace-nowrap">{new Date(candidate.lastActive).toLocaleDateString()}</td>
+ <td className="px-4 py-2">
+ <div className="flex justify-end gap-0.5">
                       {canViewDetails && (
                         <Button
                           variant="ghost"
                           size="icon"
+ className="h-7 w-7"
                           onClick={() => handleViewProfile(candidate)}
                           title="View Details"
                           disabled={isLoadingCandidateDetails}
@@ -1558,9 +1574,9 @@ export function RecruiterCandidatesPage() {
                           data-description={`Open candidate details for ${candidate.name}`}
                         >
                           {isLoadingCandidateDetails ? (
- <RefreshCw className="h-4 w-4 animate-spin" />
+ <RefreshCw className="h-3.5 w-3.5 animate-spin" />
                           ) : (
- <Eye className="h-4 w-4" />
+ <Eye className="h-3.5 w-3.5" />
                           )}
                         </Button>
                       )}
@@ -1568,75 +1584,79 @@ export function RecruiterCandidatesPage() {
                         <Button
                           variant="ghost"
                           size="icon"
+ className="h-7 w-7"
                           onClick={() => handleOpenMessaging(candidate)}
                           title="Send Message"
                         >
- <MessageSquare className="h-4 w-4" />
+ <MessageSquare className="h-3.5 w-3.5" />
                         </Button>
                       )}
                       <Button
                         variant="ghost"
                         size="icon"
+ className="h-7 w-7"
                         onClick={() => handleSendEmail(candidate)}
                         title="Send Email"
                       >
- <Mail className="h-4 w-4" />
+ <Mail className="h-3.5 w-3.5" />
                       </Button>
                       {candidate.resumeUrl && (
                         <>
                           <Button
                             variant="ghost"
                             size="icon"
+ className="h-7 w-7"
                             onClick={() => handleViewResume(candidate)}
                             title="View Resume"
                           >
- <Eye className="h-4 w-4" />
+ <FileText className="h-3.5 w-3.5" />
                           </Button>
                           <Button
                             variant="ghost"
                             size="icon"
+ className="h-7 w-7"
                             onClick={() => handleDownloadResume(candidate)}
                             title="Download Resume"
                           >
- <Download className="h-4 w-4" />
+ <Download className="h-3.5 w-3.5" />
                           </Button>
                         </>
                       )}
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
-          {filteredCandidates.length === 0 && !loading && (
- <div className="text-center py-10">
- <Users className="h-12 w-12 mx-auto text-muted-foreground" />
- <h3 className="mt-4 text-lg font-medium text-foreground">No candidates found</h3>
- <p className="mt-1 text-muted-foreground">
-                {searchTerm || skillFilter !== 'all' || locationFilter !== 'all' || statusFilter !== 'all'
-                  ? "Try adjusting your search criteria or filters."
-                  : "No candidates have been added yet."}
-              </p>
-              {(searchTerm || skillFilter !== 'all' || locationFilter !== 'all' || statusFilter !== 'all') && (
-                <Button
-                  variant="outline"
- className="mt-4"
-                  onClick={() => {
-                    setSearchTerm("")
-                    setSkillFilter("all")
-                    setLocationFilter("all")
-                    setStatusFilter("all")
-                    setActiveTab("all")
-                  }}
-                >
-                  Clear Filters
-                </Button>
-              )}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+        {filteredCandidates.length === 0 && !loading && (
+ <div className="text-center py-12 px-4">
+ <Users className="h-8 w-8 mx-auto text-faint" />
+ <h3 className="mt-3 text-[13px] font-semibold text-foreground">No candidates found</h3>
+ <p className="mt-1 text-meta text-muted-foreground">
+              {searchTerm || skillFilter !== 'all' || locationFilter !== 'all' || statusFilter !== 'all'
+                ? "Your current search and filters don't match any candidates."
+                : "Candidates appear here once they apply or are added to your database."}
+            </p>
+            {(searchTerm || skillFilter !== 'all' || locationFilter !== 'all' || statusFilter !== 'all') && (
+              <Button
+                variant="outline"
+ className="mt-4 h-8 text-[12.5px]"
+                onClick={() => {
+                  setSearchTerm("")
+                  setSkillFilter("all")
+                  setLocationFilter("all")
+                  setStatusFilter("all")
+                  setActiveTab("all")
+                }}
+              >
+                Clear Filters
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
 
       {/* Add Individual Candidate Dialog */}
       <ResponsiveModal open={isAddCandidateOpen} onOpenChange={setIsAddCandidateOpen}>
@@ -2614,58 +2634,45 @@ export function RecruiterCandidatesPage() {
             <ResponsiveModalDescription>Detailed information about the candidate</ResponsiveModalDescription>
           </ResponsiveModalHeader>
           {selectedCandidate && (
- <div className="space-y-6">
- <div className="flex items-start space-x-6">
- <Avatar className="h-20 w-20">
+ <div className="space-y-5">
+ <div className="flex items-start gap-4">
+ <Avatar className="h-12 w-12 shrink-0">
                   <AvatarImage src={selectedCandidate.profilePicture || "/placeholder.svg"} />
-                  <AvatarFallback>
+ <AvatarFallback className="bg-primary-soft text-primary text-[13px] font-semibold">
                     {selectedCandidate.name
                       .split(" ")
                       .map((n) => n[0])
                       .join("")}
                   </AvatarFallback>
                 </Avatar>
- <div className="flex-1">
- <div className="flex items-center justify-between">
-                    <div>
- <h2 className="text-2xl font-bold">{selectedCandidate.name}</h2>
- <p className="text-lg text-muted-foreground">{selectedCandidate.title}</p>
-                    </div>
- <Badge className={getStatusBadgeColor(selectedCandidate.status)}>
-                      {getStatusDisplayName(selectedCandidate.status)}
-                    </Badge>
+ <div className="flex-1 min-w-0">
+ <div className="flex flex-wrap items-center gap-2">
+ <h2 className="text-[15px] font-semibold text-foreground">{selectedCandidate.name}</h2>
+                    <StatusBadge
+                      tone={getStatusBadgeTone(selectedCandidate.status)}
+                      label={getStatusDisplayName(selectedCandidate.status)}
+                    />
                   </div>
- <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
- <div className="flex items-center text-sm">
- <Mail className="h-4 w-4 mr-2 text-muted-foreground" />
-                      <span>{selectedCandidate.email}</span>
-                    </div>
- <div className="flex items-center text-sm">
- <Phone className="h-4 w-4 mr-2 text-muted-foreground" />
-                      <span>{selectedCandidate.phone}</span>
-                    </div>
- <div className="flex items-center text-sm">
- <MapPin className="h-4 w-4 mr-2 text-muted-foreground" />
-                      <span>{selectedCandidate.location}</span>
-                    </div>
- <div className="flex items-center text-sm">
- <Briefcase className="h-4 w-4 mr-2 text-muted-foreground" />
-                      <span>{selectedCandidate.experience} experience</span>
-                    </div>
+ <p className="text-[12.5px] text-muted-foreground">{selectedCandidate.title}</p>
+ <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-meta text-muted-foreground">
+ <span className="flex items-center gap-1.5"><Mail className="h-3 w-3 text-faint" />{selectedCandidate.email}</span>
+ <span className="flex items-center gap-1.5"><Phone className="h-3 w-3 text-faint" />{selectedCandidate.phone}</span>
+ <span className="flex items-center gap-1.5"><MapPin className="h-3 w-3 text-faint" />{selectedCandidate.location}</span>
+ <span className="flex items-center gap-1.5"><Briefcase className="h-3 w-3 text-faint" />{selectedCandidate.experience} experience</span>
                   </div>
                 </div>
               </div>
 
               <div>
- <h3 className="text-lg font-medium mb-2">Summary</h3>
- <p className="text-muted-foreground">{selectedCandidate.summary}</p>
+ <h3 className="section-header mb-1.5">Summary</h3>
+ <p className="text-[12.5px] text-muted-foreground">{selectedCandidate.summary}</p>
               </div>
 
               <div>
- <h3 className="text-lg font-medium mb-2">Skills</h3>
- <div className="flex flex-wrap gap-2">
+ <h3 className="section-header mb-1.5">Skills</h3>
+ <div className="flex flex-wrap gap-1.5">
                   {selectedCandidate.skills.map((skill) => (
-                    <Badge key={skill} variant="secondary">
+ <Badge key={skill} variant="secondary" className="rounded-[5px] text-[11px] font-normal">
                       {skill}
                     </Badge>
                   ))}
@@ -2673,52 +2680,52 @@ export function RecruiterCandidatesPage() {
               </div>
 
               <div>
- <h3 className="text-lg font-medium mb-2">Education</h3>
- <p className="text-muted-foreground">{selectedCandidate.education}</p>
+ <h3 className="section-header mb-1.5">Education</h3>
+ <p className="text-[12.5px] text-muted-foreground">{selectedCandidate.education}</p>
               </div>
 
- <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
- <h3 className="text-lg font-medium mb-2">Availability</h3>
- <p className="text-muted-foreground">{selectedCandidate.availability}</p>
+ <h3 className="section-header mb-1.5">Availability</h3>
+ <p className="text-[12.5px] text-muted-foreground">{selectedCandidate.availability}</p>
                 </div>
                 <div>
- <h3 className="text-lg font-medium mb-2">Salary Expectation</h3>
- <p className="text-muted-foreground">{selectedCandidate.salaryExpectation}</p>
+ <h3 className="section-header mb-1.5">Salary Expectation</h3>
+ <p className="text-[12.5px] text-muted-foreground">{selectedCandidate.salaryExpectation}</p>
                 </div>
               </div>
 
               <div>
- <h3 className="text-lg font-medium mb-2">Applied Jobs</h3>
- <div className="space-y-2">
+ <h3 className="section-header mb-1.5">Applied Jobs</h3>
+ <div className="space-y-1.5">
                   {selectedCandidate.appliedJobs.length > 0 ? (
                     selectedCandidate.appliedJobs.map((job, index) => (
- <div key={index} className="p-2 bg-muted rounded">
+ <div key={index} className="px-3 py-2 bg-surface-subtle rounded-md text-[12.5px] text-foreground">
                         {job}
                       </div>
                     ))
                   ) : (
- <p className="text-muted-foreground italic">No applications yet</p>
+ <p className="text-meta text-faint">No applications yet</p>
                   )}
                 </div>
               </div>
 
- <div className="flex justify-end space-x-3">
-                <Button variant="outline">
- <MessageSquare className="h-4 w-4 mr-2" />
+ <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-border-subtle">
+ <Button variant="outline" className="h-8 text-[12.5px]">
+ <MessageSquare className="h-3.5 w-3.5 mr-1.5" />
                   Send Message
                 </Button>
-                <Button variant="outline">
- <Mail className="h-4 w-4 mr-2" />
+ <Button variant="outline" className="h-8 text-[12.5px]">
+ <Mail className="h-3.5 w-3.5 mr-1.5" />
                   Send Email
                 </Button>
                 {selectedCandidate.resumeUrl && (
-                  <Button variant="outline">
- <Download className="h-4 w-4 mr-2" />
+ <Button variant="outline" className="h-8 text-[12.5px]">
+ <Download className="h-3.5 w-3.5 mr-1.5" />
                     Download Resume
                   </Button>
                 )}
-                <Button>Schedule Interview</Button>
+ <Button className="h-8 text-[12.5px]">Schedule Interview</Button>
               </div>
             </div>
           )}

@@ -406,34 +406,34 @@ export function CandidateProfilePage() {
   return (
  <div className="space-y-6">
       {/* Profile Completion Card */}
- <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950 dark:to-indigo-950 border-blue-200 dark:border-blue-800">
+ <Card className="bg-primary-soft border-primary-soft-border">
  <CardContent className="p-6">
  <div className="flex items-center justify-between mb-3">
             <div>
- <h3 className="text-lg font-semibold text-foreground">Profile Completion</h3>
+ <h3 className="section-header text-foreground">Profile Completion</h3>
  <p className="text-sm text-muted-foreground">Complete your profile to increase your visibility</p>
             </div>
  <div className="text-right">
- <div className="text-2xl sm:text-3xl font-bold text-blue-600 dark:text-blue-400">{profileCompletion}%</div>
+ <div className="text-xl font-semibold text-primary">{profileCompletion}%</div>
  <div className="text-xs text-muted-foreground">Complete</div>
             </div>
           </div>
  <Progress value={profileCompletion} className="h-3" />
  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
- <div className="text-center p-3 bg-white dark:bg-card rounded-lg">
- <div className="text-2xl font-bold text-foreground">{stats.totalApplications}</div>
+ <div className="text-center p-3 bg-card border border-primary-soft-border rounded-lg">
+ <div className="text-xl font-semibold text-foreground">{stats.totalApplications}</div>
  <div className="text-xs text-muted-foreground">Applications</div>
             </div>
- <div className="text-center p-3 bg-white dark:bg-card rounded-lg">
- <div className="text-2xl font-bold text-foreground">{stats.pendingTests}</div>
+ <div className="text-center p-3 bg-card border border-primary-soft-border rounded-lg">
+ <div className="text-xl font-semibold text-foreground">{stats.pendingTests}</div>
  <div className="text-xs text-muted-foreground">Pending Tests</div>
             </div>
- <div className="text-center p-3 bg-white dark:bg-card rounded-lg">
- <div className="text-2xl font-bold text-foreground">{stats.completedTests}</div>
+ <div className="text-center p-3 bg-card border border-primary-soft-border rounded-lg">
+ <div className="text-xl font-semibold text-foreground">{stats.completedTests}</div>
  <div className="text-xs text-muted-foreground">Completed Tests</div>
             </div>
- <div className="text-center p-3 bg-white dark:bg-card rounded-lg">
- <div className="text-2xl font-bold text-foreground">{stats.availableJobs}</div>
+ <div className="text-center p-3 bg-card border border-primary-soft-border rounded-lg">
+ <div className="text-xl font-semibold text-foreground">{stats.availableJobs}</div>
  <div className="text-xs text-muted-foreground">Available Jobs</div>
             </div>
           </div>
@@ -442,7 +442,7 @@ export function CandidateProfilePage() {
 
  <div className="flex items-center justify-between">
         <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">My Profile</h1>
+ <h1 className="page-title">My Profile</h1>
  <p className="text-muted-foreground">Manage your professional profile and resume</p>
         </div>
  <div className="flex space-x-3">
@@ -597,7 +597,7 @@ export function CandidateProfilePage() {
                           {isEditing && (
                             <button
                               onClick={() => handleRemoveSkill(skillName)}
- className="ml-2 hover:text-red-600"
+ className="ml-2 hover:text-destructive"
                               type="button"
                             >
                               ×
@@ -628,7 +628,7 @@ export function CandidateProfilePage() {
                 {profile.resumeUrl ? (
  <div className="flex items-center justify-between p-4 border rounded-lg bg-muted">
  <div className="flex items-center">
- <FileText className="h-8 w-8 text-blue-600 dark:text-blue-400 mr-4" />
+ <FileText className="h-8 w-8 text-primary mr-4" />
                       <div>
  <h3 className="font-medium dark:text-white">Current Resume</h3>
  <p className="text-sm text-muted-foreground">
@@ -647,7 +647,7 @@ export function CandidateProfilePage() {
                         variant="ghost"
                         size="icon"
                         onClick={handleResumeDelete}
- className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+ className="text-destructive hover:text-destructive hover:bg-destructive-soft dark:hover:bg-red-900/20"
                       >
  <Trash2 className="h-4 w-4" />
                       </Button>
@@ -754,7 +754,7 @@ export function CandidateProfilePage() {
  <div className="flex items-center space-x-3">
                           {job.matchScore && job.matchScore > 0 && (
  <div className="text-right">
- <Badge variant="secondary" className="bg-green-50 text-green-700 dark:bg-green-900 dark:text-green-200">
+ <Badge variant="secondary" className="bg-success-soft text-success">
  <Sparkles className="h-3 w-3 mr-1" />
                                 {job.matchScore} skill match{job.matchScore !== 1 ? 'es' : ''}
                               </Badge>
@@ -780,7 +780,7 @@ export function CandidateProfilePage() {
  <h4 className="font-medium text-foreground text-sm mb-2">Matching Skills:</h4>
  <div className="flex flex-wrap gap-1">
                               {job.matchingSkills.map((skill, idx) => (
- <Badge key={idx} variant="secondary" className="text-xs bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+ <Badge key={idx} variant="secondary" className="text-xs bg-success-soft text-success">
                                   {skill}
                                 </Badge>
                               ))}
@@ -794,7 +794,7 @@ export function CandidateProfilePage() {
                             <span>Posted {new Date(job.createdAt).toLocaleDateString()}</span>
                           </div>
                           {job.applicationId && (
- <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+ <Badge className="bg-success-soft text-success">
                               {job.applicationStatus || 'Applied'}
                             </Badge>
                           )}
@@ -814,12 +814,12 @@ export function CandidateProfilePage() {
  <div className="flex items-center justify-between">
  <div className="flex-1">
  <CardTitle className="flex items-center">
- <Brain className="h-5 w-5 mr-2 text-blue-600 dark:text-blue-400" />
+ <Brain className="h-5 w-5 mr-2 text-primary" />
                     AI Career Insights
                   </CardTitle>
                   <CardDescription>Get AI-powered analysis of your profile and market position</CardDescription>
                   {insightsDaysUntilNext !== null && insightsDaysUntilNext > 0 && (
- <div className="mt-2 text-sm text-orange-600 dark:text-orange-400">
+ <div className="mt-2 text-sm text-warning">
                       ⏰ Next refresh available in {insightsDaysUntilNext} day{insightsDaysUntilNext !== 1 ? 's' : ''} (once per month limit)
                     </div>
                   )}
@@ -842,35 +842,35 @@ export function CandidateProfilePage() {
  <div className="space-y-6">
  <div className="border rounded-lg p-6 dark:bg-card">
  <h3 className="font-semibold text-lg mb-4 flex items-center dark:text-white">
- <FileText className="h-5 w-5 mr-2 text-green-600 dark:text-green-400" />
+ <FileText className="h-5 w-5 mr-2 text-success" />
                       Resume Strength Analysis
                     </h3>
  <div className="mb-4">
  <div className="flex justify-between items-center mb-2">
  <span className="font-medium ">Overall Score</span>
- <span className="text-2xl font-bold text-green-600 dark:text-green-400">{aiInsights.resumeStrength.score}/100</span>
+ <span className="text-xl font-semibold text-success">{aiInsights.resumeStrength.score}/100</span>
                       </div>
  <Progress value={aiInsights.resumeStrength.score} className="h-3" />
                     </div>
 
  <div className="grid md:grid-cols-2 gap-6">
                       <div>
- <h4 className="font-medium text-green-600 dark:text-green-400 mb-2">Strengths</h4>
+ <h4 className="font-medium text-success mb-2">Strengths</h4>
  <ul className="space-y-1">
                           {aiInsights.resumeStrength.strengths.map((strength, index) => (
  <li key={index} className="text-sm text-muted-foreground flex items-start">
- <span className="text-green-500 dark:text-green-400 mr-2">✓</span>
+ <span className="text-success mr-2">✓</span>
                               {strength}
                             </li>
                           ))}
                         </ul>
                       </div>
                       <div>
- <h4 className="font-medium text-orange-600 dark:text-orange-400 mb-2">Areas for Improvement</h4>
+ <h4 className="font-medium text-warning mb-2">Areas for Improvement</h4>
  <ul className="space-y-1">
                           {aiInsights.resumeStrength.improvements.map((improvement, index) => (
  <li key={index} className="text-sm text-muted-foreground flex items-start">
- <span className="text-orange-500 dark:text-orange-400 mr-2">→</span>
+ <span className="text-warning mr-2">→</span>
                               {improvement}
                             </li>
                           ))}
@@ -881,7 +881,7 @@ export function CandidateProfilePage() {
 
  <div className="border rounded-lg p-6 dark:bg-card">
  <h3 className="font-semibold text-lg mb-4 flex items-center dark:text-white">
- <Target className="h-5 w-5 mr-2 text-blue-600 dark:text-blue-400" />
+ <Target className="h-5 w-5 mr-2 text-primary" />
                       Skill Gap Analysis
                     </h3>
  <div className="space-y-3">
@@ -893,7 +893,7 @@ export function CandidateProfilePage() {
  Market Demand: <span className="font-medium">{gap.demand}</span>
                             </div>
                           </div>
- <Badge className={gap.priority === 'High' ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'}>
+ <Badge className={gap.priority === 'High' ? 'bg-destructive-soft text-destructive' : 'bg-warning-soft text-warning'}>
                             {gap.priority} Priority
                           </Badge>
                         </div>
@@ -903,7 +903,7 @@ export function CandidateProfilePage() {
 
  <div className="border rounded-lg p-6 dark:bg-card">
  <h3 className="font-semibold text-lg mb-4 flex items-center dark:text-white">
- <TrendingUp className="h-5 w-5 mr-2 text-purple-600 dark:text-purple-400" />
+ <TrendingUp className="h-5 w-5 mr-2 text-violet" />
                       Market Position
                     </h3>
  <div className="grid md:grid-cols-2 gap-6">
@@ -914,11 +914,11 @@ export function CandidateProfilePage() {
                         </div>
  <div className="flex justify-between">
  <span className="text-muted-foreground">Market Demand:</span>
- <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">{aiInsights.marketPosition.demandLevel}</Badge>
+ <Badge className="bg-success-soft text-success">{aiInsights.marketPosition.demandLevel}</Badge>
                         </div>
  <div className="flex justify-between">
  <span className="text-muted-foreground">Competitiveness:</span>
- <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">{aiInsights.marketPosition.competitiveness}</Badge>
+ <Badge className="bg-primary-soft text-primary">{aiInsights.marketPosition.competitiveness}</Badge>
                         </div>
                       </div>
                       <div>
@@ -936,13 +936,13 @@ export function CandidateProfilePage() {
 
  <div className="border rounded-lg p-6 dark:bg-card">
  <h3 className="font-semibold text-lg mb-4 flex items-center dark:text-white">
- <Award className="h-5 w-5 mr-2 text-yellow-600 dark:text-yellow-400" />
+ <Award className="h-5 w-5 mr-2 text-warning" />
                       Career Recommendations
                     </h3>
  <div className="space-y-2">
                       {aiInsights.careerRecommendations.map((recommendation, index) => (
  <div key={index} className="flex items-start">
- <span className="text-yellow-500 dark:text-yellow-400 mr-2 mt-1">★</span>
+ <span className="text-warning mr-2 mt-1">★</span>
  <span className="text-muted-foreground">{recommendation}</span>
                         </div>
                       ))}

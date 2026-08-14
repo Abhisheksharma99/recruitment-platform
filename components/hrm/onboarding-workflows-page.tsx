@@ -1,10 +1,10 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   ResponsiveModal,
@@ -15,8 +15,7 @@ import {
   ResponsiveModalTrigger
 } from "@/components/ui/responsive-modal"
 import { FeatureGate } from "@/components/subscription/feature-gate"
-import { CheckCircle, Clock, User, Calendar, Plus, Play, RotateCcw } from "lucide-react"
-import { motion } from "framer-motion"
+import { CheckCircle, Clock, User, Calendar, Plus, Play } from "lucide-react"
 import { toast } from "sonner"
 
 interface OnboardingStep {
@@ -137,94 +136,82 @@ export function OnboardingWorkflowsPage() {
   const getAssigneeColor = (assignedTo: string) => {
     switch (assignedTo) {
       case "employee":
-        return "bg-blue-100 text-blue-800"
+        return "bg-primary-soft text-primary border-primary-soft-border"
       case "manager":
-        return "bg-green-100 text-green-800"
+        return "bg-success-soft text-success border-success/20"
       case "hr":
-        return "bg-purple-100 text-purple-800"
+        return "bg-violet-soft text-violet border-violet/20"
       case "it_department":
-        return "bg-orange-100 text-orange-800"
+        return "bg-warning-soft text-warning border-warning/20"
       default:
-        return "bg-muted text-foreground"
+        return "bg-surface-subtle text-muted-foreground border-border"
     }
   }
 
   if (loading) {
     return (
  <div className="space-y-6">
- <div className="animate-pulse">
- <div className="h-8 bg-muted rounded w-1/3 mb-4"></div>
- <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[...Array(3)].map((_, i) => (
- <div key={i} className="h-48 bg-muted rounded"></div>
-            ))}
-          </div>
+ <Skeleton className="h-8 w-1/3" />
+ <Skeleton className="h-20 w-full rounded-lg" />
+ <div className="space-y-2">
+          {[...Array(3)].map((_, i) => (
+ <Skeleton key={i} className="h-24 w-full rounded-lg" />
+          ))}
         </div>
       </div>
     )
   }
 
+  // TODO(design): buddy assignment and blocking badges per onboarding are in the handoff
+  // but no buddy/blocker data exists in EmployeeOnboarding — skipped.
   return (
     <FeatureGate feature="automated_onboarding">
  <div className="space-y-6">
- <div className="flex items-center justify-between">
+ <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Onboarding Workflows</h1>
- <p className="text-muted-foreground">
+ <h1 className="page-title">Onboarding workflows</h1>
+ <p className="text-meta text-muted-foreground">
               Manage automated onboarding processes and track employee progress
             </p>
           </div>
-          <Button>
+ <Button className="h-8 text-[12.5px]">
  <Plus className="h-4 w-4 mr-2" />
             Create Workflow
           </Button>
         </div>
 
-        {/* Stats Overview */}
- <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              title: "Active Onboardings",
-              value: activeOnboardings.filter((ob) => !ob.completed).length,
-              icon: Clock,
-              color: "text-blue-600",
-            },
-            {
-              title: "Completed This Month",
-              value: activeOnboardings.filter((ob) => ob.completed).length,
-              icon: CheckCircle,
-              color: "text-green-600",
-            },
-            {
-              title: "Total Workflows",
-              value: workflows.length,
-              icon: RotateCcw,
-              color: "text-purple-600",
-            },
-            {
-              title: "Avg. Completion Time",
-              value: "12 days",
-              icon: Calendar,
-              color: "text-orange-600",
-            },
-          ].map((stat, index) => (
-            <motion.div
-              key={stat.title}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-            >
- <Card className="hover:shadow-lg transition-shadow">
- <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
- <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
- <stat.icon className={`h-4 w-4 ${stat.color}`} />
-                </CardHeader>
-                <CardContent>
- <div className="text-2xl font-bold">{stat.value}</div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
+        {/* KPI strip */}
+ <div className="rounded-lg border bg-card">
+ <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-border-subtle">
+            {[
+              {
+                title: "Active onboardings",
+                value: activeOnboardings.filter((ob) => !ob.completed).length,
+                context: "in progress today",
+              },
+              {
+                title: "Completed",
+                value: activeOnboardings.filter((ob) => ob.completed).length,
+                context: "this month",
+              },
+              {
+                title: "Workflows",
+                value: workflows.length,
+                context: "templates available",
+              },
+              {
+                title: "Avg. completion",
+                value: "12 days",
+                context: "across all workflows",
+              },
+            ].map((stat) => (
+ <div key={stat.title} className="px-4 py-3">
+ <div className="table-header-micro text-faint">{stat.title}</div>
+ <div className="mt-1 text-xl font-semibold">{stat.value}</div>
+ <div className="text-meta text-muted-foreground">{stat.context}</div>
+              </div>
+            ))}
+          </div>
         </div>
 
  <Tabs defaultValue="active" className="space-y-6">
@@ -235,33 +222,32 @@ export function OnboardingWorkflowsPage() {
           </TabsList>
 
  <TabsContent value="active" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Current Onboarding Progress</CardTitle>
-                <CardDescription>Track the progress of employees currently going through onboarding</CardDescription>
-              </CardHeader>
-              <CardContent>
- <div className="space-y-6">
+ <Card className="rounded-lg">
+ <div className="section-header border-b px-4 py-2.5">Current onboarding progress</div>
+ <CardContent className="p-4">
+ <div className="space-y-4">
                   {activeOnboardings
                     .filter((ob) => !ob.completed)
-                    .map((onboarding, index) => {
+                    .map((onboarding) => {
                       const workflow = workflows.find((w) => w.id === onboarding.workflowId)
                       const progress = (onboarding.completedSteps.length / (workflow?.totalSteps || 1)) * 100
 
                       return (
-                        <motion.div
+                        <div
                           key={onboarding.id}
-                          initial={{ opacity: 0, x: -20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: index * 0.1 }}
- className="border rounded-lg p-4 space-y-4"
+ className="border border-border-subtle rounded-lg p-4 space-y-4"
                         >
  <div className="flex items-center justify-between">
-                            <div>
- <h3 className="font-semibold">{onboarding.employeeName}</h3>
- <p className="text-sm text-muted-foreground">{workflow?.name}</p>
+ <div className="flex items-center gap-3">
+ <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary text-[11px] font-semibold">
+                                {onboarding.employeeName.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()}
+                              </div>
+                              <div>
+ <h3 className="text-[13.5px] font-semibold">{onboarding.employeeName}</h3>
+ <p className="text-meta text-muted-foreground">{workflow?.name}</p>
+                              </div>
                             </div>
-                            <Badge variant="outline">
+ <Badge variant="outline" className="rounded-[5px]">
                               Day{" "}
                               {Math.ceil(
                                 (Date.now() - new Date(onboarding.startedAt).getTime()) / (1000 * 60 * 60 * 24),
@@ -269,50 +255,52 @@ export function OnboardingWorkflowsPage() {
                             </Badge>
                           </div>
 
- <div className="space-y-2">
- <div className="flex items-center justify-between text-sm">
+ <div className="space-y-1.5">
+ <div className="flex items-center justify-between text-meta text-muted-foreground">
                               <span>Progress</span>
-                              <span>
+ <span className="font-mono tabular-nums">
                                 {onboarding.completedSteps.length}/{workflow?.totalSteps} steps
                               </span>
                             </div>
- <Progress value={progress} className="h-2" />
+ <div className="h-1.5 w-full rounded-full bg-surface-subtle overflow-hidden">
+ <div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
+                            </div>
                           </div>
 
                           {workflow && (
- <div className="space-y-2">
- <h4 className="text-sm font-medium">Current Step:</h4>
+ <div className="space-y-1.5">
+ <h4 className="table-header-micro text-faint">Steps</h4>
                               {workflow.steps.map((step) => (
                                 <div
                                   key={step.id}
- className={`flex items-center gap-3 p-2 rounded ${
+ className={`flex items-center gap-3 rounded-md border p-2 transition-colors duration-150 ${
                                     step.id === onboarding.currentStep
-                                      ? "bg-blue-50 border border-blue-200"
+                                      ? "bg-primary-soft border-primary-soft-border"
                                       : onboarding.completedSteps.includes(step.id)
-                                        ? "bg-green-50 border border-green-200"
-                                        : "bg-muted"
+                                        ? "bg-success-soft border-success/20"
+                                        : "bg-surface-subtle border-transparent"
                                   }`}
                                 >
                                   <div
  className={`p-1 rounded ${
                                       onboarding.completedSteps.includes(step.id)
-                                        ? "bg-green-500 text-white"
+                                        ? "text-success"
                                         : step.id === onboarding.currentStep
-                                          ? "bg-primary text-primary-foreground"
-                                          : "bg-muted"
+                                          ? "text-primary"
+                                          : "text-faint"
                                     }`}
                                   >
                                     {getStepIcon(step.type)}
                                   </div>
- <div className="flex-1">
- <div className="text-sm font-medium">{step.title}</div>
- <div className="text-xs text-muted-foreground">{step.description}</div>
+ <div className="flex-1 min-w-0">
+ <div className="text-[12.5px] font-medium truncate">{step.title}</div>
+ <div className="text-meta text-muted-foreground truncate">{step.description}</div>
                                   </div>
- <Badge className={getAssigneeColor(step.assignedTo)}>
+ <span className={`inline-flex items-center rounded-[5px] border px-2 py-0.5 text-[11px] font-medium capitalize ${getAssigneeColor(step.assignedTo)}`}>
                                     {step.assignedTo.replace("_", " ")}
-                                  </Badge>
+                                  </span>
                                   {step.id === onboarding.currentStep && (
-                                    <Button size="sm" onClick={() => handleCompleteStep(onboarding.id, step.id)}>
+ <Button variant="outline" size="sm" className="h-7 text-[12px]" onClick={() => handleCompleteStep(onboarding.id, step.id)}>
                                       Complete
                                     </Button>
                                   )}
@@ -320,16 +308,16 @@ export function OnboardingWorkflowsPage() {
                               ))}
                             </div>
                           )}
-                        </motion.div>
+                        </div>
                       )
                     })}
 
                   {activeOnboardings.filter((ob) => !ob.completed).length === 0 && (
- <div className="text-center py-8">
- <Clock className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
- <h3 className="text-lg font-medium text-foreground mb-2">No active onboardings</h3>
- <p className="text-muted-foreground">
-                        Start a new onboarding process to see progress here
+ <div className="text-center py-10">
+ <Clock className="h-10 w-10 text-faint mx-auto mb-3" />
+ <h3 className="text-[13.5px] font-semibold text-foreground mb-1">No active onboardings</h3>
+ <p className="text-meta text-muted-foreground">
+                        New hires appear here once a workflow is started for them
                       </p>
                     </div>
                   )}
@@ -339,98 +327,91 @@ export function OnboardingWorkflowsPage() {
           </TabsContent>
 
  <TabsContent value="workflows" className="space-y-6">
- <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {workflows.map((workflow, index) => (
-                <motion.div
-                  key={workflow.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                >
- <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-                    <CardHeader>
- <CardTitle className="flex items-center justify-between">
-                        {workflow.name}
-                        <Badge variant="outline">{workflow.department}</Badge>
-                      </CardTitle>
-                      <CardDescription>
-                        {workflow.totalSteps} steps • ~{workflow.estimatedDuration} days
-                      </CardDescription>
-                    </CardHeader>
- <CardContent className="space-y-4">
- <div className="space-y-2">
-                        {workflow.steps.slice(0, 3).map((step) => (
- <div key={step.id} className="flex items-center gap-2 text-sm">
-                            {getStepIcon(step.type)}
- <span className="truncate">{step.title}</span>
-                          </div>
-                        ))}
-                        {workflow.steps.length > 3 && (
- <div className="text-xs text-muted-foreground">+{workflow.steps.length - 3} more steps</div>
-                        )}
+ <Card className="rounded-lg overflow-hidden">
+ <div className="section-header border-b px-4 py-2.5">Workflow templates</div>
+ <div className="grid grid-cols-[1fr_auto] sm:grid-cols-[minmax(180px,1.5fr)_minmax(110px,1fr)_70px_90px_auto] items-center gap-x-4 bg-surface-subtle px-4 py-2 table-header-micro text-faint">
+ <div>Workflow</div>
+ <div className="max-sm:hidden">Department</div>
+ <div className="max-sm:hidden text-right">Steps</div>
+ <div className="max-sm:hidden text-right">Duration</div>
+ <div className="text-right">Actions</div>
+              </div>
+ <div className="divide-y divide-border-subtle">
+                {workflows.map((workflow) => (
+                  <div
+                    key={workflow.id}
+ className="grid grid-cols-[1fr_auto] sm:grid-cols-[minmax(180px,1.5fr)_minmax(110px,1fr)_70px_90px_auto] items-center gap-x-4 px-4 py-2.5 hover:bg-surface-subtle transition-colors duration-150"
+                  >
+ <div className="min-w-0">
+ <div className="text-[13px] font-medium truncate">{workflow.name}</div>
+ <div className="text-meta text-muted-foreground truncate sm:hidden">
+                        {workflow.department} · {workflow.totalSteps} steps · ~{workflow.estimatedDuration} days
                       </div>
-
- <div className="flex gap-2">
-                        <ResponsiveModal>
-                          <ResponsiveModalTrigger asChild>
-                            <Button
-                              variant="outline"
-                              size="sm"
- className="flex-1"
-                              onClick={() => setSelectedWorkflow(workflow)}
-                            >
-                              View Details
-                            </Button>
-                          </ResponsiveModalTrigger>
+                    </div>
+ <div className="max-sm:hidden text-[12.5px] text-muted-foreground truncate">{workflow.department}</div>
+ <div className="max-sm:hidden text-right font-mono text-[12px] tabular-nums">{workflow.totalSteps}</div>
+ <div className="max-sm:hidden text-right font-mono text-[12px] tabular-nums">~{workflow.estimatedDuration}d</div>
+ <div className="flex justify-end gap-2">
+                      <ResponsiveModal>
+                        <ResponsiveModalTrigger asChild>
+                          <Button
+                            variant="outline"
+                            size="sm"
+ className="h-7 text-[12px]"
+                            onClick={() => setSelectedWorkflow(workflow)}
+                          >
+                            View Details
+                          </Button>
+                        </ResponsiveModalTrigger>
  <ResponsiveModalContent className="max-w-2xl">
-                            <ResponsiveModalHeader>
-                              <ResponsiveModalTitle>{selectedWorkflow?.name}</ResponsiveModalTitle>
-                              <ResponsiveModalDescription>Detailed workflow steps and requirements</ResponsiveModalDescription>
-                            </ResponsiveModalHeader>
-                            {selectedWorkflow && (
- <div className="space-y-4">
-                                {selectedWorkflow.steps.map((step, stepIndex) => (
- <div key={step.id} className="flex items-start gap-3 p-3 border rounded">
- <div className="p-1 bg-primary/10 rounded">{getStepIcon(step.type)}</div>
- <div className="flex-1">
- <div className="font-medium">{step.title}</div>
- <div className="text-sm text-muted-foreground mb-2">{step.description}</div>
- <div className="flex items-center gap-2">
- <Badge className={getAssigneeColor(step.assignedTo)}>
-                                          {step.assignedTo.replace("_", " ")}
-                                        </Badge>
-                                        <Badge variant="outline">
-                                          {step.estimatedDays} day{step.estimatedDays !== 1 ? "s" : ""}
-                                        </Badge>
-                                        {step.required && <Badge variant="destructive">Required</Badge>}
-                                      </div>
+                          <ResponsiveModalHeader>
+                            <ResponsiveModalTitle>{selectedWorkflow?.name}</ResponsiveModalTitle>
+                            <ResponsiveModalDescription>Detailed workflow steps and requirements</ResponsiveModalDescription>
+                          </ResponsiveModalHeader>
+                          {selectedWorkflow && (
+ <div className="space-y-2">
+                              {selectedWorkflow.steps.map((step) => (
+ <div key={step.id} className="flex items-start gap-3 rounded-md border border-border-subtle p-3">
+ <div className="p-1 rounded bg-primary-soft text-primary">{getStepIcon(step.type)}</div>
+ <div className="flex-1 min-w-0">
+ <div className="text-[13px] font-medium">{step.title}</div>
+ <div className="text-meta text-muted-foreground mb-2">{step.description}</div>
+ <div className="flex flex-wrap items-center gap-2">
+ <span className={`inline-flex items-center rounded-[5px] border px-2 py-0.5 text-[11px] font-medium capitalize ${getAssigneeColor(step.assignedTo)}`}>
+                                        {step.assignedTo.replace("_", " ")}
+                                      </span>
+ <Badge variant="outline" className="rounded-[5px]">
+                                        {step.estimatedDays} day{step.estimatedDays !== 1 ? "s" : ""}
+                                      </Badge>
+                                      {step.required && (
+ <span className="inline-flex items-center rounded-[5px] border border-destructive/20 bg-destructive-soft px-2 py-0.5 text-[11px] font-medium text-destructive">
+                                          Required
+                                        </span>
+                                      )}
                                     </div>
                                   </div>
-                                ))}
-                              </div>
-                            )}
-                          </ResponsiveModalContent>
-                        </ResponsiveModal>
-                        <Button size="sm" onClick={() => handleStartOnboarding(workflow.id, "new-employee")}>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </ResponsiveModalContent>
+                      </ResponsiveModal>
+ <Button variant="outline" size="sm" className="h-7 text-[12px]" onClick={() => handleStartOnboarding(workflow.id, "new-employee")}>
  <Play className="h-3 w-3 mr-1" />
-                          Start
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
+                        Start
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
           </TabsContent>
 
  <TabsContent value="analytics" className="space-y-6">
  <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Completion Rates</CardTitle>
-                  <CardDescription>Onboarding completion statistics by department</CardDescription>
-                </CardHeader>
-                <CardContent>
+ <Card className="rounded-lg">
+ <div className="section-header border-b px-4 py-2.5">Completion rates</div>
+ <CardContent className="p-4">
  <div className="space-y-4">
                     {["Engineering", "Design", "Sales", "Marketing"].map((dept) => {
                       const completed = Math.floor(Math.random() * 20) + 10
@@ -438,14 +419,16 @@ export function OnboardingWorkflowsPage() {
                       const rate = (completed / total) * 100
 
                       return (
- <div key={dept} className="space-y-2">
+ <div key={dept} className="space-y-1.5">
  <div className="flex items-center justify-between">
- <span className="font-medium">{dept}</span>
- <span className="text-sm text-muted-foreground">
+ <span className="text-[13px] font-medium">{dept}</span>
+ <span className="text-meta text-muted-foreground font-mono tabular-nums">
                               {completed}/{total} ({rate.toFixed(1)}%)
                             </span>
                           </div>
- <Progress value={rate} className="h-2" />
+ <div className="h-1.5 w-full rounded-full bg-surface-subtle overflow-hidden">
+ <div className="h-full rounded-full bg-primary" style={{ width: `${rate}%` }} />
+                          </div>
                         </div>
                       )
                     })}
@@ -453,27 +436,24 @@ export function OnboardingWorkflowsPage() {
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Average Completion Time</CardTitle>
-                  <CardDescription>Time to complete onboarding by workflow</CardDescription>
-                </CardHeader>
-                <CardContent>
- <div className="space-y-4">
+ <Card className="rounded-lg">
+ <div className="section-header border-b px-4 py-2.5">Average completion time</div>
+ <CardContent className="p-4">
+ <div className="divide-y divide-border-subtle">
                     {workflows.map((workflow) => {
                       const avgDays = Math.floor(Math.random() * 10) + workflow.estimatedDuration - 2
 
                       return (
- <div key={workflow.id} className="flex items-center justify-between">
+ <div key={workflow.id} className="flex items-center justify-between py-2.5 first:pt-0 last:pb-0">
                           <div>
- <div className="font-medium">{workflow.name}</div>
- <div className="text-sm text-muted-foreground">{workflow.department}</div>
+ <div className="text-[13px] font-medium">{workflow.name}</div>
+ <div className="text-meta text-muted-foreground">{workflow.department}</div>
                           </div>
  <div className="text-right">
- <div className="font-medium">{avgDays} days</div>
+ <div className="text-[13px] font-medium font-mono tabular-nums">{avgDays} days</div>
                             <div
- className={`text-sm ${
-                                avgDays <= workflow.estimatedDuration ? "text-green-600" : "text-orange-600"
+ className={`text-meta ${
+                                avgDays <= workflow.estimatedDuration ? "text-success" : "text-warning"
                               }`}
                             >
                               {avgDays <= workflow.estimatedDuration ? "On track" : "Delayed"}

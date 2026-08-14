@@ -1,12 +1,12 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { StatusBadge } from "@/components/ui/status-badge"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Progress } from "@/components/ui/progress"
-import { Calendar, FileText, MessageSquare, Clock, CheckCircle, XCircle, AlertCircle } from "lucide-react"
+import { Calendar, FileText, MessageSquare, Clock, CheckCircle } from "lucide-react"
 import { toast } from "sonner"
 
 interface Application {
@@ -57,127 +57,53 @@ export function CandidateApplicationsPage() {
     }
   }
 
-  const getStatusBadgeColor = (status: string) => {
-    switch (status) {
-      case "applied":
-        return "bg-blue-100 text-blue-800"
-      case "screening":
-        return "bg-yellow-100 text-yellow-800"
-      case "interview":
-        return "bg-purple-100 text-purple-800"
-      case "offer":
-        return "bg-green-100 text-green-800"
-      case "rejected":
-        return "bg-red-100 text-red-800"
-      case "withdrawn":
-        return "bg-muted text-foreground"
-      default:
-        return "bg-muted text-foreground"
-    }
-  }
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case "applied":
- return <FileText className="h-4 w-4" />
-      case "screening":
- return <AlertCircle className="h-4 w-4" />
-      case "interview":
- return <Calendar className="h-4 w-4" />
-      case "offer":
- return <CheckCircle className="h-4 w-4" />
-      case "rejected":
- return <XCircle className="h-4 w-4" />
-      case "withdrawn":
- return <XCircle className="h-4 w-4" />
-      default:
- return <FileText className="h-4 w-4" />
-    }
-  }
-
-  const calculateProgress = (stages: Application["stages"]) => {
-    const completed = stages.filter((stage) => stage.completed).length
-    return (completed / stages.length) * 100
-  }
-
   const filteredApplications =
     activeTab === "all" ? applications : applications.filter((app) => app.status === activeTab)
 
   if (loading) {
     return (
- <div className="flex items-center justify-center h-64">
- <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      <div className="space-y-4">
+        <div>
+          <h1 className="page-title text-foreground">My Applications</h1>
+          <p className="text-[12.5px] text-muted-foreground">Track and manage your job applications</p>
+        </div>
+        <Skeleton className="h-20 rounded-lg" />
+        <Skeleton className="h-64 rounded-lg" />
       </div>
     )
   }
 
+  const kpis = [
+    { label: "Total applications", value: applications.length, context: "all time" },
+    { label: "Interviews", value: applications.filter((app) => app.status === "interview").length, context: "in progress" },
+    { label: "Offers", value: applications.filter((app) => app.status === "offer").length, context: "received" },
+    { label: "Rejected", value: applications.filter((app) => app.status === "rejected").length, context: "closed" },
+  ]
+
   return (
- <div className="space-y-6">
+    <div className="space-y-4">
       <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">My Applications</h1>
- <p className="text-muted-foreground">Track and manage your job applications</p>
+        <h1 className="page-title text-foreground">My Applications</h1>
+        <p className="text-[12.5px] text-muted-foreground">Track and manage your job applications</p>
       </div>
 
- <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <FileText className="h-8 w-8 text-blue-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Total Applications</p>
- <p className="text-2xl font-bold text-foreground">{applications.length}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <Calendar className="h-8 w-8 text-purple-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Interviews</p>
- <p className="text-2xl font-bold text-foreground">
-                  {applications.filter((app) => app.status === "interview").length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <CheckCircle className="h-8 w-8 text-green-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Offers</p>
- <p className="text-2xl font-bold text-foreground">
-                  {applications.filter((app) => app.status === "offer").length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
- <CardContent className="p-6">
- <div className="flex items-center">
- <XCircle className="h-8 w-8 text-red-600" />
- <div className="ml-4">
- <p className="text-sm font-medium text-muted-foreground">Rejected</p>
- <p className="text-2xl font-bold text-foreground">
-                  {applications.filter((app) => app.status === "rejected").length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      {/* KPI strip: one bordered container, internal border-separated cells */}
+      <div className="grid grid-cols-2 md:grid-cols-4 rounded-lg border bg-card divide-y divide-border-subtle md:divide-y-0 md:divide-x">
+        {kpis.map((kpi) => (
+          <div key={kpi.label} className="px-4 py-3">
+            <p className="table-header-micro text-faint">{kpi.label}</p>
+            <p className="text-xl font-semibold text-foreground">{kpi.value}</p>
+            <p className="text-meta text-muted-foreground">{kpi.context}</p>
+          </div>
+        ))}
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Application Tracker</CardTitle>
-          <CardDescription>Track the status of your job applications</CardDescription>
+        <CardHeader className="border-b px-4 py-2.5">
+          <CardTitle className="section-header">Application tracker</CardTitle>
         </CardHeader>
-        <CardContent>
- <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
+        <CardContent className="p-4">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-4">
             <TabsList>
               <TabsTrigger value="all">All ({applications.length})</TabsTrigger>
               <TabsTrigger value="applied">
@@ -195,85 +121,95 @@ export function CandidateApplicationsPage() {
             </TabsList>
           </Tabs>
 
- <div className="space-y-6">
-            {filteredApplications.map((application) => (
- <Card key={application.id} className="overflow-hidden">
- <div className="border-b px-6 py-4 flex items-center justify-between">
-                  <div>
- <h3 className="font-medium text-lg">{application.jobTitle}</h3>
- <p className="text-muted-foreground">{application.company}</p>
+          <div className="space-y-4">
+            {filteredApplications.map((application) => {
+              const currentIndex = application.stages.findIndex((s) => !s.completed)
+              return (
+              <div key={application.id} className="rounded-lg border bg-card overflow-hidden">
+                <div className="border-b px-4 py-3 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="text-[13.5px] font-semibold text-foreground truncate">{application.jobTitle}</h3>
+                    <p className="text-meta text-muted-foreground">{application.company}</p>
                   </div>
- <Badge className={getStatusBadgeColor(application.status)}>
- <span className="flex items-center">
-                      {getStatusIcon(application.status)}
- <span className="ml-1 capitalize">{application.status}</span>
-                    </span>
-                  </Badge>
+                  <StatusBadge label={application.status} className="capitalize shrink-0" />
                 </div>
- <CardContent className="p-6">
- <div className="flex flex-col md:flex-row md:items-center justify-between mb-4">
- <div className="flex items-center space-x-4 text-sm text-muted-foreground">
- <span className="flex items-center">
- <Calendar className="h-3 w-3 mr-1" />
+                <div className="p-4">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-meta text-muted-foreground">
+                      <span className="flex items-center">
+                        <Calendar className="h-3 w-3 mr-1" />
                         Applied {new Date(application.appliedDate).toLocaleDateString()}
                       </span>
- <span className="flex items-center">
- <Clock className="h-3 w-3 mr-1" />
+                      <span className="flex items-center">
+                        <Clock className="h-3 w-3 mr-1" />
                         Last updated {new Date(application.lastUpdated).toLocaleDateString()}
                       </span>
                     </div>
- <div className="mt-2 md:mt-0">
-                      <Button variant="outline" size="sm">
- <MessageSquare className="h-4 w-4 mr-2" />
-                        Contact Recruiter
-                      </Button>
-                    </div>
+                    <Button variant="outline" size="sm" className="h-8 text-[12.5px] shrink-0">
+                      <MessageSquare className="h-3.5 w-3.5 mr-1.5" />
+                      Contact Recruiter
+                    </Button>
                   </div>
 
- <div className="mb-4">
- <div className="flex items-center justify-between mb-2">
- <span className="text-sm font-medium">Application Progress</span>
- <span className="text-sm text-muted-foreground">
+                  {/* Public-facing stage stepper */}
+                  <div className="mb-4">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-[12.5px] font-medium text-foreground">Application progress</span>
+                      <span className="text-meta text-muted-foreground">
                         {application.stages.filter((stage) => stage.completed).length} of {application.stages.length}{" "}
                         stages
                       </span>
                     </div>
- <Progress value={calculateProgress(application.stages)} className="h-2" />
+                    <div className="flex gap-1">
+                      {application.stages.map((stage, index) => (
+                        <div
+                          key={index}
+                          title={stage.name}
+                          className={`h-1.5 flex-1 rounded-full ${
+                            stage.completed
+                              ? "bg-primary"
+                              : index === currentIndex
+                                ? "bg-primary/60"
+                                : "bg-surface-subtle"
+                          }`}
+                        />
+                      ))}
+                    </div>
                   </div>
 
- <div className="space-y-3">
+                  <div className="space-y-2.5">
                     {application.stages.map((stage, index) => (
- <div key={index} className="flex items-center">
+                      <div key={index} className="flex items-center">
                         <div
- className={`h-5 w-5 rounded-full flex items-center justify-center mr-3 ${
+                          className={`h-5 w-5 rounded-full flex items-center justify-center mr-3 ${
                             stage.completed
-                              ? "bg-green-100 text-green-600"
-                              : index === application.stages.findIndex((s) => !s.completed)
-                                ? "bg-blue-100 text-blue-600"
-                                : "bg-muted text-muted-foreground"
+                              ? "bg-success-soft text-success"
+                              : index === currentIndex
+                                ? "bg-primary-soft text-primary"
+                                : "bg-surface-subtle text-faint"
                           }`}
                         >
                           {stage.completed ? (
- <CheckCircle className="h-3 w-3" />
+                            <CheckCircle className="h-3 w-3" />
                           ) : (
- <div className="h-2 w-2 rounded-full bg-current"></div>
+                            <div className="h-2 w-2 rounded-full bg-current"></div>
                           )}
                         </div>
- <div className="flex-1">
- <div className="flex items-center justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between">
                             <span
- className={`text-sm font-medium ${
+                              className={`text-[12.5px] font-medium ${
                                 stage.completed
                                   ? "text-foreground"
-                                  : index === application.stages.findIndex((s) => !s.completed)
-                                    ? "text-blue-600"
+                                  : index === currentIndex
+                                    ? "text-primary"
                                     : "text-muted-foreground"
                               }`}
                             >
                               {stage.name}
                             </span>
                             {stage.date && (
- <span className="text-xs text-muted-foreground">{new Date(stage.date).toLocaleDateString()}</span>
+                              <span className="text-meta text-faint">{new Date(stage.date).toLocaleDateString()}</span>
                             )}
                           </div>
                         </div>
@@ -282,35 +218,36 @@ export function CandidateApplicationsPage() {
                   </div>
 
                   {(application.feedback || application.nextSteps) && (
- <div className="mt-6 pt-4 border-t">
+                    <div className="mt-4 pt-4 border-t">
                       {application.feedback && (
- <div className="mb-3">
- <h4 className="text-sm font-medium mb-1">Feedback</h4>
- <p className="text-sm text-muted-foreground">{application.feedback}</p>
+                        <div className="mb-3">
+                          <h4 className="text-[12.5px] font-medium text-foreground mb-1">Feedback</h4>
+                          <p className="text-[12.5px] text-muted-foreground">{application.feedback}</p>
                         </div>
                       )}
                       {application.nextSteps && (
                         <div>
- <h4 className="text-sm font-medium mb-1">Next Steps</h4>
- <p className="text-sm text-muted-foreground">{application.nextSteps}</p>
+                          <h4 className="text-[12.5px] font-medium text-foreground mb-1">Next Steps</h4>
+                          <p className="text-[12.5px] text-muted-foreground">{application.nextSteps}</p>
                         </div>
                       )}
                     </div>
                   )}
-                </CardContent>
-              </Card>
-            ))}
+                </div>
+              </div>
+              )
+            })}
 
             {filteredApplications.length === 0 && (
- <div className="text-center py-10">
- <FileText className="h-12 w-12 mx-auto text-muted-foreground" />
- <h3 className="mt-4 text-lg font-medium text-foreground">No applications found</h3>
- <p className="mt-1 text-muted-foreground">
+              <div className="text-center py-10">
+                <FileText className="h-10 w-10 mx-auto text-faint" />
+                <h3 className="mt-3 text-[13.5px] font-semibold text-foreground">No applications found</h3>
+                <p className="mt-1 text-[12.5px] text-muted-foreground">
                   {activeTab === "all"
                     ? "You haven't applied to any jobs yet."
                     : `You don't have any applications with status "${activeTab}".`}
                 </p>
- <Button className="mt-4">Browse Jobs</Button>
+                <Button className="mt-4 h-8 text-[12.5px]">Browse Jobs</Button>
               </div>
             )}
           </div>

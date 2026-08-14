@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
+import { StatusBadge } from "@/components/ui/status-badge"
+import { Skeleton } from "@/components/ui/skeleton"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import {
   ResponsiveModal,
@@ -221,32 +222,39 @@ export function CandidateMessagesPage() {
 
   if (loading) {
     return (
- <div className="flex items-center justify-center h-64">
- <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="space-y-4">
+        <div>
+ <h1 className="page-title text-foreground">Messages</h1>
+ <p className="text-[12.5px] text-muted-foreground">Conversations with recruiters and hiring managers</p>
+        </div>
+ <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+ <Skeleton className="h-64 rounded-lg" />
+ <Skeleton className="h-64 rounded-lg lg:col-span-2" />
+        </div>
       </div>
     )
   }
 
   return (
- <div className="space-y-6">
+ <div className="space-y-4">
       <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Messages</h1>
- <p className="text-muted-foreground">Communicate with recruiters and hiring managers</p>
+ <h1 className="page-title text-foreground">Messages</h1>
+ <p className="text-[12.5px] text-muted-foreground">Conversations with recruiters and hiring managers</p>
       </div>
 
- <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[calc(100vh-200px)]">
+ <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-[calc(100vh-200px)]">
         {/* Conversations List */}
  <Card className="lg:col-span-1">
-          <CardHeader>
- <div className="flex items-center justify-between mb-4">
- <CardTitle className="flex items-center">
- <MessageSquare className="h-5 w-5 mr-2" />
+ <CardHeader className="px-4 py-2.5 border-b space-y-0">
+ <div className="flex items-center justify-between mb-2">
+ <CardTitle className="section-header flex items-center">
+ <MessageSquare className="h-4 w-4 mr-2 text-muted-foreground" />
                 Conversations
               </CardTitle>
               <ResponsiveModal open={showNewConversation} onOpenChange={setShowNewConversation}>
                 <ResponsiveModalTrigger asChild>
-                  <Button size="sm" variant="outline">
- <Plus className="h-4 w-4 mr-2" />
+ <Button size="sm" variant="outline" className="h-8 text-[12.5px]">
+ <Plus className="h-3.5 w-3.5 mr-1.5" />
                     New
                   </Button>
                 </ResponsiveModalTrigger>
@@ -260,27 +268,27 @@ export function CandidateMessagesPage() {
                       {recruiters.map((recruiter) => (
                         <div
                           key={recruiter.id}
- className="p-3 border rounded-lg hover:bg-muted dark:hover:bg-card cursor-pointer"
+ className="p-3 border rounded-md hover:bg-surface-subtle transition-colors duration-150 cursor-pointer"
                           onClick={() => startNewConversation(recruiter.id)}
                         >
- <div className="flex items-center space-x-3">
- <Avatar className="h-10 w-10">
-                              <AvatarFallback>
+ <div className="flex items-center gap-3">
+ <Avatar className="h-9 w-9">
+ <AvatarFallback className="bg-primary-soft text-primary text-xs font-medium">
                                 {recruiter.name.split(' ').map(n => n[0]).join('')}
                               </AvatarFallback>
                             </Avatar>
  <div className="flex-1">
- <h3 className="font-medium">{recruiter.name}</h3>
- <p className="text-sm text-muted-foreground">{recruiter.role}</p>
- <p className="text-xs text-muted-foreground">{recruiter.company}</p>
+ <h3 className="text-[13px] font-medium text-foreground">{recruiter.name}</h3>
+ <p className="text-meta text-muted-foreground">{recruiter.role}</p>
+ <p className="text-meta text-faint">{recruiter.company}</p>
                             </div>
                           </div>
                         </div>
                       ))}
                       {recruiters.length === 0 && (
  <div className="text-center py-8">
- <Users className="h-12 w-12 mx-auto text-muted-foreground mb-2" />
- <p className="text-muted-foreground">No recruiters available</p>
+ <Users className="h-10 w-10 mx-auto text-faint mb-2" />
+ <p className="text-[12.5px] text-muted-foreground">No recruiters available</p>
                         </div>
                       )}
                     </div>
@@ -289,30 +297,46 @@ export function CandidateMessagesPage() {
               </ResponsiveModal>
             </div>
  <div className="relative">
- <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+ <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-faint h-4 w-4" />
               <Input
                 placeholder="Search conversations..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
- className="pl-10"
+ className="pl-9 h-8 text-[12.5px] rounded-md"
               />
             </div>
           </CardHeader>
  <CardContent className="p-0">
  <ScrollArea className="h-[500px]">
- <div className="space-y-1">
-                {filteredConversations.map((conversation) => (
+              {filteredConversations.length === 0 ? (
+ <div className="text-center py-10">
+ <MessageSquare className="h-10 w-10 mx-auto text-faint" />
+ <h3 className="mt-3 text-[13.5px] font-semibold text-foreground">No conversations</h3>
+ <p className="mt-1 text-[12.5px] text-muted-foreground">
+                    Messages from recruiters about your applications will appear here.
+                  </p>
+                </div>
+              ) : (
+ <div className="divide-y divide-border-subtle">
+                {filteredConversations.map((conversation) => {
+                  const isUnread = conversation.unreadCount > 0
+                  const isSelected = selectedConversation?.id === conversation.id
+                  return (
                   <div
                     key={conversation.id}
- className={`p-4 cursor-pointer hover:bg-muted dark:hover:bg-card border-b ${
-                      selectedConversation?.id === conversation.id ? "bg-blue-50 dark:bg-blue-900/20" : ""
+ className={`p-3 cursor-pointer transition-colors duration-150 ${
+                      isSelected
+                        ? "bg-accent"
+                        : isUnread
+                          ? "bg-primary-soft hover:bg-surface-subtle"
+                          : "hover:bg-surface-subtle"
                     }`}
                     onClick={() => setSelectedConversation(conversation)}
                   >
- <div className="flex items-start space-x-3">
- <Avatar className="h-10 w-10">
+ <div className="flex items-start gap-3">
+ <Avatar className="h-8 w-8">
                         <AvatarImage src="/placeholder.svg" />
-                        <AvatarFallback>
+ <AvatarFallback className="bg-violet-soft text-violet text-[11px] font-medium">
                           {conversation.participantName
                             .split(" ")
                             .map((n) => n[0])
@@ -320,30 +344,32 @@ export function CandidateMessagesPage() {
                         </AvatarFallback>
                       </Avatar>
  <div className="flex-1 min-w-0">
- <div className="flex items-center justify-between">
- <h3 className="text-sm font-medium truncate">{conversation.participantName}</h3>
- <div className="flex items-center space-x-1">
- {conversation.starred && <Star className="h-3 w-3 text-yellow-500 fill-current" />}
-                            {conversation.unreadCount > 0 && (
- <Badge variant="destructive" className="text-xs">
-                                {conversation.unreadCount}
-                              </Badge>
-                            )}
+ <div className="flex items-center justify-between gap-2">
+ <h3 className={`text-[13px] truncate text-foreground ${isUnread ? "font-semibold" : "font-medium"}`}>
+                            {conversation.participantName}
+                          </h3>
+ <div className="flex items-center gap-1.5 shrink-0">
+ {conversation.starred && <Star className="h-3 w-3 text-warning fill-current" />}
+ {isUnread && <span className="h-2 w-2 rounded-full bg-primary" aria-label={`${conversation.unreadCount} unread`} />}
                           </div>
                         </div>
- <p className="text-xs text-muted-foreground">{conversation.participantCompany}</p>
+ <p className="text-meta text-muted-foreground">{conversation.participantCompany}</p>
                         {conversation.jobTitle && (
- <p className="text-xs text-blue-600 font-medium">{conversation.jobTitle}</p>
+ <p className="text-meta text-primary">{conversation.jobTitle}</p>
                         )}
- <p className="text-sm text-muted-foreground truncate mt-1">{conversation.lastMessage}</p>
- <p className="text-xs text-muted-foreground mt-1">
+ <p className={`text-[12.5px] truncate mt-0.5 ${isUnread ? "text-foreground" : "text-muted-foreground"}`}>
+                          {conversation.lastMessage}
+                        </p>
+ <p className="text-meta text-faint mt-0.5">
                           {new Date(conversation.lastMessageTime).toLocaleDateString()}
                         </p>
                       </div>
                     </div>
                   </div>
-                ))}
+                  )
+                })}
               </div>
+              )}
             </ScrollArea>
           </CardContent>
         </Card>
@@ -352,12 +378,12 @@ export function CandidateMessagesPage() {
  <Card className="lg:col-span-2">
           {selectedConversation ? (
             <>
- <CardHeader className="border-b">
+ <CardHeader className="border-b px-4 py-3">
  <div className="flex items-center justify-between">
- <div className="flex items-center space-x-3">
- <Avatar className="h-10 w-10">
+ <div className="flex items-center gap-3">
+ <Avatar className="h-9 w-9">
                       <AvatarImage src="/placeholder.svg" />
-                      <AvatarFallback>
+ <AvatarFallback className="bg-violet-soft text-violet text-xs font-medium">
                         {selectedConversation.participantName
                           .split(" ")
                           .map((n) => n[0])
@@ -365,31 +391,35 @@ export function CandidateMessagesPage() {
                       </AvatarFallback>
                     </Avatar>
                     <div>
- <h3 className="font-medium">{selectedConversation.participantName}</h3>
- <p className="text-sm text-muted-foreground">
+ <div className="flex items-center gap-2">
+ <h3 className="text-[13.5px] font-semibold text-foreground">{selectedConversation.participantName}</h3>
+ <StatusBadge tone="neutral" label={selectedConversation.participantRole || "Recruiter"} />
+                      </div>
+ <p className="text-meta text-muted-foreground">
                         {selectedConversation.participantRole} at {selectedConversation.participantCompany}
                       </p>
                       {selectedConversation.jobTitle && (
- <p className="text-sm text-blue-600 font-medium">Re: {selectedConversation.jobTitle}</p>
+ <p className="text-meta text-primary">Re: {selectedConversation.jobTitle}</p>
                       )}
                     </div>
                   </div>
- <div className="flex items-center space-x-2">
-                    <Button variant="ghost" size="icon" onClick={() => handleStarConversation(selectedConversation.id)}>
+ <div className="flex items-center gap-1">
+ <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleStarConversation(selectedConversation.id)}>
                       <Star
  className={`h-4 w-4 ${
-                          selectedConversation.starred ? "text-yellow-500 fill-current" : "text-muted-foreground"
+                          selectedConversation.starred ? "text-warning fill-current" : "text-muted-foreground"
                         }`}
                       />
                     </Button>
                     <Button
                       variant="ghost"
                       size="icon"
+ className="h-8 w-8"
                       onClick={() => handleArchiveConversation(selectedConversation.id)}
                     >
  <Archive className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="icon">
+ <Button variant="ghost" size="icon" className="h-8 w-8">
  <MoreVertical className="h-4 w-4" />
                     </Button>
                   </div>
@@ -406,14 +436,14 @@ export function CandidateMessagesPage() {
                         <div
  className={`max-w-[70%] p-3 rounded-lg ${
                             message.senderRole === "candidate"
-                              ? "bg-blue-600 text-white"
-                              : "bg-muted"
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-surface-subtle border"
                           }`}
                         >
- <p className="text-sm">{message.content}</p>
+ <p className="text-[13px]">{message.content}</p>
                           <p
- className={`text-xs mt-1 ${
-                              message.senderRole === "candidate" ? "text-blue-100" : "text-muted-foreground"
+ className={`text-meta mt-1 ${
+                              message.senderRole === "candidate" ? "text-primary-foreground/70" : "text-muted-foreground"
                             }`}
                           >
                             {new Date(message.timestamp).toLocaleString()}
@@ -440,10 +470,10 @@ export function CandidateMessagesPage() {
                       />
                     </div>
  <div className="flex flex-col space-y-2">
-                      <Button variant="ghost" size="icon">
+ <Button variant="ghost" size="icon" className="h-8 w-8">
  <Paperclip className="h-4 w-4" />
                       </Button>
-                      <Button onClick={handleSendMessage} disabled={!newMessage.trim()}>
+ <Button size="icon" className="h-8 w-8" onClick={handleSendMessage} disabled={!newMessage.trim()}>
  <Send className="h-4 w-4" />
                       </Button>
                     </div>
@@ -452,11 +482,11 @@ export function CandidateMessagesPage() {
               </CardContent>
             </>
           ) : (
- <div className="flex items-center justify-center h-full">
+ <div className="flex items-center justify-center h-full min-h-[240px]">
  <div className="text-center">
- <MessageSquare className="h-12 w-12 mx-auto text-muted-foreground" />
- <h3 className="mt-4 text-lg font-medium text-foreground">No conversation selected</h3>
- <p className="mt-1 text-muted-foreground">Choose a conversation from the list to start messaging</p>
+ <MessageSquare className="h-10 w-10 mx-auto text-faint" />
+ <h3 className="mt-3 text-[13.5px] font-semibold text-foreground">No conversation selected</h3>
+ <p className="mt-1 text-[12.5px] text-muted-foreground">Choose a conversation from the list to start messaging</p>
               </div>
             </div>
           )}

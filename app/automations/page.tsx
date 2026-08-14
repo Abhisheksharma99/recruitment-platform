@@ -3,6 +3,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { StatusBadge } from '@/components/ui/status-badge'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -41,8 +43,6 @@ import {
   Bot,
   Play,
   Pause,
-  Zap,
-  Clock,
   Send,
   Plus,
   Trash2,
@@ -57,6 +57,8 @@ import {
   Pencil,
   ExternalLink,
   Sparkles,
+  Zap,
+  Clock,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import type { AutomationConfig, Product } from '@/types/automation'
@@ -330,16 +332,10 @@ export default function AutomationsPage() {
   if (configLoading || statusLoading) {
     return (
       <DashboardLayout>
-        <div className="container mx-auto p-6">
-          <div className="animate-pulse">
-            <div className="h-8 bg-muted rounded w-1/4 mb-6" />
-            <div className="grid gap-4 md:grid-cols-4 mb-6">
-              {[...Array(4)].map((_, i) => (
-                <div key={i} className="h-28 bg-muted rounded-lg" />
-              ))}
-            </div>
-            <div className="h-96 bg-muted rounded-lg" />
-          </div>
+        <div className="container mx-auto p-6 space-y-6">
+          <Skeleton className="h-7 w-1/4" />
+          <Skeleton className="h-24 w-full rounded-lg" />
+          <Skeleton className="h-96 w-full rounded-lg" />
         </div>
       </DashboardLayout>
     )

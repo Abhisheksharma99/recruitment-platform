@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Badge } from "@/components/ui/badge"
+import { StatusBadge } from "@/components/ui/status-badge"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Send, Paperclip, X, MessageSquare, Phone, Video, MoreVertical } from "lucide-react"
 import { useAuth } from "../providers/auth-provider"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -250,18 +251,6 @@ export function MessagingComponent({ candidate, isOpen, onClose }: MessagingComp
     }
   }
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "new": return "bg-blue-100 text-blue-800"
-      case "active": case "applied": return "bg-green-100 text-green-800"
-      case "interviewing": case "interview_scheduled": return "bg-yellow-100 text-yellow-800"
-      case "offered": return "bg-purple-100 text-purple-800"
-      case "hired": return "bg-emerald-100 text-emerald-800"
-      case "rejected": return "bg-red-100 text-red-800"
-      default: return "bg-muted text-foreground"
-    }
-  }
-
   const formatTimestamp = (timestamp: string) => {
     const date = new Date(timestamp)
     const now = new Date()
@@ -290,36 +279,31 @@ export function MessagingComponent({ candidate, isOpen, onClose }: MessagingComp
  <ResponsiveModalContent className="max-w-2xl max-h-[80vh] p-0">
  <ResponsiveModalHeader className="border-b p-4">
  <ResponsiveModalTitle className="flex items-center justify-between">
- <div className="flex items-center space-x-3">
- <Avatar className="h-10 w-10">
+ <div className="flex items-center gap-3">
+ <Avatar className="h-9 w-9">
                 <AvatarImage src={candidate.profilePicture || "/placeholder.svg"} />
-                <AvatarFallback>
+ <AvatarFallback className="bg-primary-soft text-primary text-xs font-medium">
                   {candidate.name.split(" ").map((n) => n[0]).join("")}
                 </AvatarFallback>
               </Avatar>
               <div>
- <h3 className="font-semibold">{candidate.name}</h3>
- <p className="text-sm text-muted-foreground">{candidate.title}</p>
+ <h3 className="text-[13.5px] font-semibold text-foreground">{candidate.name}</h3>
+ <p className="text-meta text-muted-foreground">{candidate.title}</p>
                 {conversation?.jobTitle && (
- <p className="text-xs text-blue-600 font-medium">
+ <p className="text-meta text-primary">
                     Re: {conversation.jobTitle}
                   </p>
                 )}
                 {conversation?.applicationStatus && (
-                  <Badge 
- className={getStatusColor(conversation.applicationStatus)} 
-                    variant="outline"
-                  >
-                    {conversation.applicationStatus}
-                  </Badge>
+ <StatusBadge label={conversation.applicationStatus} className="mt-1" />
                 )}
               </div>
             </div>
- <div className="flex items-center space-x-2">
-              <Button variant="ghost" size="sm">
+ <div className="flex items-center gap-1">
+ <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
  <Phone className="h-4 w-4" />
               </Button>
-              <Button variant="ghost" size="sm">
+ <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
  <Video className="h-4 w-4" />
               </Button>
               <DropdownMenu>
@@ -349,18 +333,20 @@ export function MessagingComponent({ candidate, isOpen, onClose }: MessagingComp
           {/* Messages Area */}
  <ScrollArea className="flex-1 p-4">
             {loading ? (
- <div className="flex items-center justify-center h-32">
- <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+ <div className="space-y-3">
+ <Skeleton className="h-14 w-2/3" />
+ <Skeleton className="h-14 w-2/3 ml-auto" />
+ <Skeleton className="h-14 w-1/2" />
               </div>
             ) : conversation ? (
  <div className="space-y-4">
                 {conversation.messages.length === 0 ? (
  <div className="text-center py-8">
- <MessageSquare className="h-12 w-12 mx-auto text-muted-foreground" />
- <h3 className="mt-4 text-lg font-medium text-foreground">
+ <MessageSquare className="h-10 w-10 mx-auto text-faint" />
+ <h3 className="mt-3 text-[13.5px] font-semibold text-foreground">
                       Start a conversation
                     </h3>
- <p className="text-muted-foreground">
+ <p className="text-[12.5px] text-muted-foreground">
                       Send a message to {candidate.name} to begin the conversation.
                     </p>
                   </div>
@@ -377,15 +363,15 @@ export function MessagingComponent({ candidate, isOpen, onClose }: MessagingComp
                       <div
  className={`max-w-[70%] p-3 rounded-lg ${
                           message.senderRole === 'recruiter' || message.senderRole === 'admin'
-                            ? "bg-blue-600 text-white"
-                            : "bg-muted"
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-surface-subtle border"
                         }`}
                       >
- <p className="text-sm">{message.content}</p>
+ <p className="text-[13px]">{message.content}</p>
                         <p
- className={`text-xs mt-1 ${
+ className={`text-meta mt-1 ${
                             message.senderRole === 'recruiter' || message.senderRole === 'admin'
-                              ? "text-blue-100"
+                              ? "text-primary-foreground/70"
                               : "text-muted-foreground"
                           }`}
                         >
@@ -416,11 +402,11 @@ export function MessagingComponent({ candidate, isOpen, onClose }: MessagingComp
               </div>
             ) : (
  <div className="text-center py-8">
- <MessageSquare className="h-12 w-12 mx-auto text-muted-foreground" />
- <h3 className="mt-4 text-lg font-medium text-foreground">
+ <MessageSquare className="h-10 w-10 mx-auto text-faint" />
+ <h3 className="mt-3 text-[13.5px] font-semibold text-foreground">
                   Unable to load conversation
                 </h3>
- <p className="text-muted-foreground">
+ <p className="text-[12.5px] text-muted-foreground">
                   Please try again or contact support if the issue persists.
                 </p>
               </div>
@@ -461,13 +447,13 @@ export function MessagingComponent({ candidate, isOpen, onClose }: MessagingComp
 
             {/* Quick Actions */}
  <div className="flex flex-wrap gap-2 mt-3">
-              <Button variant="outline" size="sm" disabled={sending}>
+ <Button variant="outline" size="sm" className="h-8 text-[12.5px]" disabled={sending}>
                 Schedule Interview
               </Button>
-              <Button variant="outline" size="sm" disabled={sending}>
+ <Button variant="outline" size="sm" className="h-8 text-[12.5px]" disabled={sending}>
                 Request Documents
               </Button>
-              <Button variant="outline" size="sm" disabled={sending}>
+ <Button variant="outline" size="sm" className="h-8 text-[12.5px]" disabled={sending}>
                 Send Assessment
               </Button>
             </div>
@@ -519,28 +505,71 @@ export function RecruiterMessagesPage() {
     setIsMessagingOpen(true)
   }
 
+  const avatarTints = [
+    "bg-primary-soft text-primary",
+    "bg-violet-soft text-violet",
+    "bg-success-soft text-success",
+    "bg-warning-soft text-warning",
+  ]
+
   return (
- <div className="space-y-6">
+ <div className="space-y-4">
       <div>
- <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Messages</h1>
- <p className="text-muted-foreground">Communicate with candidates</p>
+ <h1 className="page-title text-foreground">Messages</h1>
+ <p className="text-[12.5px] text-muted-foreground">Conversations with candidates in your pipeline</p>
       </div>
 
- <div className="grid gap-4">
-        {candidates.map((candidate) => (
- <div key={candidate.id} className="p-4 border rounded-lg">
- <div className="flex justify-between items-center">
-              <div>
- <h3 className="font-medium">{candidate.name}</h3>
- <p className="text-sm text-muted-foreground">{candidate.title}</p>
+ <div className="rounded-lg border bg-card">
+        {loading ? (
+ <div className="divide-y divide-border-subtle">
+            {[...Array(5)].map((_, i) => (
+ <div key={i} className="flex items-center gap-3 px-4 py-3">
+ <Skeleton className="h-8 w-8 rounded-full" />
+ <div className="flex-1 space-y-1.5">
+ <Skeleton className="h-3.5 w-40" />
+ <Skeleton className="h-3 w-56" />
+                </div>
               </div>
-              <Button onClick={() => handleMessageCandidate(candidate)}>
- <MessageSquare className="h-4 w-4 mr-2" />
-                Message
-              </Button>
-            </div>
+            ))}
           </div>
-        ))}
+        ) : candidates.length === 0 ? (
+ <div className="text-center py-12">
+ <MessageSquare className="h-10 w-10 mx-auto text-faint" />
+ <h3 className="mt-3 text-[13.5px] font-semibold text-foreground">No conversations yet</h3>
+ <p className="mt-1 text-[12.5px] text-muted-foreground">
+              Candidates will appear here once they apply to your roles.
+            </p>
+          </div>
+        ) : (
+ <div className="divide-y divide-border-subtle">
+            {candidates.map((candidate, i) => (
+              <div
+                key={candidate.id}
+ className="flex items-center gap-3 px-4 py-2.5 hover:bg-surface-subtle transition-colors duration-150"
+              >
+ <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-medium ${avatarTints[i % avatarTints.length]}`}>
+                  {candidate.name.split(" ").map((n) => n[0]).join("").slice(0, 2)}
+                </div>
+ <div className="min-w-0 flex-1">
+ <div className="flex items-center gap-2">
+ <span className="truncate text-[13px] font-medium text-foreground">{candidate.name}</span>
+ <StatusBadge tone="neutral" label="Candidate" />
+                  </div>
+ <p className="truncate text-meta text-muted-foreground">{candidate.title}</p>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+ className="h-8 shrink-0 text-[12.5px]"
+                  onClick={() => handleMessageCandidate(candidate)}
+                >
+ <MessageSquare className="h-3.5 w-3.5 mr-1.5" />
+                  Message
+                </Button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <MessagingComponent

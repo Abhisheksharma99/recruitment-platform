@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
+import { StatusBadge, type StatusTone } from '@/components/ui/status-badge'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -245,31 +246,31 @@ export default function AILeadScoringContent() {
 
     const getQualityScoreColor = (score?: number) => {
         if (!score) return 'text-muted-foreground'
-        if (score >= 80) return 'text-green-600'
-        if (score >= 60) return 'text-yellow-600'
-        return 'text-red-600'
+        if (score >= 80) return 'text-success'
+        if (score >= 60) return 'text-warning'
+        return 'text-destructive'
     }
 
-    const getPriorityColor = (priority: string) => {
+    const getPriorityTone = (priority: string): StatusTone => {
         switch (priority) {
-            case 'high': return 'bg-red-100 text-red-800'
-            case 'medium': return 'bg-yellow-100 text-yellow-800'
-            case 'low': return 'bg-green-100 text-green-800'
-            case 'urgent': return 'bg-purple-100 text-purple-800'
-            default: return 'bg-muted text-foreground'
+            case 'high': return 'danger'
+            case 'medium': return 'warning'
+            case 'low': return 'success'
+            case 'urgent': return 'violet'
+            default: return 'neutral'
         }
     }
 
-    const getStatusColor = (status: string) => {
+    const getStatusTone = (status: string): StatusTone => {
         switch (status) {
-            case 'new': return 'bg-blue-100 text-blue-800'
-            case 'qualified': return 'bg-green-100 text-green-800'
-            case 'contacted': return 'bg-yellow-100 text-yellow-800'
-            case 'interested': return 'bg-purple-100 text-purple-800'
-            case 'proposal_sent': return 'bg-orange-100 text-orange-800'
-            case 'closed_won': return 'bg-emerald-100 text-emerald-800'
-            case 'closed_lost': return 'bg-red-100 text-red-800'
-            default: return 'bg-muted text-foreground'
+            case 'new': return 'accent'
+            case 'qualified': return 'success'
+            case 'contacted': return 'warning'
+            case 'interested': return 'violet'
+            case 'proposal_sent': return 'warning'
+            case 'closed_won': return 'success'
+            case 'closed_lost': return 'danger'
+            default: return 'neutral'
         }
     }
 
@@ -278,16 +279,16 @@ export default function AILeadScoringContent() {
 
     return (
  <div className="container mx-auto p-6">
- <div className="flex justify-between items-center mb-6">
+ <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
- <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">AI Lead Scoring</h1>
- <p className="text-muted-foreground">Analyze and score your leads using advanced AI algorithms</p>
+ <h1 className="page-title">AI Lead Scoring</h1>
+ <p className="text-[12.5px] text-muted-foreground">Analyze and score your leads using advanced AI algorithms</p>
                 </div>
  <div className="flex gap-2">
                     <Button
                         onClick={handleStartScoring}
                         disabled={selectedLeads.length === 0 || scoring}
- className="bg-blue-600 hover:bg-blue-700"
+ className="h-8 text-[12.5px]"
                     >
                         {scoring ? (
                             <>
@@ -301,7 +302,7 @@ export default function AILeadScoringContent() {
                             </>
                         )}
                     </Button>
-                    <Button variant="outline" onClick={() => setSelectedLeads([])}>
+                    <Button variant="outline" className="h-8 text-[12.5px]" onClick={() => setSelectedLeads([])}>
                         Clear Selection
                     </Button>
                 </div>
@@ -588,9 +589,7 @@ export default function AILeadScoringContent() {
                                             label: 'Status',
                                             mobileOrder: 3,
                                             render: (lead) => (
- <Badge className={getStatusColor(lead.status)}>
-                                                    {lead.status.replace('_', ' ')}
-                                                </Badge>
+                                                <StatusBadge label={lead.status.replace('_', ' ')} />
                                             )
                                         },
                                         {
@@ -598,9 +597,10 @@ export default function AILeadScoringContent() {
                                             label: 'Priority',
                                             mobileOrder: 4,
                                             render: (lead) => (
- <Badge className={getPriorityColor(lead.priority)}>
-                                                    {lead.priority}
-                                                </Badge>
+                                                <StatusBadge
+                                                    tone={lead.priority === 'high' ? 'danger' : lead.priority === 'medium' ? 'warning' : 'neutral'}
+                                                    label={lead.priority}
+                                                />
                                             )
                                         },
                                         {
