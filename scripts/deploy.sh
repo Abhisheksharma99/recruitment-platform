@@ -32,6 +32,10 @@ error() {
 # Deployment configuration
 APP_DIR="$HOME/recruitment-platform"
 COMPOSE_FILE="docker-compose.prod.yml"
+# Every compose invocation must pass this file. docker-compose.prod.yml
+# interpolates required secrets (DB_PASSWORD, JWT_SECRET, JWT_REFRESH_SECRET)
+# from it, and omitting it is what caused the September 2026 outage.
+ENV_FILE=".env.production"
 BACKUP_DIR="$HOME/deployments/$(date +%Y%m%d_%H%M%S)"
 HEALTH_CHECK_TIMEOUT=60
 
@@ -41,17 +45,31 @@ log "======================================"
 log "Starting deployment process"
 log "======================================"
 
+# Step 0: Preflight - fail before touching running containers
+log "🔍 Preflight: validating deployment configuration..."
+if [ ! -f "$ENV_FILE" ]; then
+    error "$ENV_FILE not found in $APP_DIR - cannot deploy"
+    exit 1
+fi
+if ! docker compose -f $COMPOSE_FILE --env-file $ENV_FILE config -q; then
+    error "Compose configuration is invalid or a required variable is missing."
+    error "Check that $ENV_FILE defines DB_PASSWORD, JWT_SECRET and JWT_REFRESH_SECRET."
+    error "Aborting BEFORE stopping containers - the current deployment is untouched."
+    exit 1
+fi
+log "✅ Preflight passed"
+
 # Step 1: Create backup of current deployment
 log "📦 Creating backup of current deployment..."
 mkdir -p "$BACKUP_DIR"
-docker compose -f $COMPOSE_FILE ps --format json > "$BACKUP_DIR/containers.json" 2>/dev/null || true
+docker compose -f $COMPOSE_FILE --env-file $ENV_FILE ps --format json > "$BACKUP_DIR/containers.json" 2>/dev/null || true
 cp .env.production "$BACKUP_DIR/.env.production" 2>/dev/null || true
 git rev-parse HEAD > "$BACKUP_DIR/commit.txt" 2>/dev/null || true
 log "✅ Backup created at $BACKUP_DIR"
 
 # Step 2: Build new Docker images
 log "🔨 Building new Docker images..."
-docker compose -f $COMPOSE_FILE build --no-cache
+docker compose -f $COMPOSE_FILE --env-file $ENV_FILE build --no-cache
 if [ $? -ne 0 ]; then
     error "Docker build failed!"
     exit 1
@@ -60,12 +78,12 @@ log "✅ Docker images built successfully"
 
 # Step 3: Stop old containers
 log "🛑 Stopping old containers..."
-docker compose -f $COMPOSE_FILE down
+docker compose -f $COMPOSE_FILE --env-file $ENV_FILE down
 log "✅ Old containers stopped"
 
 # Step 4: Start new containers
 log "🚀 Starting new containers..."
-docker compose -f $COMPOSE_FILE --env-file .env.production up -d
+docker compose -f $COMPOSE_FILE --env-file $ENV_FILE up -d
 if [ $? -ne 0 ]; then
     error "Failed to start containers!"
     log "🔄 Attempting rollback..."

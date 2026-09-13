@@ -16,14 +16,23 @@ services:
     restart: unless-stopped
     environment:
       NODE_ENV: production
+      LOG_DIR: /app/logs
       # Connect to host PostgreSQL (not Docker)
-      DATABASE_URL: postgresql://recruitpro:${DB_PASSWORD}@host.docker.internal:5432/recruitment_platform
+      # NOTE: DB_PASSWORD comes from the interpolation env file. Always deploy with
+      #   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+      # The ':?' guard aborts the deploy instead of silently building a password-less
+      # DATABASE_URL, which previously made every API route return 500.
+      DATABASE_URL: postgresql://recruitpro:${DB_PASSWORD:?DB_PASSWORD is not set - deploy with --env-file .env.production}@host.docker.internal:5432/recruitment_platform
       TENANT_ID: ${TENANT_ID}
 
       # Auth
       NEXTAUTH_URL: ${NEXTAUTH_URL}
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+      # lib/jwt.ts throws when these are absent, which made every successful
+      # login return 500. Guarded so a missing value fails the deploy instead.
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is not set - required to sign access tokens}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is not set - required to sign refresh tokens}
 
       # AI Services (fallback chain: Groq → OpenRouter free → Gemini → Hugging Face)
       GROQ_API_KEY: ${GROQ_API_KEY:-}
@@ -58,6 +67,8 @@ services:
       SMTP_FROM: ${SMTP_FROM:-}
     ports:
       - "3000:3000"
+    volumes:
+      - app_logs:/app/logs
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:
@@ -72,7 +83,7 @@ services:
       simple-jobspy-service:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000"]
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1:3000"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -256,6 +267,10 @@ services:
 # ===========================================================================
 # NETWORKS
 # ===========================================================================
+volumes:
+  app_logs:
+    driver: local
+
 networks:
   app-network:
     driver: bridge

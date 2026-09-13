@@ -18,6 +18,7 @@ echo "======================================"
 # Configuration
 APP_DIR="$HOME/recruitment-platform"
 COMPOSE_FILE="docker-compose.prod.yml"
+ENV_FILE=".env.production"
 
 cd "$APP_DIR"
 
@@ -49,7 +50,7 @@ fi
 
 # Stop current containers
 echo "Stopping current containers..."
-docker compose -f $COMPOSE_FILE down
+docker compose -f $COMPOSE_FILE --env-file $ENV_FILE down
 
 # Reset to previous commit
 echo "Resetting to previous commit..."
@@ -58,11 +59,11 @@ git reset --hard $PREVIOUS_COMMIT
 
 # Rebuild images
 echo "Rebuilding Docker images..."
-docker compose -f $COMPOSE_FILE build --no-cache
+docker compose -f $COMPOSE_FILE --env-file $ENV_FILE build --no-cache
 
 # Start containers
 echo "Starting containers..."
-docker compose -f $COMPOSE_FILE --env-file .env.production up -d
+docker compose -f $COMPOSE_FILE --env-file $ENV_FILE up -d
 
 # Wait for containers to start
 echo "Waiting for containers to start..."

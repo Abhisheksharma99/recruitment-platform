@@ -22,20 +22,18 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -H ${{ secrets.SERVER_HOST }} >> ~/.ssh/known_hosts
 
-      - name: Deploy to server
+      - name: Sync code on server
         env:
           SERVER_HOST: ${{ secrets.SERVER_HOST }}
           SERVER_USER: ${{ secrets.SERVER_USER }}
-          ENV_PRODUCTION: ${{ secrets.ENV_PRODUCTION }}
         run: |
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_HOST << 'ENDSSH'
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_HOST" << 'ENDSSH'
             set -e
 
             echo "======================================"
             echo "🚀 Starting deployment at $(date)"
             echo "======================================"
 
-            # Navigate to application directory
             cd ~/recruitment-platform
 
             # Store current commit for rollback
@@ -43,21 +41,47 @@ jobs:
             echo "📌 Previous commit: $PREVIOUS_COMMIT"
             echo "$PREVIOUS_COMMIT" > .last_deployment
 
-            # Pull latest changes
             echo "📥 Pulling latest code from GitHub..."
             git fetch origin main
             git reset --hard origin/main
+            echo "✅ New commit: $(git rev-parse HEAD)"
+          ENDSSH
 
-            NEW_COMMIT=$(git rev-parse HEAD)
-            echo "✅ New commit: $NEW_COMMIT"
+      # The env file is piped over stdin so the secret is expanded by the runner.
+      # It previously sat inside a quoted heredoc nested in another quoted heredoc,
+      # which wrote the literal text "$ENV_PRODUCTION" to the server and stripped
+      # every variable the app needs.
+      - name: Write .env.production on server
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          ENV_PRODUCTION: ${{ secrets.ENV_PRODUCTION }}
+        run: |
+          if [ -z "$ENV_PRODUCTION" ]; then
+            echo "::error::ENV_PRODUCTION secret is empty - refusing to overwrite .env.production"
+            exit 1
+          fi
 
-            # Update .env.production
-            echo "🔧 Updating environment variables..."
-            cat > .env.production << 'ENVEOF'
-          $ENV_PRODUCTION
-          ENVEOF
+          # Required by docker-compose.prod.yml; a missing one aborts the deploy.
+          for key in DB_PASSWORD JWT_SECRET JWT_REFRESH_SECRET TENANT_ID NEXTAUTH_SECRET; do
+            if ! printf '%s\n' "$ENV_PRODUCTION" | grep -qE "^[[:space:]]*$key=.+"; then
+              echo "::error::ENV_PRODUCTION secret is missing $key"
+              exit 1
+            fi
+          done
 
-            # Run deployment script
+          printf '%s\n' "$ENV_PRODUCTION" | ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no \
+            "$SERVER_USER@$SERVER_HOST" \
+            'cat > ~/recruitment-platform/.env.production && chmod 600 ~/recruitment-platform/.env.production && echo "✅ Wrote $(wc -l < ~/recruitment-platform/.env.production) lines to .env.production"'
+
+      - name: Run deployment script
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_HOST" << 'ENDSSH'
+            set -e
+            cd ~/recruitment-platform
             echo "🔄 Running deployment script..."
             bash scripts/deploy.sh
 
