@@ -248,6 +248,12 @@ services:
     ports:
       - "11235:11235"
     shm_size: 1g
+    # The image runs supervisord as the unprivileged 'appuser' but ships an
+    # unwritable /var/log/supervisor, so supervisord died on startup and the
+    # container restart-looped. A writable tmpfs there fixes it without
+    # granting the container root.
+    tmpfs:
+      - /var/log/supervisor:mode=1777
     networks:
       - app-network
     mem_limit: 1g

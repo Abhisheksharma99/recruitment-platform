@@ -16,6 +16,11 @@ MAX_WAIT=60
 INTERVAL=5
 FAILED=0
 
+# Crawl4AI is an optional scraping helper. It is not in the app's depends_on and
+# the platform serves traffic without it, so it must never trigger the automatic
+# rollback in deploy.sh - an unpinned upstream image breaking is not a reason to
+# revert a healthy application deployment.
+WARNINGS=0
 echo "======================================"
 echo "Running health checks..."
 echo "======================================"
@@ -68,7 +73,7 @@ check_container "linkedin-crawler" || FAILED=$((FAILED + 1))
 check_container "jobspy-service" || FAILED=$((FAILED + 1))
 check_container "api-lead-generator" || FAILED=$((FAILED + 1))
 check_container "simple-jobspy-service" || FAILED=$((FAILED + 1))
-check_container "crawl4ai" || FAILED=$((FAILED + 1))
+check_container "crawl4ai" || WARNINGS=$((WARNINGS + 1))  # optional, non-fatal
 
 # Check HTTP endpoints
 echo ""
@@ -80,7 +85,7 @@ check_http "http://localhost:5004/health" "LinkedIn Crawler" || FAILED=$((FAILED
 check_http "http://localhost:5002/health" "JobSpy Service" || FAILED=$((FAILED + 1))
 check_http "http://localhost:5001/health" "API Lead Generator" || FAILED=$((FAILED + 1))
 check_http "http://localhost:5003/health" "Simple JobSpy" || FAILED=$((FAILED + 1))
-check_http "http://localhost:11235/health" "Crawl4AI" || FAILED=$((FAILED + 1))
+check_http "http://localhost:11235/health" "Crawl4AI" || WARNINGS=$((WARNINGS + 1))  # optional, non-fatal
 
 # Check database connectivity from main app
 echo ""
@@ -107,7 +112,10 @@ fi
 echo ""
 echo "======================================"
 if [ $FAILED -eq 0 ]; then
-    echo -e "${GREEN}✅ All health checks passed!${NC}"
+    if [ $WARNINGS -gt 0 ]; then
+        echo -e "${YELLOW}⚠️  $WARNINGS optional service check(s) failed (Crawl4AI) - scraping features are degraded.${NC}"
+    fi
+    echo -e "${GREEN}✅ All critical health checks passed!${NC}"
     echo "======================================"
     exit 0
 else
