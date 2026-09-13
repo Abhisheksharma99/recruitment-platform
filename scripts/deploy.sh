@@ -51,6 +51,16 @@ if [ ! -f "$ENV_FILE" ]; then
     error "$ENV_FILE not found in $APP_DIR - cannot deploy"
     exit 1
 fi
+# Token signing secrets are environment-local: they are not shared with any
+# other system, so if they are absent we can safely create them rather than fail
+# the deploy. Without them lib/jwt.ts throws and every successful login 500s.
+for key in JWT_SECRET JWT_REFRESH_SECRET; do
+    if ! grep -qE "^[[:space:]]*$key=.+" "$ENV_FILE"; then
+        warn "$key missing from $ENV_FILE - generating a new one (existing sessions will be invalidated)"
+        printf '%s=%s\n' "$key" "$(openssl rand -hex 32)" >> "$ENV_FILE"
+    fi
+done
+
 if ! docker compose -f $COMPOSE_FILE --env-file $ENV_FILE config -q; then
     error "Compose configuration is invalid or a required variable is missing."
     error "Check that $ENV_FILE defines DB_PASSWORD, JWT_SECRET and JWT_REFRESH_SECRET."

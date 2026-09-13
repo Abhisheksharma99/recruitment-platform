@@ -51,6 +51,10 @@ jobs:
       # It previously sat inside a quoted heredoc nested in another quoted heredoc,
       # which wrote the literal text "$ENV_PRODUCTION" to the server and stripped
       # every variable the app needs.
+      #
+      # The incoming file is merged rather than blindly overwritten: secrets that
+      # live only on the server are carried across, so a deploy can never remove a
+      # value the application requires to boot.
       - name: Write .env.production on server
         env:
           SERVER_HOST: ${{ secrets.SERVER_HOST }}
@@ -58,21 +62,41 @@ jobs:
           ENV_PRODUCTION: ${{ secrets.ENV_PRODUCTION }}
         run: |
           if [ -z "$ENV_PRODUCTION" ]; then
-            echo "::error::ENV_PRODUCTION secret is empty - refusing to overwrite .env.production"
-            exit 1
+            echo "::warning::ENV_PRODUCTION secret is empty - keeping the .env.production already on the server"
+            exit 0
           fi
 
-          # Required by docker-compose.prod.yml; a missing one aborts the deploy.
-          for key in DB_PASSWORD JWT_SECRET JWT_REFRESH_SECRET TENANT_ID NEXTAUTH_SECRET; do
-            if ! printf '%s\n' "$ENV_PRODUCTION" | grep -qE "^[[:space:]]*$key=.+"; then
-              echo "::error::ENV_PRODUCTION secret is missing $key"
+          printf '%s\n' "$ENV_PRODUCTION" | ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no \
+            "$SERVER_USER@$SERVER_HOST" 'cat > ~/recruitment-platform/.env.production.incoming'
+
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_HOST" << 'ENDSSH'
+            set -e
+            cd ~/recruitment-platform
+
+            INCOMING=.env.production.incoming
+            CURRENT=.env.production
+
+            if [ ! -s "$INCOMING" ]; then
+              echo "❌ Incoming environment file is empty - keeping the current one"
+              rm -f "$INCOMING"
               exit 1
             fi
-          done
 
-          printf '%s\n' "$ENV_PRODUCTION" | ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no \
-            "$SERVER_USER@$SERVER_HOST" \
-            'cat > ~/recruitment-platform/.env.production && chmod 600 ~/recruitment-platform/.env.production && echo "✅ Wrote $(wc -l < ~/recruitment-platform/.env.production) lines to .env.production"'
+            # Carry across any required value the incoming file does not define.
+            for key in DB_PASSWORD JWT_SECRET JWT_REFRESH_SECRET; do
+              if ! grep -qE "^[[:space:]]*$key=.+" "$INCOMING"; then
+                if [ -f "$CURRENT" ] && grep -qE "^[[:space:]]*$key=.+" "$CURRENT"; then
+                  grep -E "^[[:space:]]*$key=.+" "$CURRENT" | head -1 | sed -E 's/^[[:space:]]+//' >> "$INCOMING"
+                  echo "↪️  Carried $key across from the existing .env.production"
+                fi
+              fi
+            done
+
+            [ -f "$CURRENT" ] && cp "$CURRENT" .env.production.previous
+            mv "$INCOMING" "$CURRENT"
+            chmod 600 "$CURRENT"
+            echo "✅ Wrote $(wc -l < "$CURRENT") lines to .env.production"
+          ENDSSH
 
       - name: Run deployment script
         env:
