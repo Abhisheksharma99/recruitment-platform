@@ -1,4 +1,6 @@
 import winston from 'winston';
+import fs from 'fs';
+import path from 'path';
 
 /**
  * Secure Logger Utility
@@ -133,24 +135,73 @@ const logger = winston.createLogger({
   ],
 });
 
+/**
+ * Resolve a writable log directory.
+ *
+ * Winston's File transport creates its log directory eagerly in its
+ * constructor, and it throws synchronously if that fails. Because this module
+ * is imported by every API route, an unwritable directory used to abort route
+ * module initialisation and turn every API response into a 500.
+ *
+ * We therefore resolve an absolute directory, verify we can actually write to
+ * it, and fall back to console-only logging if we cannot. Logging must never
+ * be able to take the API down.
+ */
+function resolveWritableLogDir(): string | null {
+  const dir = path.resolve(process.env.LOG_DIR || path.join(process.cwd(), 'logs'));
+
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    fs.accessSync(dir, fs.constants.W_OK);
+    return dir;
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.warn(
+      `[logger] File logging disabled: log directory "${dir}" is not writable ` +
+        `(${(error as NodeJS.ErrnoException)?.code || 'unknown error'}). ` +
+        `Falling back to console logging only.`
+    );
+    return null;
+  }
+}
+
+// Never let a transport failure (full disk, revoked permissions, rotation
+// error) surface as an unhandled 'error' event and crash the process.
+logger.on('error', (error) => {
+  // eslint-disable-next-line no-console
+  console.error('[logger] transport error (suppressed):', error);
+});
+
 // Add file transport for production
 if (process.env.NODE_ENV === 'production') {
-  logger.add(
-    new winston.transports.File({
-      filename: 'logs/error.log',
-      level: 'error',
-      maxsize: 10485760, // 10MB
-      maxFiles: 10,
-    })
-  );
+  const logDir = resolveWritableLogDir();
 
-  logger.add(
-    new winston.transports.File({
-      filename: 'logs/combined.log',
-      maxsize: 10485760, // 10MB
-      maxFiles: 10,
-    })
-  );
+  if (logDir) {
+    try {
+      logger.add(
+        new winston.transports.File({
+          filename: path.join(logDir, 'error.log'),
+          level: 'error',
+          maxsize: 10485760, // 10MB
+          maxFiles: 10,
+        })
+      );
+
+      logger.add(
+        new winston.transports.File({
+          filename: path.join(logDir, 'combined.log'),
+          maxsize: 10485760, // 10MB
+          maxFiles: 10,
+        })
+      );
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.warn(
+        '[logger] Failed to attach file transports, continuing with console logging only:',
+        error
+      );
+    }
+  }
 }
 
 /**

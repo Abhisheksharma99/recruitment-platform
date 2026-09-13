@@ -39,7 +39,7 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nextjs
+RUN adduser --system --uid 1001 --ingroup nodejs nextjs
 
 # Copy necessary files from builder
 COPY --from=builder /app/public ./public
@@ -51,6 +51,13 @@ RUN chown nextjs:nodejs .next
 # Automatically leverage output traces to reduce image size
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+# Winston writes application logs here in production. The directory must exist
+# and be owned by the runtime user, because /app itself is root-owned and the
+# app cannot create it at startup.
+RUN mkdir -p /app/logs && chown -R nextjs:nodejs /app/logs
+
+ENV LOG_DIR=/app/logs
 
 USER nextjs
 
